@@ -5,7 +5,7 @@ title: "WP-100: Phantom's Princess's bedroom and mermaid's cavern, played"
 
 # WP-100: Phantom's Princess's bedroom and mermaid's cavern, played (Gen 1)
 
-**Status:** 🟡 In progress (2026-11-28). Fork PR [barefootbetters/scummvm#24](https://github.com/barefootbetters/scummvm/pull/24) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#24](https://github.com/barefootbetters/scummvm/pull/24) is open.
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-078 ✅ (the two rooms' classes)
 **Companion EC:** none (inline checklist under Exit criteria)
