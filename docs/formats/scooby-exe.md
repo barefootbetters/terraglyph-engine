@@ -3424,6 +3424,14 @@ leave, event and claim; it keeps no save state of its own (the base
   goes in the toolbar (`ANIM_TOOLBARSPELL_BOOK` / `ANIM_CURSORSPELL_BOOK`) and
   `Princess_Bedroom.280A_` plays. **Leaving** mid-take (`0x415520`, +0x10) gives
   the book all the same.
+  - *Added by [WP-100](../work-packets/WP-100-princess-bedroom.md)
+    (2026-11-28):*
+    - **The cursor.** While the take is armed, the tick also hides the cursor
+      (`0x435E80` with 0), every tick.
+    - **Two calls not traced:** just after Daphne's special, the take calls her
+      vtable `+0x10` and restarts the tick clock (`0x437540`).
+    - **The opening comes first.** The opening (`280_`) holds input from entry
+      (`0x40C7B0`), so the book can be clicked only once it's over.
 
 **The cavern** (`ROOM_P21_Mermaids_Cavern`, `0x415280`, vtable `0x45EA1C`, music
 `1`, opening `Mermaids_Cavern.340_`) overrides event only — one of Phantom's

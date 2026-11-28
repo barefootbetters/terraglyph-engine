@@ -96,6 +96,10 @@ out, not folded in silently.
 
 ## Result (2026-11-19)
 
+> **Played by [WP-100](WP-100-princess-bedroom.md) (2026-11-28).** The take, the
+> hotspot and the mermaid's scare run through the engine's mouse and match the
+> original. The one fix: the bedroom hides the cursor while the take is armed.
+
 `PrincessBedroomRoom` and `MermaidsCavernRoom` in fork commit `873cbd3677`
 (scooby-engine [PR #4](https://github.com/barefootbetters/scummvm/pull/4)),
 files staged by name: `princess_rooms.{h,cpp}`, `princess_check.cpp`, the factory
