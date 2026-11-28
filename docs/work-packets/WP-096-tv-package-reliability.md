@@ -5,10 +5,12 @@ title: "WP-096: Google TV package storage and download reliability"
 
 # WP-096: Google TV package storage and download reliability
 
-**Status:** 📝 Drafted (2026-11-28) · D1–D4 answered 2026-11-28 · pre-flight
-**READY** 2026-11-28 ([pre-flight-WP-096-2026-11-28](../reference/pre-flight-WP-096-2026-11-28.md));
-claimed by fork worktree `wp-096-tv-package-reliability`. Execution prompt
-[session-WP-096-2026-11-28](../sessions/session-WP-096-2026-11-28.md).
+**Status:** ✅ Done (2026-11-28). Executed on the TCL 65Q77K
+([EC-014](../execution-checklists/EC-014-tv-package-reliability.md), every
+step passed); fork PR [barefootbetters/scummvm#23](https://github.com/barefootbetters/scummvm/pull/23),
+merged 2026-11-28 (`b757d503bb`). D1–D4 answered 2026-11-28 · pre-flight
+**READY** 2026-11-28 ([pre-flight-WP-096-2026-11-28](../reference/pre-flight-WP-096-2026-11-28.md)) ·
+execution prompt [session-WP-096-2026-11-28](../sessions/session-WP-096-2026-11-28.md).
 **Numbering:** WP-086 is the Hotspot Magnet research (✅), and WP-095 is held
 by the open wizard's-skull PR, so this takes WP-096 and EC-014 (EC-011 has
 never been used) ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
@@ -338,7 +340,7 @@ approved each recommendation and added safeguards to D3 and D4.
 (Android 14). The captures are in [EC-014](../execution-checklists/EC-014-tv-package-reliability.md).
 
 **What landed:**
-- Fork PR [barefootbetters/scummvm#23](https://github.com/barefootbetters/scummvm/pull/23):
+- Fork PR [barefootbetters/scummvm#23](https://github.com/barefootbetters/scummvm/pull/23), merged into `scooby-engine` 2026-11-28 (`b757d503bb`):
   four commits on `wp-096-tv-package-reliability` (off `6b5b02c53b`), one
   per scope section:
   - `6c260eb0e0`, space preflight;
@@ -368,7 +370,7 @@ approved each recommendation and added safeguards to D3 and D4.
 | 7 | `Verify … PASS, 6 of 6`; after `dd` changed one byte: `FAILED; changed wp096-synthetic/data3.bin (CRC-32 eb6fb321, expected 02d35efb)` |
 | 8 | Each step's before and after snapshots match for saves, library, `installed.json` and package files (see the note below) |
 | 9 | Release APK `17a9bec1…`: 0 advanced classes, 0 `TestFeatures`, 0 `PackagesActivity`, 0 `TVPKG_MANIFEST_URL`, 0 `debug-free-bytes` |
-| 10 | Manifest doc updated; fork PR #23 open; this section |
+| 10 | Manifest doc updated; fork PR #23 opened (merged 2026-11-28); this section |
 | 11 | The headroom table below |
 | 12 | `kill -9`, `adb reboot` and Jeff's power cut, each mid-extract during an update: `Staging sweep: deleting packages/.staging/wp096-synth-1.1.d (an incomplete extraction)`; `installed.json` named 1.0; Verify PASS; snapshots identical; BASS launched; each retry installed 1.1 and passed Verify |
 
