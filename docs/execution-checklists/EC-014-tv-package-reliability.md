@@ -330,6 +330,7 @@ met, its §Result is written, and its WORK_INDEX row is updated.
 
 - Sync the `.part` (and then its sidecar) once the download completes, so
   a power cut can't shorten a verified download. Recovery already handles it.
+  Done 2026-11-28 in fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25).
 - A `.part` stays in `.staging/` until the same id and version is installed
   again. Nothing deletes a stale one if it never is.
 - A test-only extract delay would make the power-cut window longer than 8 s

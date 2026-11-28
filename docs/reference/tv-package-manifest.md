@@ -165,8 +165,9 @@ signed and expire) for `Range: bytes=<n>-` with `If-Range`:
 | Anything else | Fails, and keeps the partial download for the next try |
 
 The size and SHA-256 checks still run on the whole file, so a bad resume can't
-install. A complete download that wasn't extracted (an interrupted extract) is
-reused without fetching it again. Opening the advanced mode keeps every
+install. A finished download is synced to disk before it's verified, so a
+power cut can't shorten it afterwards. A complete download that wasn't
+extracted (an interrupted extract) is reused without fetching it again. Opening the advanced mode keeps every
 `.part` and sidecar and deletes everything else in `.staging/`.
 
 GitHub Releases ignores `If-Range`: given a validator that doesn't match, it

@@ -416,8 +416,8 @@ here.
 - **A power cut can shorten a verified download.** The `.part` isn't synced
   after the download, so Jeff's cut left 377,638,912 of 419,431,397 B. The
   resume measures the file, not the sidecar, and re-hashes it, so it fetched
-  the missing 41,792,485 B and the SHA-256 check passed. Syncing the `.part`
-  is a follow-up.
+  the missing 41,792,485 B and the SHA-256 check passed. Follow-up 1 now
+  syncs the `.part` when its download completes.
 - **The first power cut missed.** The extract takes about 8 s and the run
   sheet hadn't warned Jeff. It still showed a just-finished install survives
   a cut (Verify PASS). The second cut landed 6 s into the extract.
@@ -429,7 +429,13 @@ here.
   each step's before and after snapshots match exactly.
 
 **Follow-ups** (not done here):
-1. Sync the `.part` once its download completes.
+1. ~~Sync the `.part` once its download completes.~~ Done 2026-11-28 in
+   fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25).
+   `download()` syncs the `.part` after its last byte, before the sidecar
+   update and the SHA-256 check. On the TCL the sync took 390 ms for a fresh
+   400 MB download and 1,456 ms for a resumed one; both verified, installed
+   and passed Verify. It hasn't been power-cut tested: `kill -9` and
+   `adb reboot` can't show a sync working.
 2. Delete a `.part` that's never retried (for example, after a few days or
    when the manifest no longer lists that version).
 3. Reinstall WP-085's `bass-cd` so Verify can check it (it has no file list).
