@@ -5,7 +5,7 @@ title: "WP-099: Phantom's below-the-balcony and its door, played"
 
 # WP-099: Phantom's below-the-balcony and its door, played (Gen 1)
 
-**Status:** 🟡 In progress (2026-11-28). Fork PR [barefootbetters/scummvm#22](https://github.com/barefootbetters/scummvm/pull/22) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#22](https://github.com/barefootbetters/scummvm/pull/22) is open.
 **Phase:** 5 (a gap found while searching the packets for rooms checked only by name)
 **Depends on:** WP-076 ✅ (the two rooms' classes), WP-061 ✅ (the shared Jester)
 **Companion EC:** none (inline checklist under Exit criteria)
