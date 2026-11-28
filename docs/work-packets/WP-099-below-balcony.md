@@ -5,7 +5,7 @@ title: "WP-099: Phantom's below-the-balcony and its door, played"
 
 # WP-099: Phantom's below-the-balcony and its door, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#22](https://github.com/barefootbetters/scummvm/pull/22) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#22](https://github.com/barefootbetters/scummvm/pull/22) merged on 2026-11-28 (merge commit `51c6d151e2`).
 **Phase:** 5 (a gap found while searching the packets for rooms checked only by name)
 **Depends on:** WP-076 ✅ (the two rooms' classes), WP-061 ✅ (the shared Jester)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -66,7 +66,7 @@ row.
    warnings.
 2. [x] **Live (session).** The vines' clicks reveal the ball. At the door the
    blue ball is there, a click plays its movies, and the Jester takes it.
-3. [x] **Process.** The fork PR against `scooby-engine` is open, and each claim
+3. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day), and each claim
    carries its evidence label.
 
 ## Result
@@ -159,7 +159,9 @@ engine.
 ## Deliverables
 
 - Fork: `wp-099-below-balcony`, PR [barefootbetters/scummvm#22](https://github.com/barefootbetters/scummvm/pull/22)
-  (`8f01f6c70e`). Staged by name: `below_balcony_rooms.{h,cpp}` and
+  (`8f01f6c70e`), merged on 2026-11-28 as `51c6d151e2`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `below_balcony_rooms.{h,cpp}` and
   `below_balcony_check.cpp`.
 - Docs: this packet, its pre-flight, the WP-099 note in scooby-exe, the pointer
   in WP-076, and the index row.
