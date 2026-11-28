@@ -108,6 +108,13 @@ surfaces a one-line hook into a sibling class (as WP-075 needed in
 
 ## Result (2026-11-19)
 
+> **Corrected by [WP-099](WP-099-below-balcony.md) (2026-11-28),** which
+> played both rooms. The door's claim was reversed both ways, so the blue ball
+> could never be found there, and the Jester stood at the door from the start.
+> The ball below the balcony was visible from the start, its reveal played
+> wrong, and the rusty shears' line never played. The claim lines below
+> describe the old build.
+
 `BelowBalconyRoom` and `BelowBalconyDoorRoom` in fork commit `fb1dfe1576`
 (scooby-engine [PR #1](https://github.com/barefootbetters/scummvm/pull/1)),
 files staged by name: `below_balcony_rooms.{h,cpp}`, `below_balcony_check.cpp`,

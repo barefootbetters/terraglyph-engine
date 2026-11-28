@@ -3232,6 +3232,40 @@ WP-075).
 | `0x4107F0` (+0x0C) | Door entry: the return bounce to the gallery, `BlueBallSeen` |
 | `0x4107D0` (+0x04) | Door tick: the shared Jester |
 
+> **Corrected by [WP-099](../work-packets/WP-099-below-balcony.md) (2026-11-28),**
+> from a second decompile of both classes:
+> - **The door's claim** (`0x4108C0`) returns 1, *not built*, for
+>   `OBJ_INV_BALL_BLUE` once `BlueBallFound` is set, and for any object whose
+>   first ten characters are `OBJ_JESTER` while it is clear. So the blue ball
+>   is there until found, and the Jester only once it is: his entry
+>   (`0x412B80`) then takes it (`TAKES_BLUE`, `BlueBallTaken`). WP-076 read
+>   both the other way round.
+> - **The door's return** (`0x4107F0`) goes to the room loaded (game `+0x04`'s
+>   name), not the room come from. After the blue ball's movie (2, or 67 once
+>   `YellowBallFound` is set), that is the door itself, so it is movie 57; 54
+>   only if the room loaded were the royal gallery. Unless the full bottle has
+>   been used, this replaces the entry (no base entry, no Jester).
+> - **The ball below the balcony** (`0x40F380`) is a sprite under game
+>   `+0x5C`, depth 0, **stopped** (`0x4317D0`: mode 0) **and hidden**. The
+>   reveal (`0x40F5A0`) shows it and plays it once (mode 3, 3 ticks a step,
+>   from the start), holds input (game `+0x24`), hides the cursor, plays
+>   `SFX_P27_BELOW_BALCONY_BALL` and restarts the tick clock (`0x437540`).
+>   When it stops, input and the cursor come back, `100A_` plays, and
+>   `PlayBallScene` clears.
+> - **The rusty shears** are the tick's, not the event's. With the vines'
+>   requires object clicked (its `+0x08`), the button up (game `+0x08` bit 4)
+>   and the cursor `ANIM_CURSORRUSTY_SHEARS`, the cursor goes back to the
+>   default (game vtable `+0x0C`) and `260F_` plays, before the game's update
+>   could call it a wrong item. The event's plain click plays `260D_`, or
+>   `260_` from the second click while `PlayBallScene` is set and
+>   `BlueBallSeen` (`game+0x25E`) is clear; `260_`'s done flag is `ShowBall`.
+> - **The string at `game+0x238`** that the cut, the rusty shears and the maze
+>   map set is, by its use here, the cursor: the tick compares it with
+>   `ANIM_CURSORRUSTY_SHEARS`, and an item used resets it to the default
+>   (game vtable `+0x0C`). This is an inference from the code, not traced
+>   further. If it holds, the "pending opening" reading at the royal gallery
+>   (above) is the same cursor reset.
+
 ##### Phantom's wizard's skull and library (WP-077)
 
 Traced 2026-11-19 for [WP-077](../work-packets/WP-077-wizards-skull.md), in
