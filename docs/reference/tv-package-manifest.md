@@ -60,9 +60,14 @@ The mode asks for the manifest's URL; there's no built-in one.
 | `size` | yes | The zip's exact size in bytes. A download larger than this is stopped; a different final size is refused |
 | `sha256` | yes | The zip's SHA-256, 64 hex digits. A mismatch is refused |
 | `url` | yes | Any **HTTPS** URL. The app holds no host: moving a package to another host is a manifest change, not an app change. A redirect may change host but not leave HTTPS |
+| `installedSize` | no | The sum of the zip's uncompressed file sizes, in bytes (directories don't count). It lets the app check before downloading that the package will fit once extracted ([§Space check](#space-check)). Must be 0 or more |
 
 An entry that breaks a rule is skipped and listed as skipped; the rest of the
 manifest still loads. The manifest itself must be HTTPS and at most 1 MB.
+
+`installedSize` was added by [WP-096](../work-packets/WP-096-tv-package-reliability.md)
+and is still format 1: the parser ignores fields it doesn't know, so older test
+builds read a manifest that has it, and newer ones read one that doesn't.
 
 ## The package
 
@@ -82,25 +87,120 @@ An empty zip is refused too.
 
 ## What the app does with it
 
-1. **Download** to `files/packages/.staging/` in the app's private storage.
-2. **Verify** the size and SHA-256 against the manifest. Refuse on any mismatch.
-3. **Extract** to a staging folder under the rules above, then move it to
-   `files/packages/<id>/<version>/`. That folder survives app updates (only
-   `assets/` and `doc/` are re-synced on an update) and is deleted on uninstall.
-4. **Add** it through ScummVM's own detection: the app restarts the ScummVM
+1. **Check the space** ([§Space check](#space-check)). If the package won't
+   fit, refuse before writing anything.
+2. **Download** to `files/packages/.staging/<id>-<version>.zip.part` in the
+   app's private storage, resuming an earlier partial download of the same id
+   and version ([§Resume](#resume)).
+3. **Verify** the size and SHA-256 against the manifest. Refuse on any mismatch.
+   Without `installedSize`, check the space again now, from the zip's own
+   central directory.
+4. **Extract** to a staging folder under the rules above, syncing each file to
+   disk, then move it to `files/packages/<id>/<version>/`. That folder survives
+   app updates (only `assets/` and `doc/` are re-synced on an update) and is
+   deleted on uninstall. Beside it, `files/packages/<id>/<version>.files.json`
+   records each file's path, size and CRC-32 ([§Verify](#verify)).
+5. **Add** it through ScummVM's own detection: the app restarts the ScummVM
    thread with `--add --path=<folder> --recursive --no-exit`, which adds what it
    detects and stays in the library.
-5. **Update**: a newer `version` of an installed `id` is downloaded, verified and
+6. **Update**: a newer `version` of an installed `id` is downloaded, verified and
    extracted beside the old one. Only then does the app point the game's
    library entry at the new folder and delete the old one. A failed or
    interrupted update leaves the old version in place and playable.
-6. **Remove** deletes the package's folder and its library entries. Saves are
+7. **Remove** deletes the package's folder and its library entries. Saves are
    kept: they belong to the library entry's name, so re-adding the game finds
    them.
 
 ScummVM's `--add` skips a game whose usual target name (for example `sky`) is
 already in the library. Remove an earlier entry for the same game before
 installing it as a package.
+
+## Space check
+
+An install needs room for the zip and the extracted files at the same time,
+so a 400 MiB download that extracts to 531 MiB needs about 931 MiB free. An
+update needs the same again: the old version stays on disk until the new one
+is in place, and isn't counted as free.
+
+The app needs **the bytes still to download + `installedSize` + 64 MiB**. It
+compares that with what it can allocate on the volume that holds its files:
+`StorageManager.getAllocatableBytes` on Android 8 (API 26) and later, which
+counts cache Android can clear on demand, and `File.getUsableSpace` before
+that. The 64 MiB headroom covers filesystem overhead; on the TCL 65Q77K the
+real overshoot was under 30 KB ([WP-096 §Result](../work-packets/WP-096-tv-package-reliability.md#result)).
+
+- **With `installedSize`:** one check, before anything is written.
+- **Without it:** the first check counts the download only. After the zip is
+  verified, the app reads the zip's central directory for the exact extracted
+  size and checks again before extracting.
+
+A package that doesn't fit is **refused**. The message gives the bytes
+needed, the bytes free and the shortfall, and the store log has the same
+line. If the disk fills anyway mid-download or mid-extract (`ENOSPC`), the app
+deletes that package's staging files and the installed version stays as it
+was.
+
+Test builds can pretend to have a given amount of free space: put a number of
+bytes in `files/packages/debug-free-bytes` (through `run-as`). The
+diagnostics show it as an override while it's there.
+
+## Resume
+
+A download that stops for any reason but a refusal or a full disk (a dropped
+connection, a force-stopped app, a reboot) keeps its bytes as
+`<id>-<version>.zip.part`, with a sidecar `<id>-<version>.zip.part.json` that
+records the URL, the size, the SHA-256 and the server's validator (a strong
+`ETag`, else `Last-Modified`).
+
+Installing the same id and version again re-hashes the bytes already there,
+then asks the manifest's URL (never a stored redirect: release-asset URLs are
+signed and expire) for `Range: bytes=<n>-` with `If-Range`:
+
+| Answer | What the app does |
+|---|---|
+| `206` starting at `<n>`, same total size and validator | Appends the rest |
+| `206` from elsewhere, another total or another validator | Starts again with a new request |
+| `200` | Starts again, using that answer's body |
+| `416` | Starts again with a new request |
+| Anything else | Fails, and keeps the partial download for the next try |
+
+The size and SHA-256 checks still run on the whole file, so a bad resume can't
+install. A complete download that wasn't extracted (an interrupted extract) is
+reused without fetching it again. Opening the advanced mode keeps every
+`.part` and sidecar and deletes everything else in `.staging/`.
+
+GitHub Releases ignores `If-Range`: given a validator that doesn't match, it
+still answers `206` with its real `ETag`. The app compares the answer's
+validator with the stored one, so it starts again anyway.
+
+## Verify
+
+Each installed package has a **Verify** button in the advanced mode. It
+re-reads every file in the package's folder and compares its size and CRC-32
+with `<version>.files.json`, then reports a pass, or names each changed or
+missing file. Files that aren't in the list (a game may write its own) are
+listed but don't fail it. A package installed before Verify existed has no file
+list; Verify says so, and reinstalling it writes one.
+
+## Interrupted installation
+
+A power cut, a reboot or a killed app during the extract never leaves a
+half-installed package:
+
+- Extraction happens in `.staging/`. Each file is synced to disk
+  (`fsync`) before the folder is renamed into place, and the parent folder is
+  synced after the rename.
+- `installed.json` and `pending.json` are written to a temp file, synced,
+  renamed over the old file, and the folder synced, so after a power cut each
+  is either the old or the new one.
+- A package is recorded as installed only after its folder is complete,
+  synced and renamed.
+- Every start of the advanced mode deletes incomplete extraction folders in
+  `.staging/`, version folders that `installed.json` and `pending.json` don't
+  name, and temp files left by an interrupted write. Each deletion is logged.
+
+So the previous version stays installed and playable, and installing again
+reuses the download and extracts afresh.
 
 ## Hosting
 

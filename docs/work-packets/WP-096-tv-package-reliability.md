@@ -5,10 +5,12 @@ title: "WP-096: Google TV package storage and download reliability"
 
 # WP-096: Google TV package storage and download reliability
 
-**Status:** 📝 Drafted (2026-11-28) · D1–D4 answered 2026-11-28 · pre-flight
-**READY** 2026-11-28 ([pre-flight-WP-096-2026-11-28](../reference/pre-flight-WP-096-2026-11-28.md));
-claimed by fork worktree `wp-096-tv-package-reliability`. Execution prompt
-[session-WP-096-2026-11-28](../sessions/session-WP-096-2026-11-28.md).
+**Status:** ✅ Done (2026-11-28). Executed on the TCL 65Q77K
+([EC-014](../execution-checklists/EC-014-tv-package-reliability.md), every
+step passed); fork PR [barefootbetters/scummvm#23](https://github.com/barefootbetters/scummvm/pull/23),
+merged 2026-11-28 (`b757d503bb`). D1–D4 answered 2026-11-28 · pre-flight
+**READY** 2026-11-28 ([pre-flight-WP-096-2026-11-28](../reference/pre-flight-WP-096-2026-11-28.md)) ·
+execution prompt [session-WP-096-2026-11-28](../sessions/session-WP-096-2026-11-28.md).
 **Numbering:** WP-086 is the Hotspot Magnet research (✅), and WP-095 is held
 by the open wizard's-skull PR, so this takes WP-096 and EC-014 (EC-011 has
 never been used) ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
@@ -268,41 +270,41 @@ approved each recommendation and added safeguards to D3 and D4.
 
 1. [x] D1–D4 answered (2026-11-28); pre-flight READY
    ([2026-11-28](../reference/pre-flight-WP-096-2026-11-28.md)).
-2. [ ] With too little space (a filler file, per D4), installing the synthetic
+2. [x] With too little space (a filler file, per D4), installing the synthetic
    package is refused **before** any byte reaches `.staging/`. The refusal
    shows needed, free and shortfall, and the free-space figure before and
    after the attempt is unchanged (logged).
-3. [ ] With exactly enough room for the download but not the extract, and no
+3. [x] With exactly enough room for the download but not the extract, and no
    `installedSize` in the manifest, the post-download check refuses before
    extracting and the staging files are gone (logged).
-4. [ ] A real `ENOSPC` mid-extract leaves an installed older version of the
+4. [x] A real `ENOSPC` mid-extract leaves an installed older version of the
    same id playable, and `.staging/` empty (logged).
-5. [ ] A download killed at about 30% (`am force-stop`) and retried sends
+5. [x] A download killed at about 30% (`am force-stop`) and retried sends
    `Range`, gets `206`, transfers only the remainder, and installs with a
    matching SHA-256. The log shows the resume offset and the bytes fetched
    (logged).
-6. [ ] A host or object that answers `200` to a `Range` request restarts from
+6. [x] A host or object that answers `200` to a `Range` request restarts from
    0 and still installs. A partial download whose validator changed restarts
    from 0 too (logged; local test or JVM harness).
-7. [ ] Verify passes on a fresh install. After one byte of an installed file
+7. [x] Verify passes on a fresh install. After one byte of an installed file
    is changed through `run-as`, Verify names that file (logged).
-8. [ ] In each of criteria 2–7 and 12, existing saves and library entries are
+8. [x] In each of criteria 2–7 and 12, existing saves and library entries are
    byte-identical before and after (`run-as` listings, as in WP-085
    Milestone 4).
-9. [ ] The release APK still has no advanced-mode code (the WP-085 D4
+9. [x] The release APK still has no advanced-mode code (the WP-085 D4
    `apkanalyzer` and dex string checks, returning 0).
-10. [ ] The [manifest doc](../reference/tv-package-manifest.md) documents
+10. [x] The [manifest doc](../reference/tv-package-manifest.md) documents
     `installedSize`, the space rule, resume, Verify and the
     interrupted-install recovery. The fork PR is open with the section
     commits, and §Result is written.
-11. [ ] **The headroom is measured, not assumed** (D3). For BASS and the
+11. [x] **The headroom is measured, not assumed** (D3). For BASS and the
     synthetic package, the real free-space drop on the TCL is recorded at
     three points: after the download, at the extract's peak, and after
     install (`df /data` and `getAllocatableBytes`). §Result states each
     package's overshoot over package size + installed size, and whether
     64 MiB covered it. If it didn't, the headroom is raised to the measured
     overshoot rounded up, and the change is noted.
-12. [ ] **Interrupted installation recovery.** The app is killed mid-extract
+12. [x] **Interrupted installation recovery.** The app is killed mid-extract
     (`kill -9` of the app process) during an **update** of the synthetic
     package, and separately `adb reboot` is run mid-extract. In each case,
     after restart:
@@ -331,6 +333,111 @@ approved each recommendation and added safeguards to D3 and D4.
   `tv-test-packages`.
 - Never committed: game data, captures showing the TV's address or the app's
   id (they stay local, as in WP-085), signing keys.
+
+## Result
+
+**✅ Done, 2026-11-28.** All 12 exit criteria hold on the TCL 65Q77K
+(Android 14). The captures are in [EC-014](../execution-checklists/EC-014-tv-package-reliability.md).
+
+**What landed:**
+- Fork PR [barefootbetters/scummvm#23](https://github.com/barefootbetters/scummvm/pull/23), merged into `scooby-engine` 2026-11-28 (`b757d503bb`):
+  four commits on `wp-096-tv-package-reliability` (off `6b5b02c53b`), one
+  per scope section:
+  - `6c260eb0e0`, space preflight;
+  - `791e70d424`, resume;
+  - `79b2298822`, file lists and Verify;
+  - `7891d25887`, power-cut durability.
+
+  Java only, all under `backends/platform/android/advanced/`. The base has
+  since gained engine-only commits, which don't overlap.
+- The [manifest doc](../reference/tv-package-manifest.md) now covers
+  `installedSize`, the space check, resume, Verify and interrupted installs.
+- [`tools/Invoke-TvFiller.ps1`](../../tools/Invoke-TvFiller.ps1), the D4
+  filler.
+- Release [`packages-2026-11-28`](https://github.com/barefootbetters/tv-test-packages/releases/tag/packages-2026-11-28)
+  on `tv-test-packages`: the synthetic zip (419,431,397 B, random data) and
+  two manifests, one with `installedSize` and one without.
+
+**Evidence by criterion** (store-log lines unless noted):
+
+| # | Evidence |
+|---|---|
+| 2 | Filler leaving 600 MiB: `REFUSED … needs 864.0 MB (905970878 bytes), 99.9 MB (104751104 bytes) free, short by 764.1 MB`; `.staging/` absent and `df` 614,296 KiB before and after. The override gave the same refusal at 500 MB |
+| 3 | No `installedSize`, filler leaving 1,150 MiB: the download was verified, then `REFUSED … 249.9 MB … free, short by 214.1 MB … (to extract 400.0 MB)`; `.staging/` empty |
+| 4 | Update 1.0 → 1.1 with a filler leaving 500 MiB: `FAILED wp096-synth 1.1: out of space (ENOSPC) while extracting; deleting its staging files`; `.staging/` empty; 1.0 recorded and Verify PASS; BASS launched |
+| 5 | Force-stopped at 31.3%; `Range: bytes=131432229-` → `HTTP 206 … -> APPEND`; fetched 287,999,168 B; SHA-256 matched; installed |
+| 6 | On the TV: `codeload.github.com` answered `200` → `RESTART_WITH_BODY`, installed; an edited validator → `RESTART_NEW_REQUEST`, full 419,431,397 B fetched, installed. Also in the JVM harness (32 passed, 0 failed) |
+| 7 | `Verify … PASS, 6 of 6`; after `dd` changed one byte: `FAILED; changed wp096-synthetic/data3.bin (CRC-32 eb6fb321, expected 02d35efb)` |
+| 8 | Each step's before and after snapshots match for saves, library, `installed.json` and package files (see the note below) |
+| 9 | Release APK `17a9bec1…`: 0 advanced classes, 0 `TestFeatures`, 0 `PackagesActivity`, 0 `TVPKG_MANIFEST_URL`, 0 `debug-free-bytes` |
+| 10 | Manifest doc updated; fork PR #23 opened (merged 2026-11-28); this section |
+| 11 | The headroom table below |
+| 12 | `kill -9`, `adb reboot` and Jeff's power cut, each mid-extract during an update: `Staging sweep: deleting packages/.staging/wp096-synth-1.1.d (an incomplete extraction)`; `installed.json` named 1.0; Verify PASS; snapshots identical; BASS launched; each retry installed 1.1 and passed Verify |
+
+**Measured headroom (criterion 11).** These are drops in
+`getAllocatableBytes` from before the install. The once-a-second `df /data`
+poll agrees.
+
+| Package | Zip + installed | After download | Extract's end (peak) | After install | Overshoot | 64 MiB enough |
+|---|---:|---:|---:|---:|---:|---|
+| BASS 1.2 | 142,239,592 | 69,382,144 | 142,266,368 | 72,888,320 | 26,776 B | yes |
+| synthetic 1.0 | 838,862,014 | 419,483,648 | 838,889,472 | 419,454,976 | 27,458 B | yes |
+
+The overshoot is ext4 block rounding and metadata, under 30 KB. 64 MiB stays
+(D3): it's far more than the TCL needs.
+
+**Extract time with `fsync`.** Extracting the 400 MB synthetic package with
+every file synced took 7.1 to 29.1 s across the run (7,146 to 29,072 ms).
+Most runs were about 8 s; the slow ones came while the TV was busy. A build
+without the syncs took 10.6 and 11.3 s, so syncing costs little or nothing
+here.
+
+**Findings:**
+- **Android frees cache when storage runs low.** The first out-of-space try
+  (filler leaving 700 MiB) didn't run out: by the tap, about 258 MB of cache
+  had been cleared and 1.1 fit. Leaving 500 MiB produced the `ENOSPC`.
+- **So the filler's 1 MiB drift check is noisy.** It printed FAIL for all
+  three Step 3 fillers, with free space ending *higher* than it started
+  (+258,484, +3,132 and +5,976 KiB). That's the freed cache, not a leak; a
+  leak would show less free space. The script now says this when the drift
+  is positive; the D4 rule is unchanged. For the same reason the TV ended the
+  run 290,924 KiB freer than the pre-flight baseline.
+- **`getAllocatableBytes` = `getUsableSpace` − 500 MiB on this TV**, exactly,
+  in every reading. The app sees 500 MiB less than `df`. `/data` also keeps a
+  144 MiB ext4 reserve for the system (`resgid=1065`).
+- **GitHub's asset host ignores `If-Range`.** Given a validator that doesn't
+  match, it still answers `206` with its real `ETag`. The app's own validator
+  comparison restarts anyway (engineering call 3 holds).
+- **One `fallocate` of 16.8 GB fails** on the TCL with
+  `Invalid argument`. The filler now uses 1 GiB files.
+- **The out-of-space failure message was wrong** ("a partial download is
+  kept"). It's fixed in the resume commit: the screen now says what the store
+  really kept.
+- **A power cut can shorten a verified download.** The `.part` isn't synced
+  after the download, so Jeff's cut left 377,638,912 of 419,431,397 B. The
+  resume measures the file, not the sidecar, and re-hashes it, so it fetched
+  the missing 41,792,485 B and the SHA-256 check passed. Syncing the `.part`
+  is a follow-up.
+- **The first power cut missed.** The extract takes about 8 s and the run
+  sheet hadn't warned Jeff. It still showed a just-finished install survives
+  a cut (Verify PASS). The second cut landed 6 s into the extract.
+- **The library key order changes; the entries don't.** Saves stayed
+  byte-identical through the whole run. `scummvm.ini` sometimes writes
+  `[showdown-win]`'s `path` and `title_movies_seen` in the other order,
+  launches included. My reading is that ScummVM's config domains are hash
+  maps, so the order isn't stable. The keys and values never changed, and
+  each step's before and after snapshots match exactly.
+
+**Follow-ups** (not done here):
+1. Sync the `.part` once its download completes.
+2. Delete a `.part` that's never retried (for example, after a few days or
+   when the manifest no longer lists that version).
+3. Reinstall WP-085's `bass-cd` so Verify can check it (it has no file list).
+4. Make longer extract windows possible for a power-cut test (a test-only
+   delay), if it's run again.
+5. Out of scope for this WP and still open: the production host and access
+   scheme for licensed packages, a free-up-space UI (D1 b), and the
+   package-building script.
 
 ## Notes
 
