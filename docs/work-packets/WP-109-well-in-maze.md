@@ -5,7 +5,7 @@ title: "WP-109: Phantom's well in the maze, played"
 
 # WP-109: Phantom's well in the maze, played (Gen 1)
 
-**Status:** 🟡 In review (2026-11-28). Fork PR [barefootbetters/scummvm#32](https://github.com/barefootbetters/scummvm/pull/32).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#32](https://github.com/barefootbetters/scummvm/pull/32).
 **Phase:** 5 (a room checked only by calling its class, played)
 **Depends on:** WP-075 ✅ (the port of the maze interior), WP-092 ✅ (the well's Jester), WP-099 ✅ (the balcony's door, the same pattern)
 **Companion EC:** none (inline checklist under Exit criteria)
