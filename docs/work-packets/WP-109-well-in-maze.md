@@ -5,7 +5,7 @@ title: "WP-109: Phantom's well in the maze, played"
 
 # WP-109: Phantom's well in the maze, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#32](https://github.com/barefootbetters/scummvm/pull/32).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#32](https://github.com/barefootbetters/scummvm/pull/32) merged on 2026-11-28 (merge commit `72eb81926d`).
 **Phase:** 5 (a room checked only by calling its class, played)
 **Depends on:** WP-075 ✅ (the port of the maze interior), WP-092 ✅ (the well's Jester), WP-099 ✅ (the balcony's door, the same pattern)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -75,7 +75,7 @@ number.
    from the WP-108 run. No new warnings.
 4. [x] **Live.** Scripted runs play the yellow ball through to the Jester's
    take, and the rope through to the climb.
-5. [x] **Process.** The fork PR against `scooby-engine` is open.
+5. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day).
 
 ## Result
 
@@ -131,7 +131,9 @@ scripted run this session drove and read).
 ## Deliverables
 
 - Fork: `wp-109-well-in-maze`, PR [barefootbetters/scummvm#32](https://github.com/barefootbetters/scummvm/pull/32)
-  (`548ebe90df`). Staged by name: `maze_interior_rooms.h`,
+  (`548ebe90df`), merged on 2026-11-28 as `72eb81926d`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `maze_interior_rooms.h`,
   `maze_interior_rooms.cpp`, `maze_interior_check.cpp`.
 - Docs: this packet, its pre-flight, the correction notes in WP-092, WP-075
   and `scooby-exe.md`, and the index row.
