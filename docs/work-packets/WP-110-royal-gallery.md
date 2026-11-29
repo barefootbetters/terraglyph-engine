@@ -15,6 +15,12 @@ title: "WP-110: Phantom's royal gallery and magic mirror room, played"
 
 ---
 
+> **Corrected 2026-11-28 ([WP-112](WP-112-garden.md)).** Difference 5 below, the cursor,
+> was not one. The engine hides the cursor whenever a room class is busy or hides it
+> (`isBusy() || hidesCursor()`, `terraglyph.cpp`), and the gallery's `isBusy`
+> already covered the hanging. The `hidesCursor` override is a harmless duplicate.
+> The other five differences stand.
+
 ## Goal
 
 Play the royal gallery (`ROOM_P07_Royal_Gallery`, class `0x416240`, vtable

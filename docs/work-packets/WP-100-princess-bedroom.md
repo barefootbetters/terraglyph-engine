@@ -15,6 +15,13 @@ title: "WP-100: Phantom's Princess's bedroom and mermaid's cavern, played"
 
 ---
 
+> **Corrected 2026-11-28 ([WP-112](WP-112-garden.md)).** The one fix recorded below,
+> the cursor hidden while the take is armed, changed nothing. The engine hides the
+> cursor whenever a room class is busy or hides it (`isBusy() || hidesCursor()`,
+> `terraglyph.cpp`), and the bedroom's `isBusy` already covered the take. So the
+> fork already matched the original here; the `hidesCursor` override is a harmless
+> duplicate. Both rooms had no gap.
+
 ## Goal
 
 Play the Princess's bedroom (`ROOM_P29_Princess_Bedroom`, `0x415350`) and

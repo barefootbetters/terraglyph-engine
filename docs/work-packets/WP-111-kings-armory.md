@@ -15,6 +15,14 @@ title: "WP-111: Phantom's king's armory and its slide, played"
 
 ---
 
+> **Corrected 2026-11-28 ([WP-112](WP-112-garden.md)).** The one fix recorded below,
+> the cursor, changed nothing. The engine hides the cursor whenever a room class is
+> busy or hides it (`isBusy() || hidesCursor()`, `terraglyph.cpp`), and the
+> armory's `isBusy` already covered the duster. So the armory had no gap; the
+> `hidesCursor` override is a harmless duplicate. Also: the self-test's line that each
+> scream plays is not always so. `Kings_Armory.Jane_Screaming5` has no clip on the
+> disc, so one visit in five while Jane screams is silent, in the original too.
+
 ## Goal
 
 Play the king's armory (`ROOM_P20_Kings_Armory`) and its slide
