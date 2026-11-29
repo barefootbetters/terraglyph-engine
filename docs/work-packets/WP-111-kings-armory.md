@@ -5,7 +5,7 @@ title: "WP-111: Phantom's king's armory and its slide, played"
 
 # WP-111: Phantom's king's armory and its slide, played (Gen 1)
 
-**Status:** 🟡 In review (2026-11-28). Fork PR [barefootbetters/scummvm#35](https://github.com/barefootbetters/scummvm/pull/35).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#35](https://github.com/barefootbetters/scummvm/pull/35).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-068 ✅ (the port of both rooms)
 **Companion EC:** none (inline checklist under Exit criteria)
