@@ -5,7 +5,7 @@ title: "WP-110: Phantom's royal gallery and magic mirror room, played"
 
 # WP-110: Phantom's royal gallery and magic mirror room, played (Gen 1)
 
-**Status:** 🟡 In review (2026-11-28). Fork PR [barefootbetters/scummvm#34](https://github.com/barefootbetters/scummvm/pull/34).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#34](https://github.com/barefootbetters/scummvm/pull/34).
 **Phase:** 5 (rooms checked only by sending events, played)
 **Depends on:** WP-072 ✅ (the port of both rooms), WP-099 ✅ and WP-109 ✅ (the same ball-and-Jester pattern)
 **Companion EC:** none (inline checklist under Exit criteria)
