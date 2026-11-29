@@ -6,7 +6,8 @@ title: "WP-091: Hotspot Magnet directional algorithm"
 # WP-091: Hotspot Magnet directional algorithm — rules, reachability and test cases
 
 **Status:** ✅ Done (2026-11-28). All 16 exit criteria are met
-([§Close](#close-2026-11-28)); proposals H17–H24 wait on Jeff.
+([§Close](#close-2026-11-28)); Jeff decided its proposals H17–H24 on
+2026-11-28.
 **Findings landed in** the plan's:
 - [§5](../reference/hotspot-magnet-plan.md#5-directional-navigation-algorithm),
   with the reachability guarantee and the per-room check in
