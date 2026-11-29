@@ -7,7 +7,7 @@ title: "WP-113: The TV remote's D-pad and OK in a TerraGlyph game"
 
 **Status:** ✅ Done (2026-11-29). Executed on the TCL 65Q77K, every exit
 criterion met ([§Result](#result)); fork PR [barefootbetters/scummvm#38](https://github.com/barefootbetters/scummvm/pull/38)
-open (`34f0c0b5ab`). Diagnosis in [§Diagnosis](#diagnosis) · pre-flight
+merged on 2026-11-29 (merge commit `e2d74564a9`). Diagnosis in [§Diagnosis](#diagnosis) · pre-flight
 **READY** 2026-11-29 ([pre-flight-WP-113-2026-11-29](../reference/pre-flight-WP-113-2026-11-29.md)),
 executed inline in the same session.
 **Numbering:** WP-112 is the last on `main`; no branch, commit or PR in this
@@ -181,7 +181,8 @@ Hotspot Magnet's job, not this WP's.
 Evidence labels: **live (session)**, screencaps this session took and read on
 the TCL; **build**, the build logs. Captures stay local (the game's art).
 
-- **The change (source).** Fork `wp-113-dpad-keymap` at `34f0c0b5ab`:
+- **The change (source).** Fork `wp-113-dpad-keymap` at `34f0c0b5ab`, merged on
+  2026-11-29 as `e2d74564a9`; the fork worktree is removed:
   `TerraglyphMetaEngine::initKeymaps()` returns `terraglyph-default`, the
   default game keymap's actions under the same ids, with no up, down, left or
   right and with left click also on `JOY_CENTER`.
