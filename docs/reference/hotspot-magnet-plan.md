@@ -1534,8 +1534,8 @@ in the packets. Numbers are assigned when each packet is drafted.
 | 1 | Input and hotspot-feature research (Section 3 except 3.6) | [WP-086](../work-packets/WP-086-hotspot-magnet-research.md) ✅ |
 | 2 | Hotspot Magnet interface design | [WP-089](../work-packets/WP-089-hotspot-magnet-interface-design.md) ✅ |
 | 3 | Directional algorithm design and test cases (including the reachability check) | [WP-091](../work-packets/WP-091-hotspot-magnet-algorithm.md) ✅ |
-| 4 | Directional selection implementation (hand-written) | — |
-| 5 | TerraGlyph hotspot provider | — |
+| 4 | Directional selection implementation (hand-written) | [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) 📝 |
+| 5 | TerraGlyph hotspot provider, with the listing hook and the per-room check | [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) 📝 |
 | 6 | TerraGlyph input integration | — |
 | 7 | Dynamic hotspot handling | — |
 | 8 | Configuration and fallback | — |
@@ -1738,10 +1738,13 @@ Requirements adopted on 2026-11-26 from the review:
 12. ~~Jeff decides H17–H24~~ ✅ 2026-11-28 in [§10.4](#104-open-design-decisions):
     all approved, H17, H20 and H22 with clarifications, and H21's 80 ms
     provisional until the TV tests.
-13. Draft packet 4 (the core, by hand from §5 and Appendix C) and packet 5
-    (the provider, with the per-room check of 5.8). Packet 5 also checks each
-    room class that catches clicks itself for targets H7's kinds leave out
-    (4.6, E45).
+13. ~~Draft packet 4 and packet 5~~ 📝 2026-11-28:
+    [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) (the core) and
+    [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) (the
+    provider). Packet 4 writes the core by hand from §5 and Appendix C.
+    Packet 5 writes the provider, with the listing hook and the per-room
+    check of 5.8, and checks each room class that catches clicks itself for
+    targets H7's kinds leave out (4.6, E45).
 
 ### 15. Appendices
 
@@ -2206,3 +2209,4 @@ it stays unresolved.
 | 2026-11-27 | Jeff's decisions on H9–H16 (10.4): H9 and H11–H14 approved, H10 approved with provisional timing, H16 approved subject to input testing, H15 conditional, each with his conditions. Reachability with the standard remote, menu buttons and room targets included, carried forward (7.6). Packet 16, the room assists, added to §11; §14.3 updated. |
 | 2026-11-28 | WP-091 run: §5 designed (5.1–5.5, 5.7, 5.8) at fork `1539a7b59cf3`. The geometric rules on points, a reading-order fallback that makes every list strongly connected, the per-room check, no repeats in Phase 1 (6.3), the Knights of the Snack Table and Wizard's Rule rows (6.8), evidence E45–E50, proposals H17–H24, Appendices C (navigation examples) and E (prior art). §5.6 now agrees with 4.4. |
 | 2026-11-28 | Jeff's decisions on H17–H24 (10.4): all approved; H17, H20 and H22 with clarifications, H21's 80 ms provisional. Reachability and one-target-per-interaction added to the Phase 1 acceptance criteria (7.6); H24's direction-consumption requirement added to packet 16 (§11); the 80 ms named constant (6.3). |
+| 2026-11-28 | Packets 4 and 5 drafted as [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) (the core) and [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) (the provider) (§11, §14.3). |
