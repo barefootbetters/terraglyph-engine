@@ -5,7 +5,7 @@ title: "WP-103: Phantom's maze centre, played"
 
 # WP-103: Phantom's maze centre, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#29](https://github.com/barefootbetters/scummvm/pull/29) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#29](https://github.com/barefootbetters/scummvm/pull/29) merged on 2026-11-28 (merge commit `43605802e2`).
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-075 ✅ (the centre's class), WP-097 ✅ (the hedge maze its exits lead into)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -62,7 +62,7 @@ sound has no per-play volume, and it plays at the clip's own.
    random keys and the lines this packet changes on purpose. No new warnings.
 2. [x] **Live (session).** Shaggy takes the shears, and the exit toward the
    garden goes into the hedge maze.
-3. [x] **Process.** The fork PR against `scooby-engine` is open, and each claim
+3. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day), and each claim
    carries its evidence label.
 
 ## Result
@@ -144,7 +144,9 @@ leaves.
 ## Deliverables
 
 - Fork: `wp-103-maze-centre`, PR [barefootbetters/scummvm#29](https://github.com/barefootbetters/scummvm/pull/29)
-  (`3e53d8bb0a`). Staged by name: `maze_interior_rooms.{h,cpp}` and
+  (`3e53d8bb0a`), merged on 2026-11-28 as `43605802e2`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `maze_interior_rooms.{h,cpp}` and
   `maze_interior_check.cpp`.
 - Docs: this packet, its pre-flight, the WP-103 note in scooby-exe, the pointer
   in WP-075, and the index row.
