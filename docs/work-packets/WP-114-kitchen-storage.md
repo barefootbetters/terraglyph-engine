@@ -5,7 +5,7 @@ title: "WP-114: Phantom's kitchen storage room, played"
 
 # WP-114: Phantom's kitchen storage room, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#39](https://github.com/barefootbetters/scummvm/pull/39).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#39](https://github.com/barefootbetters/scummvm/pull/39) merged on 2026-11-29 (merge commit `11f252d7a4`).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-067 ✅ (the port of the room)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -100,7 +100,7 @@ has a `rolloveranim=` key.
    new warnings.
 3. [x] **Live.** A scripted run takes the screwdriver, works the door open
    and leaves for the kitchen.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -176,8 +176,9 @@ scripted run this session drove and read).
 ## Deliverables
 
 - Fork: `wp-114-kitchen-storage`, PR [barefootbetters/scummvm#39](https://github.com/barefootbetters/scummvm/pull/39)
-  (`abe55e0d84`). Staged by name: `storage_check.cpp`, `room.cpp`,
-  `inventory.cpp`.
+  (`abe55e0d84`), merged on 2026-11-29 as `11f252d7a4`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `storage_check.cpp`, `room.cpp`, `inventory.cpp`.
 - Docs: this packet, its pre-flight, the corrections in scooby-exe (the
   requires object's rollover, and the storage room's door, way back and
   hotspot 3), the pointer in WP-067, and the index row.
