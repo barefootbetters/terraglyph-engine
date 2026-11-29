@@ -441,9 +441,21 @@ here.
    fetching it again`, verified and installed. The installed files'
    SHA-256s equal the zip's, and saves and library were identical. That cut
    also showed `store.log` isn't synced: it lost its last lines and kept a
-   zero-filled tail. That's harmless, since it's only the diagnostic log.
-2. Delete a `.part` that's never retried (for example, after a few days or
-   when the manifest no longer lists that version).
+   zero-filled tail. Fixed with follow-up 2: each log line is now synced,
+   and the log view drops zero bytes left by an earlier cut.
+2. ~~Delete a `.part` that's never retried (for example, after a few days or
+   when the manifest no longer lists that version).~~ Done 2026-11-28 in
+   fork PR [barefootbetters/scummvm#28](https://github.com/barefootbetters/scummvm/pull/28),
+   along with syncing `store.log`.
+   - **Start-up sweep:** deletes a `.part` with no sidecar, a sidecar with
+     no `.part`, and any `.part` unchanged for 7 days.
+   - **Manifest load:** also deletes any `.part` the manifest doesn't list,
+     or whose entry changed so it can't be resumed.
+   - Each deletion takes its sidecar and is logged with the reason.
+   - **On the TCL:** one planted case per rule was deleted by the expected
+     sweep, with the expected log line, while a real 30% partial of the
+     synthetic 1.1 survived both sweeps, resumed with `206`, installed and
+     passed Verify.
 3. Reinstall WP-085's `bass-cd` so Verify can check it (it has no file list).
 4. Make longer extract windows possible for a power-cut test (a test-only
    delay), if it's run again.

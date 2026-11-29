@@ -167,8 +167,21 @@ signed and expire) for `Range: bytes=<n>-` with `If-Range`:
 The size and SHA-256 checks still run on the whole file, so a bad resume can't
 install. A finished download is synced to disk before it's verified, so a
 power cut can't shorten it afterwards. A complete download that wasn't
-extracted (an interrupted extract) is reused without fetching it again. Opening the advanced mode keeps every
-`.part` and sidecar and deletes everything else in `.staging/`.
+extracted (an interrupted extract) is reused without fetching it again.
+
+A partial download is kept only while a retry could still use it:
+
+- **Opening the advanced mode** deletes everything in `.staging/` except
+  `.part` files and their sidecars. Then it deletes a `.part` that has no
+  sidecar, a sidecar that has no `.part`, and any `.part` that hasn't changed
+  for 7 days.
+- **Loading a manifest** also deletes any `.part` the manifest doesn't list,
+  or whose entry changed (URL, size or SHA-256), since it can't be resumed.
+  Switching to another manifest therefore drops partial downloads that only
+  the other manifest lists.
+
+Each deletion takes the sidecar with it and is logged with the reason
+(`Stale download: deleting …`).
 
 GitHub Releases ignores `If-Range`: given a validator that doesn't match, it
 still answers `206` with its real `ETag`. The app compares the answer's

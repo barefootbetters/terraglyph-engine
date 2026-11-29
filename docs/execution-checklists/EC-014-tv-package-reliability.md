@@ -334,7 +334,10 @@ met, its §Result is written, and its WORK_INDEX row is updated.
   and checked with a second power cut: the `.part` came back full length and
   the retry reused it without fetching.
 - A `.part` stays in `.staging/` until the same id and version is installed
-  again. Nothing deletes a stale one if it never is.
+  again. Nothing deletes a stale one if it never is. Done 2026-11-28 in fork
+  PR [barefootbetters/scummvm#28](https://github.com/barefootbetters/scummvm/pull/28):
+  stale partial downloads are deleted at start-up and on a manifest load,
+  and `store.log` is synced after each line.
 - A test-only extract delay would make the power-cut window longer than 8 s
   for a person at the plug.
 - Old packages (`bass-cd`) have no file list until they're reinstalled.
