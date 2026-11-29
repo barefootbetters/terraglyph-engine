@@ -5,7 +5,7 @@ title: "WP-111: Phantom's king's armory and its slide, played"
 
 # WP-111: Phantom's king's armory and its slide, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#35](https://github.com/barefootbetters/scummvm/pull/35).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#35](https://github.com/barefootbetters/scummvm/pull/35) merged on 2026-11-28 (merge commit `cb505e77f2`).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-068 ✅ (the port of both rooms)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -86,7 +86,7 @@ the format doc's notes, and the index row.
    wrong expectation was corrected (below). The rest matches the WP-110 run
    except for the per-run random keys. No new warnings.
 4. [x] **Live.** A scripted run plays the duster through Scooby's take.
-5. [x] **Process.** The fork PR against `scooby-engine` is open.
+5. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day).
 
 ## Result
 
@@ -135,7 +135,9 @@ scripted run this session drove and read).
 ## Deliverables
 
 - Fork: `wp-111-kings-armory`, PR [barefootbetters/scummvm#35](https://github.com/barefootbetters/scummvm/pull/35)
-  (`dea5874443`). Staged by name: `armory_rooms.h`, `armory_rooms.cpp`,
+  (`dea5874443`), merged on 2026-11-28 as `cb505e77f2`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `armory_rooms.h`, `armory_rooms.cpp`,
   `armory_check.cpp`, `maze_interior_rooms.cpp`, `princess_rooms.cpp`.
 - Docs: this packet, its pre-flight, the pointer in WP-068, the format doc's
   notes, and the index row.
