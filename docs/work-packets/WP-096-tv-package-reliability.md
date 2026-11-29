@@ -416,8 +416,8 @@ here.
 - **A power cut can shorten a verified download.** The `.part` isn't synced
   after the download, so Jeff's cut left 377,638,912 of 419,431,397 B. The
   resume measures the file, not the sidecar, and re-hashes it, so it fetched
-  the missing 41,792,485 B and the SHA-256 check passed. Syncing the `.part`
-  is a follow-up.
+  the missing 41,792,485 B and the SHA-256 check passed. Follow-up 1 now
+  syncs the `.part` when its download completes.
 - **The first power cut missed.** The extract takes about 8 s and the run
   sheet hadn't warned Jeff. It still showed a just-finished install survives
   a cut (Verify PASS). The second cut landed 6 s into the extract.
@@ -429,7 +429,19 @@ here.
   each step's before and after snapshots match exactly.
 
 **Follow-ups** (not done here):
-1. Sync the `.part` once its download completes.
+1. ~~Sync the `.part` once its download completes.~~ Done 2026-11-28 in
+   fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25), merged 2026-11-28 (`6e87dd1788`).
+   `download()` syncs the `.part` after its last byte, before the sidecar
+   update and the SHA-256 check. On the TCL the sync took 390 ms for a fresh
+   400 MB download and 1,456 ms for a resumed one; both verified, installed
+   and passed Verify. **Power cut, 2026-11-28:** Jeff pulled the plug 1–4 s
+   after the download synced, during the extract. After boot the `.part`
+   was the full 419,431,397 B (before the fix, the same cut left
+   377,638,912 B). The retry logged `Reusing the complete download … not
+   fetching it again`, verified and installed. The installed files'
+   SHA-256s equal the zip's, and saves and library were identical. That cut
+   also showed `store.log` isn't synced: it lost its last lines and kept a
+   zero-filled tail. That's harmless, since it's only the diagnostic log.
 2. Delete a `.part` that's never retried (for example, after a few days or
    when the manifest no longer lists that version).
 3. Reinstall WP-085's `bass-cd` so Verify can check it (it has no file list).
