@@ -10,8 +10,8 @@ title: "EC-015: TV app theme and branding run sheet"
 the D4 overlay test first, then the theme, the art and the device check on
 the TCL 65Q77K. A failed step is fixed on the WP branch before the next
 starts.
-**Status:** 🚧 Run 2026-11-28; criteria 3 (splash), 4, 7 and 10 (the remote's
-arrows) open. Results in [WP-104 §Result](../work-packets/WP-104-tv-reskin-theme-branding.md#result).
+**Status:** 🚧 Run 2026-11-28; criteria 3 (splash), 4 (partly, Jeff's check
+recorded), 7 and 10 (the arrows move the pointer) open. Results in [WP-104 §Result](../work-packets/WP-104-tv-reskin-theme-branding.md#result).
 Pre-flight [READY 2026-11-28](../reference/pre-flight-WP-104-2026-11-28.md).
 
 **Evidence rule:** every checked box cites a screenshot, a `logcat` excerpt or
@@ -148,7 +148,10 @@ Build with the identity (versionCode ≥ 26041006), `adb install -r`, launch.
 - [x] Text size recorded against the baseline (13 px capitals, 21 px rows).
       *18/28 px with the bitmap font; 20/37 px with Raleway.*
 - [ ] Jeff's 3 m check on every screen, quoted. WP-104 exit criterion 4.
-      *Open: not recorded yet.*
+      *Partly. Jeff: "2) yes can read, nothing cut off, 3) yes readable, 4) yes
+      top part is my name" (launcher, options, About); he asked for the studio
+      URL and a newsletter sign-up line in About, now done. Open: the in-game
+      menu, save/load, Help, a controller.*
 - [ ] **List view by default** without clearing any app's data (forbidden):
       the TV app's `scummvm.ini` already says `gui_launcher_chooser=list` (a
       saved choice), so copy it aside with `run-as … cp`, remove only that
@@ -156,8 +159,9 @@ Build with the identity (versionCode ≥ 26041006), `adb install -r`, launch.
       selection, then switch to the grid, relaunch, and check the grid is
       kept. Restore the copied `scummvm.ini` at the end and confirm with
       `diff`. WP-104 exit criterion 10. *Partly: list by default, grid kept
-      across a relaunch, `scummvm.ini` restored and `cmp`-identical. Open: the
-      arrows. `adb`-injected arrows move the pointer, not the selection.*
+      across a relaunch, `scummvm.ini` restored and `cmp`-identical. Not met:
+      Jeff, "arrows move the pointer, not the highlight". The D-pad focus
+      packet.*
 
 ## Step 6: About, licenses and close (time-box 1:00)
 
