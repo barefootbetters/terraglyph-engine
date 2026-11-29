@@ -5,7 +5,7 @@ title: "WP-102: Phantom's wizard's library, played"
 
 # WP-102: Phantom's wizard's library, played (Gen 1)
 
-**Status:** 🟡 In progress (2026-11-28). Fork PR [barefootbetters/scummvm#27](https://github.com/barefootbetters/scummvm/pull/27) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#27](https://github.com/barefootbetters/scummvm/pull/27) is open.
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-077 ✅ (the library's class), WP-100 ✅ (the spell book it takes)
 **Companion EC:** none (inline checklist under Exit criteria)
