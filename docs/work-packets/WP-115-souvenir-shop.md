@@ -5,7 +5,7 @@ title: "WP-115: Phantom's souvenir shop, played"
 
 # WP-115: Phantom's souvenir shop, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#40](https://github.com/barefootbetters/scummvm/pull/40).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#40](https://github.com/barefootbetters/scummvm/pull/40).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-058 ✅ (the port of the room)
 **Companion EC:** none (inline checklist under Exit criteria)
