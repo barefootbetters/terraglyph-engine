@@ -3048,6 +3048,24 @@ balcony.
 - **Save / load** (`0x42A200` / `0x42A240`): the `Entrances` key, in the room's
   own section.
 
+> **Corrected by [WP-103](../work-packets/WP-103-maze-centre.md) (2026-11-28),**
+> from a second decompile of the centre:
+> - **`0x42A640` is the exit handler (`+0x24`), not an entry routing.** It reads
+>   the exit's destination. Toward `ROOM_P06_Garden` it sets `game+0x289` to 1;
+>   toward `ROOM_P27_Below_Balcony` it clears it. Either way it makes the
+>   destination `ROOM_Hedge_Maze`, then hands the exit to the base handler
+>   (`0x40C1E0`). So the centre's `OBJ_P23_TO_HEDGE_MAZE_TO_P06` and `…_TO_P27`
+>   lead into the hedge maze, whose start cell reads the flag. Entering the
+>   centre sets nothing.
+> - **`0x42A1A0` is the room's opening handler (`+0x30`, first in the base
+>   entry), not a hotspot handler.** With `Entrances` (`+0xBC`) 0, it sets it
+>   to 1 and opens with `250_`; otherwise it clears it and opens with `250C_`.
+>   So the openings alternate. `Entrances` is an int (`0x40C5E0` / `0x40C670`).
+> - **Shaggy's take** (`0x42A410`) also hides the shears' requires object
+>   (`+0xC4`) as it starts. While the take is pending it hides the cursor and
+>   holds input (`game+0x24`) every tick. The take waits for the opening to be
+>   done, as the bedroom's does (WP-100).
+
 **The fountain close-up** (`ROOM_P44_Fountain_Closeup`, `0x429740`, vtable
 `0x45F304`, opening `Fountain.250D_`) opens off the centre, where a piranha
 guards the tokens.
