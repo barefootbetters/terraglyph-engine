@@ -330,7 +330,7 @@ met, its §Result is written, and its WORK_INDEX row is updated.
 
 - Sync the `.part` (and then its sidecar) once the download completes, so
   a power cut can't shorten a verified download. Recovery already handles it.
-  Done 2026-11-28 in fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25),
+  Done 2026-11-28 in fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25), merged 2026-11-28 (`6e87dd1788`),
   and checked with a second power cut: the `.part` came back full length and
   the retry reused it without fetching.
 - A `.part` stays in `.staging/` until the same id and version is installed

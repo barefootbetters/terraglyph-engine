@@ -430,7 +430,7 @@ here.
 
 **Follow-ups** (not done here):
 1. ~~Sync the `.part` once its download completes.~~ Done 2026-11-28 in
-   fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25).
+   fork PR [barefootbetters/scummvm#25](https://github.com/barefootbetters/scummvm/pull/25), merged 2026-11-28 (`6e87dd1788`).
    `download()` syncs the `.part` after its last byte, before the sidecar
    update and the SHA-256 check. On the TCL the sync took 390 ms for a fresh
    400 MB download and 1,456 ms for a resumed one; both verified, installed
