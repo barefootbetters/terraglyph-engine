@@ -5,7 +5,7 @@ title: "WP-112: Phantom's gardener's house, garden and plaque, played"
 
 # WP-112: Phantom's gardener's house, garden and plaque, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#37](https://github.com/barefootbetters/scummvm/pull/37).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#37](https://github.com/barefootbetters/scummvm/pull/37) merged on 2026-11-29 (merge commit `6b6a2df93a`).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-060 ✅ (the port of the three rooms)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -83,7 +83,7 @@ pre-flight, a pointer in WP-060 and the index row.
    corrected (below). The rest matches the WP-111 run except for the per-run
    random keys. No new warnings.
 3. [x] **Live.** A scripted run solves the crest and comes back to the house.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -134,7 +134,9 @@ scripted run this session drove and read).
 ## Deliverables
 
 - Fork: `wp-112-garden`, PR [barefootbetters/scummvm#37](https://github.com/barefootbetters/scummvm/pull/37)
-  (`3d9de8eb96`). Staged by name: `garden_check.cpp`.
+  (`3d9de8eb96`), merged on 2026-11-29 as `6b6a2df93a`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `garden_check.cpp`.
 - Docs: this packet, its pre-flight, the pointer in WP-060, and the index row.
 - Local only: the self-test and live logs, the screenshots, the start profile,
   and the expected text.
