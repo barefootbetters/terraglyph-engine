@@ -5,7 +5,7 @@ title: "WP-105: The engine's three clang warnings"
 
 # WP-105: The engine's three clang warnings (Gen 1)
 
-**Status:** 🟡 In review (2026-11-28). Fork PR [barefootbetters/scummvm#30](https://github.com/barefootbetters/scummvm/pull/30).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#30](https://github.com/barefootbetters/scummvm/pull/30).
 **Phase:** 5 (build hygiene)
 **Depends on:** WP-103 ✅ (the fork tip the warnings were seen on)
 **Companion EC:** none (inline checklist under Exit criteria)
