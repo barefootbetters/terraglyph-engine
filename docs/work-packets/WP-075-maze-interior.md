@@ -25,6 +25,12 @@ title: "WP-075: Phantom's maze interior — the centre, the fountain and the wel
 > **The fountain close-up played by [WP-108](WP-108-fountain-closeup.md)
 > (2026-11-28).** The self-test now plays it through the engine's mouse and
 > tick. Nothing needed changing: the class below matches the original.
+>
+> **The well played by [WP-109](WP-109-well-in-maze.md) (2026-11-28).** The
+> yellow ball's movie is 66, or 4 once the *blue* ball is found. The return
+> after it enters the well again through movie 57, not the gallery. And the
+> Jester is placed only once the yellow ball is found. The well's lines below
+> describe the old build.
 
 The reference is `wp075_ref.py`: WP-074's, plus the maze interior, written from
 the trace before the engine ran. It reads the clips from the sound index. It

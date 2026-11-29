@@ -15,6 +15,12 @@ title: "WP-092: Phantom's well and its Jester"
 
 ---
 
+> **Corrected by [WP-109](WP-109-well-in-maze.md) (2026-11-28).** The queued
+> return doesn't go to the gallery: it enters the well again (the room loaded,
+> `game+0x04`) through movie 57. And the Jester is placed only once the yellow
+> ball is found (`0x42CA20`), so a fresh visit has no Jester. The lines below
+> describe the old reading.
+
 ## Goal
 
 Give `ROOM_P22_Well_In_Maze` its Jester. WP-075 left a member of the well's
