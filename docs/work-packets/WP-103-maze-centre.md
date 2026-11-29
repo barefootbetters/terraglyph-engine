@@ -5,7 +5,7 @@ title: "WP-103: Phantom's maze centre, played"
 
 # WP-103: Phantom's maze centre, played (Gen 1)
 
-**Status:** 🟡 In progress (2026-11-28). Fork PR [barefootbetters/scummvm#29](https://github.com/barefootbetters/scummvm/pull/29) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#29](https://github.com/barefootbetters/scummvm/pull/29) is open.
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-075 ✅ (the centre's class), WP-097 ✅ (the hedge maze its exits lead into)
 **Companion EC:** none (inline checklist under Exit criteria)
