@@ -16,6 +16,19 @@ title: "WP-072: Phantom's royal gallery and magic mirror room"
 
 ## Result (2026-11-18)
 
+> **Both rooms played by [WP-110](WP-110-royal-gallery.md) (2026-11-28).**
+> Fixed there:
+> - **The hang:** the mirror was hung on the same tick as the use, cutting
+>   Shaggy's put short.
+> - **The red ball and the Jester:** the ball is built only once the Jester
+>   has been met, and the Jester only once the ball is found.
+> - **The hung mirror:** it is never hit.
+> - **The flash:** the snack box flashes after `210B_`, not as it starts.
+> - **The cursor:** it is hidden during the hang.
+> - **The mirror room:** two sprites are never hit.
+>
+> The lines below describe the old build.
+
 The reference is `wp073_ref.py`: WP-071's, plus the two rooms, written from the trace before the engine ran. It reads the placements from the art. It never runs the engine. At `script` level 3 the chase check now has 6 gallery lines on Phantom (121 in all), and one on Showdown, which has no such rooms (229 in all). Every line matched on both titles on the first run after one fix in the check (its `findSprite` matched the sprite's label, not its object name, so it missed the mirror).
 
 **Exit criteria:**

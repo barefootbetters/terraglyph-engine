@@ -1259,8 +1259,12 @@ sequence:
 | 6 idle | `OBJ_FRED_A` | `ANIM_FRED_AIDLE_MASTER` | loop | — |
 | 8 talk | `OBJ_FRED_A` | `ANIM_FRED_ATALKS` | stopped | 6 when the clip ends |
 
-The update (`0x404B70`, character vtable `+0x0C`) goes to the next state
-when the sequence stops (states other than 6 and 8). While talking, it
+The character's vtable is `0x45E4D8`. Its update (`0x404B70`, `+0x0C`)
+goes to the next state when the sequence stops (states other than 6
+and 8). Its `+0x10` is the sprite's `0x4316F0`, which sets the shown cel
+(`+0x18`) from the sequence (`+0x50`) at the current step (`+0x4C`). The
+room classes call it just after a character's special so that the new
+sequence shows on this frame (traced 2026-11-28, WP-111). While talking, it
 shows step *shape* − 1 from the lip sync (`0x442DD0`). Starting a walk
 (`0x405D90`) moves the character 50 in front for a direction starting
 with `D`, and 50 behind for one starting with `U` (`0x430EE0`). States 2–5
@@ -2220,11 +2224,18 @@ vtable `0x45E994`; music group 1, no opening):
   - **the door** (`OBJ_P17_KITCHEN_STORAGE_DOOR`), until it is open
     (`DoorClicked` under 3), a requires object for the screwdriver under the
     first layer at depth 0, hit by its step polygon; once begun its `+0x70`
-    is set to the screwdriver. Open, it isn't built;
+    (its rollover) is set to the screwdriver, so the arrow over it shows the
+    screwdriver. Open, it isn't built. The way back to the kitchen
+    (`OBJ_P17_TO_P13`, the doorway) is an exit the default path (`0x408F90`)
+    builds at depth -1000 in the same layer, so the closed door's polygon
+    covers all of it: the room can be left only once the door is open
+    (played in WP-114);
   - **the screwdriver and the shield,** placed as inventory objects, are
     built as requires objects the arrow answers (`0x408C80`), until ever
     taken;
-  - **hotspot 3** is a clickable as the default path builds it.
+  - **hotspot 3** is a clickable as the default path builds it. Its
+    clickable cycles `A` to `D` a click at a time, and the room answers
+    only a click on `A`, so one click in four gives `200XA_`.
 - **Entry** (`0x413A00`, after the base entry):
   - the door open, from elsewhere: `Kitchen_Storage.200A_`, blocking;
   - back here through the first door movie (`DoorClicked` 1):
@@ -2307,7 +2318,8 @@ each, with its own state:
     room (game vtable `+0x08`), the bottle used, the arrow back;
   - **the arrow** on the scratch: `Kings_Armory.150C_`, `150C1_`, `150C2_`
     in turn, blocking; on the armour, movie 44 back to the same room.
-- **Each tick** (`0x40EFE0`, after the base tick), input held while the
+- **Each tick** (`0x40EFE0`, after the base tick), input held and the cursor
+  hidden (`0x435E80`; the cursor added 2026-11-28, WP-111) while the
   duster is taken: Scooby, idle with no scene playing and the opening
   done, takes it (`OBJ_SCOOBY_P20_TAKES_DUSTER`, state `0xD`, with
   `Kings_Armory.Scooby_Takes_Duster`), and it is hidden. Idle again, it
@@ -2628,17 +2640,25 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
     (`RedBallFound`, game `+0x25B`), for the Jester to take.
   - **the mirror** (`OBJ_P07_ROYAL_GALLERY_MIRROR`) with the found mirror
     (the event's success): the found mirror leaves the toolbar (`0x406C80`),
-    and Shaggy is set to hang it (`+0xC0`). The room's own name is written
-    to the game's pending-opening string (`+0x8E`, `0x4324B0`), which names
-    no clip.
+    and Shaggy is set to hang it (`+0xC0`). The game cursor (`+0x238`, the
+    int at `+0x8E`) is set back to the default the game's vtable `+0x0C`
+    gives. *(Corrected 2026-11-28, WP-110: this note first read it as the
+    room's name written to a pending-opening string.)*
   - **the mirror** clicked bare: `Royal_Gallery.210A_`, `210A1_` or `210A2_`
     by `+0xBC`, blocking, and the mirror sprite plays once (`+0xB8`).
 - **Placements** (`0x4168D0`): `HOTSPOT1` a clickable at depth -200; the
-  mirror a requires object (`0x402D90`, `ANIM_CURSOROPEN`, `+0xB8`), hung
-  and looping (`Royal_Gallery.Mirror`) or bare and stopped; `OBJ_P07_TO_P08`
-  an exit (`0x408D20`) at depth -1000, hidden until the mirror is hung. The
-  red ball is offered only while it is not yet found and the Jester is here
-  (`0x40A930`).
+  mirror a requires object (`0x402D90`, `ANIM_CURSOROPEN`, `+0xB8`) under
+  the first layer at depth 1, hung and looping (`Royal_Gallery.Mirror`) and
+  never hit (`+0x04 = 0`), or bare, stopped and hit by its polygon
+  (`+0x04 = 2`); `OBJ_P07_TO_P08` an exit (`0x408D20`) at depth -1000,
+  hidden until the mirror is hung. The red ball is built only while it is
+  not yet found and the Jester has been **met** (`0x40A930` looks the name
+  up in the suspects met, game `+0x174`). A placement whose first ten
+  characters are `OBJ_JESTER` is claimed and not built until the ball is
+  found, so he appears only to take it, as at the well and the balcony's
+  door. *(Corrected 2026-11-28, WP-110: this note first said "the Jester is
+  here" for `0x40A930`, and didn't give the Jester's claim, the mirror's
+  depth or its hit.)*
 - **Leaving** (`0x4162F0`): the way to the magic mirror room with fewer
   snacks given (`+0x88`) than the level plus two blocks, a line by level
   (`Royal_Gallery.210C_`, `210C1_`, `210C2_`), and the snack box flashes
@@ -2647,9 +2667,12 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
   mirror has been used, Shaggy, idle with no scene and the mirror sprite at
   rest, walks over and hangs it (`OBJ_SHAGGY_P07_PUT_MIRROR`, `0x406130`,
   with `Royal_Gallery.Shaggy_Puts_Mirror`); input is held meanwhile (game
-  `+0x24`). Shaggy idle again: the mirror shows, looping, the way on opens,
-  and a line by level (`210B_`, `210B2_`, `210B3_`) plays, blocking, then
-  the snack box flashes (`+0xC2`). The hung mirror shimmers — stopped off
+  `+0x24`) and the cursor hidden (`0x435E80`). Shaggy's state is read again
+  after the put starts, so the next test waits for the put to end. Shaggy
+  idle again: the mirror shows, looping and never hit (`+0x04 = 0`), the way
+  on opens, and a line by level (`210B_`, `210B2_`, `210B3_`) plays,
+  blocking, with `+0xC2` as its done flag (`0x40B400`); when the line ends,
+  the next tick flashes the snack box. The hung mirror shimmers — stopped off
   its first frame it goes back to it; looped round to it, it plays on from
   the first frame and hums again. The mirror stays hung, held as the found
   mirror's history (`0x407060`) with no slot.
@@ -2664,8 +2687,9 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
   `HOTSPOT4` cycles `310X2_` / `310XA2_` / `310XA3_` (`+0xB8`). Only
   `HOTSPOT3` holds input.
 - **Placements** (`0x415060`): `HOTSPOT5` a looping sprite at depth 0;
-  `OBJ_P08_TO_WIZARDS_SKULL` a looping sprite at depth -500; the four
-  cameras (`OBJ_P08_MAGIC_MIRROR_CAM1`–`4`) exits (`0x408D20`) at depth 1.
+  `OBJ_P08_TO_WIZARDS_SKULL` a looping sprite at depth -500; both are never
+  hit (`+0x04 = 0`; added 2026-11-28, WP-110). The four cameras
+  (`OBJ_P08_MAGIC_MIRROR_CAM1`–`4`) are exits (`0x408D20`) at depth 1.
 
 | Address | What it does |
 |---|---|
@@ -3771,8 +3795,13 @@ Clickables act only while the cursor shows their own rollover
   - the same: the room hears (1);
   - else, the arrow: the room hears (0);
   - else: nothing.
-  In the first two cases the cursor goes back to the arrow. Its rollover is
-  the open hand.
+  In the first two cases the cursor goes back to the arrow. Its rollover
+  (`0x403010`) is its own `+0x70`, shown only while the cursor is the
+  arrow. The constructor sets it to the open hand whatever the object's
+  keys, and a room's class may change it: the kitchen storage's door shows
+  the screwdriver once begun. *(Corrected 2026-11-29,
+  [WP-114](../work-packets/WP-114-kitchen-storage.md): this said the rollover
+  is always the open hand, and the fork showed it so.)*
 
 **The wrong item** (`0x4098B0`, game vtable `+0x20`, after the room's
 tick).
