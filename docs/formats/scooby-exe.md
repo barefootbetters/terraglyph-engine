@@ -3498,6 +3498,19 @@ its own.
   cursor compare `0x433300` — the fork's engine already does.)
 - **Reset** (`0x42CD50`, +0x08): clear the armed flag.
 
+> **Corrected by [WP-101](../work-packets/WP-101-wizards-bedroom.md) (2026-11-28),**
+> from a second decompile and the tick's listing:
+> - **The wizard's click isn't the base one.** The tick reads the wizard's
+>   clicked flag (`+0x08`) with the button up (game `+0x20` bit 4). With the
+>   cursor the default (`game+0x238` against game vtable `+0x0C`, `0x433300`),
+>   it goes to **`ROOM_P30_WFR` through movie 60** (game vtable `+0x08`, the
+>   pushes `0x3C` and `0x46E4F4`). That's the only way to the Wizard's Rule
+>   Room: the bedroom's only exit is to the library.
+> - **`Wizards_Bedroom.Scroll` is a sound** (`0x435AF0`, `0x4359A0`), not a
+>   scene.
+> - **Giving the clue** also hides the cursor (`0x435E80` with 0) and holds
+>   input (`game+0x24`), until the exit takes over.
+
 **The veranda** (`ROOM_P28_Veranda`, `0x4183B0`, vtable `0x45ECDC`, music
 `Princess_Bedroom.Music` — shared with WP-076's below-balcony door, no opening)
 overrides reset, event, save, load and arrive.

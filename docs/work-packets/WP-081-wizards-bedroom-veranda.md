@@ -101,6 +101,12 @@ expected.
 
 ## Result (2026-11-21)
 
+> **Played by [WP-101](WP-101-wizards-bedroom.md) (2026-11-28).** The wizard's
+> click isn't the base one: with the arrow it goes to the Wizard's Rule Room
+> through movie 60, the only way there, which the fork had left out (a
+> soft-lock). The scroll is a sound, not a scene, and giving the clue holds
+> input and hides the cursor. The veranda matches.
+
 `WizardsBedroomRoom` and `VerandaRoom` in fork commit `ce1846a567`
 (scummvm [PR #6](https://github.com/barefootbetters/scummvm/pull/6)), files
 staged by name: `wizards_bedroom_rooms.{h,cpp}`, `wizards_bedroom_check.cpp`, the
