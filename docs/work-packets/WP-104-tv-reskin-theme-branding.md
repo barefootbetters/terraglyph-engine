@@ -5,15 +5,16 @@ title: "WP-104: TV app theme and branding"
 
 # WP-104: TV app theme and branding — the studio's own look on the ScummVM GUI
 
-**Status:** 📝 Drafted (2026-11-28). Research done in the drafting session
+**Status:** 📝 Drafted (2026-11-28). D1–D7 answered 2026-11-28
+([§Decisions](#decisions-for-jeff)); ready for pre-flight. Research done in the drafting session
 (the fork read at `scooby-engine` `1604799960`; Google's TV and Play pages
 and ScummVM's policies checked 2026-11-28). The requirements, asset list and
 art brief are kept privately, because they carry the product name
 ([2026-11-26 naming decision](../ai/DECISIONS.md#2026-11-26--public-naming-the-packaged-edition-targets-google-tv)).
 **Phase:** 5 (polish and distribution).
 **Depends on:** [WP-085](WP-085-tv-app-pipeline.md) (the app shell and its
-build-time identity: fork commit `99d611a9d8`); D1, the final app name
-(answered 2026-11-28, tracked privately).
+build-time identity: fork commit `99d611a9d8`); D1–D7, answered 2026-11-28
+(the app name tracked privately).
 **Unblocks:** the Play release's art and listing
 ([WP-084](WP-084-google-tv-first-release.md) scope 10); the remote-first
 focus work (follow-up packet, see §Out of scope).
@@ -97,14 +98,21 @@ absent.**
    3. Android resource overlay: `tvAppResDir` moves from `main`'s
       `res.srcDirs` to an overlay source set, so a packaged build can
       override the splash logo, `colorPrimary` / `colorBackground` and
-      strings by name (D4). The build has to prove this works.
+      strings by name (D4). D4 was approved on the condition that a test build
+      proves this works; if it doesn't, the packet stops and goes back to Jeff
+      rather than renaming resources in the fork.
    4. A TV default for `gui_scale`, if the device check (step 4) shows the
       default is too small at 3 m.
    5. About: an optional build-provided header block (name, version, studio,
       support and source links) above ScummVM's unchanged attribution.
    6. The player-facing strings on the TV path (launcher buttons, the in-game
-      menu, the import errors) take the app name from the build. Developer and
-      options text stay as is (D6).
+      menu, the import errors, help) take the app name from the build.
+      Developer and options text stay as is. Required attribution, copyright
+      notices and licensing information stay unchanged (D6).
+   7. TV builds open the library in the **list view** by default, reversing
+      WP-085's grid default on TV, until the D-pad focus follow-up makes the
+      grid work reliably with the remote (D7). A player who picks the grid
+      keeps it.
 2. **The theme**, built outside the fork from the private asset list:
    palette, draw steps, layout sizes for 3 m, logos (SVG), cursors, toggles,
    glyphs, Raleway in the four text slots with Noto kept for non-Latin
@@ -125,8 +133,8 @@ absent.**
 ### Out of scope
 
 - **D-pad focus navigation** (grid keys, button focus, focus state,
-  something-focused-at-launch): a follow-up packet. Until it lands, the list
-  view may be the safer TV default (D7).
+  something-focused-at-launch): a follow-up packet. Until it lands, TV builds
+  default to the list view (D7, scope 1.7); that packet restores the grid.
 - **Guided import and the empty-library welcome:** new flows; they build on
   WP-085's open import route.
 - **The simplified options set** for families.
@@ -142,18 +150,19 @@ absent.**
 | # | Decision | Recommendation |
 |---|---|---|
 | D1 | The final app name. It goes into the banner, logos and listing | **Answered 2026-11-28; tracked privately.** The package id is unchanged |
-| D2 | Dark or light theme base | Dark (Google's TV guidance: light text on dark) |
-| D3 | Where art masters and build files live | Masters in the studio's brand folder on pCloud; build-ready files beside WP-085's private identity record |
-| D4 | Overlay source set for `tvAppResDir` (scope 1.3) vs. renaming resources in the fork | Overlay: smallest diff, overrides by name |
-| D5 | Windows / Pi branding in this packet | No; TV first |
-| D6 | How far to replace "ScummVM" in UI strings | The TV path only; attribution stays in About |
-| D7 | TV default launcher view until focus navigation exists | List view on TV builds (arrows work in lists today); grid once the follow-up lands |
+| D2 | Dark or light theme base | **Answered 2026-11-28: dark, as recommended.** Deep violet and near-black surfaces, off-white text, apple-green selection highlight |
+| D3 | Where art masters and build files live | **Answered 2026-11-28, as recommended.** Original artwork on pCloud (the studio's brand folder); build-ready assets in the private repository, beside WP-085's identity record |
+| D4 | Overlay source set for `tvAppResDir` (scope 1.3) vs. renaming resources in the fork | **Answered 2026-11-28: overlay, as recommended, subject to a successful test build.** Avoid unnecessary changes to the public fork |
+| D5 | Windows / Pi branding in this packet | **Answered 2026-11-28: TV first.** Windows and Raspberry Pi branding deferred |
+| D6 | How far to replace "ScummVM" in UI strings | **Answered 2026-11-28, as recommended with one clarification:** replace ScummVM branding in the player experience, and preserve the required attribution, copyright notices and licensing information |
+| D7 | TV default launcher view until focus navigation exists | **Answered 2026-11-28: list view, temporarily.** Restore the grid as the TV default once D-pad navigation works reliably |
 
 ## Dependencies
 
 - WP-085 🚧 for the shell: milestones 1, 3 and 4 are verified and merged
   (`0d5a69c769`). Its open import criterion doesn't block this packet.
-- D1 ✅ (2026-11-28); D2–D7 before execution.
+- D1–D7 ✅ (2026-11-28); D4 holds only if the test build in step 2 proves
+  the overlay.
 - The WP-085 build environment (WSL, NDK 23.2.8568313, libpng for the grid),
   per the [smart-TV guide](../reference/scummvm-smart-tv.md).
 - The TCL 65Q77K over `adb`, the stock remote, and a Bluetooth controller.
@@ -179,7 +188,7 @@ absent.**
 
 ## Exit criteria
 
-1. [ ] D1–D7 answered and recorded.
+1. [x] D1–D7 answered and recorded (2026-11-28; [DECISIONS](../ai/DECISIONS.md#2026-11-28--wp-104-decisions-tv-theme-and-branding)).
 2. [ ] With the identity inputs unset, the fork builds plain ScummVM: id,
    name, icon, banner, splash, theme and About unchanged (checked, output
    recorded).
@@ -199,6 +208,12 @@ absent.**
    fork's commits are brand-free and separate from engine commits
    (`git log` and a grep for the private name on the branch, recorded).
 9. [ ] The ScummVM team questions are drafted for Jeff.
+10. [ ] A fresh install of the TV build opens the library in the list view,
+    the remote's arrows move the selection, and a player's switch to the grid
+    is kept across restarts (D7; capture and `scummvm.ini` recorded).
+11. [ ] The D4 overlay test build overrides the splash logo, the brand colours
+    and one string by name, with no resource renamed in the fork (merged
+    resources checked with `aapt2 dump`, recorded).
 
 ## Deliverables
 

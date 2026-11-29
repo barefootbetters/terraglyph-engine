@@ -11,6 +11,45 @@ the ones specific to this engine.
 
 ---
 
+## 2026-11-28 — WP-104 decisions (TV theme and branding)
+
+**Context.** [WP-104](../work-packets/WP-104-tv-reskin-theme-branding.md), the
+TV app's theme and branding, had seven open decisions. D1, the app name, was
+answered earlier on 2026-11-28 and is tracked privately, under the
+[2026-11-26 naming decision](#2026-11-26--public-naming-the-packaged-edition-targets-google-tv).
+D2–D7 were put to Jeff with WP-104's recommendations.
+
+**Decisions (Jeff, 2026-11-28).** All recommendations approved, with one
+clarification to D6.
+
+- **D2, theme base:** dark. Deep violet and near-black surfaces, off-white
+  text, apple-green selection highlights.
+- **D3, art storage:** original artwork on pCloud; build-ready assets in the
+  private repository.
+- **D4, build overrides:** the `tvAppResDir` overlay source set, **subject to
+  a successful test build**. Avoid unnecessary changes to the public ScummVM
+  fork. If the overlay fails, WP-104 comes back to Jeff rather than renaming
+  resources in the fork.
+- **D5, platforms:** TV first. Windows and Raspberry Pi branding are deferred.
+- **D6, player-facing branding:** replace ScummVM branding in the player
+  experience, **while preserving the required attribution, copyright notices
+  and licensing information**.
+- **D7, launcher view:** the list view is the TV default, temporarily. The grid
+  comes back as the TV default once D-pad navigation works reliably.
+
+**Scope boundary.**
+
+- **In:** WP-104's theme base, art storage, override mechanism, platform order,
+  how far the ScummVM name is replaced, and the interim launcher view.
+- **Out (not decided here):** the D-pad focus work that brings the grid back
+  (a follow-up packet), the Play release's listing (WP-084), and the questions
+  for the ScummVM team (drafted by WP-104, sent by Jeff).
+
+**Tracked as:** [WP-104 §Decisions](../work-packets/WP-104-tv-reskin-theme-branding.md#decisions-for-jeff).
+WP-104 is ready for pre-flight.
+
+---
+
 ## 2026-11-28 — WP-096 decisions (package storage and download reliability)
 
 **Context.** The [ISO-free feasibility study](../reference/iso-free-execution-feasibility-2026-11-28.md)
