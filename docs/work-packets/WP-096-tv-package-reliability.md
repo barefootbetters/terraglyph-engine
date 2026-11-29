@@ -434,8 +434,14 @@ here.
    `download()` syncs the `.part` after its last byte, before the sidecar
    update and the SHA-256 check. On the TCL the sync took 390 ms for a fresh
    400 MB download and 1,456 ms for a resumed one; both verified, installed
-   and passed Verify. It hasn't been power-cut tested: `kill -9` and
-   `adb reboot` can't show a sync working.
+   and passed Verify. **Power cut, 2026-11-28:** Jeff pulled the plug 1–4 s
+   after the download synced, during the extract. After boot the `.part`
+   was the full 419,431,397 B (before the fix, the same cut left
+   377,638,912 B). The retry logged `Reusing the complete download … not
+   fetching it again`, verified and installed. The installed files'
+   SHA-256s equal the zip's, and saves and library were identical. That cut
+   also showed `store.log` isn't synced: it lost its last lines and kept a
+   zero-filled tail. That's harmless, since it's only the diagnostic log.
 2. Delete a `.part` that's never retried (for example, after a few days or
    when the manifest no longer lists that version).
 3. Reinstall WP-085's `bass-cd` so Verify can check it (it has no file list).
