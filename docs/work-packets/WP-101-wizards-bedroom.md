@@ -5,7 +5,7 @@ title: "WP-101: Phantom's wizard's bedroom and veranda, played"
 
 # WP-101: Phantom's wizard's bedroom and veranda, played (Gen 1)
 
-**Status:** 🟡 In progress (2026-11-28). Fork PR [barefootbetters/scummvm#26](https://github.com/barefootbetters/scummvm/pull/26) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#26](https://github.com/barefootbetters/scummvm/pull/26) is open.
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-081 ✅ (the two rooms' classes), WP-094 ✅ (the Wizard's Rule Room the wizard sends the gang to)
 **Companion EC:** none (inline checklist under Exit criteria)
