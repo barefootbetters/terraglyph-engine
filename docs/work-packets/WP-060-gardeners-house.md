@@ -16,6 +16,10 @@ title: "WP-060: Phantom's gardener's house, garden and plaque"
 
 ## Result (2026-11-16)
 
+> **The three rooms played by [WP-112](WP-112-garden.md) (2026-11-28).** The
+> self-test now plays them through the engine's mouse and tick. Nothing needed
+> changing: the classes match the original.
+
 The reference is `wp061_ref.py`: WP-058's, plus the three rooms, written from the trace before the engine ran. It reads the placements, `object.ini` and each sequence's steps from the art, and which openings and scenes have lines from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 7 garden lines on Phantom (32 in all), and one on Showdown, which has no gardener's house (217 in all).
 
 The first run differed on one line, and the reference was wrong. The garden's tracks have no `priority=` key, and the default path (`0x408DC0`) reads a missing one as −1; the reference had taken 0. The corrected reference matches all 32 lines on Phantom and all 217 on Showdown.
