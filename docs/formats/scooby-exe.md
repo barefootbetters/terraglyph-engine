@@ -3394,6 +3394,20 @@ bedroom and the WFR follow in later packets.
 | `0x42D580` (+0x0C) | Library entry: the taunt after a failed attempt |
 | `0x42E880` | New game: randomises `SkullCombo0-3` (and the villain) |
 
+> **Corrected by [WP-102](../work-packets/WP-102-wizards-library.md) (2026-11-28):**
+> the library's shelf is a **requires object** (`0x42D600` builds it with
+> `0x408C80`, into `+0xB8`), not a clickable. That's what lets the spell book be
+> used on it. The underlay is a sprite under layer 0 (game `+0x58`), depth −1001,
+> looping. The event, as above:
+> - **The spell book used on the shelf:** Big Head `300C_` on
+>   `BIG_HEAD_BG_SKULLS`, back to the library (game strings `+0x220`, `+0x228`,
+>   `+0x230`), through movie 61 while `SkullMovie` (`game+0x258`) is clear.
+>   Once it's set, the skull room through movie 61. Either way the book leaves
+>   its slot and the cursor resets.
+> - **A plain click with the book used:** the same rooms with no movie (game
+>   vtable `+0x04`).
+> - **A plain click otherwise:** the hint cycle.
+
 ##### Phantom's Princess's bedroom and Mermaid's cavern (WP-078)
 
 Traced 2026-11-19 for [WP-078](../work-packets/WP-078-princess-bedroom.md), in

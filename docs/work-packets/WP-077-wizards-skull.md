@@ -148,6 +148,10 @@ See [scooby-exe → the wizard's skull and library](../formats/scooby-exe.md#pha
 
 ## Notes
 
+- **The library played by [WP-102](WP-102-wizards-library.md) (2026-11-28).**
+  The shelf is a requires object, not a clickable. As a clickable it couldn't
+  take the spell book, a soft-lock. The claim line under Result describes the
+  old build.
 - **Played by [WP-095](WP-095-wizards-skull.md) (2026-11-28).** The demo and
   an attempt now run through the tick and live. That found the skulls' faces
   taken from the profile's `Clickables` section instead of `Skull1..4`, and a
