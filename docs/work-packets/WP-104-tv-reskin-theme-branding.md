@@ -5,7 +5,11 @@ title: "WP-104: TV app theme and branding"
 
 # WP-104: TV app theme and branding — the studio's own look on the ScummVM GUI
 
-**Status:** 📝 Drafted (2026-11-28). D1–D7 answered 2026-11-28
+**Status:** 🚧 Executed 2026-11-28; four criteria open ([§Result](#result)).
+Fork PR [barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36)
+(7 mechanism commits, not merged). Open: Jeff's 3 m check (4), the licenses
+screen (7), the remote's arrows in the list (10), and the splash, which this
+TV never draws (3). Drafted 2026-11-28. D1–D7 answered 2026-11-28
 ([§Decisions](#decisions-for-jeff)). Pre-flight
 [READY 2026-11-28](../reference/pre-flight-WP-104-2026-11-28.md), with the
 WP-085 bypass noted; execution prompt
@@ -199,31 +203,16 @@ absent.**
 ## Exit criteria
 
 1. [x] D1–D7 answered and recorded (2026-11-28; [DECISIONS](../ai/DECISIONS.md#2026-11-28--wp-104-decisions-tv-theme-and-branding)).
-2. [ ] With the identity inputs unset, the fork builds plain ScummVM: id,
-   name, icon, banner, splash, theme and About unchanged (checked, output
-   recorded).
-3. [ ] With them set, the TCL shows the studio's icon and banner in the TV
-   home row, the branded splash colour and lockup, and the brand theme as the
-   default on first run (captures).
-4. [ ] Every screen in scope 4 is legible at about 3 m with the stock remote
-   and a controller, and nothing is cut off at the edges (captures; Jeff's live
-   check recorded as his).
-5. [ ] The theme uses Raleway for Latin text and still renders a
-   non-Latin GUI language correctly (one capture).
-6. [ ] About shows the app's header **and** ScummVM's copyright, credits, GPL
-   text, the modification notice and the source link.
-7. [ ] The licenses screen lists GPLv3, ScummVM's `COPYING` / `COPYRIGHT` /
-   `AUTHORS`, the OFL texts and the third-party notices.
-8. [ ] No branded file (name, logo, icon, banner, theme) is in the fork; the
-   fork's commits are brand-free and separate from engine commits
-   (`git log` and a grep for the private name on the branch, recorded).
-9. [ ] The ScummVM team questions are drafted for Jeff.
-10. [ ] A fresh install of the TV build opens the library in the list view,
-    the remote's arrows move the selection, and a player's switch to the grid
-    is kept across restarts (D7; capture and `scummvm.ini` recorded).
-11. [ ] The D4 overlay test build overrides the splash logo, the brand colours
-    and one string by name, with no resource renamed in the fork (merged
-    resources checked with `aapt2 dump`, recorded).
+2. [x] With the identity inputs unset, the fork builds plain ScummVM: id, name, icon, banner, splash, theme and About unchanged. `aapt2 dump badging`: `org.scummvm.scummvm.debug`, "ScummVM (debug)", banner `leanback_icon`; no `tvapp*` asset; every asset and resource file byte-identical to the previous build apart from that build's two identity files ([§Result](#result)).
+3. [ ] **Partly.** With them set, the TCL shows the studio's icon and the app's label in Google TV's "Your apps" row, and the brand theme is the default on first run (captures). The banner is in the APK (`aapt2`), but Google TV's rows show round icons, not banners. **Open:** the splash colour and lockup are in the APK but this TV never draws them (Android 14: black frames, then the GUI, with or without the Android 12+ splash attribute).
+4. [ ] **Open: Jeff's 3 m check.** Every scope-4 screen is captured, inside the safe area, at a measured text size ([§Result](#result)). Jeff's judgement at 3 m, with the stock remote and a controller, is not recorded yet.
+5. [x] Raleway renders Latin text and Japanese renders through Noto (capture), **with FreeType in the build**: the build machine needs FreeType 2.13.3 for armeabi-v7a, which the smart-TV guide doesn't list yet. Without it the GUI uses ScummVM's bitmap fonts and non-Latin names show as boxes (capture).
+6. [x] About shows the app's header, the modification notice and the source link, then ScummVM's version, copyright, GPL text and credits, unchanged (whole scroll captured).
+7. [ ] **Open.** ScummVM has no in-app licenses screen: `COPYING`, `COPYRIGHT`, `AUTHORS` and `LICENSES/*` ship in the APK's `assets/doc/`, and Raleway's OFL in its assets, but nothing shows them. A licenses screen is new UI outside this packet's scope lock.
+8. [x] No branded file (name, logo, icon, banner, theme) is in the fork; the 7 commits are brand-free and touch no engine file. `git log -p origin/scooby-engine..HEAD` grepped for the private name, its distinctive word and the package id: the only hits are the studio's git author line, which every fork commit carries.
+9. [x] The ScummVM team questions are drafted for Jeff (private identity folder). Nothing was sent.
+10. [ ] **Partly.** With no saved choice, a fresh launch opens the list view, and a switch to the grid is kept across a relaunch (`scummvm.ini` checked, then restored byte-identical). **Open:** whether the remote's arrows move the list selection. Arrow keys injected with `adb` move the pointer, not the selection, so this needs Jeff's remote.
+11. [x] The D4 overlay overrides the splash logo, `colorPrimary` and a string by name, with no resource renamed in the fork (`aapt2 dump resources`; the logo's bytes match the overlay's file).
 
 ## Deliverables
 
@@ -233,8 +222,142 @@ absent.**
 - `pre-flight-WP-104-<date>.md`, EC-015, this packet's §Result.
 - Never committed: the TV's captures that show its address or the app id.
 
+## Result
+
+Executed 2026-11-28 through [EC-015](../execution-checklists/EC-015-tv-reskin-theme-branding.md)
+on the TCL 65Q77K (Android 14, `wm density` 320, 1920×1080), Windows `adb`
+pinned to one serial, builds in WSL (armeabi-v7a, `terraglyph,sky`, libpng).
+Every device claim below has a capture from this run; the captures stay local
+because they show the app's name and id.
+
+### Fork: 7 mechanism commits ([barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36), off `scooby-engine` `72eb81926d`)
+
+| Commit | What |
+|---|---|
+| `03f0d4edb9` ANDROID | `tvAppResDir` moves to the `debug`/`release` source sets (they override `main`); new optional `tvAppAssetsDir` |
+| `d6d14e7500` ANDROID | `initBackend()` registers the `[defaults]` keys of an asset `tvapp.ini`; one log line names them |
+| `b32a14a8e5` ANDROID | Drops the grid default: list view again (D7) |
+| `4208e10800` GUI | `gui_theme` registered only if no default exists |
+| `7674026c8a` GUI | Optional `tvapp-about.txt` above About's unchanged notices |
+| `eb33de26d4` GUI | `app_name` in the TV-path strings (below) |
+| `de5c7d9597` GUI | A registered `gui_scale` default now applies |
+
+Two differ from the pre-flight's five: D7 is its own commit (one concern per
+commit), and the `gui_scale` commit is new. `gui-manager.cpp` applied
+`gui_scale` only when `ConfMan.hasKey()` was true, and `hasKey()` ignores
+registered defaults, so engineering call 2's packaged scale did nothing until
+it was fixed. Both stay in the allowlisted files. `android.h` wasn't needed.
+The About helper is a file-local function, because `gui/about.h` isn't on the
+allowlist.
+
+**The theme ships at the APK's asset root, not under `assets/assets/`.** The
+Java side extracts `assets/assets/` to app storage only when `MD5SUMS`
+changes, and `MD5SUMS` doesn't cover `tvAppAssetsDir`, so an extracted copy
+could go stale between builds. Root assets are read straight from the APK by
+`AndroidAssetArchive`, and `ThemeEngine` lists `tvapp.zip` from there.
+
+**Strings that name the app when `app_name` is set** (new message ids, English
+until translated; without `app_name` the old strings and translations are
+used): the launcher's version line ("&lt;app&gt;, powered by ScummVM
+&lt;version&gt;"), the in-game menu's version line ("Powered by ScummVM
+&lt;version&gt;", under the app's logo) and title, the Quit, About, Global
+Options and Download Games tooltips, "could not find any engine…", "couldn't
+open the specified directory!", "could not find any game in the specified
+directory!", and the Android "Have you given … access rights" hint. Options
+text, Help and About's attribution are unchanged (D6).
+
+### Plain build (criterion 2)
+
+`-PtvAppId= -PtvAppLabel= -PtvAppResDir= -PtvAppAssetsDir=`:
+`org.scummvm.scummvm.debug`, versionCode 26041000, "ScummVM (debug)", icon
+`mipmap-anydpi-v26/scummvm.xml`, banner `leanback_icon`; no `tvapp*` asset.
+All 179 asset and resource files are byte-identical (md5) to the previous
+tree's build, which had 181: the extra two are its `tvapp_icon` and
+`tvapp_banner`.
+
+### D4 overlay (criteria 11, 3)
+
+A scratch overlay (a flat-colour `drawable-xhdpi/scummvm_logo.png`,
+`colorPrimary`, the `app_desc` string, plus the identity icon and banner)
+built with no duplicate-resource error. `aapt2 dump resources`: `colorPrimary`
+`#ff1e5aff` (ScummVM `#ffcc6600`), `app_desc` "D4 overlay test string" in the
+default locale (translations still ScummVM's), and the xhdpi `scummvm_logo`
+bytes equal to the overlay file. **On the TV the splash is never drawn:** a
+`screenrecord` of each launch shows the home screen, four black frames and
+then the GUI, with ScummVM's resources, the overlay's, and the overlay plus
+`android:windowSplashScreenBackground` in `values-v31`. `SplashActivity`
+finishes at once, and Android 14 replaces the legacy `windowBackground`
+splash with its own starting window. So the splash lockup and colours (C-04,
+C-05) ship but aren't visible on this TV.
+
+### Theme, art and defaults (private identity folder)
+
+- **Theme `tvapp`** (Remastered and the common layouts, flattened): the D2
+  palette, rounder buttons, an ink-to-violet library background, ink text on
+  the apple-green selection and hovered buttons, Raleway in the four text
+  slots with Noto kept, and the studio's SVG logos, cursor and toggles. Built
+  with `scummtheme.py make`. Loaded on Windows with `--themepath`: no parser
+  error, no builtin fallback.
+- **Art**, by hand in SVG from the studio's mark with Playfair Display and
+  Raleway, exported with Inkscape's CLI: the launcher and menu lockups, the
+  cursor, checkboxes and radios, the adaptive and legacy icons, the banner
+  in five densities, the splash lockup in five sizes, the brand colours. No
+  image generator.
+- **Defaults** (`tvapp.ini`): the theme, `gui_scale` 140 and the app name.
+  Logcat on every launch: `Packaged defaults registered from tvapp.ini:
+  gui_theme, gui_scale, app_name`. The GUI tab shows the theme by name and
+  "140% - Custom".
+
+### Device measurements (final build, versionCode 26041017)
+
+| | Remastered, scale ×1.67 (baseline) | Theme, ×2.33 (`gui_scale` 140) |
+|---|---|---|
+| List capitals | 13 px | 18 px (bitmap font), **20 px** (Raleway, FreeType build) |
+| List row pitch | 21 px | 28 px (bitmap), **37 px** (Raleway) |
+| Launcher edges (left/right/top/bottom) | — | 98 / 97 / 56 / 57 px |
+| Grid view edges | — | 98 / 85 / 56 / 56 px (right: the scrollbar's shadow) |
+| Options, save/load | full screen at ×2.33 | options 740×410 units, centred; save/load inset 42 (98 / 87 / 56 / 57 px) |
+
+Targets: 96 px sides and 54 px top and bottom (48/27 dp). Getting there took
+theme-only changes: launcher padding, hiding the second Help button (the "?"
+stays), a 72-unit logo row, a smaller options dialog, and wider save/load
+insets. The launcher's bottom padding needs about 28 units more than the
+gap it produces; stock ScummVM shows the same offset.
+
+**Fonts need FreeType.** The fork's Android build had none (`#undef
+USE_FREETYPE2`): the theme's TTFs were ignored, and Cyrillic, Greek and CJK
+language names showed as boxes. FreeType 2.13.3 built static for
+armeabi-v7a (API 16, optional dependencies off) and found through
+`PKG_CONFIG_LIBDIR` fixes both: Raleway renders, Cyrillic renders, and
+Japanese renders through Noto. The APK then also carries `fonts.dat` and
+`fonts-cjk.dat`: 60.6 MB instead of 15.6 MB.
+
+### Open (WP stays 🚧)
+
+1. **Criterion 4:** Jeff's 3 m check with the remote and a controller.
+2. **Criterion 10:** whether the remote's arrows move the list selection.
+   `adb`-injected D-pad, keyboard and gamepad arrows all moved the pointer,
+   not the selection, even after clicking the list.
+3. **Criterion 7:** an in-app licenses screen (new UI; a follow-up).
+4. **Criterion 3's splash:** no app splash is visible on Android 14 TV.
+
 ## Notes
 
+- **Follow-ups found in execution** (not in this packet's scope lock):
+  - **The smart-TV guide** needs the FreeType build step (like libpng); its
+    allowlisted edit here covers only `tvAppAssetsDir`.
+  - **Help** is ScummVM's own text ("ScummVM at a Glance", touch-first), and
+    its links are hard-coded pure blue (`graphics/macgui/mactext-md.cpp`),
+    poor on the dark theme.
+  - **Other player-facing "ScummVM" strings:** the Android browser's
+    "ScummVM data (Internal/External)" (`backends/fs/android`), the "newly
+    supported… our bugtracker" warning, and translations that put the name
+    into a button label (Japanese About: "ScummVMについて").
+  - **The grid view opens the touch keyboard on launch** (its search field
+    takes focus): one more item for the D-pad focus packet.
+  - **The ScummVM team questions** went into the private identity folder,
+    not `scummvm-upstream-outreach.md` as EC-015 said: that file isn't on the
+    pre-flight's private allowlist.
 - **Evidence discipline.** Every device claim comes from a run that happened
   and was captured ([DECISIONS 2026-11-21](../ai/DECISIONS.md)).
 - **Public/private boundary.** This packet names no product, price or launch
