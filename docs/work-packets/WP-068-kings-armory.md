@@ -16,6 +16,10 @@ title: "WP-068: Phantom's king's armory and its slide"
 
 ## Result (2026-11-17)
 
+> **Both rooms played by [WP-111](WP-111-kings-armory.md) (2026-11-28).** They
+> match the original except for one thing: the cursor is hidden while Scooby
+> takes the duster, which the fork now does too.
+
 The reference is `wp069_ref.py`: WP-067's, plus the armory and its slide, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art, and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 6 armory lines on Phantom (94 in all), and one on Showdown, which has no such room (225 in all).
 
 The first run matched all 94 lines on Phantom and all 225 on Showdown, with no warnings.

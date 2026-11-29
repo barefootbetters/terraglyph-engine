@@ -1259,8 +1259,12 @@ sequence:
 | 6 idle | `OBJ_FRED_A` | `ANIM_FRED_AIDLE_MASTER` | loop | — |
 | 8 talk | `OBJ_FRED_A` | `ANIM_FRED_ATALKS` | stopped | 6 when the clip ends |
 
-The update (`0x404B70`, character vtable `+0x0C`) goes to the next state
-when the sequence stops (states other than 6 and 8). While talking, it
+The character's vtable is `0x45E4D8`. Its update (`0x404B70`, `+0x0C`)
+goes to the next state when the sequence stops (states other than 6
+and 8). Its `+0x10` is the sprite's `0x4316F0`, which sets the shown cel
+(`+0x18`) from the sequence (`+0x50`) at the current step (`+0x4C`). The
+room classes call it just after a character's special so that the new
+sequence shows on this frame (traced 2026-11-28, WP-111). While talking, it
 shows step *shape* − 1 from the lip sync (`0x442DD0`). Starting a walk
 (`0x405D90`) moves the character 50 in front for a direction starting
 with `D`, and 50 behind for one starting with `U` (`0x430EE0`). States 2–5
@@ -2307,7 +2311,8 @@ each, with its own state:
     room (game vtable `+0x08`), the bottle used, the arrow back;
   - **the arrow** on the scratch: `Kings_Armory.150C_`, `150C1_`, `150C2_`
     in turn, blocking; on the armour, movie 44 back to the same room.
-- **Each tick** (`0x40EFE0`, after the base tick), input held while the
+- **Each tick** (`0x40EFE0`, after the base tick), input held and the cursor
+  hidden (`0x435E80`; the cursor added 2026-11-28, WP-111) while the
   duster is taken: Scooby, idle with no scene playing and the opening
   done, takes it (`OBJ_SCOOBY_P20_TAKES_DUSTER`, state `0xD`, with
   `Kings_Armory.Scooby_Takes_Duster`), and it is hidden. Idle again, it
