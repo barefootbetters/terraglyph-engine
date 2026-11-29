@@ -5,7 +5,7 @@ title: "WP-108: Phantom's fountain close-up, played"
 
 # WP-108: Phantom's fountain close-up, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#31](https://github.com/barefootbetters/scummvm/pull/31).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#31](https://github.com/barefootbetters/scummvm/pull/31) merged on 2026-11-28 (merge commit `50e43fc735`).
 **Phase:** 5 (a room checked only by calling its class, played)
 **Depends on:** WP-075 ✅ (the port of the maze interior), WP-103 ✅ (the maze centre, played)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -86,7 +86,7 @@ also calls its class directly. It's the next room.
    except for the per-run random keys. No new warnings.
 3. [x] **Live.** A scripted run plays a line, the lunge, and the burger fed to
    the piranha through to the centre.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day).
 
 ## Result
 
@@ -142,7 +142,9 @@ scripted run this session drove and read).
 ## Deliverables
 
 - Fork: `wp-108-fountain-closeup`, PR [barefootbetters/scummvm#31](https://github.com/barefootbetters/scummvm/pull/31)
-  (`d63f3ac5b0`). Staged by name: `maze_interior_check.cpp`.
+  (`d63f3ac5b0`), merged on 2026-11-28 as `50e43fc735`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `maze_interior_check.cpp`.
 - Docs: this packet, its pre-flight, the pointer in WP-075, and the index row.
 - Local only: the self-test and live logs, the screenshots, and the expected
   text.
