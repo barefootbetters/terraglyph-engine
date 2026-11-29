@@ -2628,17 +2628,25 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
     (`RedBallFound`, game `+0x25B`), for the Jester to take.
   - **the mirror** (`OBJ_P07_ROYAL_GALLERY_MIRROR`) with the found mirror
     (the event's success): the found mirror leaves the toolbar (`0x406C80`),
-    and Shaggy is set to hang it (`+0xC0`). The room's own name is written
-    to the game's pending-opening string (`+0x8E`, `0x4324B0`), which names
-    no clip.
+    and Shaggy is set to hang it (`+0xC0`). The game cursor (`+0x238`, the
+    int at `+0x8E`) is set back to the default the game's vtable `+0x0C`
+    gives. *(Corrected 2026-11-28, WP-110: this note first read it as the
+    room's name written to a pending-opening string.)*
   - **the mirror** clicked bare: `Royal_Gallery.210A_`, `210A1_` or `210A2_`
     by `+0xBC`, blocking, and the mirror sprite plays once (`+0xB8`).
 - **Placements** (`0x4168D0`): `HOTSPOT1` a clickable at depth -200; the
-  mirror a requires object (`0x402D90`, `ANIM_CURSOROPEN`, `+0xB8`), hung
-  and looping (`Royal_Gallery.Mirror`) or bare and stopped; `OBJ_P07_TO_P08`
-  an exit (`0x408D20`) at depth -1000, hidden until the mirror is hung. The
-  red ball is offered only while it is not yet found and the Jester is here
-  (`0x40A930`).
+  mirror a requires object (`0x402D90`, `ANIM_CURSOROPEN`, `+0xB8`) under
+  the first layer at depth 1, hung and looping (`Royal_Gallery.Mirror`) and
+  never hit (`+0x04 = 0`), or bare, stopped and hit by its polygon
+  (`+0x04 = 2`); `OBJ_P07_TO_P08` an exit (`0x408D20`) at depth -1000,
+  hidden until the mirror is hung. The red ball is built only while it is
+  not yet found and the Jester has been **met** (`0x40A930` looks the name
+  up in the suspects met, game `+0x174`). A placement whose first ten
+  characters are `OBJ_JESTER` is claimed and not built until the ball is
+  found, so he appears only to take it, as at the well and the balcony's
+  door. *(Corrected 2026-11-28, WP-110: this note first said "the Jester is
+  here" for `0x40A930`, and didn't give the Jester's claim, the mirror's
+  depth or its hit.)*
 - **Leaving** (`0x4162F0`): the way to the magic mirror room with fewer
   snacks given (`+0x88`) than the level plus two blocks, a line by level
   (`Royal_Gallery.210C_`, `210C1_`, `210C2_`), and the snack box flashes
@@ -2647,9 +2655,12 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
   mirror has been used, Shaggy, idle with no scene and the mirror sprite at
   rest, walks over and hangs it (`OBJ_SHAGGY_P07_PUT_MIRROR`, `0x406130`,
   with `Royal_Gallery.Shaggy_Puts_Mirror`); input is held meanwhile (game
-  `+0x24`). Shaggy idle again: the mirror shows, looping, the way on opens,
-  and a line by level (`210B_`, `210B2_`, `210B3_`) plays, blocking, then
-  the snack box flashes (`+0xC2`). The hung mirror shimmers — stopped off
+  `+0x24`) and the cursor hidden (`0x435E80`). Shaggy's state is read again
+  after the put starts, so the next test waits for the put to end. Shaggy
+  idle again: the mirror shows, looping and never hit (`+0x04 = 0`), the way
+  on opens, and a line by level (`210B_`, `210B2_`, `210B3_`) plays,
+  blocking, with `+0xC2` as its done flag (`0x40B400`); when the line ends,
+  the next tick flashes the snack box. The hung mirror shimmers — stopped off
   its first frame it goes back to it; looped round to it, it plays on from
   the first frame and hums again. The mirror stays hung, held as the found
   mirror's history (`0x407060`) with no slot.
@@ -2664,8 +2675,9 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
   `HOTSPOT4` cycles `310X2_` / `310XA2_` / `310XA3_` (`+0xB8`). Only
   `HOTSPOT3` holds input.
 - **Placements** (`0x415060`): `HOTSPOT5` a looping sprite at depth 0;
-  `OBJ_P08_TO_WIZARDS_SKULL` a looping sprite at depth -500; the four
-  cameras (`OBJ_P08_MAGIC_MIRROR_CAM1`–`4`) exits (`0x408D20`) at depth 1.
+  `OBJ_P08_TO_WIZARDS_SKULL` a looping sprite at depth -500; both are never
+  hit (`+0x04 = 0`; added 2026-11-28, WP-110). The four cameras
+  (`OBJ_P08_MAGIC_MIRROR_CAM1`–`4`) are exits (`0x408D20`) at depth 1.
 
 | Address | What it does |
 |---|---|
