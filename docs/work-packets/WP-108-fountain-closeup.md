@@ -5,7 +5,7 @@ title: "WP-108: Phantom's fountain close-up, played"
 
 # WP-108: Phantom's fountain close-up, played (Gen 1)
 
-**Status:** 🟡 In review (2026-11-28). Fork PR [barefootbetters/scummvm#31](https://github.com/barefootbetters/scummvm/pull/31).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#31](https://github.com/barefootbetters/scummvm/pull/31).
 **Phase:** 5 (a room checked only by calling its class, played)
 **Depends on:** WP-075 ✅ (the port of the maze interior), WP-103 ✅ (the maze centre, played)
 **Companion EC:** none (inline checklist under Exit criteria)
