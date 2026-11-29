@@ -16,6 +16,12 @@ title: "WP-075: Phantom's maze interior — the centre, the fountain and the wel
 
 ## Result (2026-11-19)
 
+> **The centre played by [WP-103](WP-103-maze-centre.md) (2026-11-28).** Its
+> exits toward the garden and below the balcony go into the hedge maze, which
+> the fork skipped. Its opening alternates `250_` and `250C_`; the fork had
+> none. Shaggy's take now hides the shears. The centre's lines below describe
+> the old build.
+
 The reference is `wp075_ref.py`: WP-074's, plus the maze interior, written from
 the trace before the engine ran. It reads the clips from the sound index. It
 never runs the engine. At `script` level 3 the chase check now has nine
