@@ -5,7 +5,7 @@ title: "WP-101: Phantom's wizard's bedroom and veranda, played"
 
 # WP-101: Phantom's wizard's bedroom and veranda, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#26](https://github.com/barefootbetters/scummvm/pull/26) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#26](https://github.com/barefootbetters/scummvm/pull/26) merged on 2026-11-28 (merge commit `1604799960`).
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-081 ✅ (the two rooms' classes), WP-094 ✅ (the Wizard's Rule Room the wizard sends the gang to)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -57,7 +57,7 @@ from Jeff's search of the packets, after WP-099 and WP-100.
    random keys. No new warnings.
 2. [x] **Live (session).** A click on the wizard plays movie 60 into the
    Wizard's Rule Room.
-3. [x] **Process.** The fork PR against `scooby-engine` is open, and each claim
+3. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day), and each claim
    carries its evidence label.
 
 ## Result
@@ -128,7 +128,9 @@ fork rather than through `start_room`.
 ## Deliverables
 
 - Fork: `wp-101-wizards-bedroom`, PR [barefootbetters/scummvm#26](https://github.com/barefootbetters/scummvm/pull/26)
-  (`002baf691b`). Staged by name: `wizards_bedroom_rooms.{h,cpp}` and
+  (`002baf691b`), merged on 2026-11-28 as `1604799960`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `wizards_bedroom_rooms.{h,cpp}` and
   `wizards_bedroom_check.cpp`.
 - Docs: this packet, its pre-flight, the WP-101 note in scooby-exe, the pointer
   in WP-081, and the index row.
