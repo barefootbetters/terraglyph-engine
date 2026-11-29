@@ -5,7 +5,7 @@ title: "WP-105: The engine's three clang warnings"
 
 # WP-105: The engine's three clang warnings (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#30](https://github.com/barefootbetters/scummvm/pull/30).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#30](https://github.com/barefootbetters/scummvm/pull/30) merged on 2026-11-28 (merge commit `55c8b6b32a`).
 **Phase:** 5 (build hygiene)
 **Depends on:** WP-103 ✅ (the fork tip the warnings were seen on)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -65,7 +65,7 @@ earlier.
    engine.
 3. [x] **Self-test.** Matches the WP-103 run except for the per-run random
    keys. No new warnings.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day).
 
 ## Result
 
@@ -87,7 +87,8 @@ Evidence labels: **log** (a build or self-test log).
 ## Deliverables
 
 - Fork: `wp-105-clang-warnings`, PR [barefootbetters/scummvm#30](https://github.com/barefootbetters/scummvm/pull/30)
-  (`2a05a9e7f8`). Staged by name: `terraglyph.h`, `room_class.cpp`,
-  `maze_rooms.h`, `wizards_rooms.cpp`.
+  (`2a05a9e7f8`), merged on 2026-11-28 as `55c8b6b32a`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `terraglyph.h`, `room_class.cpp`, `maze_rooms.h`, `wizards_rooms.cpp`.
 - Docs: this packet, its pre-flight and the index row.
 - Local only: the build and self-test logs.
