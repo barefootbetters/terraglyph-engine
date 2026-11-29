@@ -457,7 +457,7 @@ WP-096's TV package work. Every changed file was checked:
 | E22 | 3.2 | `adb shell getevent -lt`, `getevent -lp`, `dumpsys input` on the TCL 65Q77K, 2026-11-26 | Devices listed; no presses captured | The remote's devices | — |
 | E25 | 3.2 | `adb shell "timeout 600 getevent -lt"` on the TCL 65Q77K, 2026-11-26 | Short presses of down, left, right, OK and BACK: kernel keys and HID usages, one press and release each, held 0.10–0.16 s | The D-pad and OK arrive as single key events | — |
 | E26 | 3.2 | `adb shell "timeout 600 getevent -lt"` and `dumpsys input` on the TCL 65Q77K, 2026-11-27; `events.cpp:1242-1252` (`JE_GAMEPAD`) | D-pad up is `KEY_UP` (`0x42`). OK held three times (3.4–4.3 s) and left and right held once each: one press and one release, no hardware repeat. Android repeats held keys (400 ms, then every 50 ms); `JE_GAMEPAD` turns each repeat into a new `JOYBUTTON_DOWN` | A held OK can be timed from the first down to the up (H6); held D-pad presses repeat | ScummVM's own event log during a hold (inferred, not observed) |
-| E27 | 3.1, 6.4 | `engines/metaengine.cpp:87-177` `MetaEngine::initKeymaps`; `base/main.cpp:312-316`; `engines/terraglyph/metaengine.h:29-41`; `engines/sky/metaengine.cpp:81` | ScummVM's default game keymap ("engine-default") binds `JOY_UP`…`JOY_RIGHT` to keypad 8, 2, 4, 6 key events, `JOY_A` to left click, `JOY_B` to right click and `JOY_Y` to skip. TerraGlyph doesn't override `initKeymaps()`, so it gets this keymap, and in a game the D-pad sends keypad keys the engine ignores instead of moving the Virtual Mouse. Sky (*Beneath a Steel Sky*) declares its own keymap without the D-pad, so there the Virtual Mouse has it | TerraGlyph's own `initKeymaps()` replaces the default; with the option off it must return the default unchanged (6.4) | Seen on the TV in a TerraGlyph game (inferred from source) |
+| E27 | 3.1, 6.4 | `engines/metaengine.cpp:87-177` `MetaEngine::initKeymaps`; `base/main.cpp:312-316`; `engines/terraglyph/metaengine.h:29-41`; `engines/sky/metaengine.cpp:81` | ScummVM's default game keymap ("engine-default") binds `JOY_UP`…`JOY_RIGHT` to keypad 8, 2, 4, 6 key events, `JOY_A` to left click, `JOY_B` to right click and `JOY_Y` to skip. TerraGlyph doesn't override `initKeymaps()`, so it gets this keymap, and in a game the D-pad sends keypad keys the engine ignores instead of moving the Virtual Mouse. Sky (*Beneath a Steel Sky*) declares its own keymap without the D-pad, so there the Virtual Mouse has it | TerraGlyph's own `initKeymaps()` replaces the default; with the option off it returns WP-113's `terraglyph-default` (6.4) | **Confirmed on the TCL, 2026-11-29 ([WP-113](../work-packets/WP-113-tv-dpad-game-keymap.md#diagnosis)):** D-pad presses at Sign In changed nothing; with the directions unbound the cursor moved. Fixed by WP-113 (fork PR [barefootbetters/scummvm#38](https://github.com/barefootbetters/scummvm/pull/38)) |
 | E28 | 6.2, 6.4 | `engines/touche/metaengine.cpp:115-214`; `backends/keymapper/keymap.h:82-83`, `:167-168`; `keymapper.cpp:142-165`, `:231-246`; `engines/bbvs/bbvs.cpp:244-248` | An engine declares several game keymaps with custom actions (`setCustomEngineActionEvent`, `addDefaultInputMapping`), and toggles one with `setEnabled()` or `setGameKeymapState()`, leaving the others on. Every enabled game keymap with the same match fires together | One keymap for OK, one for the directions; an input bound in two enabled keymaps fires twice | — |
 | E29 | 6.2, 6.4 | `keymapper.cpp:257-278`, `:300-318`, `:377-378`; `action.cpp:31`, `action.h:128-132`; `hardware-input.cpp:281-282`, `:498-514`; `keymapper.h:159-160`; `sdl-common-events.cpp:249-277`; `android/events.cpp:1243-1337`, `:1359-1369` | A custom action gets `EVENT_CUSTOM_ENGINE_ACTION_START` for every incoming button down (Android's repeats included; no de-duplication) and one `_END` on release. Keyboard repeats are dropped unless the action allows them. Hats are axes (`JOY_HAT_X`/`Y`, bound as halves `-`/`+`): one start past half travel, one end below a quarter, no repeats; a hat returning to centre ends both halves. Android sends a gamepad hat as axis motion; SDL turns a raw joystick's hat into pushed D-pad button events, which aren't mapped (E44) | OK's hold is timed from the first start to the end, repeats ignored (6.2); the remote binds as `JOY_UP`…, an Android hat as `JOY_HAT_*` | — |
 | E30 | 6.2 | `gui/gui-manager.cpp:759-761`, `:771-772`; `engines/engine.cpp:711-724`, `:994-999`; `default-events.cpp:168-170` | Opening the main menu or a dialog pauses the engine and switches the Keymapper to the GUI keymaps; game keymaps aren't consulted, and no end is sent for an action held when it opened | Reset OK's hold at the pause, not at an end that may never come | — |
@@ -1142,13 +1142,19 @@ final mapping. This is a Phase 1 acceptance criterion
 
 #### 6.4 Gamepad and keyboard support
 
-**The keymaps** (H1, WP-089) — the structure is H16's. TerraGlyph
-declares no keymap today, so it gets ScummVM's default game keymap, which
-binds the D-pad to keypad arrow keys that the engine ignores (E27). Its own
-`initKeymaps()` replaces that default, so:
+**The keymaps** (H1, WP-089) — the structure is H16's. TerraGlyph used to
+declare no keymap, so it got ScummVM's default game keymap, which binds the
+D-pad to keypad arrow keys that the engine ignores (E27): on a TV the remote
+was dead in every TerraGlyph game. Since [WP-113](../work-packets/WP-113-tv-dpad-game-keymap.md)
+its own `initKeymaps()` returns `terraglyph-default` with no directions and
+left click also on `JOY_CENTER`, so the D-pad drives the Virtual Mouse and OK
+clicks. Packet 6 builds on that keymap:
 
-- **Hotspot Assist off:** `initKeymaps()` returns ScummVM's default keymap
-  unchanged, so input is exactly today's (plus the show-all action, below).
+- **Hotspot Assist off:** `initKeymaps()` returns WP-113's
+  `terraglyph-default` unchanged (plus the show-all action, below), which is
+  H1's "the D-pad returns to the Virtual Mouse". *(Corrected by WP-113: this
+  line said ScummVM's default keymap unchanged, which on a TV leaves the
+  remote dead.)*
 - **Hotspot Assist on:** three game keymaps.
 
 | Keymap | Actions and default bindings | Enabled |

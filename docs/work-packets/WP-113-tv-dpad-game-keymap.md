@@ -5,10 +5,11 @@ title: "WP-113: The TV remote's D-pad and OK in a TerraGlyph game"
 
 # WP-113: The TV remote's D-pad and OK in a TerraGlyph game
 
-**Status:** 🚧 In progress (2026-11-29). Diagnosis done and reproduced on the
-TCL 65Q77K ([§Diagnosis](#diagnosis)) · pre-flight **READY** 2026-11-29
-([pre-flight-WP-113-2026-11-29](../reference/pre-flight-WP-113-2026-11-29.md)),
-executed inline in the same session · fork branch `wp-113-dpad-keymap`.
+**Status:** ✅ Done (2026-11-29). Executed on the TCL 65Q77K, every exit
+criterion met ([§Result](#result)); fork PR [barefootbetters/scummvm#38](https://github.com/barefootbetters/scummvm/pull/38)
+open (`34f0c0b5ab`). Diagnosis in [§Diagnosis](#diagnosis) · pre-flight
+**READY** 2026-11-29 ([pre-flight-WP-113-2026-11-29](../reference/pre-flight-WP-113-2026-11-29.md)),
+executed inline in the same session.
 **Numbering:** WP-112 is the last on `main`; no branch, commit or PR in this
 repo, the fork or the private repo uses WP-113
 ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
@@ -159,19 +160,56 @@ Hotspot Magnet's job, not this WP's.
 
 ## Exit criteria
 
-1. `TerraglyphMetaEngine::initKeymaps()` exists; its keymap has no direction
+1. [x] `TerraglyphMetaEngine::initKeymaps()` exists; its keymap has no direction
    actions and binds left click to `MOUSE_LEFT`, `JOY_A` and `JOY_CENTER`.
-2. On the TCL, D-pad presses at Sign In move the game's cursor (before/after
+2. [x] On the TCL, D-pad presses at Sign In move the game's cursor (before/after
    screencaps differ, cursor visibly moved).
-3. On the TCL, OK on a Sign In letter types it (screencap).
-4. On the TCL, after signing in, the cursor moves and OK clicks in a room.
-5. BACK skips a movie and MENU opens the main menu in a game (screencaps).
-6. The launcher's D-pad pointer is unchanged (screencap).
-7. The change compiles under GCC (Windows) and clang (Android) with no new
+3. [x] On the TCL, OK on a Sign In letter types it (screencap).
+4. [x] On the TCL, after signing in, the cursor moves and OK clicks in a room.
+5. [x] BACK skips a movie and MENU opens the main menu in a game (screencaps).
+   BACK was shown skipping the title, which reads the same Escape key-down as
+   the movie player ([§Result](#result)).
+6. [x] The launcher's D-pad pointer is unchanged (screencap).
+7. [x] The change compiles under GCC (Windows) and clang (Android) with no new
    warnings. (Amended at pre-flight: it said the Windows self-test must match
    its previous run, but the self-test's `test_script` drives `handleMouse()`
    and the room's `key()` directly and never reads the keymap.)
-8. Plan §6.4 and E27 updated.
+8. [x] Plan §6.4 and E27 updated.
+
+## Result
+
+Evidence labels: **live (session)**, screencaps this session took and read on
+the TCL; **build**, the build logs. Captures stay local (the game's art).
+
+- **The change (source).** Fork `wp-113-dpad-keymap` at `34f0c0b5ab`:
+  `TerraglyphMetaEngine::initKeymaps()` returns `terraglyph-default`, the
+  default game keymap's actions under the same ids, with no up, down, left or
+  right and with left click also on `JOY_CENTER`.
+- **Builds (build).** GCC (MSYS2 UCRT64, `--enable-engine=terraglyph`, out of
+  tree) and clang (Android arm-v7a, the WP-104 FreeType tree with only the two
+  files copied in): no warnings in `engines/terraglyph`. Test APK versionCode
+  26041020 (`2026.4.1-wp113.1`), installed with `adb install -r`; the TV's
+  `scummvm.ini` was unchanged by the install (SHA-256 `15A0E1BF…F93C`).
+- **Launcher (live).** The D-pad still moves the pointer.
+- **Sign In (live).** 12 D-pad presses changed the screen (`8D619B81…` before,
+  `E29C2535…` after), and further presses put the cursor on "S", which lit up.
+  OK typed "S"; `adb shell input text TEST` typed the rest, so keyboard entry
+  is unaffected.
+- **A room after Sign In (live).** Enter started play as STEST. In the
+  difficulty room, D-pad left moved the cursor to Spooky and its hover
+  followed. OK picked it, and the opening movie played.
+- **BACK (live).** Pressed on the title screen about 17 s after start, it went
+  straight to Sign In within 2 s (the title otherwise holds until about 45 s).
+  That is the Skip action's Escape key-down reaching the engine, the same key
+  the movie player's skip reads (`movie.cpp:114-124`). A movie skip itself
+  wasn't isolated: in the opening, cuts and skips look the same on screen.
+- **MENU and the keymap (live).** MENU opened the main menu in Town Center.
+  Its Options → Keymaps tab lists "Default game keymappings" with Left click on
+  "Left mouse button, Joy A, D-pad center" (truncated on screen) and Skip on
+  "AC back, Joy Y". BACK closed the dialog and the menu.
+- **Left on the TV:** the WP-113 build (26041020), and a new save,
+  `showdown-win.003`, the STEST test player. `scummvm.ini` has the same lines
+  as before the session.
 
 ## Deliverables
 
@@ -195,6 +233,13 @@ Hotspot Magnet's job, not this WP's.
   `AUDIOPLAYPAUSE` and the right shoulder). Recorded for the Magnet packets,
   not changed here.
 - **Seen, not investigated:** the TV holds `showdown-win.001` and `.002` from
-  2026-11-27, but Sign In's player list was empty on all four runs. That may be
-  expected (where Sign In reads players from) or a gap; it belongs to its own
-  check.
+  2026-11-27, but Sign In's player list was empty on the first four runs. After
+  this session's STEST was saved (`.003`), the list showed STEST but still not
+  the two older saves. That may be expected (what Sign In reads from a save) or
+  a gap; it belongs to its own check.
+- **Skip's bindings on Android are BACK and `JOY_Y`, not Escape.** Android's
+  backend *sets* the standard skip binding to `AC_BACK`, replacing the
+  keymap's own Escape (the Keymaps tab shows "AC back, Joy Y"). That was
+  already so with the default keymap. A keyboard's Escape still skips:
+  nothing maps it, so it reaches the engine as a plain key-down (inferred from
+  the keymapper; not tried on the TV).
