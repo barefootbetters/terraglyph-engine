@@ -445,7 +445,7 @@ here.
    and the log view drops zero bytes left by an earlier cut.
 2. ~~Delete a `.part` that's never retried (for example, after a few days or
    when the manifest no longer lists that version).~~ Done 2026-11-28 in
-   fork PR [barefootbetters/scummvm#28](https://github.com/barefootbetters/scummvm/pull/28),
+   fork PR [barefootbetters/scummvm#28](https://github.com/barefootbetters/scummvm/pull/28), merged 2026-11-28 (`d5a7ade9b6`),
    along with syncing `store.log`.
    - **Start-up sweep:** deletes a `.part` with no sidecar, a sidecar with
      no `.part`, and any `.part` unchanged for 7 days.
