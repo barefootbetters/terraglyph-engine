@@ -5,7 +5,7 @@ title: "WP-112: Phantom's gardener's house, garden and plaque, played"
 
 # WP-112: Phantom's gardener's house, garden and plaque, played (Gen 1)
 
-**Status:** 🟡 In review (2026-11-28). Fork PR [barefootbetters/scummvm#37](https://github.com/barefootbetters/scummvm/pull/37).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#37](https://github.com/barefootbetters/scummvm/pull/37).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-060 ✅ (the port of the three rooms)
 **Companion EC:** none (inline checklist under Exit criteria)
