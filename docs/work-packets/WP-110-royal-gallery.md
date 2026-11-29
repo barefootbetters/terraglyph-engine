@@ -15,9 +15,9 @@ title: "WP-110: Phantom's royal gallery and magic mirror room, played"
 
 ---
 
-> **Corrected 2026-11-28 ([WP-112](WP-112-garden.md)).** Difference 5 below, the cursor,
+> **Corrected 2026-11-28 (found in WP-112).** Difference 5 below, the cursor,
 > was not one. The engine hides the cursor whenever a room class is busy or hides it
-> (`isBusy() || hidesCursor()`, `terraglyph.cpp`), and the gallery's `isBusy`
+> (`isBusy() || hidesCursor()`, [`terraglyph.cpp`](https://github.com/barefootbetters/scummvm/blob/cb505e77f2/engines/terraglyph/terraglyph.cpp#L475)), and the gallery's `isBusy`
 > already covered the hanging. The `hidesCursor` override is a harmless duplicate.
 > The other five differences stand.
 

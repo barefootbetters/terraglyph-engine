@@ -15,10 +15,10 @@ title: "WP-100: Phantom's Princess's bedroom and mermaid's cavern, played"
 
 ---
 
-> **Corrected 2026-11-28 ([WP-112](WP-112-garden.md)).** The one fix recorded below,
+> **Corrected 2026-11-28 (found in WP-112).** The one fix recorded below,
 > the cursor hidden while the take is armed, changed nothing. The engine hides the
 > cursor whenever a room class is busy or hides it (`isBusy() || hidesCursor()`,
-> `terraglyph.cpp`), and the bedroom's `isBusy` already covered the take. So the
+> [`terraglyph.cpp`](https://github.com/barefootbetters/scummvm/blob/cb505e77f2/engines/terraglyph/terraglyph.cpp#L475)), and the bedroom's `isBusy` already covered the take. So the
 > fork already matched the original here; the `hidesCursor` override is a harmless
 > duplicate. Both rooms had no gap.
 
