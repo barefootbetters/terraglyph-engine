@@ -5,7 +5,7 @@ title: "WP-114: Phantom's kitchen storage room, played"
 
 # WP-114: Phantom's kitchen storage room, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#39](https://github.com/barefootbetters/scummvm/pull/39).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#39](https://github.com/barefootbetters/scummvm/pull/39).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-067 ✅ (the port of the room)
 **Companion EC:** none (inline checklist under Exit criteria)
