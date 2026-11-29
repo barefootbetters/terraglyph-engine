@@ -5,7 +5,7 @@ title: "WP-102: Phantom's wizard's library, played"
 
 # WP-102: Phantom's wizard's library, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#27](https://github.com/barefootbetters/scummvm/pull/27) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#27](https://github.com/barefootbetters/scummvm/pull/27) merged on 2026-11-28 (merge commit `76688f1b89`).
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-077 ✅ (the library's class), WP-100 ✅ (the spell book it takes)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -50,7 +50,7 @@ build, so its check agreed with it.
    random keys and WP-077's shelf line. No new warnings.
 2. [x] **Live (session).** The spell book, used on the shelf from the toolbar,
    goes to Big Head through movie 61 with the reveal.
-3. [x] **Process.** The fork PR against `scooby-engine` is open, and each claim
+3. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day), and each claim
    carries its evidence label.
 
 ## Result
@@ -121,7 +121,9 @@ Game button. The spots came from the sweeps' hover logs instead.
 ## Deliverables
 
 - Fork: `wp-102-wizards-library`, PR [barefootbetters/scummvm#27](https://github.com/barefootbetters/scummvm/pull/27)
-  (`f4e8f9da58`). Staged by name: `wizards_rooms.cpp` and `wizards_check.cpp`.
+  (`f4e8f9da58`), merged on 2026-11-28 as `76688f1b89`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `wizards_rooms.cpp` and `wizards_check.cpp`.
 - Docs: this packet, its pre-flight, the WP-102 note in scooby-exe, the pointer
   in WP-077, and the index row.
 - Local only: the decompile dump, the self-test logs (unfixed and fixed), the
