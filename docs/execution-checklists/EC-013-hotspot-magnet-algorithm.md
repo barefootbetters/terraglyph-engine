@@ -134,8 +134,8 @@ its evidence, and the WORK_INDEX row is flipped in the close commit.
 
 ## Out-of-scope captures
 
-- **Room classes that catch clicks themselves.** 28 `click(int sprite)`
-  overrides in 26 files hand a click on a sprite to the room class before
+- **Room classes that catch clicks themselves.** 31
+  `bool click(int sprite) override` declarations in 27 headers hand a click on a sprite to the room class before
   the kind checks. Any of them that act on sprites of a kind H7 leaves out
   have no targets in Magnet mode unless the class adds them through the hook.
   Wizard's Rule is one (E45). This is for packet 5, and §14.3 carries it.

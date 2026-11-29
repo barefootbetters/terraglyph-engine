@@ -475,12 +475,12 @@ WP-096's TV package work. Every changed file was checked:
 | E42 | 6.6 | `engines/terraglyph/metaengine.h:26-43`; `detection_tables.h:49`, `:64`, `:78` | `TerraglyphMetaEngine` declares no options or keymaps; every entry is `GUIO1(GUIO_NOMIDI)`; settings are read with plain `ConfMan` calls | "Hotspot Assist" is the engine's first option | — |
 | E43 | 6.4 | `signin_room.cpp:306-333`, `:396-409` | Sign In queues every ASCII key (Enter, `'\r'`, starts play) and Delete; Escape and an early Space still skip; arrow keys carry no ASCII and aren't taken | The Windows OK is keypad Enter | — |
 | E44 | 6.1, 6.4 | `common/events.h:318-329` (`ArtificialEventSource::allowMapping()` false); `default-events.cpp:272-279`; `backends/keymapper/virtual-mouse.cpp:93`, `:153-180`; `sdl-common-events.cpp:249-272`; `sdl2-events.cpp:880-883`; `backends/keymapper/keymap.cpp:255-272`; `android.cpp:734-735` | Events pushed with `pushEvent()` are never mapped by the Keymapper. SDL pushes a raw joystick hat's D-pad buttons that way, so they never reach a keymap; a recognised game controller's D-pad is mapped. The Virtual Mouse's own defaults are the left stick and right shoulder; only Android (and two handheld ports) bind the D-pad to it. It starts each move from the event manager's mouse position. A backend's standard-action binding (Android: skip on BACK and `JOY_Y`) applies to any keymap's action with that id | Cursor mode's D-pad is Android's; Magnet's actions can't be driven by pushing hardware events (12.7); keep the standard ids (6.4) | Raw-hat and D-pad-only controllers on the Pi (packet 11) |
-| E45 | 6.8, 4.6 | `engines/terraglyph/wfr_rooms.cpp:120-131` (`WizardsRuleRoom::claimPlacement`), `:349-359` (`click`); `room.cpp:546-549`; `room_class.h:74` | Wizard's Rule's six bottles are claimed as plain sprites (kind simple, hit by polygon), and the class catches a click on one in its own `click()`. It never reports busy | H7's kinds leave the bottles out, so the class must add them through the target hook (H11, H13) | Whether the song's beat window suits a remote press (packet 6) |
-| E46 | 6.8 | `kst_rooms.cpp:590-646` (`KstRoom::updateShaggy`), `:448-466` (`slideMug`), `:737-739` (`hidesCursor`) | Shaggy walks to the bench nearest the pointer's y. A press while he's at that bench fills a mug, the release slides it, and a slid mug is always full. The cursor hides below the counter rows | Cursor mode, like Pie Noon | Whether H9's one-tick press is seen while Shaggy is at his bench (packet 6) |
+| E45 | 6.8, 4.6 | `engines/terraglyph/wfr_rooms.cpp:120-132` (`WizardsRuleRoom::claimPlacement`), `:349-359` (`click`); `room.cpp:546-549`; `room_class.h:74` | Wizard's Rule's six bottles are claimed as plain sprites (kind simple, hit by polygon), and the class catches a click on one in its own `click()`. It never reports busy | H7's kinds leave the bottles out, so the class must add them through the target hook (H11, H13) | Whether the song's beat window suits a remote press (packet 6) |
+| E46 | 6.8 | `kst_rooms.cpp:590-696` (`KstRoom::updateShaggy`; the walk to the bench at `:651-675`), `:448-466` (`slideMug`), `:737-739` (`hidesCursor`) | Shaggy walks to the bench nearest the pointer's y. A press while he's at that bench fills a mug, the release slides it, and a slid mug is always full. The cursor hides below the counter rows | Cursor mode, like Pie Noon | Whether H9's one-tick press is seen while Shaggy is at his bench (packet 6) |
 | E47 | 5.8 | `test/module.mk` (the twine, ultima and wintermute `STATIC_PLUGIN` blocks); `test/engines/twine/gridtest.h`; `engines/terraglyph/configure.engine:3` | Engine unit tests are CxxTest headers linked against a static engine library, each through a block in the shared `test/module.mk`. There's none for TerraGlyph, which is off by default | Phase 1's core cases run in the self-test (H23) | — |
 | E48 | App. E | `engines/lab/processroom.cpp:170-206` (`LabEngine::setCurrentClose`) | With `next`, it steps to the close-up after the one under the cursor, in data order, wrapping; with none under the cursor, the first | A fixed cycle reaches every item but ignores direction | — |
-| E49 | 5.3 | `engines/terraglyph/room.cpp:887-898` (`Room::hitTest`) | Walks the draw list front to back, skipping hidden and type-0 sprites; the first hit wins | Two sprite targets never share a point, and 4.5's re-check keeps it so | — |
-| E50 | 5.7, 5.8 | `tools/probe_art.py --list` (this repo) on both titles' `TGIFILE.ART`; `inventory.h:51`; `inventory.cpp:68-72`, `:196-232` (`enterRoom`), `:309-314` (`hideToolbar`) | 69 *Showdown* rooms (placements average 8.9, at most 45); 53 *Phantom* rooms (10.4, at most 45). The toolbar's nine click indices are four slots, the van, Scrappy, quit, the magnifier and the snacks. Its sprites are towed by the van at negative offsets, so parked (van at x = 0) only the van is on screen, and hidden (van at −(width + 30)) none is | Lists of at most 54 targets; one target per toolbar index | Placements count every placed object, so real lists are shorter |
+| E49 | 5.3 | `engines/terraglyph/room.cpp:887-899` (`Room::hitTest`) | Walks the draw list front to back, skipping hidden and type-0 sprites; the first hit wins | Two sprite targets never share a point, and 4.5's re-check keeps it so | — |
+| E50 | 5.7, 5.8 | `tools/probe_art.py --list` (this repo) on both titles' `TGIFILE.ART`; `inventory.h:51`; `inventory.cpp:68-72`, `:196-250` (`enterRoom`), `:251-254` (`isToolbarHidden`), `:309-314` (`hideToolbar`) | 69 *Showdown* rooms (placements average 8.9, at most 45); 53 *Phantom* rooms (10.4, at most 45). The toolbar's nine click indices are four slots, the van, Scrappy, quit, the magnifier and the snacks. Its sprites are towed by the van at negative offsets, so parked (van at x = 0) only the van is on screen, and hidden (van at −(width + 30)) none is | Lists of about 54 targets (an estimate); one target per toolbar index | Placements count every placed object, so real lists are shorter |
 | E23 | 3.7 | `engines/advancedDetector.h:400-405`, `:715`; `advancedDetector.cpp:333-341`; `engines/metaengine.h:71-78`; `engines/dialogs.cpp:472-495`; `metaengine.cpp:460-468`; `base/main.cpp:225`; `awe/metaengine.cpp:31-75`, `awe/detection_tables.h:40`, `awe/awe.cpp:195` | Declare, tie to entries by GUIO flag, persist per game, read with `ConfMan.getBool` | The Phase 1 setting is a standard extra option | — |
 | E24 | 3.7 | `engines/terraglyph/metaengine.h:29-41`; `detection_tables.h:50-123` | No extra options; only `GUIO_NOMIDI` | Where "Hotspot Assist" goes | — |
 
@@ -530,7 +530,7 @@ there, so the engine owns both the point and the click.
 | | Inputs | Outputs | Owner, location | Runs when | Builds on |
 |---|---|---|---|---|---|
 | **A** | The live room, its room class, the toolbar, the cursor in use | The target list: one `Graphics::HotspotInfo` per target (4.3), with each target's identity kept beside it | TerraGlyph, `TerraglyphEngine` | On each directional press and each OK (H8), and when ScummVM's show-all display asks | `getHotspotPositions()` (H2), `Room::hitTest()`, a new `Room::getHitBox()` (E37), room-class targets (E36, H11, H13) |
-| **B** | The target list, the current selection's index or none, the cursor's position, the direction, whether the press is a repeat | The index to select, or none (stay) | Shared, with no engine type; in `engines/terraglyph/` for Phase 1 (H4) | On each directional press in Magnet mode | Nothing; a pure function (4.3) |
+| **B** | The target list, the current selection's index or none, the cursor's position, the direction, whether the press is a repeat | The index to select: `current` itself to stay, and none (−1) only for an empty list (5.1) | Shared, with no engine type; in `engines/terraglyph/` for Phase 1 (H4) | On each directional press in Magnet mode | Nothing; a pure function (4.3) |
 | **C** | Magnet's action starts and ends, the clock, each engine tick | One of: navigate (direction, repeat), activate, enter cursor mode, enter Magnet mode, nothing | Shared, with no engine type | On each Magnet action event and each engine tick | Keymapper custom engine actions (E28, E29) |
 | **D** | The point to move to | The game cursor at that point, hover and rollover updated | TerraGlyph | When the selection changes | `OSystem::warpMouse()` and a pushed `EVENT_MOUSEMOVE` (E31, E39) |
 | **E** | The selected target, or the pointer in cursor mode | A left-button press at the point, released after one game tick has seen it | TerraGlyph | On OK's short press (H6) | `handleMouse(true, p)` and `_mouseDown`, owned by the engine (E34) (H9) |
@@ -569,15 +569,16 @@ With the room, that is the selection (4.4). `HotspotInfo` gets no id, so
 H2's condition (b) isn't needed yet. **The core navigates over points
 only**: the interaction point is where the player's eye goes and where the
 click lands, and a polygon's box can be far bigger than the object it
-outlines. If packet 3's scoring needs a box, it raises H2 (b) then (H12).
+outlines. WP-091's scoring needs no box (5.2), so H2 (b) stays unraised
+(H12).
 
-**The navigation core's contract for packet 3.** One pure function: given
-the targets, the current selection's index (or none), the cursor's position,
-the direction (up, down, left, right) and whether the press is a repeat, it
-returns the index to select, or none to stay. It keeps no state and knows no
-engine. What it does with no selection, using the cursor's position (5.5),
-how it treats a repeat, and how it guarantees reachability (5.8) are all
-packet 3's.
+**The navigation core's contract.** One pure function: given the targets,
+the current selection's index (or none), the cursor's position, the
+direction (up, down, left, right) and whether the press is a repeat, it
+returns the index to select. To stay, it returns `current` itself; it
+returns none only for an empty list, since with no selection a press always
+selects a target (5.5). It keeps no state and knows no engine. Its rules are
+5.1–5.5, repeats are handled as presses (H21), and reachability is 5.8's.
 
 **The input adapter** (C) keeps the mode, OK's hold and the directions'
 held state, and turns Keymapper events into the five results in the table
@@ -585,7 +586,7 @@ above. It's specified in [6.2](#62-cursor-mode-fallback-requirement).
 **Repeats are its own**, the same on every device: it ignores the repeated
 starts a device sends (Android's, E26) and, while a direction is held,
 reports repeats from its own clock on each tick, at a delay and interval
-packet 3 sets (which may be "never"). The remote, a hat and a keyboard then
+in milliseconds. Phase 1 sets no repeats at all (6.3, H21). The remote, a hat and a keyboard then
 behave alike: a hat never repeats and the Keymapper drops keyboard repeats
 (E29).
 
@@ -617,6 +618,7 @@ visible buttons (H13). A class that does none of this behaves as today.
   | The room class busy | `RoomClass::isBusy()` | Each tick; OK is then a skip (6.1) |
   | An item taken in hand or put back, when that removes the target (4.6) | `Inventory::isDefaultCursor()` | Each tick |
   | The main menu or another dialog | `pauseEngineIntern()` | A hook at the pause; OK's hold is also reset (6.2) |
+  | The cursor moved off the selected target's point (the mouse, cursor mode, or the point searched again after its sprite moved) | The cursor against the point the cursor adapter last moved it to, within 2 px (5.5, H17) | At each directional press and each OK, before anything else |
 
   While a scene runs, input is blocked or the class is busy, the list is
   empty (4.6, H7), so dropping the selection loses nothing: the cursor stays
@@ -688,8 +690,8 @@ engine-specific scripting out of the shared navigation core.
    those kinds. `getButtonSprite()` is on `ButtonRoom`, not `RoomClass`, so
    the hook, a `RoomClass` virtual, is how the provider reaches it. A
    class that catches clicks on sprites of other kinds must add them the same
-   way, or its room has no targets: Wizard's Rule's bottles are plain sprites
-   (E45).
+   way, or those sprites aren't targets: Wizard's Rule's bottles are plain
+   sprites (E45).
 3. With an item in hand (the cursor isn't the default arrow), exits and
    clickables are left out: they answer only the arrow (E34). Requires
    objects, inventory objects and the toolbar stay.
@@ -722,7 +724,7 @@ direction *d* (proposed H17, H18):
 4. **Scores** each candidate of the tier as major² + 4·minor². The lowest
    wins.
 5. **Breaks ties** by the smaller major, then the smaller y, then the smaller
-   x. The points are distinct (H22), so this is a total order and the result
+   x. The points are distinct (proposed H22), so this is a total order and the result
    never depends on the list's order.
 6. **Stays** when no target is a candidate (5.4).
 7. **Falls back to reading order** for left and right if the choices of steps
@@ -748,14 +750,17 @@ The core returns the chosen target's index in the list it was given.
   doesn't have (H12). Without the beam, that score is close to "the smallest
   major wins", which picks the steep near target above.
 - **Integers.** Every term is an integer product of integer coordinates. On
-  a screen up to 16384 px wide, the score fits a signed 32-bit integer:
+  a screen up to 16384 px in each dimension, the score fits a signed 32-bit
+  integer:
   5 × 16383² < 2³¹. With no floating point, x86 and ARM break near-ties alike,
   and exact ties fall to the tie-break. Exact ties are common on the 4 px
   grid (4.5) and in menus.
 - **The type.** `HotspotInfo::type` (exit or object) changes nothing, and an
   exit is navigated to like any target. A priority by type would only make
   some targets harder to reach.
-- No rule names a screen size.
+- No rule names a screen size. Two constants are in pixels, the 32 px
+  reading-order band (5.8) and the per-room check's 40 px grid. They suit
+  640×480 and scale with the screen in Phase 2.
 
 #### 5.3 Special cases
 
@@ -766,10 +771,10 @@ The core returns the chosen target's index in the list it was given.
 | Closely spaced targets | The score picks the nearer, and the tie-break settles the rest | C6 |
 | One target | Every press from it stays. With no selection, any press selects it | C14, C15 |
 | No targets | The list is empty, the core returns none, and nothing moves (4.6) | — |
-| A row or a column (the menus) | Along the line, the neighbour. Across it, tier 2's nearest if there is one, otherwise stay | C2, C3, C4, C12 |
+| A row or a column (the menus) | Along the line, the neighbour. Across it, tier 2's lowest score if there is one, otherwise stay | C2, C3, C4, C12 |
 | Equal distance | The tie-break: the smaller major, then the smaller y, then the smaller x | C10, C15 |
 | Exactly 45° | Tier 1 for both directions it lies between | C10 |
-| Equal points | Never given: the provider merges or re-searches them (H22). The core assumes distinct points | — |
+| Equal points | Never given: the provider merges or re-searches them (proposed H22). The core assumes distinct points | — |
 | Outside the view | Never given: the provider drops points off screen (4.5) | — |
 | On the screen's edge | Nothing special. y = 479 is 239 px below a point at y = 240, and y = 0 is 240 px above it, so the bottom one is nearer | C8 |
 
@@ -794,12 +799,19 @@ The provider decides what `current` is, and the core uses it (proposed H17):
 |---|---|---|
 | A target selected, and the cursor at its point | That target | Its point |
 | A target selected, but the cursor not at its point (the mouse or cursor mode moved it, or the target's point was searched again after its sprite moved, 4.5) | The selection is dropped first, then the rows below apply | — |
-| No selection, and the cursor over a target (`hitTest()` at the cursor gives a target's sprite, or a room-class target's hook says the cursor is on it) | That target: hovering counts as selected | Its point |
+| No selection, and the cursor over a target (`hitTest()` at the cursor gives a target's sprite, or `RoomClass::navTargetAt()` gives a room-class target, Appendix B) | That target: hovering counts as selected | Its point |
 | No selection, and the cursor over no target | None | The cursor's position |
+
+"At its point" is tested against the point the cursor adapter last moved the
+cursor to, within 2 px. A backend's own echo of the warp, rounded in a scaled
+window, mustn't drop the selection (an inference about SDL; packet 6 checks
+it). The same rows apply on OK (6.1).
 
 With no selection, a press runs 5.1's rules from the cursor. If they find no
 candidate, it selects the target nearest the cursor: the smallest squared
-distance, then the smaller y, then the smaller x. So **whenever a target is
+distance, then the smaller y, then the smaller x. This holds even while the
+reading-order fallback is in force (5.8): reading order has no place for a
+cursor, so the first press is always geometric (Appendix C, C9). So **whenever a target is
 listed, a first press selects one**, and no selection is never a trap (5.8).
 
 - **Entering a room, a close-up or Big Head.** `showRoom()` drops the
@@ -819,8 +831,8 @@ Designed in WP-089 (Gen 1); the rules are in
 [4.4](#44-data-ownership-and-lifetime):
 
 - **Moving and animated objects.** A target's point is recomputed when its
-  step changes (4.5), and the selected target is checked each tick against
-  its point. Characters aren't targets yet (H7).
+  step changes (4.5), each cached point is re-checked at every rebuild,
+  and the selected target's state is checked each tick (4.4). Characters aren't targets yet (H7).
 - **Objects that appear and disappear.** A hidden or detached target leaves
   the list at the next rebuild; if it was selected, the selection is dropped
   at once.
@@ -842,7 +854,9 @@ Designed in WP-089 (Gen 1); the rules are in
   than that, an item over each filled slot and the snack box's two digits,
   but sprites that click the same index are one target (H22). Placements
   count every placed object, characters and layers included, so a real list
-  is shorter: at most 54 targets.
+  is usually shorter. About 54 targets is the working estimate, not a bound:
+  room-class targets that aren't placements (the quit screen's buttons, Sign
+  In's rows, later hooks) add to it.
 - **Cost per press.** One direction's choice is one pass over the list:
   O(n). The guarantee (5.8) computes every target's choice in all four
   directions and two reachability searches: O(4n²) scores, about 12,000 at
@@ -887,9 +901,10 @@ points on a 640×480 screen:
 - **3 and 4 targets:** a search of 200,000 layouts each found none.
 - **5 targets:** the search found one.
 
-Appendix C's C9 is that five-target layout. The target at (424, 129) lies
-just outside the 45° cone of each of its neighbours, and each of them has a
-better choice in every direction. Rounding the five points to tens removes
+Appendix C's C9 is that five-target layout. From each neighbour, the target
+at (424, 129) loses every direction: where it's inside the neighbour's 45°
+cone, a better-placed target outscores it, and where it isn't, a tier-1
+target wins. Rounding the five points to tens removes
 the problem. Such layouts are rare and fragile, which is also why they can't
 be ruled out.
 
@@ -925,6 +940,12 @@ its opposite stepping back (proposed H24).
 What follows from it:
 - **No selection.** 5.5's rule selects a target on the first press whenever
   the list isn't empty, so no cursor position is a trap.
+- **The real presses.** The press graph is what the player gets while the
+  cursor stays at the selected point between presses, which the cursor
+  adapter makes so (4.5). If something moves it (the mouse, cursor mode, or a
+  warp held back while a release is pending), the selection drops and 5.5's
+  hover and cursor rows take over. They're total too, so that's never a trap
+  either, though the press taken is then not the graph's.
 - **Repeats** don't change the graph. Phase 1 has none (6.3), and if a later
   packet adds them, a repeat is handled exactly as a press (H21).
 - **The worst case.** A shortest path in a strongly connected graph of n
@@ -954,10 +975,13 @@ between two presses may never be selected. Those cases are the live tests'
 **The per-room check** (packet 5, on the listing hook of 12.7):
 
 - **States.** Every room of both titles as it starts (after its opening,
-  12.7), and again with the toolbar open. Parked, only the van is on screen:
+  12.7), and again with the toolbar open, in rooms where the player can open
+  it: not where `isToolbarHidden()` hides it (menus, chases, close-ups and
+  set pieces, `inventory.cpp:251-254`). Parked, only the van is on screen:
   the sprites it tows sit at negative x, and the hidden toolbar puts the van
   off screen too (E50). Open, its slots and buttons join the list. The check
-  opens it as a click on the van would (`Inventory::clickToolbar()`).
+  opens it as a click on the van would (`Inventory::clickToolbar()`), and
+  waits until the van has driven in and the toolbar is open.
 - **Graph.** For each target and each direction, `navigate()` with that
   target as `current` and repeat false, then strong connectivity by a forward
   and a backward search. A failure is a bug in the core, since the argument
@@ -970,7 +994,8 @@ between two presses may never be selected. Those cases are the live tests'
 - **Order.** The graphs built from the list as given and from the list
   reversed must match edge for edge, by identity.
 - **No selection.** From cursor positions every 40 px across the screen,
-  each of the four presses must select some target. The guarantee is 5.5's
+  and along its right and bottom edges, each of the four presses must select
+  some target. The guarantee is 5.5's
   rule; this checks the code.
 - **Report.** On a failure: the room, the state, each target with its
   identity, label and point, the target no path reaches, and the presses
@@ -1006,8 +1031,8 @@ to skip a movie (E40), so there is no secondary action.
 
 | Input | Magnet mode | Cursor mode |
 |---|---|---|
-| D-pad up, down, left, right | Select the next target that way (packet 3) | Move the pointer (ScummVM's Virtual Mouse) |
-| OK, short (released before the threshold) | Click the selected target. With none: a click at the cursor if the room class is busy (a skip) or lets OK click with no target (the corral, H11); otherwise nothing | Click at the pointer |
+| D-pad up, down, left, right | Select the next target that way (5.1) | Move the pointer (ScummVM's Virtual Mouse) |
+| OK, short (released before the threshold) | Click the selected target. First, 5.5's rows apply as for a press: a selection the cursor has left is dropped, and with none, a target under the cursor is the one clicked, at the cursor (H17). With none: a click at the cursor if the room class is busy (a skip) or lets OK click with no target (the corral, H11); otherwise nothing | Click at the pointer |
 | OK, held past the threshold | Switch to cursor mode when the threshold passes; the release clicks nothing | Switch to Magnet mode when the threshold passes; the release clicks nothing |
 | BACK | Unchanged: skip in a game; held, the main menu (E8) | Unchanged |
 | MENU | Unchanged: the main menu; held, the on-screen keyboard (E8) | Unchanged |
@@ -1477,14 +1502,14 @@ standard TV remote, with no subset of targets the player can't leave
 | H14 | Feedback (6.5) | (a) the game's own cursor and rollover, no marker, and the mode shown by behavior; (b) a one-item marker from ScummVM's hotspot renderer in Magnet mode | **(a) for Phase 1**, with (b) next if the user-experience tests show children can't tell the modes apart | E32 | **Approved** (2026-11-27) | (a) for Phase 1. The usability tests (12.6) must establish whether children can tell Magnet mode from free-pointer mode; if they can't, add an explicit selection or mode indicator |
 | H15 | The test-build gesture (6.3) | Live with it in test builds and tell testers; ask WP-085's successor to change the gesture | **Live with it**: release builds don't have it, and the gesture is WP-085's | E33 | **Conditional** (2026-11-27) | Not "live with it" as proposed. Keep WP-085's diagnostic gesture, but it must not unexpectedly interrupt normal Magnet navigation. Investigate disabling it while Magnet mode is active; if that needs disproportionate changes, document the conflict as a temporary test-build limitation. Release builds must be unaffected. WP-091 is not expanded for it |
 | H16 | Keymap structure (6.4); refines H1 | (a) three keymaps: the default without the directions and with `JOY_A` moved to OK and `JOY_X` to left click, OK always on, the directions in Magnet mode only; the default unchanged when the option is off; (b) one Magnet keymap toggled whole, as H1's wording has it | **(a)**: turning one whole keymap off, as H1 says, would also unbind OK in cursor mode, where the Virtual Mouse can't click; and a direction left in an always-on keymap would keep the Virtual Mouse from the D-pad. H1's intent, that the D-pad goes back to the pointer, is kept | E4, E27, E28, E44 | **Approved, subject to input testing** (2026-11-27) | (a), three keymaps. Required: Magnet mode captures directional navigation; free-pointer mode restores conventional D-pad movement; OK works in both modes; turning Hotspot Assist off restores the existing input behavior; no button is left permanently unavailable after a mode switch. Provisional: keymap precedence and activation are verified in implementation |
-| H17 | Where a press starts (5.5) | (a) The selection is valid only while the cursor is at its point. The provider passes a hovered target as `current`. With no selection, a press runs 5.1's rules from the cursor, otherwise selects the nearest target. Scenes drop the selection (4.4), and hover picks it up again. (b) Keep the selection across cursor moves and scenes, as §5.6 first had it. (c) The core decides hover by point distance | **(a)**: the provider has the hit test the core lacks. One rule (the cursor at the point) covers the mouse, cursor mode and a moved sprite, and the hover row restores the player's place after a scene without breaking H8. The rule is total, so no selection is never a trap | E34, E38, E49 | Proposed (WP-091) | — |
-| H18 | Candidates and score (5.1, 5.2) | (a) A strict half-plane; a 45° tier first; major² + 4·minor² in integers; ties by major, then y, then x. (b) Android's 13·major² + minor² with a beam, which needs boxes (H12). (c) A 90° cone only, nothing outside it | **(a)**: it works on points, sends right to what's to the right, and is integer and order-free. (c) would leave a menu's off-axis buttons unreachable by left and right, and lean harder on the fallback | E49, App. E | Proposed (WP-091) | — |
+| H17 | Where a press starts (5.5) | (a) The selection is valid only while the cursor is at its point (within 2 px of where the cursor adapter put it), on a press and on OK. `navigate()` returns `current` to stay and −1 only for an empty list, refining 4.3's "none to stay". The provider passes a hovered target as `current`. With no selection, a press runs 5.1's rules from the cursor, otherwise selects the nearest target. Scenes drop the selection (4.4), and hover picks it up again. (b) Keep the selection across cursor moves and scenes, as §5.6 first had it. (c) The core decides hover by point distance | **(a)**: the provider has the hit test the core lacks. One rule (the cursor at the point) covers the mouse, cursor mode and a moved sprite, and the hover row restores the player's place after a scene without breaking H8. The rule is total, so no selection is never a trap | E34, E38, E49 | Proposed (WP-091) | — |
+| H18 | Candidates and score (5.1, 5.2) | (a) A strict half-plane; a 45° tier first; major² + 4·minor² in integers; ties by major, then y, then x; `HotspotInfo::type` ignored. (b) Android's 13·major² + minor² with a beam, which needs boxes (H12). (c) A 90° cone only, nothing outside it | **(a)**: it works on points, sends right to what's to the right, and is integer and order-free. (c) would leave a menu's off-axis buttons unreachable by left and right, and lean harder on the fallback | E49, App. E | Proposed (WP-091) | — |
 | H19 | Nothing in the direction (5.4) | (a) Stay, with no wrap, fixed. (b) Wrap to the far side. (c) A setting | **(a)**: predictable for a child. Reachability doesn't need wrap (5.8), and it's one less option (6.6) | App. C | Proposed (WP-091) | — |
-| H20 | The reachability guarantee (5.8) | (a) 5.1's choices, and if their graph isn't strongly connected, left and right follow a reading-order cycle (32 px rows) for that list. (b) Left and right always in reading order. (c) Repair only the edges a stranded target needs. (d) 5.1's rules alone, with the per-room check | **(a)**: a two-line proof for any list of distinct points, and the geometric feel wherever it already works, which the scratch check suggests is nearly always. The per-room check names each room where the fallback runs. (d) can't guarantee it (App. C, C9), (c) needs a proof per repair, and (b) loses the geometry in every room | E50, App. C | Proposed (WP-091) | — |
+| H20 | The reachability guarantee (5.8) | (a) 5.1's choices, and if their graph isn't strongly connected, left and right follow a reading-order cycle (32 px rows) for that list. (b) Left and right always in reading order. (c) Repair only the edges a stranded target needs. (d) 5.1's rules alone, with the per-room check. (e) A reading-order step only on a press with no candidate, the requirement's own example (5.8) | **(a)**: a two-line proof for any list of distinct points, and the geometric feel wherever it already works, which the scratch check suggests is nearly always. The per-room check names each room where the fallback runs. (d) can't guarantee it (App. C, C9), and neither can (e): in C9 every press has a candidate, yet c is stranded. (c) needs a proof per repair, and (b) loses the geometry in every room | E50, App. C | Proposed (WP-091) | — |
 | H21 | Repeats and double reports (6.3) | Repeats: (a) none in Phase 1, with a repeat handled as a press if one is added later; (b) a delay of 500 ms (18 ticks) and an interval of 250 ms (9). Double reports: ignore a start within 80 ms (3 ticks) of the same direction's end, or not | **(a), and ignore within 80 ms**: a child holding a direction overshoots, and the lists are short. The debounce is far below a child's double tap. Both are tuned on the TV (packets 6 and 10) | E26, E33 | Proposed (WP-091) | — |
 | H22 | Equal points (5.3) | (a) The provider guarantees distinct points: a room-class target on a room sprite is that sprite's target, merged; toolbar sprites that click the same index (an item over its slot, the snack box's digits) are one target; for any other coincidence, the later target's point moves to its next grid point (4.5). (b) The core handles equal points by list index | **(a)**: two targets at one point lie in no direction from each other, so a points-only core would strand one, and a tie by index depends on list order | E49 | Proposed (WP-091) | — |
 | H23 | Where the core's tests run (5.8) | (a) The self-test in Phase 1, and CxxTest when the core moves to `engines/` (packet 15). (b) CxxTest under `test/engines/terraglyph/` now, with a TerraGlyph block in the shared `test/module.mk`. (c) Both | **(a)**: it changes no shared file (7.1) for a pure function the self-test exercises just as well. Upstream's CxxTest comes with the move upstream | E47 | Proposed (WP-091) | — |
-| H24 | The directions a room leaves to the core (5.8; H11) | (a) Phase 1's `navigate()` unchanged, since every room leaves all four. Packet 16 adds a directions parameter when a room class first takes one, and the cycle then uses the first of right, down, left, up that's still left. (b) Add the parameter now | **(a)**: no room takes a direction before packet 16, and a parameter added now would go untested | — | Proposed (WP-091) | — |
+| H24 | The directions a room leaves to the core (5.8; H11) | (a) Phase 1's `navigate()` unchanged, since every room leaves all four. Packet 16 adds a directions parameter when a room class first takes one, and the cycle then uses the first of right, down, left, up that's still left. (b) Add the parameter now | **(a)**: no room takes a direction before packet 16, and a parameter added now would go untested. For packet 16: a class may take a direction only while a given target is selected (a knob), so the parameter may need to be per target, and 5.8's proof then needs the cycle's direction left to the core at every target. With only one of a pair left, it steps forward | — | Proposed (WP-091) | — |
 
 ### 11. Development work packets
 
@@ -1586,7 +1611,8 @@ Designed in WP-089 (Gen 1), so packets 3–8 can be tested without a remote
   and point, and fails if a point doesn't hit-test to its sprite or is off
   screen. It also lists **every sprite of an eligible kind that got no
   point**: that's the real risk, since a 4 px grid can miss a thin object.
-  Packet 3 builds its reachability graph (5.8) on this list.
+  The per-room reachability check of 5.8 (packet 5) builds its graph on
+  this list.
 - **`test_script` verbs** for a live run, beside the existing `down x y` and
   `up x y`. A pushed hardware event is never mapped by the Keymapper (E44),
   so these call the input adapter directly with Magnet's action starts and
@@ -1792,7 +1818,8 @@ enum Direction { kDirUp, kDirDown, kDirLeft, kDirRight };
 // an empty list. current is -1 when nothing is selected (the provider passes
 // a hovered target, 5.5); from is the cursor's position. A repeat is handled
 // as a press (H21). The rules are 5.1-5.5; the guarantee is 5.8. Points
-// must be distinct (H22).
+// must be distinct (H22). With current -1 the press is always geometric
+// from the cursor, even while the reading-order fallback is in force.
 int navigate(const Common::Array<Graphics::HotspotInfo> &targets,
              int current, const Common::Point &from,
              Direction dir, bool repeat);
@@ -1814,9 +1841,10 @@ struct Result {
 
 class InputAdapter {
 public:
-	// holdMillis: OK's threshold, 600 (H10). repeatDelay 0 means no repeats,
-	// Phase 1's setting (H21). debounceMillis: a direction's start within it
-	// of that direction's last end is ignored, 80 (H21).
+	// All times in milliseconds. holdMillis: OK's threshold, 600 (H10).
+	// repeatDelay 0 means no repeats, Phase 1's setting (H21).
+	// debounceMillis: a direction's start within it of that direction's last
+	// end is ignored, 80 (H21).
 	InputAdapter(uint32 holdMillis, uint32 repeatDelay, uint32 repeatInterval,
 	             uint32 debounceMillis);
 	Result actionStart(Action action, uint32 now);  // device repeats ignored
@@ -1869,6 +1897,8 @@ public:
 	};
 	virtual void addNavTargets(Common::Array<NavTarget> &targets) {}
 	virtual bool isNavTargetValid(int index) const { return false; }
+	// The class target under p, or -1: the hover row of 5.5 (H17).
+	virtual int navTargetAt(const Common::Point &p) const { return -1; }
 	// True if the class took the press (a knob, a clock hand).
 	virtual bool navigate(HotspotMagnet::Direction dir) { return false; }
 	// True if OK may click with no target (the corral).
@@ -2006,6 +2036,14 @@ c (424, 129), d (306, 20), e (166, 366).
 | d | b | e | a | b | b | e |
 | e | a | a | c | d | a | stay |
 
+With no selection (`current` none), the first press is geometric even
+though the fallback is in force (5.5):
+
+| Cursor | Right | Down | Left | Up |
+|---|---|---|---|---|
+| (400, 300) | a | a | e | c |
+| (0, 0) | d | e | d (nearest) | d (nearest) |
+
 **C10, a tie and the 45° boundary.** a (320, 240), b (420, 190),
 c (420, 290), d (420, 340), e (330, 300).
 - **The tie.** Right from a: b and c tie at 20,000 with major 100, so the
@@ -2036,6 +2074,9 @@ right: a (320, 140), b (320, 220), c (320, 300), d (320, 380), e (560, 440).
 - **Up from e** reaches a: a is the only button within 45° (major 300,
   minor 240).
 - **Left from e** reaches d.
+- **Up and down aren't inverses here.** Down from d reaches e, but up from e
+  skips d for a. A child may notice; it's for the user-experience tests
+  (12.6).
 
 | From | Right | Down | Left | Up |
 |---|---|---|---|---|
@@ -2084,7 +2125,7 @@ On C14, any press from any cursor position selects a.
 | The 45° boundary | C10 (d from a) |
 | Screen edges | C8 |
 | The reading-order fallback, its rows and its wrap | C9 |
-| No selection: from the cursor, then the nearest | C15 |
+| No selection: from the cursor, then the nearest | C9, C15 |
 | Order independence | Every case, with the list reversed |
 | `repeat` handled as a press | Every case, with repeat true |
 

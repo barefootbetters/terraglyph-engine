@@ -540,7 +540,7 @@ plus the dashboard note at close:
 | 7 | Reachability | ✅ | Plan §5.8. The second outcome: 5.1's rules alone can strand a target (Appendix C, C9), so a reading-order fallback is added and argued. It works over presses, over the room's directions (H24), from no selection (§5.5's total rule), and with repeats unchanged. Worst case n − 1 presses, ⌊n/2⌋ in the fallback (H20). It covers menu buttons and room targets, since they're targets like any other |
 | 8 | Repeats and double reports | ✅ | Plan §6.3: no repeats in Phase 1, a later repeat handled as a press, and an 80 ms (3-tick) debounce. The §4.3 contradiction is gone (H21) |
 | 9 | Special cases | ✅ | Plan §5.3 table, every case of item 9 (equal points: H22) |
-| 10 | Performance | ✅ | Plan §5.7: O(n) per choice and O(4n²) for the guarantee; at most 54 targets (E50); no per-frame work |
+| 10 | Performance | ✅ | Plan §5.7: O(n) per choice and O(4n²) for the guarantee; about 54 targets, an estimate from the placement counts rather than a bound (E50); no per-frame work |
 | 11 | Appendix C | ✅ | Appendix C: C1–C15 cover every layout item 11 names, with a rule-to-case table. Expected results were worked by hand, and the scratch check agreed on all 258 cells (Notes) |
 | 12 | Where tests run | ✅ | Plan §5.8: the self-test in Phase 1, CxxTest with the move to `engines/`. The `test/module.mk` cost (E47) and H4 are weighed (H23) |
 | 13 | Per-room check | ✅ | Plan §5.8: states (as started, toolbar open), graph, connectivity, `isGeometricConnected()`, two orders, no-selection smoke check, report, channel and level, option off, not covered |
@@ -575,6 +575,33 @@ plus the dashboard note at close:
 - **The CSS draft's weights** came back from the web read only as a summary
   and aren't cited.
 
+**Cold review.** A second, independent read rebuilt the rules from the text
+and recomputed Appendix C. It agreed on every cell and found the proof
+sound. Its fixes went in before close:
+- **"Stay".** It returns `current`, and −1 only for an empty list. §4.2 and
+  §4.3 said "none to stay", so they now match Appendix B (H17).
+- **Stale "packet 3" wording.** §4.3, §6.1 and §12.7 still said packet 3
+  would decide things it now has.
+- **OK after a scene.** With no selection, OK did nothing even with the
+  cursor on the target the player had, so a child couldn't click the same
+  object twice. 5.5's rows now apply on OK too. §4.4's drop table gains "the
+  cursor moved off its point", tested within 2 px of where the cursor adapter
+  put it (H17).
+- **A missing hook.** Room-class hover needed a hook Appendix B lacked:
+  `navTargetAt()`.
+- **C9's prose** wrongly said the stranded target lay outside every
+  neighbour's cone.
+- **No selection in the fallback** is now specified: always geometric, with
+  C9 rows.
+- **The proof's precondition** is now stated: the cursor stays at the
+  selected point between presses.
+- **The toolbar-open state** is now checked only where the player can open
+  the toolbar.
+- **The registers.** H20 gains the requirement's own example as a rejected
+  alternative, H22 is marked proposed, and H24 notes per-target directions
+  for packet 16.
+- **Line ranges and counts** are corrected.
+
 **For the next packets:**
 - **Jeff decides H17–H24.**
 - **Packet 4** writes the core by hand from §5.1–5.5 and §5.8, with Appendix
@@ -584,7 +611,7 @@ plus the dashboard note at close:
   - distinct points (H22);
   - the per-room check (§5.8);
   - a check of each room class that catches clicks itself for sprites H7's
-    kinds leave out. There are 28 `click(int sprite)` overrides in 26 files,
-    and Wizard's Rule is one such class (E45).
+    kinds leave out. There are 31 `bool click(int sprite) override`
+    declarations in 27 headers, and Wizard's Rule is one such class (E45).
 - **On the TV (packets 6 and 10):** whether a one-tick press works in KST
   and Wizard's Rule, and the 80 ms debounce.
