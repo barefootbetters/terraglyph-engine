@@ -5,7 +5,7 @@ title: "WP-110: Phantom's royal gallery and magic mirror room, played"
 
 # WP-110: Phantom's royal gallery and magic mirror room, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#34](https://github.com/barefootbetters/scummvm/pull/34).
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#34](https://github.com/barefootbetters/scummvm/pull/34) merged on 2026-11-28 (merge commit `077cae1d1b`).
 **Phase:** 5 (rooms checked only by sending events, played)
 **Depends on:** WP-072 ✅ (the port of both rooms), WP-099 ✅ and WP-109 ✅ (the same ball-and-Jester pattern)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -91,7 +91,7 @@ pointer in WP-072, the corrections in `scooby-exe.md`, and the index row.
    the WP-109 run except for the per-run random keys. No new warnings.
 4. [x] **Live.** Scripted runs play the red ball through to the Jester's take,
    and the mirror through Shaggy's put to `210B_` and the flash.
-5. [x] **Process.** The fork PR against `scooby-engine` is open.
+5. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day).
 
 ## Result
 
@@ -149,7 +149,9 @@ scripted run this session drove and read).
 ## Deliverables
 
 - Fork: `wp-110-royal-gallery`, PR [barefootbetters/scummvm#34](https://github.com/barefootbetters/scummvm/pull/34)
-  (`554ce7b57c`). Staged by name: `gallery_rooms.h`, `gallery_rooms.cpp`,
+  (`554ce7b57c`), merged on 2026-11-28 as `077cae1d1b`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `gallery_rooms.h`, `gallery_rooms.cpp`,
   `gallery_check.cpp`.
 - Docs: this packet, its pre-flight, the pointer in WP-072, the corrections in
   `scooby-exe.md`, and the index row.
