@@ -6,7 +6,11 @@ title: "WP-104: TV app theme and branding"
 # WP-104: TV app theme and branding — the studio's own look on the ScummVM GUI
 
 **Status:** 📝 Drafted (2026-11-28). D1–D7 answered 2026-11-28
-([§Decisions](#decisions-for-jeff)); ready for pre-flight. Research done in the drafting session
+([§Decisions](#decisions-for-jeff)). Pre-flight
+[READY 2026-11-28](../reference/pre-flight-WP-104-2026-11-28.md), with the
+WP-085 bypass noted; execution prompt
+[session-WP-104-2026-11-28](../sessions/session-WP-104-2026-11-28.md); fork
+worktree claimed (`wp-104-tv-reskin`). Research done in the drafting session
 (the fork read at `scooby-engine` `1604799960`; Google's TV and Play pages
 and ScummVM's policies checked 2026-11-28). The requirements, asset list and
 art brief are kept privately, because they carry the product name
@@ -18,13 +22,19 @@ build-time identity: fork commit `99d611a9d8`); D1–D7, answered 2026-11-28
 **Unblocks:** the Play release's art and listing
 ([WP-084](WP-084-google-tv-first-release.md) scope 10); the remote-first
 focus work (follow-up packet, see §Out of scope).
-**Companion EC:** EC-015, drafted with the pre-flight.
+**Companion EC:** [EC-015](../execution-checklists/EC-015-tv-reskin-theme-branding.md).
 **Pre-flight required:** **Yes.** It changes the fork outside
 `engines/terraglyph/` (build configuration, Android resources, the GUI's
 defaults and strings).
 **Targets generation(s):** none. No engine code changes.
 **Estimated effort:** about 3–4 days of fork and build work, plus the art.
-The art is made outside this packet, from the private asset list.
+The must-have art is made by hand in vector during execution, from the
+studio's mark and the private asset list (pre-flight Q2); an artist may
+replace any of it later under the same file names.
+**Pre-flight refinements:** for Android, scope 1.1 and 1.2 are done with app
+assets (`tvAppAssetsDir`: the theme zip and a defaults file) instead of a make
+variable, plus a `hasDefault` guard in `gui/gui-manager.cpp`; the Windows
+hook waits with D5 (pre-flight engineering calls 1–3).
 
 ---
 
