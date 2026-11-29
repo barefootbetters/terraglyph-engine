@@ -3130,22 +3130,31 @@ opening) sits in the maze and links back to the royal gallery.
   563, 393), so in the well he takes the balls found, gives his clue once
   all three are, and answers a click as he does elsewhere.
 
-- **Entry** (`0x42C810`): a queued return bounces to `ROOM_P07_Royal_Gallery`
-  through movie `0x36` (54) from the gallery or `0x39` (57) otherwise, unless
-  the full bottle has been used; otherwise the base entry, the Jester's
-  (`0x412B80`), and `WellVisited` (`game+0x262`, read by the treasury's rope
-  line, WP-071). A visit that bounces runs neither the base entry nor his.
+- **Entry** (`0x42C810`): a queued return, unless the full bottle has been
+  used, requests the room loaded (`game+0x04`, the well itself) through movie
+  `0x39` (57), or `0x36` (54) were it `ROOM_P07_Royal_Gallery`. That is never
+  the case here, so it is always the well again through 57, as at the balcony's
+  door (`0x4107F0`). Otherwise the base entry, the Jester's (`0x412B80`), and
+  `WellVisited` (`game+0x262`, read by the treasury's rope line, WP-071). A
+  visit that bounces runs neither the base entry nor his. *(Corrected
+  2026-11-28, WP-109: this note first said the return went to the gallery,
+  reading the comparison's string as the destination.)*
 - **Placements** (`0x42CA20`): `OBJ_INV_BALL_YELLOW` gone once found
   (`YellowBallFound`, `game+0x25d` — the flag the Jester reads to take it;
-  WP-075 first mislabelled it `YellowBallTaken`, corrected 2026-11-19);
+  WP-075 first mislabelled it `YellowBallTaken`, corrected 2026-11-19). A
+  placement whose first ten characters are `OBJ_JESTER` is claimed and not
+  built until then, so the Jester appears only to take the ball, as at the
+  balcony's door (`0x4108C0`; added 2026-11-28, WP-109).
   `OBJ_P22_TO_P21`, `OBJ_P22_WELL` and
   `OBJ_P22_WELL_ROPE` are the climb, **gated on the rope being used** — the
   rope then shows as a sprite (depth `0`) and the well and the way out become
   the default clickables.
-- **The event** (`0x42C8E0`): the yellow ball shown plays movie `0x42` (66) the
-  first time (`YellowBallFound` clear) or `4` after, is marked found
-  (`YellowBallFound`, `game+0x25d`), and queues the return; the rope used on the
-  well plays movie `0x3b` (59) and
+- **The event** (`0x42C8E0`): the yellow ball shown plays movie `0x42` (66)
+  while `BlueBallFound` (`game+0x25c`) is clear, or `4` once the blue ball is
+  found; it is marked found (`YellowBallFound`, `game+0x25d`) and queues the
+  return. The balcony's door keys the blue ball's movie on `YellowBallFound`
+  the same way. *(Corrected 2026-11-28, WP-109: this note first read the test
+  as `YellowBallFound`.)* The rope used on the well plays movie `0x3b` (59) and
   spends the rope; a plain click cycles `Well_in_Maze.290_`, `Well_In_Maze.330X1_`,
   `Well_In_Maze.330X2_`.
 
@@ -3167,8 +3176,8 @@ opening) sits in the maze and links back to the royal gallery.
 | `0x42A040` (+0x10) | Fountain leave: the tokens if the grab was under way |
 | `0x42C740` | Well constructor (music `1`, no opening; the Jester at `+0xB8`) |
 | `0x42C7F0` (+0x04) | Well tick: the Jester's (`0x4122E0`) |
-| `0x42C810` (+0x0C) | Well entry: the queued return to the gallery, else the Jester's entry and `WellVisited` |
-| `0x42CA20` (+0x18) | Well placements: the yellow ball, the rope-gated climb |
+| `0x42C810` (+0x0C) | Well entry: the queued return (the well again, movie 57), else the Jester's entry and `WellVisited` |
+| `0x42CA20` (+0x18) | Well placements: the yellow ball, the Jester once it is found, the rope-gated climb |
 | `0x42C8E0` (+0x14) | Well event: the yellow ball's movie, the rope on the well, the lines |
 
 ##### Phantom's below-the-balcony and its door (WP-076)
