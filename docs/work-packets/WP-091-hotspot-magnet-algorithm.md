@@ -5,7 +5,21 @@ title: "WP-091: Hotspot Magnet directional algorithm"
 
 # WP-091: Hotspot Magnet directional algorithm — rules, reachability and test cases
 
-**Status:** 📝 Drafted (2026-11-27).
+**Status:** ✅ Done (2026-11-28). All 16 exit criteria are met
+([§Close](#close-2026-11-28)); proposals H17–H24 wait on Jeff.
+**Findings landed in** the plan's:
+- [§5](../reference/hotspot-magnet-plan.md#5-directional-navigation-algorithm),
+  with the reachability guarantee and the per-room check in
+  [§5.8](../reference/hotspot-magnet-plan.md#58-hotspot-reachability);
+- §6.3 and §6.8;
+- the [evidence register](../reference/hotspot-magnet-plan.md#38-research-evidence-register)
+  (E45–E50);
+- the [decision register](../reference/hotspot-magnet-plan.md#104-open-design-decisions)
+  (H17–H24);
+- [Appendix C](../reference/hotspot-magnet-plan.md#appendix-c-navigation-examples),
+  the navigation examples, and
+  [Appendix E](../reference/hotspot-magnet-plan.md#appendix-e-references),
+  the prior art.
 **Phase:** 5 (polish and accessibility).
 **Depends on:** WP-089 ✅ and Jeff's decisions H1–H8 ✅. WP-089 gives the
 interface design: the core's contract in the plan's
@@ -33,7 +47,8 @@ It changes nothing under `engines/terraglyph/**`, `docs/formats/**` or
 **Targets generation(s):** none for the core, which carries no generation;
 the room layouts it tests against are Gen 1 (*Showdown*, *Phantom*).
 **Estimated effort:** about one working day (6–8 hours) across the EC's
-steps.
+steps. **Actual:** one session, 2026-11-28. Two web reads of the prior art
+ran in parallel, and a local scratch check tested the rules (Notes).
 
 ---
 
@@ -511,3 +526,65 @@ plus the dashboard note at close:
   as the design, marked "proposed (H*n*)", until Jeff decides.
 - **Copyright.** Prior art is summarized and cited, not quoted beyond short
   identifiers. ScummVM's GPL source is cited by path and symbol.
+
+## Close (2026-11-28)
+
+| # | Exit criterion | Met | Evidence |
+|---|---|---|---|
+| 1 | Pin, drift, new room classes in §6.8 | ✅ | Plan §3.8: fork `1539a7b59cf3`, twelve merges since `0d5a69c7694f`, every changed file checked. One new class (Wizard's Rule, E45) and one class newly reading the pointer (KST, E46), both in §6.8. Wizard's Rule's bottles are plain sprites and need the class hook (§4.6) |
+| 2 | Prior art in Appendix E | ✅ | Appendix E: Android's `FocusFinder`, the CSS Spatial Navigation draft, and Lab's FOCUS (E48), each on filtering, scoring, an empty direction and reachability. CSS's distance function isn't cited, because §8 couldn't be read verbatim |
+| 3 | Origin of a press; §5.5, §5.6 and §4.4 agree | ✅ | Plan §5.5 table (who decides each case: the provider) and §5.6 rewritten to drop the selection as §4.4 does, with hover restoring it (H17) |
+| 4 | Exact filter | ✅ | Plan §5.1 steps 2–3: strict half-plane, minor ≤ major is tier 1, y down |
+| 5 | Integer score, order-free tie-break | ✅ | Plan §5.1 steps 4–5 and §5.2 (fits 32 bits up to 16384 px) (H18) |
+| 6 | No candidate | ✅ | Plan §5.4: stay, for a press and a repeat; fixed, not a setting (H19) |
+| 7 | Reachability | ✅ | Plan §5.8. The second outcome: 5.1's rules alone can strand a target (Appendix C, C9), so a reading-order fallback is added and argued. It works over presses, over the room's directions (H24), from no selection (§5.5's total rule), and with repeats unchanged. Worst case n − 1 presses, ⌊n/2⌋ in the fallback (H20). It covers menu buttons and room targets, since they're targets like any other |
+| 8 | Repeats and double reports | ✅ | Plan §6.3: no repeats in Phase 1, a later repeat handled as a press, and an 80 ms (3-tick) debounce. The §4.3 contradiction is gone (H21) |
+| 9 | Special cases | ✅ | Plan §5.3 table, every case of item 9 (equal points: H22) |
+| 10 | Performance | ✅ | Plan §5.7: O(n) per choice and O(4n²) for the guarantee; at most 54 targets (E50); no per-frame work |
+| 11 | Appendix C | ✅ | Appendix C: C1–C15 cover every layout item 11 names, with a rule-to-case table. Expected results were worked by hand, and the scratch check agreed on all 258 cells (Notes) |
+| 12 | Where tests run | ✅ | Plan §5.8: the self-test in Phase 1, CxxTest with the move to `engines/`. The `test/module.mk` cost (E47) and H4 are weighed (H23) |
+| 13 | Per-room check | ✅ | Plan §5.8: states (as started, toolbar open), graph, connectivity, `isGeometricConnected()`, two orders, no-selection smoke check, report, channel and level, option off, not covered |
+| 14 | Register | ✅ | Plan §10.4 H17–H24, all proposed. Checked by script: each is cited from §5, §6.3 or §12.2, and no citation lacks a row |
+| 15 | Only the five files; no fork branch | ✅ | `git diff --name-only main`: the plan page, this WP, EC-013, `WORK_INDEX.md`, `dashboard.json`. The fork was read with `git show` and `git grep` only |
+| 16 | Strict build | ✅ | `hugo --config ewiki/hugo.toml --minify --panicOnWarning`, no warnings, and every in-page anchor of the plan resolves |
+
+**Departures from the output spec:**
+- **Appendix B.** `navigate()`'s parameters are unchanged, but its comment
+  now states the rules. Two additions sit under proposed rows:
+  `isGeometricConnected()`, for the check and the log (H20), and the input
+  adapter's `debounceMillis` (H21).
+- **The Notes' CxxTest wording.** The Notes say packet 4 writes the core's
+  "CxxTest cases". H23 recommends the self-test for Phase 1 instead.
+
+**The scratch check** (local only, never committed):
+- **Random layouts.** It applied §5.1's rules to random layouts on a 640×480
+  screen. The geometric graph failed strong connectivity in a few layouts of
+  each size from 8 targets up (§5.8 gives the counts). A search found a
+  five-target failure (C9) and none with three or four.
+- **The fallback and list order.** With the fallback, all 2,000 random
+  layouts of 1–54 targets were strongly connected, and reversing the list
+  changed no result.
+- **Appendix C.** It recomputed every cell of Appendix C from the rules as
+  written and agreed with the hand-worked tables.
+
+**Corrected on the way:**
+- **The toolbar's count.** §5.7 first counted nine toolbar sprites. There
+  are nine click indices but more sprites: an item over each filled slot, and
+  the snack box's digits. So H22 makes the sprites of one index a single
+  target.
+- **The CSS draft's weights** came back from the web read only as a summary
+  and aren't cited.
+
+**For the next packets:**
+- **Jeff decides H17–H24.**
+- **Packet 4** writes the core by hand from §5.1–5.5 and §5.8, with Appendix
+  C as its cases.
+- **Packet 5** builds the provider with:
+  - the hover and cursor-at-point rules (§5.5);
+  - distinct points (H22);
+  - the per-room check (§5.8);
+  - a check of each room class that catches clicks itself for sprites H7's
+    kinds leave out. There are 28 `click(int sprite)` overrides in 26 files,
+    and Wizard's Rule is one such class (E45).
+- **On the TV (packets 6 and 10):** whether a one-tick press works in KST
+  and Wizard's Rule, and the 80 ms debounce.
