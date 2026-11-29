@@ -341,3 +341,5 @@ met, its §Result is written, and its WORK_INDEX row is updated.
 - A test-only extract delay would make the power-cut window longer than 8 s
   for a person at the plug.
 - Old packages (`bass-cd`) have no file list until they're reinstalled.
+  Done 2026-11-28: `bass-cd` 1.2.1 was removed (saves kept) and reinstalled
+  on the TCL, and Verify now passes 5 of 5.

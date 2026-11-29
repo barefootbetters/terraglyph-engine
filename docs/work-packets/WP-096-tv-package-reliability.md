@@ -456,7 +456,17 @@ here.
      sweep, with the expected log line, while a real 30% partial of the
      synthetic 1.1 survived both sweeps, resumed with `206`, installed and
      passed Verify.
-3. Reinstall WP-085's `bass-cd` so Verify can check it (it has no file list).
+3. ~~Reinstall WP-085's `bass-cd` so Verify can check it (it has no file
+   list).~~ Done 2026-11-28 on the TCL, through the app's own Remove (keep
+   saves) and install from `packages-2026-11-26/manifest-update.json`.
+   - Before, Verify reported `no file list`. After, it reports
+     `Verify bass-cd 1.2.1: PASS, 5 of 5 files match`.
+   - The reinstalled files are byte-identical to the old ones (SHA-256), and
+     the `SKY-VM` saves are unchanged.
+   - Re-adding brings `[sky]` back without the three settings ScummVM writes
+     on launch (`FM_medium_quality`, `FM_high_quality`, `fullscreen`). The
+     first launch wrote them back, and the entry then matched the original
+     exactly. No code change was needed.
 4. Make longer extract windows possible for a power-cut test (a test-only
    delay), if it's run again.
 5. Out of scope for this WP and still open: the production host and access
