@@ -21,6 +21,10 @@ title: "WP-075: Phantom's maze interior — the centre, the fountain and the wel
 > the fork skipped. Its opening alternates `250_` and `250C_`; the fork had
 > none. Shaggy's take now hides the shears. The centre's lines below describe
 > the old build.
+>
+> **The fountain close-up played by [WP-108](WP-108-fountain-closeup.md)
+> (2026-11-28).** The self-test now plays it through the engine's mouse and
+> tick. Nothing needed changing: the class below matches the original.
 
 The reference is `wp075_ref.py`: WP-074's, plus the maze interior, written from
 the trace before the engine ran. It reads the clips from the sound index. It
