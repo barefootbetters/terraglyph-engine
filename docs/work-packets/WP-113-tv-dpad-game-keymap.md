@@ -5,8 +5,10 @@ title: "WP-113: The TV remote's D-pad and OK in a TerraGlyph game"
 
 # WP-113: The TV remote's D-pad and OK in a TerraGlyph game
 
-**Status:** 📝 Drafted (2026-11-29). Diagnosis done and reproduced on the TCL
-65Q77K ([§Diagnosis](#diagnosis)); no fork code changed yet.
+**Status:** 🚧 In progress (2026-11-29). Diagnosis done and reproduced on the
+TCL 65Q77K ([§Diagnosis](#diagnosis)) · pre-flight **READY** 2026-11-29
+([pre-flight-WP-113-2026-11-29](../reference/pre-flight-WP-113-2026-11-29.md)),
+executed inline in the same session · fork branch `wp-113-dpad-keymap`.
 **Numbering:** WP-112 is the last on `main`; no branch, commit or PR in this
 repo, the fork or the private repo uses WP-113
 ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
@@ -148,8 +150,7 @@ Hotspot Magnet's job, not this WP's.
 
 1. Fork worktree; write `initKeymaps()` per §Scope 1–2, modelled on
    `MetaEngine::initKeymaps()` and Sky's.
-2. Build on Windows (the engine compiles in the Windows build too) and run the
-   existing self-test, to show nothing else changed.
+2. Build on Windows with GCC (the engine compiles in the Windows build too).
 3. Build the TV app, versionCode above the TV's, `adb install -r` (never
    uninstall, never clear data).
 4. On the TV, check §Scope 4 with screencaps; Jeff confirms with the remote
@@ -166,7 +167,10 @@ Hotspot Magnet's job, not this WP's.
 4. On the TCL, after signing in, the cursor moves and OK clicks in a room.
 5. BACK skips a movie and MENU opens the main menu in a game (screencaps).
 6. The launcher's D-pad pointer is unchanged (screencap).
-7. The Windows self-test matches its previous run.
+7. The change compiles under GCC (Windows) and clang (Android) with no new
+   warnings. (Amended at pre-flight: it said the Windows self-test must match
+   its previous run, but the self-test's `test_script` drives `handleMouse()`
+   and the room's `key()` directly and never reads the keymap.)
 8. Plan §6.4 and E27 updated.
 
 ## Deliverables
