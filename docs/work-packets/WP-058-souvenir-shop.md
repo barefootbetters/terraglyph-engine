@@ -16,6 +16,12 @@ title: "WP-058: Phantom's souvenir shop"
 
 ## Result (2026-11-16)
 
+> **The room played by [WP-115](WP-115-souvenir-shop.md) (2026-11-29).** The
+> self-test now plays it through the engine's mouse and tick, the tokens
+> taken from the toolbar. The class matches the original. One gap was in the
+> engine: the cursor stayed drawn through the opening and every blocking
+> scene, where the original fades it out.
+
 The reference is `wp060_ref.py`: WP-057's, plus the souvenir shop, written from the trace before the engine ran. It reads the placements, the hotspot's states and Fred's fetch from the art and `object.ini`, and which scenes and lines are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 7 shop lines on Phantom (25 in all), and one on Showdown, which has no souvenir shop (216 in all).
 
 The first run differed on two lines, both the check's own bugs:

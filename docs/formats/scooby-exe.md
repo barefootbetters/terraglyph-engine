@@ -1616,6 +1616,9 @@ bottle with the tokens.
     `requiredanim=` is the tokens' cursor.
   - **Hotspot 1:** a clickable as the default path builds it (`0x408DC0`
     with 1, −1), kept (`+0xBC`).
+  - **Hotspot 3 and the exit** aren't claimed; the default path builds
+    them. The event has nothing for hotspot 3. *(Played 2026-11-29,
+    [WP-115](../work-packets/WP-115-souvenir-shop.md).)*
 - **Entry** (`0x4172D0`, after the base entry):
   - nothing bought or being fetched (`+0xC0`, `+0xC1`);
   - from the town, Fred walks in (`DL`, `0x405F20`);
@@ -1632,7 +1635,9 @@ bottle with the tokens.
     the cursor is the arrow again, and the bottle is bought (`+0xC0`).
   - **The bottle with the arrow:** `Souvenir_Shop.120A_`, blocking.
   - **The hotspot:** playing its B, `Souvenir_Shop.120X_`; else, if its
-    next state is its A, `…120X1_`. Both blocking.
+    next state is its A, `…120X1_`. Both blocking. Its clickable starts on
+    its B and moves a state a click, so the clicks give `120X_`, nothing,
+    `120X1_` (its D), nothing, then `120X_` again (WP-115).
 - **Each tick** (`0x417400`, after the base tick), while bought:
   1. Once Fred is idle, no scene plays, and the opening is done, he fetches
      the bottle:
@@ -1645,7 +1650,9 @@ bottle with the tokens.
      (`ANIM_TOOLBARSPORTS_BOTTLE_EMPTY`, `ANIM_CURSORSPORTS_BOTTLE_EMPTY`)
      unless it was ever taken, and `Souvenir_Shop.120B_` plays, blocking.
 - **Leaving** (`0x417580`, after the base leave): left while bought, the
-  bottle goes in the toolbar.
+  bottle goes in the toolbar. The mouse can't do that: the tick holds input
+  every tick while bought, so an exit click is ignored until the bottle is
+  in the toolbar (WP-115).
 - **The profile** (`0x4175D0`, `0x417610`): `IntroDone`.
 
 | Address | What it does |
@@ -4362,7 +4369,13 @@ The fork has no room music yet.
     - From 2: leave for `ROOM_Sign_In`.
 - **Starting a scene** (`0x40B400`) needs no scene playing and no exit
   under way. It turns the music down to 90% (`0x434F10`; see
-  [the music's fade](#the-musics-fade-wp-032)).
+  [the music's fade](#the-musics-fade-wp-032)). A blocking one (its last
+  argument set) also fades the cursor out (`0x435E80` with `0x12` on game
+  `+0x18`) and holds input (game `+0x24`). The scene player's end
+  (`0x40C810`) fades the cursor back (`0x435EF0` with `0x12`) and gives
+  input back, unless an exit is parked. *(Added 2026-11-29,
+  [WP-115](../work-packets/WP-115-souvenir-shop.md): the fork had kept the
+  cursor drawn through blocking scenes and openings.)*
 - **Leaving** (`+0x10`). If the last movie played (game `+0x90`, set by
   the main loop `0x4362E0`) is 58, the game is over:
   - the player's `.sav` is deleted (`0x409740` names it);
