@@ -16,6 +16,12 @@ title: "WP-067: Phantom's kitchen storage room"
 
 ## Result (2026-11-17)
 
+> **The room played by [WP-114](WP-114-kitchen-storage.md) (2026-11-29).** The
+> self-test now plays it through the engine's mouse and tick. The class
+> matches the original. One gap was in the engine: a requires object's
+> rollover was always the open hand, so the begun door never showed the
+> screwdriver its class sets.
+
 The reference is `wp068_ref.py`: WP-066's, plus the storage room, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art. It never runs the engine. At `script` level 3 the chase check now has 6 storage-room lines on Phantom (88 in all), and one on Showdown, which has no such room (224 in all).
 
 The first run differed on one line, and the check was wrong. Its helper that waits for the room to change tested its result before ticking, so after the first door exit it returned that exit's movie (65) for the next three. The engine's log showed each exit queued with its own movie. The helper now clears the result first. The second run matched all 88 lines on Phantom and all 224 on Showdown, with no warnings.

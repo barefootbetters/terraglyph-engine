@@ -2224,11 +2224,18 @@ vtable `0x45E994`; music group 1, no opening):
   - **the door** (`OBJ_P17_KITCHEN_STORAGE_DOOR`), until it is open
     (`DoorClicked` under 3), a requires object for the screwdriver under the
     first layer at depth 0, hit by its step polygon; once begun its `+0x70`
-    is set to the screwdriver. Open, it isn't built;
+    (its rollover) is set to the screwdriver, so the arrow over it shows the
+    screwdriver. Open, it isn't built. The way back to the kitchen
+    (`OBJ_P17_TO_P13`, the doorway) is an exit the default path (`0x408F90`)
+    builds at depth -1000 in the same layer, so the closed door's polygon
+    covers all of it: the room can be left only once the door is open
+    (played in WP-114);
   - **the screwdriver and the shield,** placed as inventory objects, are
     built as requires objects the arrow answers (`0x408C80`), until ever
     taken;
-  - **hotspot 3** is a clickable as the default path builds it.
+  - **hotspot 3** is a clickable as the default path builds it. Its
+    clickable cycles `A` to `D` a click at a time, and the room answers
+    only a click on `A`, so one click in four gives `200XA_`.
 - **Entry** (`0x413A00`, after the base entry):
   - the door open, from elsewhere: `Kitchen_Storage.200A_`, blocking;
   - back here through the first door movie (`DoorClicked` 1):
@@ -3788,8 +3795,13 @@ Clickables act only while the cursor shows their own rollover
   - the same: the room hears (1);
   - else, the arrow: the room hears (0);
   - else: nothing.
-  In the first two cases the cursor goes back to the arrow. Its rollover is
-  the open hand.
+  In the first two cases the cursor goes back to the arrow. Its rollover
+  (`0x403010`) is its own `+0x70`, shown only while the cursor is the
+  arrow. The constructor sets it to the open hand whatever the object's
+  keys, and a room's class may change it: the kitchen storage's door shows
+  the screwdriver once begun. *(Corrected 2026-11-29,
+  [WP-114](../work-packets/WP-114-kitchen-storage.md): this said the rollover
+  is always the open hand, and the fork showed it so.)*
 
 **The wrong item** (`0x4098B0`, game vtable `+0x20`, after the room's
 tick).
