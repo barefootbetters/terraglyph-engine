@@ -5,7 +5,7 @@ title: "WP-100: Phantom's Princess's bedroom and mermaid's cavern, played"
 
 # WP-100: Phantom's Princess's bedroom and mermaid's cavern, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#24](https://github.com/barefootbetters/scummvm/pull/24) is open.
+**Status:** ✅ Done (2026-11-28). Fork PR [barefootbetters/scummvm#24](https://github.com/barefootbetters/scummvm/pull/24) merged on 2026-11-28 (merge commit `1539a7b59c`).
 **Phase:** 5 (from the search of the packets for rooms checked only by name)
 **Depends on:** WP-078 ✅ (the two rooms' classes)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -49,7 +49,7 @@ in every room.
    random keys. No new warnings.
 2. [x] **Live (session).** After the opening, a click on the spell book has
    Daphne take it, and it goes in the toolbar.
-3. [x] **Process.** The fork PR against `scooby-engine` is open, and each claim
+3. [x] **Process.** The fork PR against `scooby-engine` is open (merged later the same day), and each claim
    carries its evidence label.
 
 ## Result
@@ -117,7 +117,9 @@ engine.
 ## Deliverables
 
 - Fork: `wp-100-princess-bedroom`, PR [barefootbetters/scummvm#24](https://github.com/barefootbetters/scummvm/pull/24)
-  (`424daa8a36`). Staged by name: `princess_rooms.{h,cpp}` and
+  (`424daa8a36`), merged on 2026-11-28 as `1539a7b59c`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `princess_rooms.{h,cpp}` and
   `princess_check.cpp`.
 - Docs: this packet, its pre-flight, the WP-100 note in scooby-exe, the pointer
   in WP-078, and the index row.
