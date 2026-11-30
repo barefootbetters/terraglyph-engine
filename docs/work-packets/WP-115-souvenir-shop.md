@@ -5,7 +5,7 @@ title: "WP-115: Phantom's souvenir shop, played"
 
 # WP-115: Phantom's souvenir shop, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#40](https://github.com/barefootbetters/scummvm/pull/40).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#40](https://github.com/barefootbetters/scummvm/pull/40) merged on 2026-11-29 (merge commit `fab4620dcb`).
 **Phase:** 5 (rooms checked without clicks, played)
 **Depends on:** WP-058 ✅ (the port of the room)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -96,7 +96,7 @@ cursor as before.
 3. [x] **Live.** A scripted run buys the bottle with the tokens from the
    toolbar and leaves for the town, with no cursor drawn during the opening
    and the scenes.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -181,8 +181,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-115-souvenir-shop`, PR [barefootbetters/scummvm#40](https://github.com/barefootbetters/scummvm/pull/40)
-  (`484cb947c5`). Staged by name: `souvenir_check.cpp`, `room_script.h`,
-  `terraglyph.cpp`, `room.h`.
+  (`484cb947c5`), merged on 2026-11-29 as `fab4620dcb`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `souvenir_check.cpp`, `room_script.h`, `terraglyph.cpp`, `room.h`.
 - Docs: this packet, its pre-flight, the corrections in scooby-exe (the
   cursor through a blocking scene, and the shop's hotspots and leave), the
   pointer in WP-058, and the index row.
