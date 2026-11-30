@@ -5,7 +5,7 @@ title: "WP-128: Phantom's arenas, played"
 
 # WP-128: Phantom's arenas, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#53](https://github.com/barefootbetters/scummvm/pull/53).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#53](https://github.com/barefootbetters/scummvm/pull/53) merged on 2026-11-30 (merge commit `c1c88abe41`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-069 ✅ (the port of the two arenas), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -79,7 +79,7 @@ and release on one point plays the same.
 3. [x] **Live.** Scripted runs sharpen the shears through movie 40, show Brad
    rising in the opening and the pile into his game, and give him the shield
    through Big Head, after which Velma takes the mirror.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-30).
 
 ## Result
 
@@ -164,7 +164,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-128-arenas`, PR [barefootbetters/scummvm#53](https://github.com/barefootbetters/scummvm/pull/53)
-  (`0f608d640f`). Staged by name: `arena_check.cpp`.
+  (`0f608d640f`), merged on 2026-11-30 as `c1c88abe41`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `arena_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-069, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
