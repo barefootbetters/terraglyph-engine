@@ -16,7 +16,7 @@ repo, the fork or the private repo uses WP-123
 ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
 **Phase:** 5 (polish & distribution).
 **Depends on:** WP-104 (the TV theme, whose layouts need the new tab).
-Independent of [WP-118](WP-118-tv-dpad-gui-focus.md)'s code; the TV test build
+Independent of WP-118's code (its packet lands with PR #300); the TV test build
 carried both.
 **Companion EC:** none (one change, one build, one TV run).
 **Pre-flight required:** **Yes.** It changes the fork's shared `gui/` and the
