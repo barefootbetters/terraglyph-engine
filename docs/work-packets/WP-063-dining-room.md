@@ -16,6 +16,10 @@ title: "WP-063: Phantom's dining room"
 
 ## Result (2026-11-16)
 
+> **The room played by [WP-121](WP-121-dining-room.md) (2026-11-29).** The
+> self-test now plays it through the engine's own event path. The class
+> matches the original, and nothing in the engine needed a change.
+
 The reference is `wp064_ref.py`: WP-062's, plus the dining room, written from the trace before the engine ran. It reads the placements, the room's layers and each sequence's name from the art, and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 8 dining-room lines on Phantom (57 in all), and one on Showdown, which has no dining room (220 in all).
 
 The first run matched all 57 lines on Phantom and all 220 on Showdown, with no warnings.

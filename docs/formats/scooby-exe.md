@@ -1957,7 +1957,9 @@ correct here.
 ##### Phantom's dining room (WP-063)
 
 Traced 2026-11-16 for [WP-063](../work-packets/WP-063-dining-room.md), in
-Phantom's `Scooby.exe`.
+Phantom's `Scooby.exe`. Played through the engine's event path on 2026-11-29
+([WP-121](../work-packets/WP-121-dining-room.md)), which found nothing to
+correct here.
 
 **The dining room** (`ROOM_P12_Dining_Room`, `0x40FD00`, vtable
 `0x45E810`; music group 1, no opening), where Maria is:
