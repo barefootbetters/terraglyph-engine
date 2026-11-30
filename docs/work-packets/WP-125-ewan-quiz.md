@@ -5,7 +5,7 @@ title: "WP-125: Phantom's Ewan's quiz, played"
 
 # WP-125: Phantom's Ewan's quiz, played (Gen 1)
 
-**Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#50](https://github.com/barefootbetters/scummvm/pull/50).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#50](https://github.com/barefootbetters/scummvm/pull/50).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-066 ✅ (the port of the quiz), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
