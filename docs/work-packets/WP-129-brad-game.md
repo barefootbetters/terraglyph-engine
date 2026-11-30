@@ -5,7 +5,7 @@ title: "WP-129: Phantom's Brad game, played"
 
 # WP-129: Phantom's Brad game, played (Gen 1)
 
-**Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#54](https://github.com/barefootbetters/scummvm/pull/54).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#54](https://github.com/barefootbetters/scummvm/pull/54).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-070 ✅ (the port of the game), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
