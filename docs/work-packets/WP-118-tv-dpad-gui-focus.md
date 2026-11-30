@@ -8,7 +8,7 @@ title: "WP-118: TV remote D-pad focus in the launcher and menus"
 **Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL with
 adb's D-pad: fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46),
 private PR [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64),
-versionCode 26041039 on the TV. The grid is the TV default again (D5,
+versionCode 26041040 on the TV. The grid is the TV default again, and OK in it opens the tray (D5,
 2026-11-30). **Open:** Jeff's 3 m check with the remote (criterion 4)
 ([§Result](#result)).
 Decisions D1–D6 answered by Jeff on 2026-11-29, all as recommended
@@ -108,8 +108,9 @@ default again.
    in both the stock themes and the TV theme, readable at 3 m. Scroll
    containers (the options tabs) scroll to keep the focus in view.
 5. **The grid.** The grid takes focus (upstream `fa8126a019` brought in),
-   and the arrows move its selection by cell, scrolling as needed; OK starts
-   the game.
+   and the arrows move its selection by cell, scrolling as needed. OK
+   started the game as first written; since 2026-11-30 it opens the entry's
+   tray (Play, Saves, Options), as a click does (Jeff's call, after D5).
 6. **The bindings.** In the GUI keymap, the D-pad (`JOY_UP`…`JOY_RIGHT`, and
    `JOY_HAT_*` for game controllers) maps to Up, Down, Left and Right, which
    wins over the Global Virtual Mouse in GUI context. Where this applies is
@@ -179,8 +180,9 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
    adb's D-pad, which reaches ScummVM as the remote does (`JE_GAMEPAD`, then
    `JOY_*`); the stock remote itself is criterion 4.
 2. [x] Same in the grid view, by cell; the touch keyboard doesn't open on
-   launch (screencaps). **But** the grid's Game Options and Load are in the
-   tray a click opens, which the D-pad can't reach ([§Result](#result)).
+   launch (screencaps). OK opens the entry's tray with Play focused, and
+   the D-pad reaches Saves and Options in it (commit 7,
+   [§Result](#result)).
 3. [ ] **Partly.** Every dialog checked opens with a control focused, and
    its controls can be reached and activated with the D-pad and OK alone;
    BACK closes it (screencaps). Checked:
@@ -245,7 +247,7 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
 ## Result
 
 Run on 2026-11-29 by the session that pre-flighted it. Fork branch
-`wp-118-tv-dpad-gui-focus`, six commits on `scooby-engine @ dc8a9b3a57`, in
+`wp-118-tv-dpad-gui-focus`, seven commits on `scooby-engine @ dc8a9b3a57`, in
 fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46)
 (not merged):
 
@@ -255,6 +257,9 @@ fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/
 4. `GUI: Open dialogs with a control focused when gui_dpad_focus is set`
 5. `GUI: Add a Select action for controllers with arrows and one button`
 6. `ANDROID: Map the D-pad to GUI focus navigation with gui_dpad_focus`
+7. `GUI: Open the launcher grid's tray with the Return key` (2026-11-30,
+   after D5): Return, or OK on the remote, opens the tray instead of
+   starting the game; the tray's Play starts it.
 
 The private identity turns it on: `tvapp.ini` sets `gui_dpad_focus=true`
 ([barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64)).
@@ -328,7 +333,10 @@ they show the app). SHA-256 prefixes are given for those cited:
 | Down past the last row reaches the view toggles | `82-list-down3` | `4E6F925DBEDD` |
 | Grid view: the grid focused (green title bar), Left and Right by entry | `102-b13-grid`, `84-grid-left` | `EB51BF3A5259`, `A9AB60EF5BAA` |
 | Grid: Down to the buttons, the title bar gone | `103-b13-grid-down` | `94E140DBD56C` |
-| OK in the grid starts the game | `87-grid-ok` | `BEC886D69ADF` |
+| OK in the grid starts the game (before commit 7) | `87-grid-ok` | `BEC886D69ADF` |
+| Commit 7: OK in the grid opens the tray with Play focused; Down and Right reach Saves and Options | `182-tray-ok`, `183-tray-down`, `184-tray-right` | `4C656A23BE9C`, `ECACB18EAF28`, `D3220ABAABE7` |
+| The tray's Options opens Game Options, and its Saves opens Restore on the first save; BACK closes each, and the tray | `185-tray-edit-ok`, `187-saves`, `190-tray-back` | `AEED587AB980`, `92CD7A4C567F`, `EB51BF3A5259` |
+| The tray's Play starts the game (the testing-mode box); the menu's Return to Launcher comes back to the grid | `191-play`, `195-back-to-launcher` | `5A21435EE56F`, `EB51BF3A5259` |
 | Global Options opens on the tab row, and Down walks the Graphics tab | `41-b7-go`, `25-go-down1`, `26-go-down9` | `3975A9F2DE0C`, see the folder |
 | A checkbox focused; OK toggles it; a pop-up opens on OK and BACK closes it | `42-b7-filter`, `46-popup-open`, `48-popup-back` | `1329A6C5BAD7`, `E223DDE5ED7F`, `C118516746B4` |
 | A slider: focused, then Left lowers it 192 → 176 | `31-volume-slider`, `32-slider-left` | `261773DD8D74`, `E2D5CC0DBAF4` |
@@ -341,7 +349,8 @@ they show the app). SHA-256 prefixes are given for those cited:
 | The in-game menu opens on Resume; OK on Save opens the chooser on New Save | `70-gmm`, `72-save` | `691737627A1E`, `96A8F667EFB3` |
 | Return to Launcher from the menu | `89-back-launcher` | `B4322C388A1B` |
 
-The captures come from builds 26041021 to 26041036. Each build fixed what
+The captures come from builds 26041021 to 26041036, and the tray's from
+26041040 (with WP-123 and the grid default). Each build to 26041036 fixed what
 the earlier captures showed:
 - the list losing to the view toggle;
 - the pop-up's weak highlight;
@@ -358,12 +367,6 @@ the earlier captures showed:
 - **Jeff's 3 m check with the remote** (criterion 4): he reports the remote "worked well at the lowest speed setting" (the in-game cursor); the launcher and menus with the focus are still to be confirmed in his words. The TCL remote "reports
   each press twice" in the WP-085 notes. If that holds for ScummVM, each
   press moves the focus twice, which adb can't show.
-- **The grid view has no remote route to Game Options or Load:** they are in
-  the tray a click opens, and OK starts the game, as scope 5 says. With the
-  grid now the TV default (D5), the remote reaches them by switching to the
-  list (the view toggles), or in play from the menu's Load and Options. A fix
-  would have OK open the tray (Play, Load, Options) instead of starting the
-  game.
 - Help, a controller's stick and hat, the mouse and text-to-speech on
   Windows: not checked.
 - Right from the grid's last entry goes to the nearest control to the right

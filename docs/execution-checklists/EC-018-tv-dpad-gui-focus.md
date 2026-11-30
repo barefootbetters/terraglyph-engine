@@ -110,7 +110,7 @@ text-to-speech.
       2026-11-30 ("Make grid default"), ahead of his check in the grid.
 
 **Outcome:** Builds 26041021–26041036, then 26041037–26041039 with WP-123;
-26041039 (the grid default) is installed. The scope-7 screens were checked
+26041039 has the grid default, and 26041040, installed, adds OK opening the grid's tray. The scope-7 screens were checked
 with adb's D-pad (WP-118 §Result), except Help. Showdown's cursor moves with
 D-pad long presses. The app opens on the grid (`171-d5-grid-start`).
 **Open:** Jeff's 3 m check.
@@ -123,7 +123,7 @@ D-pad long presses. The app opens on the grid (`171-d5-grid-start`).
       and D7's note in `docs/ai/DECISIONS.md` if D5 is (a).
 
 **Outcome:** Fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46)
-(six commits, brand-free) and private PR
+(seven commits, brand-free; the seventh, OK opening the grid's tray, came after D5) and private PR
 [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64)
 (`gui_dpad_focus=true`). WP-118 §Result, this EC, the WORK_INDEX row and
 WP-104 criterion 10 are updated. D5 added `gui_launcher_chooser=grid` to
