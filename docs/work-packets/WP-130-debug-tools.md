@@ -5,7 +5,7 @@ title: "WP-130: Debug tools — state setters and the hit overlay"
 
 # WP-130: Debug tools — state setters and the hit overlay (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-30).
+**Status:** 📝 Drafted (2026-11-30). Decisions D1–D4 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
 **Depends on:** WP-116 ✅ (where `handleEvent()` came in), WP-026 ✅ (the profile's Game
 section), WP-031 ✅ (`giveClue()`).
@@ -134,7 +134,9 @@ the run. Nothing on screen shows which sprite a click will reach.
 
 ## Decisions for Jeff
 
-| # | Question | Options | Recommendation |
+Jeff, 2026-11-30: "Yes, approve all". Every recommendation below is the decision.
+
+| # | Question | Options | Recommendation (approved) |
 |---|---|---|---|
 | D1 | How setters change state | (a) only through the engine's own setters; (b) raw writes allowed where no setter exists | **(a).** It's the Herbs vs. Ailments and Legendary Arena rule: a setter can't build a state the game's own code couldn't. Where a state has no setter (a sprite's step, a timer), the setter waits until the room's code has one. |
 | D2 | Where the setters are reachable | (a) console and `test_script`; (b) console only | **(a).** The script is how sessions run the live checks. A verb there removes a hand-written profile from every "played" packet. |

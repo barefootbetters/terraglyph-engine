@@ -5,7 +5,7 @@ title: "WP-131: The ImGui debug panel"
 
 # WP-131: The ImGui debug panel (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-30).
+**Status:** 📝 Drafted (2026-11-30). Decisions D1–D3 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
 **Depends on:** [WP-130](WP-130-debug-tools.md) 📝 (the operations the
 panel calls, and the hit overlay).
@@ -110,7 +110,9 @@ there ("no (backend unsupported)"). The TV build is unchanged.
 
 ## Decisions for Jeff
 
-| # | Question | Options | Recommendation |
+Jeff, 2026-11-30: "Yes, approve all". Every recommendation below is the decision.
+
+| # | Question | Options | Recommendation (approved) |
 |---|---|---|---|
 | D1 | The gate | (a) the `imgui` debug channel, as Director and qdengine do; (b) a config key; (c) a build flag of our own | **(a).** It matches upstream, it's off unless asked for, and it can be turned on from the console in a running game. |
 | D2 | FreeType in the toolchain | (a) install it and build with ImGui by default; (b) a second build directory with ImGui | **(a).** One build. With the channel off, the panel costs only the `#ifdef`'d code size. |
