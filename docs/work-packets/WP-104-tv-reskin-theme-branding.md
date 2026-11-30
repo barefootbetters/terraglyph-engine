@@ -171,7 +171,7 @@ absent.**
 | D4 | Overlay source set for `tvAppResDir` (scope 1.3) vs. renaming resources in the fork | **Answered 2026-11-28: overlay, as recommended, subject to a successful test build.** Avoid unnecessary changes to the public fork |
 | D5 | Windows / Pi branding in this packet | **Answered 2026-11-28: TV first.** Windows and Raspberry Pi branding deferred |
 | D6 | How far to replace "ScummVM" in UI strings | **Answered 2026-11-28, as recommended with one clarification:** replace ScummVM branding in the player experience, and preserve the required attribution, copyright notices and licensing information |
-| D7 | TV default launcher view until focus navigation exists | **Answered 2026-11-28: list view, temporarily.** Restore the grid as the TV default once D-pad navigation works reliably |
+| D7 | TV default launcher view until focus navigation exists | **Answered 2026-11-28: list view, temporarily.** Restore the grid as the TV default once D-pad navigation works reliably. Closed 2026-11-30 by [WP-118](WP-118-tv-dpad-gui-focus.md) D5: the grid is the TV default again |
 
 ## Dependencies
 
@@ -214,6 +214,7 @@ absent.**
 8. [x] No branded file (name, logo, icon, banner, theme) is in the fork; the 7 commits are brand-free and touch no engine file. `git log -p origin/scooby-engine..HEAD` grepped for the private name, its distinctive word and the package id: the only hits are the studio's git author line, which every fork commit carries.
 9. [x] The ScummVM team questions are drafted for Jeff (private identity folder). Nothing was sent.
 10. [ ] **Partly.** With no saved choice, a fresh launch opens the list view, and a switch to the grid is kept across a relaunch (`scummvm.ini` checked, then restored byte-identical). **Not met: the remote's arrows don't move the list selection.** Jeff: "arrows move the pointer, not the highlight". The Android backend binds the D-pad to the virtual mouse in every GUI context (`android.cpp:772-785`), so the list view doesn't give the remote arrow navigation either. That is the D-pad focus packet's to fix, for both views.
+   **WP-118 (2026-11-29):** fixed in fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46), on the TV as versionCode 26041036. With `gui_dpad_focus=true` in `tvapp.ini`, the D-pad moves a visible focus in both views and in the dialogs; OK activates and BACK closes. Checked with adb's D-pad ([WP-118 §Result](WP-118-tv-dpad-gui-focus.md#result)). **Open:** Jeff's check with the remote, then WP-118 D5 (the grid as the TV default).
 11. [x] The D4 overlay overrides the splash logo, `colorPrimary` and a string by name, with no resource renamed in the fork (`aapt2 dump resources`; the logo's bytes match the overlay's file).
 
 ## Deliverables
