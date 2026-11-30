@@ -5,7 +5,7 @@ title: "WP-116: Phantom's Knights of the Snack Table, played"
 
 # WP-116: Phantom's Knights of the Snack Table, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#41](https://github.com/barefootbetters/scummvm/pull/41).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#41](https://github.com/barefootbetters/scummvm/pull/41) merged on 2026-11-29 (merge commit `0c4c18ec59`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-073 ✅ (the room's claim and entry), WP-090 ✅ (the serving game), WP-115 ✅ (the cursor through a scene's hold)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -86,7 +86,7 @@ does.
    random keys; WP-090's KST lines are unchanged. No new warnings.
 3. [x] **Live.** A scripted run shows the cursor through the opening by its
    row, serves a mug with the button, and leaves by the exit.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -162,7 +162,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-116-kst`, PR [barefootbetters/scummvm#41](https://github.com/barefootbetters/scummvm/pull/41)
-  (`3a0b86642e`). Staged by name: `kst_check.cpp`, `kst_rooms.h`,
+  (`3a0b86642e`), merged on 2026-11-29 as `0c4c18ec59`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `kst_check.cpp`, `kst_rooms.h`,
   `room_class.h`, `terraglyph.h`, `terraglyph.cpp`.
 - Docs: this packet, its pre-flight, the corrections in scooby-exe (the
   KST's cursor rule over a hold, and its exit), the pointers in WP-073 and
