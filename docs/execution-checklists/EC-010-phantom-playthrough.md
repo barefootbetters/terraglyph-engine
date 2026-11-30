@@ -22,9 +22,9 @@ line). A row without one stays ☐.
 
 ## Pre-flight
 
-- [ ] Pre-flight verdict **READY**: `docs/reference/pre-flight-WP-087-<date>.md`, committed.
-- [ ] Fork built with only this engine enabled: `./configure --disable-all-engines --enable-engine=terraglyph && make -j32` under MSYS2 UCRT64. Record the fork commit, the pin as its ancestor, and warnings in `engines/terraglyph/` (gate 1).
-- [ ] *Phantom* disc image mounted, unmodified. Record the drive and `Scooby.exe`'s SHA-256; it must be `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ([tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
+- [x] Pre-flight verdict **READY**: [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md) (docs `main` @ `9cc89c4`, fork `scooby-engine` @ `e1dd7bea63`). If the fork tip has moved past that, note what landed; gates 1–9 run on the commit actually built.
+- [ ] Fork worktree from `tools/New-ForkWorktree.ps1 -Branch wp-087-phantom-closeout`, not `C:\dev\scummvm` (shared, and other sessions switch it). Built there with only this engine enabled: `./configure --disable-all-engines --enable-engine=terraglyph && make -j32` under MSYS2 UCRT64. Record the fork commit, the pin as its ancestor, and warnings in `engines/terraglyph/` (gate 1).
+- [ ] *Phantom* disc image mounted, unmodified (the drive letter is whatever Windows gives). Record the drive and `Scooby.exe`'s SHA-256; it must be `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ([tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
 - [ ] Who drives Part A is recorded: Jeff, or a session under computer use (and who watches).
 - [ ] Capture folder set outside this repo (scratchpad or the verification run's folder); nothing from the disc is staged.
 
@@ -45,6 +45,10 @@ Play straight through. The table is the spine, from the
 [Phantom audit](../reference/room-class-audit-phantom-2026-11-16.md#suggested-order)'s
 order and the WPs that ported each room; the audit says its order "isn't from a
 play-through", so follow the game's own flow and log what really happens.
+The packet that later played or re-checked each beat against the decompile
+is in the [pre-flight's coverage table](../reference/pre-flight-WP-087-2026-11-30.md#coverage-what-the-played-packets-show-and-what-only-a-live-run-can);
+a ✗ here names it in the gap's note. Beats 21–25 have no played packet on
+*Phantom*, so they carry the most risk.
 **Result:** ✅ as expected / ⚠ works, with drift / ✗ blocker or missing asset
 (log it in the gap list). Do not fix ✗ inline.
 
@@ -69,8 +73,8 @@ play-through", so follow the game's own flow and log what really happens.
 | 17 | Wizard's skull + library ([WP-077](../work-packets/WP-077-wizards-skull.md)) | the spell book on the shelf shows the combination (movie 61); the skulls set → movie 6 | ☐ | | |
 | 18 | Princess's bedroom + Mermaid's cavern ([WP-078](../work-packets/WP-078-princess-bedroom.md)) | Daphne takes the spell book; the cavern echoes the wrong-item lines | ☐ | | |
 | 19 | Wizard's bedroom + veranda ([WP-081](../work-packets/WP-081-wizards-bedroom-veranda.md)) | the wizard met; the maze-map scroll; the veranda's well | ☐ | | |
-| 20 | Wizard's Rule Room ([WP-083](../work-packets/WP-083-wfr.md)) | back to the bedroom; the wizard's clue; the accusation armed. Note whether the movie `0xb` variant is missed when leaving without the clue | ☐ | | |
-| 21 | Ghost spot(s) ([WP-056](../work-packets/WP-056-ghost-spot.md)) | the pan, then on to the Town, not back to the room the ghost came in | ☐ | | |
+| 20 | Wizard's Rule Room ([WP-083](../work-packets/WP-083-wfr.md), [WP-094](../work-packets/WP-094-wfr-game.md)) | the original's game; back to the bedroom; the wizard's clue; the accusation armed. Leaving without the clue plays movie `0xb` (ported by WP-094) | ☐ | | |
+| 21 | Ghost spot(s) ([WP-056](../work-packets/WP-056-ghost-spot.md)) | the pan, then on to Below Balcony from the five castle rooms, else the Town; not back to the room the ghost came in | ☐ | | |
 | 22 | Castle balcony (`ROOM_P26_Castle_Balcony`, base class) | draws and exits like any base room | ☐ | | |
 | 23 | Final clue → accusation ([WP-071](../work-packets/WP-071-secret-passages.md), [WP-031](../work-packets/WP-031-accusation.md)) | the Princess clicked with the arrow sets `FinalClue` and opens the accusation (movie 55) | ☐ | | |
 | 24 | Big Head + the reveal ([WP-031](../work-packets/WP-031-accusation.md)) | the right suspect for this game revealed | ☐ | | |
@@ -88,7 +92,8 @@ Also note, on the way: the suspect board opened mid-game returns to the room
 
 - [ ] Save mid-run in a *Phantom* room, before a room change. Evidence (the `profile saved` line):
 - [ ] Quit the engine fully; relaunch as a new process. Evidence:
-- [ ] Load (Sign In's existing player, or ScummVM's load menu); the room, inventory and progression restore. Evidence (the `profile read` line, or "live visual — Jeff"):
+- [ ] Load (Sign In's existing player, or ScummVM's load menu); the room, inventory and progression restore. Evidence (the `profile read` line, or "live visual — Jeff"). The load itself should log `player <name> not saved in slot <n>: the slot is loading` and leave the slot file's time unchanged ([WP-126](../work-packets/WP-126-player-save-during-load.md)):
+- [ ] **The write after a load** (WP-126's criteria 2 and 4, never run): enter one new game room. Expect `player <name> saved in slot <n>` in the log and the slot file's time to change. Quit, relaunch and load again; the newer room and state come back. Evidence:
 - [ ] Optional: the headless `save N` / `load N` verbs in `test_script` on a *Phantom* room. Evidence:
 
 **Outcome:**
@@ -107,7 +112,7 @@ quote WP-079 or WP-082.
 | 5 | All audio through `Audio::Mixer`; no platform audio calls | ☐ | |
 | 6 | Bink through `Video::BinkDecoder`; `grep -rni binkw32 engines/terraglyph/` → none | ☐ | |
 | 7 | Single-threaded: `grep -rnE '(pthread_\|std::thread\|CreateThread\|_beginthread)' engines/terraglyph/` → none | ☐ | |
-| 8 | Style: WP-082's assessment stands, unless the engine's files changed since | ☐ | |
+| 8 | Style: re-assessed on the built commit (the engine's files have changed throughout since WP-082, so its assessment isn't quoted) | ☐ | |
 | 9 | GPL-3.0 header on every `engines/terraglyph/*.{cpp,h}` | ☐ | |
 | 10 | `phantomknight` declared `ADGF_TESTING` (expected ✗ until Step 4's GO flip) | ☐ | |
 
@@ -126,7 +131,7 @@ Confirm each against the mounted disc:
 ## Step 4 — Verdict, and on a GO the release (time-box: 45 min)
 
 - [ ] Verdict and gap list written in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md), each gap tagged with its owner WP; the WP-083 movie `0xb` variant has its line.
-- [ ] **GO only:** fork worktree from `tools/New-ForkWorktree.ps1`; `phantomknight` → `ADGF_TESTING` in `engines/terraglyph/detection_tables.h`; build; gate 10 re-run; fork PR opened and merged. Record the PR and squash commit.
+- [ ] **GO only:** in the run's fork worktree (`wp-087-phantom-closeout`), `phantomknight` → `ADGF_TESTING` in `engines/terraglyph/detection_tables.h`; build; gate 10 re-run; fork PR opened and merged. Record the PR and squash commit.
 - [ ] **GO only:** [`scummvm-wiki-scooby.md`](../reference/scummvm-wiki-scooby.md) — *Phantom*'s row, its known limitations, and the `ADGF` lines updated.
 
 **Outcome:**
