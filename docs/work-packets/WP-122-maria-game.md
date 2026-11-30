@@ -5,7 +5,7 @@ title: "WP-122: Phantom's Maria game, played"
 
 # WP-122: Phantom's Maria game, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#47](https://github.com/barefootbetters/scummvm/pull/47).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#47](https://github.com/barefootbetters/scummvm/pull/47).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-064 ✅ (the port of the game), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
