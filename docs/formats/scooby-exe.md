@@ -1541,7 +1541,9 @@ must wave their banners' colours (SP1–SP4).
   - **Its update** (`0x427430`, after its player): clicked with the arrow
     while clickable (game `+0x20` bit 4, its `+0x08`), or its sequence
     over, it goes on to its next state. A click during a move skips to the
-    next.
+    next. Bit 4 is the button coming up, so the original takes the click on
+    the release; the fork takes it on the press, which plays the same for a
+    press and release on one point (WP-117).
   - **Its rollover** (`0x4273D0`) is `ANIM_CURSOROPEN` while clickable with
     the arrow.
 - **Entry** (`0x426840`, after the base entry):
@@ -1563,7 +1565,10 @@ must wave their banners' colours (SP1–SP4).
 - **The sign** (`0x427270`, room vtable `+0x14`, `OBJ_INV_1428_SIGN`):
   `Drawbridge.100X1_` and `…100X2_` in turn, not blocking.
 - **Leaving** (`0x426EA0`): with no snack eaten here, `Drawbridge.110A_`
-  plays, blocking, and the snack box flashes.
+  plays, blocking, and the snack box flashes. The flash is asked for at
+  once, but it waits for no scene and the opening done (`0x40D130`), so the
+  box flashes once `110A_` is over (played 2026-11-29,
+  [WP-117](../work-packets/WP-117-drawbridge.md)).
 - **The profile** (`0x427010`, `0x427140`): `FlagState0`–`3` (`+0xEC`),
   `BannerState0`–`3` (`+0xDC`), then `PuzzleDone`.
 - **The idle line** (`+0x28`, `0x4272D0`): Velma's

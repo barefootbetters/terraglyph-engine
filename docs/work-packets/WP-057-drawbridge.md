@@ -16,6 +16,10 @@ title: "WP-057: Phantom's drawbridge and town"
 
 ## Result (2026-11-16)
 
+> **The drawbridge played by [WP-117](WP-117-drawbridge.md) (2026-11-29).**
+> The self-test now plays it through the engine's own event path. The class
+> matches the original, and nothing in the engine needed a change.
+
 The reference is `wp059_ref.py`: WP-056's, plus the drawbridge and the town, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art, and which sounds are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 11 drawbridge lines on Phantom (18 in all) and one on Showdown, which has no drawbridge (215 in all).
 
 The first run differed on one line, and the reference was wrong. Entering the drawbridge, its unplayed opening holds input until the first skip, as `0x40C7B0` has it; the reference had left that out. The second run matched all 18 lines on Phantom and all 215 on Showdown.
