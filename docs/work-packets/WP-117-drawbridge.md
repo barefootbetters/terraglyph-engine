@@ -5,7 +5,7 @@ title: "WP-117: Phantom's drawbridge, played"
 
 # WP-117: Phantom's drawbridge, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#42](https://github.com/barefootbetters/scummvm/pull/42).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#42](https://github.com/barefootbetters/scummvm/pull/42) merged on 2026-11-29 (merge commit `8868fed861`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-057 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -72,7 +72,7 @@ point plays the same.
    except for the per-run random keys. No new warnings.
 3. [x] **Live.** Scripted runs solve the puzzle with a click, meet the no-snack
    line at the way out, and leave by it for the town once a snack is given.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -138,7 +138,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-117-drawbridge`, PR [barefootbetters/scummvm#42](https://github.com/barefootbetters/scummvm/pull/42)
-  (`1c2b2f4b02`). Staged by name: `drawbridge_check.cpp`.
+  (`1c2b2f4b02`), merged on 2026-11-29 as `8868fed861`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `drawbridge_check.cpp`.
 - Docs: this packet, its pre-flight, the notes in scooby-exe (when the flag's
   click is read, and when the snack box flashes), the pointer in WP-057, and
   the index row.
