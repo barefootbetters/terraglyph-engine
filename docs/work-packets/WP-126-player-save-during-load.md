@@ -5,9 +5,9 @@ title: "WP-126: A player's save rewritten while it loads"
 
 # WP-126: A player's save rewritten while it loads
 
-**Status:** 🚧 In progress (2026-11-30).
+**Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#51](https://github.com/barefootbetters/scummvm/pull/51) open; checked on Windows and the TCL. **Open:** a later room's write, not run ([§Result](#result)).
 **Phase:** 5 (polish & distribution)
-**Depends on:** none. Found during [WP-118](WP-118-tv-dpad-gui-focus.md)'s
+**Depends on:** none. Found during WP-118's
 3 m check, but independent of its code.
 **Companion EC:** none (inline checklist under Exit criteria)
 **Pre-flight:** [pre-flight-WP-126-2026-11-30](../reference/pre-flight-WP-126-2026-11-30.md).
@@ -81,15 +81,50 @@ Load, and the in-game menu's Load.
 
 ## Exit criteria
 
-1. [ ] The change builds under GCC (Windows, MSYS2 UCRT64) and clang
+1. [x] The change builds under GCC (Windows, MSYS2 UCRT64) and clang
    (Android) with no warnings in `engines/terraglyph/`.
-2. [ ] On Windows, loading slot 3 (STEST) from the TV's saves logs the skipped
-   write and leaves the file untouched; entering the next game room writes
-   it.
-3. [ ] On the TCL, signing in as STEST with hotspots on, as Jeff did, no
-   longer crashes, and slot 3 isn't rewritten by the load.
-4. [ ] A new player's first game room still writes their save.
+2. [x] On Windows, loading slot 3 (STEST) from the TV's saves logs the
+   skipped write and leaves the file untouched. **Partly:** entering the
+   next game room wasn't run. STEST's start room, Town Center, keeps the
+   gang in until Scooby has a snack (`0x42D060`), which a blind click script
+   couldn't reach. The write path itself is unchanged.
+3. [x] On the TCL, with hotspots on as Jeff had them, loading STEST no longer
+   crashes, and the load doesn't rewrite slot 3. Loaded through the
+   launcher's Restore and the in-game menu's Load, the same
+   `loadGameState()` that Sign In calls.
+4. [ ] A new player's first game room still writes their save. **Not run**
+   (the same unchanged write path as criterion 2's second half).
 
 ## Result
 
-*(After the run.)*
+Fork branch `wp-126-player-save-during-load`, one commit on
+`scooby-engine @ d49e7e83d2`, in fork PR
+[barefootbetters/scummvm#51](https://github.com/barefootbetters/scummvm/pull/51)
+(not merged): `TERRAGLYPH: Don't write a player's save while it loads`
+(`terraglyph.{h,cpp}`, `profile.cpp`).
+
+- **`_loadingSave`** is set around `Engine::loadGameState()` in
+  `TerraglyphEngine::loadGameState()`.
+- **The room-entry save** skips while it's set, with a debug line:
+  `player <name> not saved in slot <n>: the slot is loading`.
+
+**Windows** (the TV's three saves, its Showdown settings, `--save-slot=3`):
+- **Before the fix:** the load rewrote slot 3 (09:45:10) and didn't crash.
+  That is the data-dependence described above.
+- **With the fix:** the log reads `player STEST not saved in slot 3: the slot
+  is loading`, and slot 3 keeps its SHA-256 (`c7854da897f64be2…`) and time.
+
+**On the TCL** (versionCode 26041041: the WP-118 test tree with WP-123, the
+grid default and this fix as a patch; adb's D-pad). Slot 3 stays at the
+crash's own write, 09:38:32.217, after both of these loads, and the crash log
+has no new entry. Captures are in `C:\pcloud\BB\DEV\wp-118-tv-captures\`:
+- **The tray's Saves:** STEST (`201-w126-saves`) loads into Town Center
+  (`204-w126-loaded`).
+- **The in-game menu's Load:** STEST again (`206-w126-gmm-load`,
+  `207-w126-gmm-loaded`).
+- **Return to Launcher** brings the app back to the grid
+  (`210-w126-launcher`).
+
+**Open:** criteria 2 (its second half) and 4, both on the unchanged write
+path. Jeff's next play on the TV covers them: slot 3's time changes when
+STEST enters a new game room.
