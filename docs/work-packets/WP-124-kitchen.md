@@ -5,7 +5,7 @@ title: "WP-124: Phantom's kitchen, played"
 
 # WP-124: Phantom's kitchen, played (Gen 1)
 
-**Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#49](https://github.com/barefootbetters/scummvm/pull/49).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#49](https://github.com/barefootbetters/scummvm/pull/49).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-065 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
