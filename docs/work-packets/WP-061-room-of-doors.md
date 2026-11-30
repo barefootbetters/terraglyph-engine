@@ -16,6 +16,12 @@ title: "WP-061: Phantom's room of doors and its Jester"
 
 ## Result (2026-11-16)
 
+> **The room played by [WP-118](WP-118-room-of-doors.md) (2026-11-29).** The
+> self-test now plays it through the engine's own event path. One reading
+> below was wrong: `130B_` doesn't hold input. The room's tick starts it
+> blocking, then gives input back and shows the cursor in the same tick, so
+> the fork now plays it with input on.
+
 The reference is `wp062_ref.py`: WP-060's, plus the room of doors, its Jester and Phantom's clues, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art, and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 10 room-of-doors lines on Phantom (42 in all), and one on Showdown, which has no room of doors (218 in all).
 
 The first run differed on two lines, both the check's own: it called the code under test inside the same `format()` that printed its results, and C++ leaves argument order open. It also logged eight warnings from the engine's code: the Jester's thanks is an exit with no object, and the room asked `object.ini` for an empty section. The room now passes such an exit on. The second run matched all 42 lines on Phantom and all 218 on Showdown, with no warnings.
