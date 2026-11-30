@@ -16,6 +16,10 @@ title: "WP-069: Phantom's two arenas"
 
 ## Result (2026-11-17)
 
+> **The arenas played by [WP-128](WP-128-arenas.md) (2026-11-30).** The
+> self-test now plays them through the engine's own event path. The
+> classes match the original, and nothing in the engine needed a change.
+
 The reference is `wp070_ref.py`: WP-068's, plus the two arenas, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art, and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 8 arena lines on Phantom (102 in all), and one on Showdown, which has no arenas (226 in all).
 
 The first full run matched all 226 lines on Showdown, and all but the rise and the pile on Phantom. Both were faults in the check, not the class. The rise loop never ran: it started with the room the first arena's block had asked for still set. One pile click was swallowed by a rattle, as the game does too, since a rattle that lands while a click plays takes over its event. The check now clears the request and seeds the random source before each click. With both fixed, all 102 lines match.
