@@ -5,7 +5,7 @@ title: "WP-127: Phantom's secret passages and treasury, played"
 
 # WP-127: Phantom's secret passages and treasury, played (Gen 1)
 
-**Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#52](https://github.com/barefootbetters/scummvm/pull/52).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#52](https://github.com/barefootbetters/scummvm/pull/52).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-071 ✅ (the port of the four rooms), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
