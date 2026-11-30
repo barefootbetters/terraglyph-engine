@@ -16,6 +16,10 @@ title: "WP-066: Phantom's Ewan's quiz"
 
 ## Result (2026-11-16)
 
+> **The quiz played by [WP-125](WP-125-ewan-quiz.md) (2026-11-30).** The
+> self-test now plays it through the engine's own event path. The class
+> matches the original, and nothing in the engine needed a change.
+
 The reference is `wp067_ref.py`: WP-065's, plus Ewan's quiz, written from the trace before the engine ran. It reads each sequence's steps from the art and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 7 Ewan lines on Phantom (82 in all), and one on Showdown, which has no such room (223 in all).
 
 The first run differed on one line, and the check was wrong. To ask page 4 it set the question and ticked, as the Sheriff's check does; but Ewan's class has no "next page" step to set a page up, so the board stayed on the page already drawn. The check now enters the room on page 4. The second run matched all 82 lines on Phantom and all 223 on Showdown, with no warnings.
