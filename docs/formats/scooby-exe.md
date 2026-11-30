@@ -2811,7 +2811,10 @@ fewer. Every knight of a round served earns a snack, and the next round has
 one knight more. Out of mugs, the room goes to `ROOM_P12_Dining_Room`. The
 counter shows the snacks, and the mugs left stand on the counter. There is
 also the room's exit (`OBJ_KST_EXIT`, base path, to the dining room), and
-the cursor shows only over the top 100 rows, where it is.
+the cursor shows only over the top 100 rows, where it is. Clicked with the
+arrow, the exit goes to the dining room with no scene, so the room can be
+left by the mouse at any time (WP-116; the claim `0x41A970` names only
+Shaggy, the knights, the overlays, the mugs and the counter digits).
 
 **The sprites.** Each updates itself in the tree walk (vtable `+0x0C`); the
 knights' and the mugs' players (`+0x08`) and updates are held while the room
@@ -2830,7 +2833,11 @@ mugs `+0xD4` (`+0xD0`, `+0xDC`), the mugs left `+0xE4` (`+0xE0`). Each node
 is `{vtable, item +4, next +8, refcount +0xC}`; a new node goes at the front.
 
 **Each tick** (`0x419E40`, after the base tick):
-1. The cursor shown if its y ≤ 100 (`0x435EF0`), else hidden (`0x435E80`).
+1. The cursor shown if its y ≤ 100 (`0x435EF0`), else hidden (`0x435E80`),
+   both with 0 (at once). Nothing gates this on a scene or the opening, so
+   the room's rule holds over a blocking scene's fade and the opening's hold
+   (`0x40B400`, `0x40C7B0`). *(Played 2026-11-29,
+   [WP-116](../work-packets/WP-116-kst.md).)*
 2. Shaggy's depth `ftol(y) + 30`; a falling empty mug's `ftol(bench-end y) + 15`.
 3. The narrator's intro (`+0x1A8`, set at entry only before the opening has
    played) holds the rest until the scene is over and the line has ended.
@@ -4375,7 +4382,9 @@ The fork has no room music yet.
   (`0x40C810`) fades the cursor back (`0x435EF0` with `0x12`) and gives
   input back, unless an exit is parked. *(Added 2026-11-29,
   [WP-115](../work-packets/WP-115-souvenir-shop.md): the fork had kept the
-  cursor drawn through blocking scenes and openings.)*
+  cursor drawn through blocking scenes and openings.)* A room's own tick
+  that sets the cursor every tick wins over that fade: the KST's does
+  ([WP-116](../work-packets/WP-116-kst.md)).
 - **Leaving** (`+0x10`). If the last movie played (game `+0x90`, set by
   the main loop `0x4362E0`) is 58, the game is over:
   - the player's `.sav` is deleted (`0x409740` names it);

@@ -15,6 +15,11 @@ title: "WP-090: Phantom's Knights of the Snack Table, the serving game"
 
 ---
 
+> **The room played by [WP-116](WP-116-kst.md) (2026-11-29)** through the
+> engine's own event path: the serving game matched this port. One gap was
+> in the engine: through the opening, the cursor was hidden in the top rows,
+> where the room's tick shows it.
+
 ## Goal
 
 Make `ROOM_P31_KST` (Knights of the Snack Table) playable. Port the
