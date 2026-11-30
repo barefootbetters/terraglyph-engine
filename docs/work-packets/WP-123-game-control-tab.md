@@ -5,7 +5,7 @@ title: "WP-123: Pointer speed per game (a Control tab in the game options)"
 
 # WP-123: Pointer speed per game (a Control tab in the game options)
 
-**Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL 65Q77K
+**Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL 65Q77K, the game options and the in-game options
 ([§Result](#result)). Fork PR [barefootbetters/scummvm#48](https://github.com/barefootbetters/scummvm/pull/48)
 and private PR [barefootbetters/scooby-engine-private#65](https://github.com/barefootbetters/scooby-engine-private/pull/65)
 are open. **Open:** Jeff sets the speed he wants per game.
@@ -29,7 +29,8 @@ themes.
 ## Goal
 
 A game's pointer speed (the speed the remote's D-pad, or a gamepad, moves the
-game's cursor) can be set for that game alone, from its Game Options.
+game's cursor) can be set for that game alone. It can be set from the
+launcher's Game Options, or while playing from the in-game menu's Options.
 
 ## Background
 
@@ -59,6 +60,10 @@ game's cursor) can be set for that game alone, from its Game Options.
    - unticked, the game's keys are removed.
 3. **Touchpad mouse mode stays global:** it switches a backend feature and
    isn't stored per game.
+5. **A Control tab in the in-game Options too** (the global main menu's
+   Options). Jeff looked for the setting there first, in Showdown. Like the
+   in-game volume, it changes the running game's settings, storing a value
+   only when it changes.
 4. **The layout** in the shared highres and lowres layouts, the classic
    theme's two, and the TV theme. The built-in theme and the theme zips are
    regenerated. A theme without the layout simply has no such tab.
@@ -81,10 +86,12 @@ game's cursor) can be set for that game alone, from its Game Options.
 4. [x] The change builds under clang (Android) with no warnings in `gui/`,
    and under GCC (Windows, MSYS2 UCRT64) with none either.
 5. [ ] Jeff sets the speed he wants per game. **Open.**
+6. [x] In Showdown, MENU → Options has a Control tab. A changed speed is
+   stored under `[showdown-win]`, and an unchanged deadzone isn't stored.
 
 ## Result
 
-Fork branch `wp-123-game-control-tab`, two commits on
+Fork branch `wp-123-game-control-tab`, four commits on
 `scooby-engine @ 900e4aa6b3`:
 
 1. `GUI: Add a Control tab to the game options` (`gui/options.*`,
@@ -113,12 +120,31 @@ rebuilt theme; adb's D-pad). Captures are in
   - reopened, the tab shows the override ticked and step 2;
   - unticked and OK, `[showdown-win]` is empty again.
 
-  Jeff's setup is as it was.
+  Jeff's setup was as before (until the in-game check, below).
 - **In play:** two D-pad long presses at Sign In moved the cursor about
   425 px (half-scale capture) at Showdown's speed 2, and about 92 px at the
   global speed 0 (`132-signin-after-sp2`, `140-signin-after-sp0`). Long-press
   timing varies, but the difference is plain.
 - **Builds:** clang (Android) and GCC (Windows, MSYS2 UCRT64), no warnings in `gui/`.
+
+**The in-game tab** (scope 5) came after Jeff's report that he couldn't find
+the setting from inside Showdown. It adds two commits:
+3. `GUI: Add a Control tab to the in-game options`: `engines/dialogs.cpp`, and
+   `GlobalConfig_Control` in the four layouts. Values are stored only when
+   they change. `OptionsDialog::storeControlSettings()` keeps the Game
+   Options override's always-store.
+4. `GUI: Regenerate the themes for the in-game options' Control tab`.
+
+The TV theme was rebuilt again (`tvapp.zip` SHA-256 `40403382…35EA`).
+
+On the TCL as versionCode 26041038, Showdown's MENU → Options lists Audio,
+Control, Keymaps and Backend. Pointer Speed one step up, then OK, stored
+`kbdmouse_speed=1` under `[showdown-win]` only, and nothing for the unchanged
+deadzone (`154-gmm-options`, `155-ingame-ctl`).
+
+Putting the setup back failed: the next keys landed in Google TV's own
+launcher, not the app. Showdown is left at step 1. To return it to 0:
+in-game Options → Control, Left once, OK. Both builds are clean again.
 
 ## Notes
 
