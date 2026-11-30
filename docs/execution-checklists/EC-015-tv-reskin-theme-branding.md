@@ -180,7 +180,8 @@ Build with the identity (versionCode ≥ 26041006), `adb install -r`, launch.
       `private/tv-app-identity/scummvm-team-questions.md` instead: the
       outreach file isn't on the pre-flight's private allowlist.*
 - [x] WP-104 §Result written; fork PR opened into `scooby-engine`.
-      *[barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36).*
+      *[barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36),
+      merged on 2026-11-29 (`27aa9f9a71`).*
 
 ## Definition of done
 

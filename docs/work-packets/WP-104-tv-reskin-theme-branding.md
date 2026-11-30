@@ -7,7 +7,8 @@ title: "WP-104: TV app theme and branding"
 
 **Status:** 🚧 Executed 2026-11-28; four criteria open ([§Result](#result)).
 Fork PR [barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36)
-(7 mechanism commits, not merged). Open: the rest of Jeff's 3 m check (4: the
+(7 mechanism commits) merged on 2026-11-29 (merge commit `27aa9f9a71`);
+the private identity PR merged the same day. Open: the rest of Jeff's 3 m check (4: the
 in-game screens, Help and a controller), the licenses screen (7), the
 remote's arrows, which move the pointer in both views (10: the D-pad focus
 packet), and the splash, which this TV never draws (3). Drafted 2026-11-28. D1–D7 answered 2026-11-28
@@ -231,7 +232,7 @@ pinned to one serial, builds in WSL (armeabi-v7a, `terraglyph,sky`, libpng).
 Every device claim below has a capture from this run; the captures stay local
 because they show the app's name and id.
 
-### Fork: 7 mechanism commits ([barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36), off `scooby-engine` `72eb81926d`)
+### Fork: 7 mechanism commits ([barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36), off `scooby-engine` `72eb81926d`, merged on 2026-11-29 as `27aa9f9a71`)
 
 | Commit | What |
 |---|---|
