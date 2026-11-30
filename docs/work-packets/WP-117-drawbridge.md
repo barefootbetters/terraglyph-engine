@@ -5,7 +5,7 @@ title: "WP-117: Phantom's drawbridge, played"
 
 # WP-117: Phantom's drawbridge, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#42](https://github.com/barefootbetters/scummvm/pull/42).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#42](https://github.com/barefootbetters/scummvm/pull/42).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-057 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
