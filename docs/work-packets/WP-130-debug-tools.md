@@ -162,26 +162,94 @@ Jeff, 2026-11-30: "Yes, approve all". Every recommendation below is the decision
 
 ## Exit criteria
 
-1. [ ] **Expectations first.** The new self-test lines were written before
+1. [x] **Expectations first.** The new self-test lines were written before
    the run.
-2. [ ] **Self-test.** Each operation reads back through the engine's getter.
-   The overlay's kind matches `hitTest()` at the three points. The rest of
-   the self-test matches the WP-129 run but for the random keys. No new
-   warnings.
-3. [ ] **One path.** Every state write in the console commands and the
+2. [x] **Self-test.** Each operation reads back through the engine's getter.
+   The overlay matches `hitTest()` at the three points (an exit, a clickable
+   and a layer: see below for why not "nothing"). The rest of the self-test
+   matches the WP-129 run but for the random keys. No new warnings.
+3. [x] **One path.** Every state write in the console commands and the
    script verbs goes through `debug_tools.cpp`. A search of `console.cpp` and
    `runTestScript()` finds no direct `setGame*`, `giveClue` or `Inventory`
    call.
-4. [ ] **Live.** A scripted run from a new game enters a Phantom room, sets a
-   `[Game]` value, gives an item and turns the overlay on. Its `shot` shows
-   the exits and clickables tinted by kind, and the log has one `Debug:` line
-   for each.
-5. [ ] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Live.** A scripted run from a fresh launch enters a Phantom room,
+   sets `[Game]` values, gives an item and turns the overlay on. Its `shot`
+   shows the exits and clickables tinted by kind, and the log has one
+   `Debug:` line for each.
+5. [x] **Process.** The fork PR against `scooby-engine` is open.
+
+## Result
+
+Evidence labels: **log** (a self-test's debug log), **live (session)** (a
+scripted run this session drove and read, with screenshots).
+
+- **The change (source).** On `wp-130-debug-tools` (`fb9ec5f62a`), fork PR
+  [barefootbetters/scummvm#55](https://github.com/barefootbetters/scummvm/pull/55):
+  - `debug_tools.cpp`: the operations `debugGotoRoom()`,
+    `debugSetGameValue()`, `debugGiveClue()`, `debugAddItem()`,
+    `debugRemoveItem()` and `setHitOverlay()`, and the overlay itself;
+  - `debug_tools.h`: each kind's name and colour, shared with the console;
+  - `debug_tools_check.cpp`: the check, run after `checkAllMovies()`;
+  - the console commands, the script verbs, `Room::getKind()` with the kind
+    enum made public, and `isSuspect()` in `clues.cpp`.
+
+  The operations are engine members defined in their own file, as the clue
+  and profile code are, so the header holds only the kind helpers.
+  `Room::getHitType()` was already there.
+- **Self-test (log).** Phantom, three runs; the last, on the committed code:
+
+  ```
+  debug tools check room: ROOM_P04_Town 1, now ROOM_P04_Town; ROOM_Nowhere 0, now ROOM_P04_Town
+  debug tools check game: Yes flag 1, No flag 0, 7 int 7, empty key 0
+  debug tools check clue: villain JESTER; EWAN 1, owner 1, found 1, slots 1; EWAN again 1, slots 1; NOBODY 0, slots 1
+  debug tools check items: OBJ_INV_BOTTLE_FULL add 1, slot 0 OBJ_INV_BOTTLE_FULL; remove 1, slot 0 -; remove again 0; NOT_AN_ITEM add 0
+  debug tools check hits: exit at (434,134) OBJ_P04_TO_P11 kind exit, overlay ok; clickable at (318,144) OBJ_P04_TOWN_HOTSPOT2 kind clickable, overlay ok; layer at (2,2) - kind layer, overlay ok; nothing none; step 2, 35 ms; pixels: layer 208464, character 30308, exit 57852, clickable 5240, engine 5336
+  ```
+
+  The other 1,984 check lines match the WP-129 run (`wp129.log`) except for
+  15 a side, all per-run random picks: the drawbridge's banners and flags,
+  Ewan's question and one of his wrong-answer lines, Maria's item places,
+  and a scream in the room of doors. The two logs have the same 18 warnings.
+  The build has no warnings, and the style checker finds nothing in the
+  source.
+- **What I got wrong first.**
+  - **Nothing to hit.** I expected a point in the town where `hitTest()`
+    returns nothing. There's none: the background layer takes a hit on
+    208,464 of the 307,200 pixels, and the sprites cover the rest. A click
+    on the background reaches the layer, which does nothing with it.
+  - **The cost.** A full pass took 145 ms, too slow while the room
+    animates.
+
+  Both changed the code after the first run:
+  - Layers are left untinted, so the overlay isn't a grey wash over
+    two-thirds of the screen. The check's third point is a layer, which must
+    come out unchanged.
+  - The overlay samples every second point: 35 to 42 ms a pass.
+  - The check line now counts the pixels by kind.
+- **Live (session).** One run from a fresh launch at the title, no profile:
+  - The script steps `room ROOM_P04_Town`, `game Whodunit JESTER`,
+    `game WellVisited Yes`, `give OBJ_INV_RUBY`, `clue EWAN`, `hits on`,
+    `hits off` and `take OBJ_INV_RUBY` each logged their `Debug:` line, and
+    `clue EWAN` its `Generated clue 0 (EWAN_K) from EWAN, the villain JESTER`.
+  - `Debug: hits pass 37 ms`.
+  - `room ROOM_Nowhere`, `game Bad=Key x`, `give NOT_AN_ITEM` and
+    `clue NOBODY` were each refused with a warning.
+  - **The screenshots:**
+    - with the overlay on: the doors, the path and the right-hand edge
+      green (exits); the shutters, the lamp post and the sign yellow
+      (clickables); the gang orange; the toolbar blue; the ruby in its
+      slot;
+    - with it off: the room as it was;
+    - after `take`: the slot empty.
 
 ## Deliverables
 
-- Fork: `debug_tools.cpp` / `.h`, `debug_tools_check.cpp`, `console.cpp` /
-  `.h`, `room.cpp` / `.h` (`getKind()`), `terraglyph.cpp` / `.h` (script
-  verbs, overlay draw, check call), `module.mk`.
-- Docs: this packet, its pre-flight and the index row. The new verbs are
-  listed in the `test_script` comment in `terraglyph.cpp`.
+- Fork: `wp-130-debug-tools`, PR [barefootbetters/scummvm#55](https://github.com/barefootbetters/scummvm/pull/55)
+  (`fb9ec5f62a`). Staged by name: `debug_tools.{h,cpp}`,
+  `debug_tools_check.cpp`, `console.{h,cpp}`, `room.h`, `clues.cpp`,
+  `terraglyph.{h,cpp}`, `module.mk`.
+- Docs: this packet, its [pre-flight](../reference/pre-flight-WP-130-2026-11-30.md)
+  and the index row. The new verbs are listed in the `test_script` comment
+  in `terraglyph.cpp`.
+- Local only: the self-test and live logs, the screenshots and the expected
+  text.
