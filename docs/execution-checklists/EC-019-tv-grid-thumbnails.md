@@ -14,8 +14,12 @@ it's done.
 
 ## Pre-flight
 
-- [ ] WP-132's D1–D3 are answered on `main`, and nobody else holds it: no
-      open PR, branch or worktree names it.
+- [ ] WP-132's D1, D2 and D4 are answered on `main` (D3 was answered
+      2026-11-30), and nobody else holds it: no open PR, branch or worktree
+      names it.
+- [ ] Remove the preview pack left on the TV on 2026-11-30
+      (`files/icons/gui-icons-preview.dat`, through `run-as`), and confirm
+      the grid is back to grey tiles for the TerraGlyph games.
 - [ ] Write `docs/reference/pre-flight-WP-132-<date>.md`:
   - the fork pin;
   - whether `SearchMan` lists a `gui-icons*.dat` at the APK's asset root on
@@ -37,14 +41,16 @@ it's done.
 
 **Outcome:**
 
-## Step 2 — Masters and the pack script (time-box: 2:00)
+## Step 2 — Covers and the pack script (time-box: 1:30)
 
-- [ ] The SVG masters D2 names, in the private identity, made by hand.
-- [ ] `tools/New-ThumbnailPack.ps1` (PowerShell 7): Inkscape export at
-      512 × 512, size and PNG colour-type checks (2 or 6), the zip
+- [ ] The covers D2 names (with D4's *Phantom* cover) and the manifest,
+      copied into the private identity's `thumbnails/` byte for byte.
+- [ ] `tools/New-ThumbnailPack.ps1` (PowerShell 7) with its `gameid` map:
+      size and PNG colour-type checks (2 or 6), the zip
       `assets/gui-icons-tvapp.dat` with `icons/terraglyph-<gameid>.png`
       entries.
-- [ ] Two runs give byte-identical PNGs (WP-132 criterion 3).
+- [ ] The pack's entries are byte-identical to the covers (WP-132
+      criterion 3).
 
 **Outcome:**
 
@@ -75,7 +81,8 @@ it's done.
 - [ ] Fork PR into `scooby-engine`, ScummVM-style commit, brand-free (grep
       every staged diff for the app's name, its distinctive word and the
       package id).
-- [ ] Private PR: masters, script, pack, README specification.
+- [ ] Private PR: covers and manifest, script and map, pack, README
+      specification.
 - [ ] WP-132 §Result, this EC, the WORK_INDEX row.
 
 **Outcome:**
