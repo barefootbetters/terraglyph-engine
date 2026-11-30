@@ -8,8 +8,8 @@ title: "EC-018: TV remote D-pad focus in the launcher and menus run sheet"
 **Paired WP:** [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md)
 **Purpose:** Run WP-118 in a fixed order, recording each step's outcome as
 it's done.
-**Status:** in progress (2026-11-29). Steps 1–4 and 7 done, step 5 partly.
-Step 6 waits for Jeff's 3 m check; D5 was applied on 2026-11-30.
+**Status:** in progress (2026-11-29). Steps 1–4, 6 and 7 done, step 5 partly.
+Step 6 done: D5 applied and Jeff's 3 m check passed, both on 2026-11-30.
 
 ---
 
@@ -105,7 +105,8 @@ text-to-speech.
       WP-118 criteria 1–3.
 - [x] In Showdown, the D-pad still moves the game's cursor at Sign In.
       Criterion 5.
-- [ ] Jeff at 3 m with the remote, quoted. Criterion 4.
+- [x] Jeff at 3 m with the remote, quoted. Criterion 4: "Everything worked"
+      (2026-11-30, build 26041040).
 - [x] D5: if (a), the TV default goes back to the grid. Jeff chose (a) on
       2026-11-30 ("Make grid default"), ahead of his check in the grid.
 
@@ -113,7 +114,7 @@ text-to-speech.
 26041039 has the grid default, and 26041040, installed, adds OK opening the grid's tray. The scope-7 screens were checked
 with adb's D-pad (WP-118 §Result), except Help. Showdown's cursor moves with
 D-pad long presses. The app opens on the grid (`171-d5-grid-start`).
-**Open:** Jeff's 3 m check.
+Jeff's 3 m check passed: "Everything worked."
 
 ## Step 7 — Close (time-box: 1:00)
 

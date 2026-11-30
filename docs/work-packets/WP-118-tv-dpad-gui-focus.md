@@ -9,8 +9,9 @@ title: "WP-118: TV remote D-pad focus in the launcher and menus"
 adb's D-pad: fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46),
 private PR [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64),
 versionCode 26041040 on the TV. The grid is the TV default again, and OK in it opens the tray (D5,
-2026-11-30). **Open:** Jeff's 3 m check with the remote (criterion 4)
-([§Result](#result)).
+2026-11-30). Jeff's 3 m check passed on 2026-11-30 (criterion 4).
+**Open:** the partly-checked criteria 3, 5 and 6 (Help, a controller,
+Windows beyond the launcher) ([§Result](#result)).
 Decisions D1–D6 answered by Jeff on 2026-11-29, all as recommended
 ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-29--wp-118-decisions-tv-remote-d-pad-focus)).
@@ -196,17 +197,21 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
    - the in-game menu, Save and Load.
 
    Not checked: Help, and the remaining tabs control by control.
-4. [ ] Jeff at 3 m with the remote: the focus is visible and the launcher,
+4. [x] Jeff at 3 m with the remote: the focus is visible and the launcher,
    Global Options, Add Game and the in-game menu are usable without the
-   pointer (quoted). **Partly.**
+   pointer (quoted).
    - Jeff, 2026-11-29, with the stock remote on build 26041036: "The remote
      worked well at the lowest speed setting." He had set the global Pointer
      Speed to its lowest step (`kbdmouse_speed=0`), which is the in-game
-     cursor's speed.
-   - Not yet said in his words: the launcher, Global Options, Add Game and
-     the in-game menu with the focus.
-   - His speed question led to [WP-123](WP-123-game-control-tab.md), the
-     pointer speed per game.
+     cursor's speed. His speed question led to
+     [WP-123](WP-123-game-control-tab.md), the pointer speed per game.
+   - Jeff, 2026-11-30, with the stock remote on build 26041040, after a
+     walk-through of the grid, the tray, Game Options, Global Options, the
+     list view, Showdown and its in-game menu: "Everything worked." Add Game
+     wasn't in the walk-through; adb's D-pad checked it (criterion 3).
+   - **One press, one step:** the app's log during his walk-through shows
+     each remote press as one key-down and one key-up, so the doubled presses
+     in the WP-085 notes don't happen here.
 5. [ ] **Partly.** In a game, the D-pad still moves the game's cursor at
    Showdown's Sign In (screencaps). Not checked: a controller's left stick,
    as no controller was at hand.
@@ -364,9 +369,10 @@ the earlier captures showed:
 
 ### Not done or not checked
 
-- **Jeff's 3 m check with the remote** (criterion 4): he reports the remote "worked well at the lowest speed setting" (the in-game cursor); the launcher and menus with the focus are still to be confirmed in his words. The TCL remote "reports
-  each press twice" in the WP-085 notes. If that holds for ScummVM, each
-  press moves the focus twice, which adb can't show.
+- **A crash found during Jeff's check, not this packet's:** Showdown
+  aborted right after Sign In, in `GZipReadStream::seek`. Loading a player's
+  save showed its room from inside the load, and the room's player save
+  rewrote the file the load still had open. Taken up as WP-126.
 - Help, a controller's stick and hat, the mouse and text-to-speech on
   Windows: not checked.
 - Right from the grid's last entry goes to the nearest control to the right
