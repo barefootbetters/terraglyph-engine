@@ -5,7 +5,7 @@ title: "WP-119: Phantom's room of doors, played"
 
 # WP-119: Phantom's room of doors, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43) merged on 2026-11-29 (merge commit `dc8a9b3a57`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-061 ✅ (the port of the room and its Jester), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -94,7 +94,7 @@ and the Jester.
 3. [x] **Live.** Scripted runs show the locked door, `130B_` with the cursor
    drawn and a hotspot answering during it, a way out, and the Jester's
    introduction.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -175,8 +175,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-118-room-of-doors`, PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43)
-  (`5aba4c0d30`, `1719c08bb9`). Staged by name: `doors_rooms.cpp`,
-  `doors_check.cpp`.
+  (`5aba4c0d30`, `1719c08bb9`), merged on 2026-11-29 as `dc8a9b3a57`; the fork
+  worktree is removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `doors_rooms.cpp`, `doors_check.cpp`.
 - Docs: this packet, its pre-flight, the correction in scooby-exe (`130B_`),
   the pointer in WP-061, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
