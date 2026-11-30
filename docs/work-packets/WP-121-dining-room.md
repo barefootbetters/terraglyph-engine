@@ -5,7 +5,7 @@ title: "WP-121: Phantom's dining room, played"
 
 # WP-121: Phantom's dining room, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#45](https://github.com/barefootbetters/scummvm/pull/45).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#45](https://github.com/barefootbetters/scummvm/pull/45).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-063 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
