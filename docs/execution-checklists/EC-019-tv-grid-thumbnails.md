@@ -14,9 +14,8 @@ it's done.
 
 ## Pre-flight
 
-- [ ] WP-132's D1, D2 and D4 are answered on `main` (D3 was answered
-      2026-11-30), and nobody else holds it: no open PR, branch or worktree
-      names it.
+- [ ] WP-132 is 📝 Drafted on `main` (D1–D4 answered 2026-11-30), and
+      nobody else holds it: no open PR, branch or worktree names it.
 - [ ] Remove the preview pack left on the TV on 2026-11-30
       (`files/icons/gui-icons-preview.dat`, through `run-as`), and confirm
       the grid is back to grey tiles for the TerraGlyph games.
@@ -43,14 +42,16 @@ it's done.
 
 ## Step 2 — Covers and the pack script (time-box: 1:30)
 
-- [ ] The covers D2 names (with D4's *Phantom* cover) and the manifest,
-      copied into the private identity's `thumbnails/` byte for byte.
+- [ ] The covers D2 names and the manifest, copied into the private
+      identity's `thumbnails/` byte for byte. *Phantom*'s is the English
+      retail front (D4), or the German one, noted, as WP-132 criterion 2
+      allows.
 - [ ] `tools/New-ThumbnailPack.ps1` (PowerShell 7) with its `gameid` map:
       size and PNG colour-type checks (2 or 6), the zip
       `assets/gui-icons-tvapp.dat` with `icons/terraglyph-<gameid>.png`
       entries.
 - [ ] The pack's entries are byte-identical to the covers (WP-132
-      criterion 3).
+      criterion 4).
 
 **Outcome:**
 
@@ -59,9 +60,9 @@ it's done.
 - [ ] clang build with FreeType and the private identity, no new warnings
       in the changed file; `adb install -r` only, never clear data.
 - [ ] Captures at 4 and 3 per row: each thumbnail shows, at 256 px at 4 per
-      row, nothing lost under the flag or platform icon (criterion 2).
+      row, nothing lost under the flag or platform icon (criterion 3).
 - [ ] The update install shows the thumbnails without a reinstall
-      (criterion 4).
+      (criterion 5).
 - [ ] If the app offers an icon download, the thumbnails still show with a
       downloaded pack in `iconspath`.
 - [ ] `scummvm.ini` byte-identical before and after any change made for the
@@ -72,7 +73,7 @@ it's done.
 ## Step 4 — Plain build (time-box: 0:45)
 
 - [ ] With the identity unset: no `gui-icons-tvapp.dat` in the APK
-      (`unzip -l`), and the grid's tiles unchanged (criterion 5).
+      (`unzip -l`), and the grid's tiles unchanged (criterion 6).
 
 **Outcome:**
 

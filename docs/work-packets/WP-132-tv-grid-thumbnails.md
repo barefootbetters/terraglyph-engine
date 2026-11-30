@@ -5,9 +5,11 @@ title: "WP-132: Game thumbnails in the TV app's grid"
 
 # WP-132: Game thumbnails in the TV app's grid
 
-**Status:** 📝 Drafted (2026-11-30). D3 answered: Jeff supplied the games'
-box-front covers on 2026-11-30. D1, D2 and D4 are open for Jeff
-([§Decisions](#decisions-for-jeff)).
+**Status:** 📝 Drafted (2026-11-30). Decisions D1–D4 answered by Jeff on
+2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
+as recommended ([§Decisions](#decisions-for-jeff),
+[DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid));
+ready for pre-flight.
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-104](WP-104-tv-reskin-theme-branding.md) (🚧): the private identity
@@ -159,7 +161,10 @@ id.
 
 ## Decisions for Jeff
 
-| # | Decision | Options | Recommendation |
+Jeff, 2026-11-30: D3 answered by supplying the covers; D1, D2 and D4: "Yes,
+all three". Every recommendation below is the decision.
+
+| # | Decision | Options | Recommendation (approved) |
 |---|---|---|---|
 | D1 | How the pack reaches the grid | (a) ship `gui-icons-tvapp.dat` at the APK's asset root and let `generateZipSet()` also load packs from `SearchMan` (one fork commit); (b) replace `gui-icons.dat` by name with a merged copy, and override `MD5SUMS` too so updates extract it (no fork commit); (c) have the Android activity copy asset-root packs into `iconspath` at start (Java) | **(a).** It reads the pack in place, as the theme and `tvapp.ini` are read, so no extraction step can go stale. A plain build has no such pack and behaves as before. (b) has to rebuild a merged file and `MD5SUMS` on every fork update. (c) duplicates the file and adds Java for the same result. |
 | D2 | Which covers ship | (a) every detected TerraGlyph game with a cover: `showdown`, `phantomknight`, `jinxsphinx`, `casefile1`; (b) only the two the app plays today | **(a).** About 1.9 MB, and a game shows its cover the day the app adds it. No `terraglyph.png` fallback until there's art for one, so `activitychallenge` keeps the grey tile. |
@@ -200,21 +205,23 @@ id.
 
 ## Exit criteria
 
-1. [ ] D1, D2 and D4 answered, and D1–D4 recorded in `docs/ai/DECISIONS.md`.
-2. [ ] On the TCL, each game the app has from D2's list shows its cover in
+1. [x] D1–D4 answered and recorded in `docs/ai/DECISIONS.md` (2026-11-30).
+2. [ ] *Phantom*'s English retail front in the pack (D4), or, if none is to
+       hand, the German cover with that noted in §Result.
+3. [ ] On the TCL, each game the app has from D2's list shows its cover in
        the grid, at 4 and at 3 per row (captures, kept local). It is drawn
        at the measured size, 256 px at 4 per row.
-3. [ ] The pack is rebuilt by `New-ThumbnailPack.ps1` alone, and its entries
+4. [ ] The pack is rebuilt by `New-ThumbnailPack.ps1` alone, and its entries
        are byte-identical to the covers.
-4. [ ] An update install (`adb install -r` over the previous build, no data
+5. [ ] An update install (`adb install -r` over the previous build, no data
        cleared) shows the covers without a reinstall, with no hand-placed
        pack in `iconspath`. This is the `MD5SUMS` failure D1 avoids.
-5. [ ] With the identity unset, the APK has no `gui-icons-tvapp.dat` and the
+6. [ ] With the identity unset, the APK has no `gui-icons-tvapp.dat` and the
        grid's tiles are unchanged (capture or debug log).
-6. [ ] The fork commit is brand-free: `git log -p` over it grepped for the
+7. [ ] The fork commit is brand-free: `git log -p` over it grepped for the
        app's name, its distinctive word and the package id, with no hits
        beyond the author line.
-7. [ ] The build has no new warnings in the changed file under clang
+8. [ ] The build has no new warnings in the changed file under clang
        (Android) and GCC (Windows).
 
 ## Deliverables
