@@ -2465,6 +2465,18 @@ Phantom's `Scooby.exe`.
   & 1`); else the base line. **The idle chatter** (`0x40EBA0`, `+0x34`),
   won: `Arena_2.1010H4_`, not blocking.
 
+**Played** *(added 2026-11-30, [WP-128](../work-packets/WP-128-arenas.md))*:
+- **Brad's click** is the button coming up (game `+0x20` bit 4) over him
+  (`+0x08`) with `ANIM_CURSORSHIELD`. With any other cursor the tick only
+  compares the cursor and throws the result away, so the class does
+  nothing.
+- **Into his game:** the tick doesn't clear `+0xCB`. Once the opening is
+  done it queues the pile's click every tick, as the player's, until the
+  exit handler takes the gang away. On the first visit, the opening's end
+  leads straight into his game.
+- **The rise** comes on the opening's fifth line, and the scene stays on it
+  until Brad is idle.
+
 **A queued click** (`0x401840`) adds one to a clickable's count (`+0x80`).
 The clickable's tick (`0x401440`) takes one while `+0x70` is clear and
 no click is pending (`+0x7E`), and plays it as if clicked, event and all;
