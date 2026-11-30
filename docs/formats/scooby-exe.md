@@ -1891,7 +1891,9 @@ A red herring is of a suspect neither the villain nor the giver
 ##### Phantom's throne room (WP-062)
 
 Traced 2026-11-16 for [WP-062](../work-packets/WP-062-throne-room.md), in
-Phantom's `Scooby.exe`.
+Phantom's `Scooby.exe`. Played through the engine's event path on 2026-11-29
+([WP-120](../work-packets/WP-120-throne-room.md)), which found nothing to
+correct here.
 
 **The throne room** (`ROOM_P10_Throne_Room`, `0x417A90`, vtable
 `0x45EC1C`; music group 1, opening `Throne_Room.160_`):
@@ -1955,7 +1957,9 @@ Phantom's `Scooby.exe`.
 ##### Phantom's dining room (WP-063)
 
 Traced 2026-11-16 for [WP-063](../work-packets/WP-063-dining-room.md), in
-Phantom's `Scooby.exe`.
+Phantom's `Scooby.exe`. Played through the engine's event path on 2026-11-29
+([WP-121](../work-packets/WP-121-dining-room.md)), which found nothing to
+correct here.
 
 **The dining room** (`ROOM_P12_Dining_Room`, `0x40FD00`, vtable
 `0x45E810`; music group 1, no opening), where Maria is:
@@ -2057,6 +2061,12 @@ two trays until they balance.
   - **Resting:** a click on it (`0x4292D0`: a tray's top item only, back
     at depth 50) takes it, and the cursor hides. Carried, it keeps where
     it was taken, within x 10–630 and y 10–470.
+  - **The click is the button coming up** (game `+0x20` bit 4), with the
+    item under the mouse then (`+0x08`): it's taken on the release over
+    it, and let go on the next release anywhere. The press does nothing,
+    so a drag that ends off the item takes nothing. *(Added 2026-11-29,
+    [WP-122](../work-packets/WP-122-maria-game.md): the fork had taken and
+    let go on the press.)*
   - **Let go,** above its floor:
     - over a tray (`0x429040`: within 80 of its x and under 20 below its
       next place), it falls into it;
