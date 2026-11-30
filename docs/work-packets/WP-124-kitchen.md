@@ -5,7 +5,7 @@ title: "WP-124: Phantom's kitchen, played"
 
 # WP-124: Phantom's kitchen, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#49](https://github.com/barefootbetters/scummvm/pull/49).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#49](https://github.com/barefootbetters/scummvm/pull/49) merged on 2026-11-30 (merge commit `d49e7e83d2`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-065 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -88,7 +88,7 @@ plays the same.
 3. [x] **Live.** Scripted runs show the hovers, Ewan into Big Head, his clue
    with no cursor while he gives it, his scenes asleep, and the grease
    filled with the bottle taken from the toolbar.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-30).
 
 ## Result
 
@@ -176,7 +176,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-124-kitchen`, PR [barefootbetters/scummvm#49](https://github.com/barefootbetters/scummvm/pull/49)
-  (`4dd6608100`). Staged by name: `kitchen_check.cpp`.
+  (`4dd6608100`), merged on 2026-11-30 as `d49e7e83d2`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `kitchen_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-065, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
