@@ -142,9 +142,11 @@ Control, Keymaps and Backend. Pointer Speed one step up, then OK, stored
 `kbdmouse_speed=1` under `[showdown-win]` only, and nothing for the unchanged
 deadzone (`154-gmm-options`, `155-ingame-ctl`).
 
-Putting the setup back failed: the next keys landed in Google TV's own
-launcher, not the app. Showdown is left at step 1. To return it to 0:
-in-game Options → Control, Left once, OK. Both builds are clean again.
+Putting the setup back failed at first: the next keys landed in Google TV's
+own launcher, not the app. On 2026-11-30, at Jeff's request, Showdown's Game
+Options → Control override was unticked and OK pressed from the remote. That
+emptied `[showdown-win]`'s control keys, leaving only `kbdmouse_speed=0` under
+`[scummvm]` (`164-ctl` to `168-applied`). Both builds are clean again.
 
 ## Notes
 
