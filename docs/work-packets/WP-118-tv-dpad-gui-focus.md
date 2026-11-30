@@ -372,7 +372,8 @@ the earlier captures showed:
 - **A crash found during Jeff's check, not this packet's:** Showdown
   aborted right after Sign In, in `GZipReadStream::seek`. Loading a player's
   save showed its room from inside the load, and the room's player save
-  rewrote the file the load still had open. Taken up as WP-126.
+  rewrote the file the load still had open. Fixed under
+  [WP-126](WP-126-player-save-during-load.md).
 - Help, a controller's stick and hat, the mouse and text-to-speech on
   Windows: not checked.
 - Right from the grid's last entry goes to the nearest control to the right
