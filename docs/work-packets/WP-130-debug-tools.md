@@ -5,16 +5,14 @@ title: "WP-130: Debug tools — state setters and the hit overlay"
 
 # WP-130: Debug tools — state setters and the hit overlay (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-30). Decisions D1–D4 approved by Jeff, 2026-11-30.
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#55](https://github.com/barefootbetters/scummvm/pull/55) open. Decisions D1–D4 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
 **Depends on:** WP-116 ✅ (where `handleEvent()` came in), WP-026 ✅ (the profile's Game
 section), WP-031 ✅ (`giveClue()`).
 **Unblocks:** [WP-131](WP-131-imgui-debug-panel.md), the ImGui panel, which
 calls this packet's operations.
 **Companion EC:** none (inline checklist under Exit criteria).
-**Pre-flight:** required. The packet modifies `engines/terraglyph/**`. The
-pre-flight is written at the start of execution, as
-`docs/reference/pre-flight-WP-130-<date>.md`.
+**Pre-flight:** [pre-flight-WP-130-2026-11-30](../reference/pre-flight-WP-130-2026-11-30.md). Required: the packet modifies `engines/terraglyph/**`.
 **Targets generation(s):** Gen 1, both titles.
 **Estimated effort:** half a day.
 
