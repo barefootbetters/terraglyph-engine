@@ -5,7 +5,7 @@ title: "WP-118: Phantom's room of doors, played"
 
 # WP-118: Phantom's room of doors, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-061 ✅ (the port of the room and its Jester), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
