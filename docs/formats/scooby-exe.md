@@ -2581,6 +2581,15 @@ off.
   complained of.
 - **The rollover** on a piece (`0x41E6C0`, its vtable `+0x18`): the open
   hand.
+- **Played** *(added 2026-11-30, [WP-129](../work-packets/WP-129-brad-game.md))*:
+  - **The pieces read the input object** (`DAT_00474d9c`), not the game's
+    held input. The entry fades the cursor out but never sets game
+    `+0x24`, so a press during the introduction takes a piece.
+  - **The win's hold** (`0x41F570`) doesn't reach the pieces either, but
+    by then none are left.
+  - **A piece held at 20** stays under the mouse for a pull of 40 or so:
+    the pieces are bigger than the pull, so it stays dragged until the
+    button comes up.
 
 | Address | What it does |
 |---|---|
