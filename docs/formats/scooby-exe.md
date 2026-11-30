@@ -2061,6 +2061,12 @@ two trays until they balance.
   - **Resting:** a click on it (`0x4292D0`: a tray's top item only, back
     at depth 50) takes it, and the cursor hides. Carried, it keeps where
     it was taken, within x 10–630 and y 10–470.
+  - **The click is the button coming up** (game `+0x20` bit 4), with the
+    item under the mouse then (`+0x08`): it's taken on the release over
+    it, and let go on the next release anywhere. The press does nothing,
+    so a drag that ends off the item takes nothing. *(Added 2026-11-29,
+    [WP-122](../work-packets/WP-122-maria-game.md): the fork had taken and
+    let go on the press.)*
   - **Let go,** above its floor:
     - over a tray (`0x429040`: within 80 of its x and under 20 below its
       next place), it falls into it;
