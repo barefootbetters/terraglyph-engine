@@ -210,7 +210,14 @@ the TCL; **build**, the build logs. Captures stay local (the game's art).
   "AC back, Joy Y". BACK closed the dialog and the menu.
 - **Left on the TV:** the WP-113 build (26041020), and a new save,
   `showdown-win.003`, the STEST test player. `scummvm.ini` has the same lines
-  as before the session.
+  as before the session. Later on 2026-11-29 the build was replaced (same
+  versionCode, `adb install -r`) by the fork's combined `scooby-engine` tip,
+  `0c4c18ec59` (`2026.4.1-tip.1`: this keymap with WP-104's theme and
+  branding, and WP-115/116).
+- **Jeff with the stock remote (live, Jeff).** On the combined tip build, at
+  *Showdown*'s Sign In, 2026-11-29: "remote works at the sign in now". On the
+  same build, just before, `adb` D-pad presses moved the game's pointer there
+  and BACK skipped the intro to it (screencaps, the WP-104 session).
 
 ## Deliverables
 
