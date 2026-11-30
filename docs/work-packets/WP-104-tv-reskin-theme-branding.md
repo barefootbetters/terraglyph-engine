@@ -5,13 +5,13 @@ title: "WP-104: TV app theme and branding"
 
 # WP-104: TV app theme and branding — the studio's own look on the ScummVM GUI
 
-**Status:** 🚧 Executed 2026-11-28; four criteria open ([§Result](#result)).
+**Status:** 🚧 Executed 2026-11-28; three criteria open ([§Result](#result)).
 Fork PR [barefootbetters/scummvm#36](https://github.com/barefootbetters/scummvm/pull/36)
 (7 mechanism commits) merged on 2026-11-29 (merge commit `27aa9f9a71`);
-the private identity PR merged the same day. Open: the rest of Jeff's 3 m check (4: the
-in-game screens, Help and a controller), the licenses screen (7), the
-remote's arrows, which move the pointer in both views (10: the D-pad focus
-packet), and the splash, which this TV never draws (3). Drafted 2026-11-28. D1–D7 answered 2026-11-28
+the private identity PR merged the same day. Criterion 10 (the remote's
+arrows) met by [WP-118](WP-118-tv-dpad-gui-focus.md) on 2026-11-30. Open:
+the rest of Jeff's 3 m check (4: Help and a controller), the licenses
+screen (7), and the splash, which this TV never draws (3). Drafted 2026-11-28. D1–D7 answered 2026-11-28
 ([§Decisions](#decisions-for-jeff)). Pre-flight
 [READY 2026-11-28](../reference/pre-flight-WP-104-2026-11-28.md), with the
 WP-085 bypass noted; execution prompt
@@ -207,14 +207,14 @@ absent.**
 1. [x] D1–D7 answered and recorded (2026-11-28; [DECISIONS](../ai/DECISIONS.md#2026-11-28--wp-104-decisions-tv-theme-and-branding)).
 2. [x] With the identity inputs unset, the fork builds plain ScummVM: id, name, icon, banner, splash, theme and About unchanged. `aapt2 dump badging`: `org.scummvm.scummvm.debug`, "ScummVM (debug)", banner `leanback_icon`; no `tvapp*` asset; every asset and resource file byte-identical to the previous build apart from that build's two identity files ([§Result](#result)).
 3. [ ] **Partly.** With them set, the TCL shows the studio's icon and the app's label in Google TV's "Your apps" row, and the brand theme is the default on first run (captures). The banner is in the APK (`aapt2`), but Google TV's rows show round icons, not banners. **Open:** the splash colour and lockup are in the APK but this TV never draws them (Android 14: black frames, then the GUI, with or without the Android 12+ splash attribute).
-4. [ ] **Partly.** Every scope-4 screen is captured, inside the safe area, at a measured text size ([§Result](#result)). Jeff at 3 m with the stock remote (2026-11-28): the launcher is readable with nothing cut off, the options are readable, and About's top part is readable ([§Result](#jeffs-check-at-3-m)). **Open:** the in-game menu, save/load and Help at 3 m, and a controller.
+4. [ ] **Partly.** Every scope-4 screen is captured, inside the safe area, at a measured text size ([§Result](#result)). Jeff at 3 m with the stock remote (2026-11-28): the launcher is readable with nothing cut off, the options are readable, and About's top part is readable ([§Result](#jeffs-check-at-3-m)). **WP-118 (2026-11-30):** Jeff walked the grid, the tray, Game Options, Global Options, the list view, Showdown and its in-game menu with the stock remote on build 26041040: "Everything worked." Save and Load were checked with adb's D-pad, not by Jeff ([WP-118 §Result](WP-118-tv-dpad-gui-focus.md#result)). **Open:** Help at 3 m, and a controller.
 5. [x] Raleway renders Latin text and Japanese renders through Noto (capture), **with FreeType in the build**: the build machine needs FreeType 2.13.3 for armeabi-v7a, which the smart-TV guide doesn't list yet. Without it the GUI uses ScummVM's bitmap fonts and non-Latin names show as boxes (capture).
 6. [x] About shows the app's header, the modification notice and the source link, then ScummVM's version, copyright, GPL text and credits, unchanged (whole scroll captured).
 7. [ ] **Open.** ScummVM has no in-app licenses screen: `COPYING`, `COPYRIGHT`, `AUTHORS` and `LICENSES/*` ship in the APK's `assets/doc/`, and Raleway's OFL in its assets, but nothing shows them. A licenses screen is new UI outside this packet's scope lock.
 8. [x] No branded file (name, logo, icon, banner, theme) is in the fork; the 7 commits are brand-free and touch no engine file. `git log -p origin/scooby-engine..HEAD` grepped for the private name, its distinctive word and the package id: the only hits are the studio's git author line, which every fork commit carries.
 9. [x] The ScummVM team questions are drafted for Jeff (private identity folder). Nothing was sent.
-10. [ ] **Partly.** With no saved choice, a fresh launch opens the list view, and a switch to the grid is kept across a relaunch (`scummvm.ini` checked, then restored byte-identical). **Not met: the remote's arrows don't move the list selection.** Jeff: "arrows move the pointer, not the highlight". The Android backend binds the D-pad to the virtual mouse in every GUI context (`android.cpp:772-785`), so the list view doesn't give the remote arrow navigation either. That is the D-pad focus packet's to fix, for both views.
-   **WP-118 (2026-11-29):** fixed in fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46), on the TV as versionCode 26041036. With `gui_dpad_focus=true` in `tvapp.ini`, the D-pad moves a visible focus in both views and in the dialogs; OK activates and BACK closes. Checked with adb's D-pad ([WP-118 §Result](WP-118-tv-dpad-gui-focus.md#result)). **Open:** Jeff's check with the remote, then WP-118 D5 (the grid as the TV default).
+10. [x] **Met by WP-118 (2026-11-30).** With no saved choice, a fresh launch opens the list view, and a switch to the grid is kept across a relaunch (`scummvm.ini` checked, then restored byte-identical). **Not met: the remote's arrows don't move the list selection.** Jeff: "arrows move the pointer, not the highlight". The Android backend binds the D-pad to the virtual mouse in every GUI context (`android.cpp:772-785`), so the list view doesn't give the remote arrow navigation either. That is the D-pad focus packet's to fix, for both views.
+   **WP-118 (2026-11-29):** fixed in fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46), on the TV as versionCode 26041036. With `gui_dpad_focus=true` in `tvapp.ini`, the D-pad moves a visible focus in both views and in the dialogs; OK activates and BACK closes. Checked with adb's D-pad ([WP-118 §Result](WP-118-tv-dpad-gui-focus.md#result)). Jeff, 2026-11-30, with the stock remote on build 26041040, after a walk-through of the grid, the list view and the dialogs: "Everything worked." WP-118 D5 applied: the TV app opens on the grid again, and OK in it opens the tray.
 11. [x] The D4 overlay overrides the splash logo, `colorPrimary` and a string by name, with no resource renamed in the fork (`aapt2 dump resources`; the logo's bytes match the overlay's file).
 
 ## Deliverables
@@ -351,12 +351,12 @@ the bitmap font (26041016), quoted:
 
 ### Open (WP stays 🚧)
 
-1. **Criterion 4:** the in-game menu, save/load and Help at 3 m, and a
-   controller.
-2. **Criterion 10:** the remote's arrows move the pointer, not the selection,
-   in the list view as well as the grid (Jeff). The D-pad focus packet.
-3. **Criterion 7:** an in-app licenses screen (new UI; a follow-up).
-4. **Criterion 3's splash:** no app splash is visible on Android 14 TV.
+1. **Criterion 4:** Help at 3 m, and a controller. (The in-game menu was
+   checked in WP-118, Jeff on 2026-11-30.)
+2. **Criterion 7:** an in-app licenses screen (new UI; a follow-up).
+3. **Criterion 3's splash:** no app splash is visible on Android 14 TV.
+
+Criterion 10 (the remote's arrows) was met by WP-118 on 2026-11-30.
 
 ## Notes
 
