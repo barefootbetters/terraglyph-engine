@@ -2647,6 +2647,16 @@ clicked with the arrow (her `+0x08`, game `+0x20` bit 4) sets the final clue
 (`FinalClue`, game `+0x108`) and plays movie 55 to `ROOM_Suspect_Chooser`
 (game vtable `+0x08`): the accusation.
 
+**Played** *(added 2026-11-30, [WP-127](../work-packets/WP-127-secret-passages.md))*:
+- **The fire's and the rope's clicks** are a requires object's (`0x402F20`):
+  the button coming up over them, with the game's own cursor. Their events
+  (`0x416E90`, `0x4176D0`) don't read whether the item was right.
+- **The fire covers the way to the treasury:** while it stands, no point
+  of `OBJ_P19_TO_P16` is hit. The fire is drawn in front of it.
+- **The snacks it wants** are the ones fed here (`+0x88`): the snack box
+  clicked with the arrow, then Scooby or Shaggy clicked with the snack
+  (`0x40B490`). Each one eaten counts.
+
 | Address | What it does |
 |---|---|
 | `0x416C40` | First passage constructor |

@@ -16,6 +16,11 @@ title: "WP-071: Phantom's secret passages, storage room and treasury"
 
 ## Result (2026-11-17)
 
+> **The rooms played by [WP-127](WP-127-secret-passages.md) (2026-11-30).**
+> The self-test now plays them through the engine's own event path, the
+> fire's snacks fed through the toolbar. The classes match the original,
+> and nothing in the engine needed a change.
+
 The reference is `wp072_ref.py`: WP-070's, plus the four rooms, written from the trace before the engine ran. It reads the placements and Velma's steps from the art. It never runs the engine. At `script` level 3 the chase check now has 5 passage lines on Phantom (115 in all), and one on Showdown, which has no such rooms (228 in all).
 
 The first run matched every line but the storage room's, and both differences there were in the check, not the class:
