@@ -5,7 +5,7 @@ title: "WP-120: Phantom's throne room, played"
 
 # WP-120: Phantom's throne room, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#44](https://github.com/barefootbetters/scummvm/pull/44).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#44](https://github.com/barefootbetters/scummvm/pull/44).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-062 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
