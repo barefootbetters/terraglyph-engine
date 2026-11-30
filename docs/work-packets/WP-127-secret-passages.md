@@ -5,7 +5,7 @@ title: "WP-127: Phantom's secret passages and treasury, played"
 
 # WP-127: Phantom's secret passages and treasury, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#52](https://github.com/barefootbetters/scummvm/pull/52).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#52](https://github.com/barefootbetters/scummvm/pull/52) merged on 2026-11-30 (merge commit `a9516e1531`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-071 ✅ (the port of the four rooms), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -74,7 +74,7 @@ a press and release on one point plays the same.
 3. [x] **Live.** Scripted runs put the fire out with two snacks fed through
    the toolbar, have Velma take the rope, and take the Princess's final clue
    to the suspects.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-30).
 
 ## Result
 
@@ -148,7 +148,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-127-secret-passages`, PR [barefootbetters/scummvm#52](https://github.com/barefootbetters/scummvm/pull/52)
-  (`5fc75af267`). Staged by name: `passage_check.cpp`.
+  (`5fc75af267`), merged on 2026-11-30 as `a9516e1531`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `passage_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-071, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
