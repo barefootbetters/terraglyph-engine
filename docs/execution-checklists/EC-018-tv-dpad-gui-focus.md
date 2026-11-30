@@ -14,8 +14,8 @@ it's done.
 
 ## Pre-flight
 
-- [ ] WP-118 is 📝 Drafted on `main`, D1–D6 are answered, and nobody else
-      holds it: no open PR, branch or worktree names it.
+- [ ] WP-118 is 📝 Drafted on `main` (D1–D6 answered 2026-11-29), and
+      nobody else holds it: no open PR, branch or worktree names it.
 - [ ] Write `docs/reference/pre-flight-WP-118-<date>.md`:
   - the fork pin, and whether upstream `fa8126a019` is still needed;
   - the files to change in `gui/` and `backends/platform/android/`;

@@ -5,8 +5,10 @@ title: "WP-118: TV remote D-pad focus in the launcher and menus"
 
 # WP-118: TV remote D-pad focus in the launcher and menus
 
-**Status:** 📝 Drafted (2026-11-29). Decisions D1–D6 are open for Jeff
-([§Decisions](#decisions-for-jeff)); pre-flight waits on them.
+**Status:** 📝 Drafted (2026-11-29). Decisions D1–D6 answered by Jeff on
+2026-11-29, all as recommended ([§Decisions](#decisions-for-jeff),
+[DECISIONS.md](../ai/DECISIONS.md#2026-11-29--wp-118-decisions-tv-remote-d-pad-focus));
+ready for pre-flight.
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-104](WP-104-tv-reskin-theme-branding.md) (🚧): the TV theme the focus
@@ -128,7 +130,9 @@ default again.
 
 ## Decisions for Jeff
 
-| # | Question | Options | Recommendation |
+Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
+
+| # | Question | Options | Recommendation (approved) |
 |---|---|---|---|
 | D1 | How far the traversal reaches | (a) generic, in `GUI::Dialog`, for every dialog; (b) the launcher only, first | **(a).** A launcher-only version leaves the remote stuck the moment any dialog opens (Add Game, Options, a message box), which is the problem Jeff hit. |
 | D2 | Where the D-pad goes to focus | (a) every Android build; (b) TV builds only (a leanback device, or the TV app's packaged defaults); (c) a setting, default on for TV | **(b).** Phones and tablets keep today's pointer behaviour, and the TV app turns focus on with the `tvapp.ini` defaults WP-104 already reads. |
@@ -182,7 +186,7 @@ default again.
    and mouse use is unchanged.
 7. [ ] The change builds under GCC (Windows) and clang (Android) with no new
    warnings in `gui/` or `backends/platform/android/`.
-8. [ ] D1–D6 answered and recorded; D5's outcome applied.
+8. [ ] D5's outcome applied (D1–D6 answered 2026-11-29, all as recommended).
 9. [ ] WP-104 criterion 10 updated with this packet's result.
 
 ## Deliverables
