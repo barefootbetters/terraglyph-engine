@@ -5,7 +5,7 @@ title: "WP-120: Phantom's throne room, played"
 
 # WP-120: Phantom's throne room, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#44](https://github.com/barefootbetters/scummvm/pull/44).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#44](https://github.com/barefootbetters/scummvm/pull/44) merged on 2026-11-29 (merge commit `e617f82e73`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-062 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -73,7 +73,7 @@ needed a change.
    random keys. No new warnings.
 3. [x] **Live.** Scripted runs give Jane the duster and the throne the ruby,
    each taken from the toolbar, and scare the gang with the third hotspot.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -155,7 +155,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-120-throne-room`, PR [barefootbetters/scummvm#44](https://github.com/barefootbetters/scummvm/pull/44)
-  (`fbe9d0b356`). Staged by name: `throne_check.cpp`.
+  (`fbe9d0b356`), merged on 2026-11-29 as `e617f82e73`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `throne_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-062, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
