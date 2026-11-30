@@ -5,7 +5,7 @@ title: "WP-125: Phantom's Ewan's quiz, played"
 
 # WP-125: Phantom's Ewan's quiz, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#50](https://github.com/barefootbetters/scummvm/pull/50).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#50](https://github.com/barefootbetters/scummvm/pull/50) merged on 2026-11-30 (merge commit `77a9b2047b`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-066 ✅ (the port of the quiz), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -81,7 +81,7 @@ release on one point plays the same.
 3. [x] **Live.** A scripted run shows the opening and the reading with no
    cursor, a click meanwhile not taken, the hovers, and a right answer
    erased.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-30).
 
 ## Result
 
@@ -155,7 +155,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-125-ewan-quiz`, PR [barefootbetters/scummvm#50](https://github.com/barefootbetters/scummvm/pull/50)
-  (`80cae0ee4a`). Staged by name: `ewan_check.cpp`.
+  (`80cae0ee4a`), merged on 2026-11-30 as `77a9b2047b`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `ewan_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-066, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profile, and

@@ -11,6 +11,46 @@ the ones specific to this engine.
 
 ---
 
+## 2026-11-29 — WP-118 decisions (TV remote D-pad focus)
+
+**Context.** [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md) makes the
+TV remote's D-pad move a visible focus in ScummVM's own screens, instead of
+the pointer (WP-104 criterion 10; Jeff at 3 m: "arrows move the pointer, not
+the highlight"). Six decisions were put to Jeff with the packet's
+recommendations.
+
+**Decisions (Jeff, 2026-11-29).** "Yes, all six": every recommendation
+approved.
+
+- **D1, reach:** generic focus traversal in `GUI::Dialog`, for every dialog,
+  not the launcher alone.
+- **D2, where the D-pad goes to focus:** TV builds only, turned on through
+  the TV app's packaged defaults. Phones and tablets keep the pointer.
+- **D3, direction rule:** the Hotspot Magnet core's rules (beam, score,
+  integer tie-break), written again in `gui/`. No dependency between `gui/`
+  and `engines/`; sharing one implementation waits for WP-106 and maintainer
+  feedback.
+- **D4, focus look:** reuse the highlight (hover) state first; a separate
+  focus state only if Jeff's 3 m check can't tell focus from hover.
+- **D5, launcher view:** the grid comes back as the TV default in WP-118,
+  once Jeff's 3 m check passes in the grid. This closes the temporary list
+  default of the [WP-104 decision](#2026-11-28--wp-104-decisions-tv-theme-and-branding) D7.
+- **D6, upstream:** written upstream-ready and offered to the ScummVM team
+  after it ships here. Upstream's `AI-GUIDELINES.md` governs any submission,
+  and Jeff decides how it's sent.
+
+**Scope boundary.**
+
+- **In:** WP-118's reach, platform switch, direction rule, focus look, the
+  grid default and the upstream intent.
+- **Out (not decided here):** Hotspot Magnet in games (WP-106, WP-107), the
+  simplified options set, guided import.
+
+**Tracked as:** [WP-118 §Decisions](../work-packets/WP-118-tv-dpad-gui-focus.md#decisions-for-jeff).
+WP-118 is ready for pre-flight.
+
+---
+
 ## 2026-11-28 — WP-104 decisions (TV theme and branding)
 
 **Context.** [WP-104](../work-packets/WP-104-tv-reskin-theme-branding.md), the

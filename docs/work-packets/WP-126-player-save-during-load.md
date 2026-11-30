@@ -7,7 +7,7 @@ title: "WP-126: A player's save rewritten while it loads"
 
 **Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#51](https://github.com/barefootbetters/scummvm/pull/51) open; checked on Windows and the TCL. **Open:** a later room's write, not run ([§Result](#result)).
 **Phase:** 5 (polish & distribution)
-**Depends on:** none. Found during WP-118's
+**Depends on:** none. Found during [WP-118](WP-118-tv-dpad-gui-focus.md)'s
 3 m check, but independent of its code.
 **Companion EC:** none (inline checklist under Exit criteria)
 **Pre-flight:** [pre-flight-WP-126-2026-11-30](../reference/pre-flight-WP-126-2026-11-30.md).
