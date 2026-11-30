@@ -5,7 +5,7 @@ title: "WP-128: Phantom's arenas, played"
 
 # WP-128: Phantom's arenas, played (Gen 1)
 
-**Status:** 🚧 In progress (2026-11-30). Fork PR [barefootbetters/scummvm#53](https://github.com/barefootbetters/scummvm/pull/53).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#53](https://github.com/barefootbetters/scummvm/pull/53).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-069 ✅ (the port of the two arenas), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
