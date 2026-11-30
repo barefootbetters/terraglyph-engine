@@ -171,7 +171,7 @@ absent.**
 | D4 | Overlay source set for `tvAppResDir` (scope 1.3) vs. renaming resources in the fork | **Answered 2026-11-28: overlay, as recommended, subject to a successful test build.** Avoid unnecessary changes to the public fork |
 | D5 | Windows / Pi branding in this packet | **Answered 2026-11-28: TV first.** Windows and Raspberry Pi branding deferred |
 | D6 | How far to replace "ScummVM" in UI strings | **Answered 2026-11-28, as recommended with one clarification:** replace ScummVM branding in the player experience, and preserve the required attribution, copyright notices and licensing information |
-| D7 | TV default launcher view until focus navigation exists | **Answered 2026-11-28: list view, temporarily.** Restore the grid as the TV default once D-pad navigation works reliably |
+| D7 | TV default launcher view until focus navigation exists | **Answered 2026-11-28: list view, temporarily.** Restore the grid as the TV default once D-pad navigation works reliably. Closed 2026-11-30 by [WP-118](WP-118-tv-dpad-gui-focus.md) D5: the grid is the TV default again |
 
 ## Dependencies
 

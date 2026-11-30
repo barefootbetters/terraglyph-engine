@@ -8,8 +8,8 @@ title: "EC-018: TV remote D-pad focus in the launcher and menus run sheet"
 **Paired WP:** [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md)
 **Purpose:** Run WP-118 in a fixed order, recording each step's outcome as
 it's done.
-**Status:** in progress (2026-11-29). Steps 1–4 done, step 5 partly. Step 6
-waits for Jeff's 3 m check and D5, and step 7 for D7's note.
+**Status:** in progress (2026-11-29). Steps 1–4 and 7 done, step 5 partly.
+Step 6 waits for Jeff's 3 m check; D5 was applied on 2026-11-30.
 
 ---
 
@@ -106,26 +106,28 @@ text-to-speech.
 - [x] In Showdown, the D-pad still moves the game's cursor at Sign In.
       Criterion 5.
 - [ ] Jeff at 3 m with the remote, quoted. Criterion 4.
-- [ ] D5: if (a), the TV default goes back to the grid, and Jeff checks the
-      grid.
+- [x] D5: if (a), the TV default goes back to the grid. Jeff chose (a) on
+      2026-11-30 ("Make grid default"), ahead of his check in the grid.
 
-**Outcome:** Builds 26041021–26041036, the last installed. The scope-7
-screens were checked with adb's D-pad (WP-118 §Result), except Help.
-Showdown's cursor moves with D-pad long presses. **Open:** Jeff's 3 m check
-and D5.
+**Outcome:** Builds 26041021–26041036, then 26041037–26041039 with WP-123;
+26041039 (the grid default) is installed. The scope-7 screens were checked
+with adb's D-pad (WP-118 §Result), except Help. Showdown's cursor moves with
+D-pad long presses. The app opens on the grid (`171-d5-grid-start`).
+**Open:** Jeff's 3 m check.
 
 ## Step 7 — Close (time-box: 1:00)
 
 - [x] Fork PR into `scooby-engine`, ScummVM-style commits, brand-free (grep
       every staged diff for the app's name and id).
-- [ ] WP-118 §Result, this EC, the WORK_INDEX row, WP-104 criterion 10,
+- [x] WP-118 §Result, this EC, the WORK_INDEX row, WP-104 criterion 10,
       and D7's note in `docs/ai/DECISIONS.md` if D5 is (a).
 
 **Outcome:** Fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46)
 (six commits, brand-free) and private PR
 [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64)
 (`gui_dpad_focus=true`). WP-118 §Result, this EC, the WORK_INDEX row and
-WP-104 criterion 10 are updated. D7's note waits for D5.
+WP-104 criterion 10 are updated. D5 added `gui_launcher_chooser=grid` to
+#64, and D7's note and WP-104's D7 row record the grid's return.
 
 ## Definition of done
 

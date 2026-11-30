@@ -35,6 +35,9 @@ approved.
 - **D5, launcher view:** the grid comes back as the TV default in WP-118,
   once Jeff's 3 m check passes in the grid. This closes the temporary list
   default of the [WP-104 decision](#2026-11-28--wp-104-decisions-tv-theme-and-branding) D7.
+  **Applied 2026-11-30** on Jeff's word ("Make grid default"), ahead of his
+  3 m check in the grid: the TV app's packaged defaults set
+  `gui_launcher_chooser=grid`.
 - **D6, upstream:** written upstream-ready and offered to the ScummVM team
   after it ships here. Upstream's `AI-GUIDELINES.md` governs any submission,
   and Jeff decides how it's sent.
@@ -76,6 +79,8 @@ clarification to D6.
   and licensing information**.
 - **D7, launcher view:** the list view is the TV default, temporarily. The grid
   comes back as the TV default once D-pad navigation works reliably.
+  **Closed 2026-11-30** by [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md)
+  D5: the grid is the TV default again.
 
 **Scope boundary.**
 

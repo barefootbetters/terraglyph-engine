@@ -8,8 +8,9 @@ title: "WP-118: TV remote D-pad focus in the launcher and menus"
 **Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL with
 adb's D-pad: fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46),
 private PR [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64),
-versionCode 26041036 on the TV. **Open:** Jeff's 3 m check with the remote
-(criterion 4) and D5's grid default, which follows it ([§Result](#result)).
+versionCode 26041039 on the TV. The grid is the TV default again (D5,
+2026-11-30). **Open:** Jeff's 3 m check with the remote (criterion 4)
+([§Result](#result)).
 Decisions D1–D6 answered by Jeff on 2026-11-29, all as recommended
 ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-29--wp-118-decisions-tv-remote-d-pad-focus)).
@@ -212,7 +213,14 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
    checked: the other dialogs, the mouse, text-to-speech.
 7. [x] The change builds under GCC (Windows, MSYS2 UCRT64) and clang
    (Android) with no warnings in `gui/` or `backends/platform/android/`.
-8. [ ] D5's outcome applied. **Open:** after Jeff's check in the grid.
+8. [x] D5's outcome applied (2026-11-30, on Jeff's word ahead of his check
+   in the grid). The TV app's packaged defaults set
+   `gui_launcher_chooser=grid` (private PR #64). On the TCL as versionCode
+   26041039 (WP-118 and WP-123 together), with the stored
+   `gui_launcher_chooser=list` taken out of
+   `scummvm.ini`, the app opens on the grid with Showdown focused, and
+   nothing is written back (`171-d5-grid-start`). A player's own choice of
+   view still wins.
 9. [x] WP-104 criterion 10 updated with this packet's result.
 
 ## Deliverables
@@ -350,14 +358,12 @@ the earlier captures showed:
 - **Jeff's 3 m check with the remote** (criterion 4): he reports the remote "worked well at the lowest speed setting" (the in-game cursor); the launcher and menus with the focus are still to be confirmed in his words. The TCL remote "reports
   each press twice" in the WP-085 notes. If that holds for ScummVM, each
   press moves the focus twice, which adb can't show.
-- **D5:** the grid as the TV default waits for that check. On this TV
-  `scummvm.ini` already holds `gui_launcher_chooser=list` (a player's
-  choice), so a packaged default would only reach fresh installs. The view
-  toggles in the launcher switch it with the remote.
 - **The grid view has no remote route to Game Options or Load:** they are in
-  the tray a click opens, and OK starts the game, as scope 5 says. The list
-  view has both buttons. Options for Jeff: OK opens the tray (Play, Load,
-  Options) instead of starting the game; or keep the list as the TV default.
+  the tray a click opens, and OK starts the game, as scope 5 says. With the
+  grid now the TV default (D5), the remote reaches them by switching to the
+  list (the view toggles), or in play from the menu's Load and Options. A fix
+  would have OK open the tray (Play, Load, Options) instead of starting the
+  game.
 - Help, a controller's stick and hat, the mouse and text-to-speech on
   Windows: not checked.
 - Right from the grid's last entry goes to the nearest control to the right
