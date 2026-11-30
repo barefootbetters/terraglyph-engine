@@ -1891,7 +1891,9 @@ A red herring is of a suspect neither the villain nor the giver
 ##### Phantom's throne room (WP-062)
 
 Traced 2026-11-16 for [WP-062](../work-packets/WP-062-throne-room.md), in
-Phantom's `Scooby.exe`.
+Phantom's `Scooby.exe`. Played through the engine's event path on 2026-11-29
+([WP-120](../work-packets/WP-120-throne-room.md)), which found nothing to
+correct here.
 
 **The throne room** (`ROOM_P10_Throne_Room`, `0x417A90`, vtable
 `0x45EC1C`; music group 1, opening `Throne_Room.160_`):

@@ -16,6 +16,11 @@ title: "WP-062: Phantom's throne room"
 
 ## Result (2026-11-16)
 
+> **The room played by [WP-120](WP-120-throne-room.md) (2026-11-29).** The
+> self-test now plays it through the engine's own event path, the duster and
+> the ruby taken from the toolbar. The class matches the original, and
+> nothing in the engine needed a change.
+
 The reference is `wp063_ref.py`: WP-061's, plus the throne room, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art, and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 7 throne-room lines on Phantom (49 in all), and one on Showdown, which has no throne room (219 in all).
 
 The first run matched all 49 lines on Phantom and all 219 on Showdown, with no warnings. The live run then found one bug the check couldn't: the duster on Jane got the game's wrong-item line instead. The fork runs the game's update (`0x4098B0`) before the room's class, so the duster went back before the class looked. The class now takes that click, as the saloon's, the station's and the post office's take theirs. The check calls the class's click itself, so it didn't see the order; it matched again after the fix.
