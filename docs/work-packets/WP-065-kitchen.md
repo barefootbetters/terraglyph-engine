@@ -16,6 +16,10 @@ title: "WP-065: Phantom's kitchen"
 
 ## Result (2026-11-16)
 
+> **The room played by [WP-124](WP-124-kitchen.md) (2026-11-30).** The
+> self-test now plays it through the engine's own event path. The class
+> matches the original, and nothing in the engine needed a change.
+
 The reference is `wp066_ref.py`: WP-064's, plus the kitchen, written from the trace before the engine ran. It reads the placements and each sequence's steps from the art, and which clips are on the disc from the sound archives' indexes. It never runs the engine. At `script` level 3 the chase check now has 8 kitchen lines on Phantom (75 in all), and one on Showdown, which has no kitchen (222 in all).
 
 The first run matched all 75 lines on Phantom and all 222 on Showdown, with no warnings.
