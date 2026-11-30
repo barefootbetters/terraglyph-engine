@@ -5,7 +5,7 @@ title: "WP-116: Phantom's Knights of the Snack Table, played"
 
 # WP-116: Phantom's Knights of the Snack Table, played (Gen 1)
 
-**Status:** 🚧 In Progress (2026-11-29). Fork PR [barefootbetters/scummvm#41](https://github.com/barefootbetters/scummvm/pull/41).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#41](https://github.com/barefootbetters/scummvm/pull/41).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-073 ✅ (the room's claim and entry), WP-090 ✅ (the serving game), WP-115 ✅ (the cursor through a scene's hold)
 **Companion EC:** none (inline checklist under Exit criteria)
