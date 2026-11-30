@@ -479,8 +479,11 @@ here.
    - **Tested:** in the desktop JVM harness (33 passed: a 1,500 ms delay on
      three files took 4,502 ms, with the same files and CRC-32s). The release
      APK doesn't contain it.
-   - **Not yet tested on the TV:** the TCL was busy with the WP-104
-     execution run.
+   - **On the TCL, 2026-11-30, with 5000 ms:** the diagnostics and the
+     "Extracting..." status showed the delay. The six files appeared 5–8 s
+     apart, and the log said `Extracted 6 file(s) … in 38445 ms (each file
+     synced; test delay 5000 ms after each)`. It verified 6 of 6, and
+     deleting the file turned the delay off.
 5. Out of scope for this WP and still open: the production host and access
    scheme for licensed packages, a free-up-space UI (D1 b), and the
    package-building script.
