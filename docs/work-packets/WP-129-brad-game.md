@@ -5,7 +5,7 @@ title: "WP-129: Phantom's Brad game, played"
 
 # WP-129: Phantom's Brad game, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#54](https://github.com/barefootbetters/scummvm/pull/54).
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#54](https://github.com/barefootbetters/scummvm/pull/54) merged on 2026-11-30 (merge commit `e1dd7bea63`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-070 ✅ (the port of the game), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -69,7 +69,7 @@ before it.
 3. [x] **Live.** A scripted run shows the introduction with no cursor, the
    open hand on a piece, and the first piece dragged off the pile by the
    mouse.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-30).
 
 ## Result
 
@@ -124,7 +124,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-129-brad-game`, PR [barefootbetters/scummvm#54](https://github.com/barefootbetters/scummvm/pull/54)
-  (`6f7a3c25eb`). Staged by name: `brad_check.cpp`.
+  (`6f7a3c25eb`), merged on 2026-11-30 as `e1dd7bea63`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `brad_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-070, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profile, and
