@@ -195,7 +195,15 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
    Not checked: Help, and the remaining tabs control by control.
 4. [ ] Jeff at 3 m with the remote: the focus is visible and the launcher,
    Global Options, Add Game and the in-game menu are usable without the
-   pointer (quoted). **Open.**
+   pointer (quoted). **Partly.**
+   - Jeff, 2026-11-29, with the stock remote on build 26041036: "The remote
+     worked well at the lowest speed setting." He had set the global Pointer
+     Speed to its lowest step (`kbdmouse_speed=0`), which is the in-game
+     cursor's speed.
+   - Not yet said in his words: the launcher, Global Options, Add Game and
+     the in-game menu with the focus.
+   - His speed question led to [WP-123](WP-123-game-control-tab.md), the
+     pointer speed per game.
 5. [ ] **Partly.** In a game, the D-pad still moves the game's cursor at
    Showdown's Sign In (screencaps). Not checked: a controller's left stick,
    as no controller was at hand.
@@ -339,7 +347,7 @@ the earlier captures showed:
 
 ### Not done or not checked
 
-- **Jeff's 3 m check with the remote** (criterion 4). The TCL remote "reports
+- **Jeff's 3 m check with the remote** (criterion 4): he reports the remote "worked well at the lowest speed setting" (the in-game cursor); the launcher and menus with the focus are still to be confirmed in his words. The TCL remote "reports
   each press twice" in the WP-085 notes. If that holds for ScummVM, each
   press moves the focus twice, which adb can't show.
 - **D5:** the grid as the TV default waits for that check. On this TV
