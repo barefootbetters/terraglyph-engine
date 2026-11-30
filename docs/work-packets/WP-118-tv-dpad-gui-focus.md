@@ -5,10 +5,15 @@ title: "WP-118: TV remote D-pad focus in the launcher and menus"
 
 # WP-118: TV remote D-pad focus in the launcher and menus
 
-**Status:** 📝 Drafted (2026-11-29). Decisions D1–D6 answered by Jeff on
-2026-11-29, all as recommended ([§Decisions](#decisions-for-jeff),
-[DECISIONS.md](../ai/DECISIONS.md#2026-11-29--wp-118-decisions-tv-remote-d-pad-focus));
-ready for pre-flight.
+**Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL with
+adb's D-pad: fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46),
+private PR [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64),
+versionCode 26041036 on the TV. **Open:** Jeff's 3 m check with the remote
+(criterion 4) and D5's grid default, which follows it ([§Result](#result)).
+Decisions D1–D6 answered by Jeff on 2026-11-29, all as recommended
+([§Decisions](#decisions-for-jeff),
+[DECISIONS.md](../ai/DECISIONS.md#2026-11-29--wp-118-decisions-tv-remote-d-pad-focus)).
+Pre-flighted [2026-11-29](../reference/pre-flight-WP-118-2026-11-29.md), READY.
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-104](WP-104-tv-reskin-theme-branding.md) (🚧): the TV theme the focus
@@ -167,27 +172,40 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
 
 ## Exit criteria
 
-1. [ ] On the TCL with the stock remote, in the launcher's list view, the
-   D-pad moves a visible focus between the game list and every button, and
-   the list's selection with Up and Down; OK starts the selected game
-   (screencaps).
-2. [ ] Same in the grid view, by cell; the touch keyboard doesn't open on
-   launch (screencaps).
-3. [ ] Every scope-7 dialog opens with a control focused, and every control
-   in it can be reached and activated with the D-pad and OK alone; BACK
-   closes it (screencaps per dialog).
+1. [x] On the TCL, in the launcher's list view, the D-pad moves a visible
+   focus between the game list and every button, and the list's selection
+   with Up and Down; OK starts the selected game (screencaps). Checked with
+   adb's D-pad, which reaches ScummVM as the remote does (`JE_GAMEPAD`, then
+   `JOY_*`); the stock remote itself is criterion 4.
+2. [x] Same in the grid view, by cell; the touch keyboard doesn't open on
+   launch (screencaps). **But** the grid's Game Options and Load are in the
+   tray a click opens, which the D-pad can't reach ([§Result](#result)).
+3. [ ] **Partly.** Every dialog checked opens with a control focused, and
+   its controls can be reached and activated with the D-pad and OK alone;
+   BACK closes it (screencaps). Checked:
+   - the launcher;
+   - Global Options: the Graphics, Control, Keymaps and Volume tabs walked;
+     the others reached on the tab row, not walked;
+   - Game Options (its Game tab);
+   - About;
+   - Add Game's file browser;
+   - the testing-mode message box;
+   - the in-game menu, Save and Load.
+
+   Not checked: Help, and the remaining tabs control by control.
 4. [ ] Jeff at 3 m with the remote: the focus is visible and the launcher,
    Global Options, Add Game and the in-game menu are usable without the
-   pointer (quoted).
-5. [ ] In a game, the D-pad still does what WP-113 made it do (moves the
-   game's cursor at Showdown's Sign In), and the left stick of a controller
-   still moves the pointer in the GUI.
-6. [ ] On Windows, the keyboard's arrows move the focus in the same dialogs,
-   and mouse use is unchanged.
-7. [ ] The change builds under GCC (Windows) and clang (Android) with no new
-   warnings in `gui/` or `backends/platform/android/`.
-8. [ ] D5's outcome applied (D1–D6 answered 2026-11-29, all as recommended).
-9. [ ] WP-104 criterion 10 updated with this packet's result.
+   pointer (quoted). **Open.**
+5. [ ] **Partly.** In a game, the D-pad still moves the game's cursor at
+   Showdown's Sign In (screencaps). Not checked: a controller's left stick,
+   as no controller was at hand.
+6. [ ] **Partly.** On Windows the keyboard's arrows move the focus in the
+   launcher (Right from the list to Quit, Up to Global Options). Not
+   checked: the other dialogs, the mouse, text-to-speech.
+7. [x] The change builds under GCC (Windows, MSYS2 UCRT64) and clang
+   (Android) with no warnings in `gui/` or `backends/platform/android/`.
+8. [ ] D5's outcome applied. **Open:** after Jeff's check in the grid.
+9. [x] WP-104 criterion 10 updated with this packet's result.
 
 ## Deliverables
 
@@ -207,3 +225,132 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
 - **The touch keyboard.** Any edit field that takes the focus may open it on
   Android; scope 3 keeps it from happening on launch, and an edit field
   should open the keyboard only on OK.
+
+## Result
+
+Run on 2026-11-29 by the session that pre-flighted it. Fork branch
+`wp-118-tv-dpad-gui-focus`, six commits on `scooby-engine @ dc8a9b3a57`, in
+fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46)
+(not merged):
+
+1. `GUI: Make GridWidget accept focus`: upstream `fa8126a019`, cherry-picked.
+2. `GUI: Move the focus between a dialog's controls with the arrow keys`
+3. `GUI: Navigate the launcher grid with the arrow keys`
+4. `GUI: Open dialogs with a control focused when gui_dpad_focus is set`
+5. `GUI: Add a Select action for controllers with arrows and one button`
+6. `ANDROID: Map the D-pad to GUI focus navigation with gui_dpad_focus`
+
+The private identity turns it on: `tvapp.ini` sets `gui_dpad_focus=true`
+([barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64)).
+The TV runs versionCode 26041036 (`2026.4.1-wp118.16`), built in WSL with
+FreeType and that identity, and installed with `adb install -r`.
+
+### How it works
+
+- **Which widgets the arrows can focus.** A new
+  `Widget::wantsNavigationFocus()` covers everything a click focuses (the
+  edit field, the list, the grid) plus buttons of every kind (including
+  checkboxes and radio buttons), sliders, pop-ups and the tab row. A click
+  still focuses only what it did before.
+- **The direction rule (D3).** It is the Hotspot Magnet rule of plan §5,
+  applied to rectangles:
+  - candidates lie further along the direction;
+  - one overlapping the focused widget's span across the direction wins,
+    then one within 45°, then the rest;
+  - within each, the score is major² + 4·minor²;
+  - ties break on integers, and there is no wrap.
+
+  Two changes came from the TV:
+  - **minor is the gap between the rectangles, not between their
+    centres.** Measured centre to centre, the launcher's large list lost to
+    the small list-view toggle below "?".
+  - **The arrows stay inside their group.** They search the innermost
+    group holding the focused widget first (a scroll container, a tab, an
+    options container) and widen outward only when it has nothing that way.
+    Without this, Global Options' Keymaps tab went from Reset straight to
+    Cancel, and controls scrolled out of view were unreachable.
+- **Edges.** The list hands Up and Down on at its first and last rows. The
+  grid moves by entry and hands on at its edges. A slider changes its value
+  in sixteenths and hands on at its ends. The tab row switches tabs with Left
+  and Right. An edit field the arrows reach passes every arrow on until OK
+  starts editing; while editing, it keeps Left and Right.
+- **Activation.** The new GUI action Select (`SELT`) is bound on the TV to the
+  remote's OK (`JOY_CENTER`), `SELECT` and `JOY_A`. It sends Return to the
+  focused control, or clicks at the pointer when the pointer moved after the
+  arrows last moved the focus. Interact loses its TV bindings, since Select
+  covers it. BACK closes dialogs as before.
+- **The focus look (D4, the highlight state).** Buttons and sliders use the
+  theme's hover state. Where the themes have no clear one, the control draws
+  a highlighted button instead:
+  - a pop-up, with its value as the label;
+  - a checkbox's or radio button's label;
+  - the active tab.
+
+  A focused edit field and the grid's selected entry use the focused list's
+  green bar. These looks are drawn in the foreground layer only: drawn into
+  the background, a highlighted button left a stale box behind once a scroll
+  had redrawn the dialog (seen on the TV).
+- **Opening focus.** With `gui_dpad_focus` set, a dialog with nothing a click
+  would focus opens on its Return button, or else its top-left control.
+  Otherwise dialogs open as before. The launcher already opened on its list,
+  and with `fa8126a019` it opens on its grid, never on the search field.
+- **Games.** GUI-keymap bindings win over the global keymap only while the GUI
+  keymap is active. In a game the D-pad still reaches WP-113's
+  `terraglyph-default` keymap and the Virtual Mouse.
+
+### Checked on the TCL
+
+All through adb (`input keyevent 19`–`23`, `4`, `82`). The full-size captures
+are in `C:\pcloud\BB\DEV\wp-118-tv-captures\` (116 files, kept out of git as
+they show the app). SHA-256 prefixes are given for those cited:
+
+| Check | Capture | SHA-256 |
+|---|---|---|
+| Launch: the list focused on the last game, no keyboard | `01-launch` | `7D0EF781D05E` |
+| Right from the row to Load; Down walks the button column | `02-right`, `04-down4` | `873AB697471C`, `0A824C0CDD4F` |
+| OK on the list's row starts the game; the testing-mode box opens on OK | `64-grid` | `5A21435EE56F` |
+| Down past the last row reaches the view toggles | `82-list-down3` | `4E6F925DBEDD` |
+| Grid view: the grid focused (green title bar), Left and Right by entry | `102-b13-grid`, `84-grid-left` | `EB51BF3A5259`, `A9AB60EF5BAA` |
+| Grid: Down to the buttons, the title bar gone | `103-b13-grid-down` | `94E140DBD56C` |
+| OK in the grid starts the game | `87-grid-ok` | `BEC886D69ADF` |
+| Global Options opens on the tab row, and Down walks the Graphics tab | `41-b7-go`, `25-go-down1`, `26-go-down9` | `3975A9F2DE0C`, see the folder |
+| A checkbox focused; OK toggles it; a pop-up opens on OK and BACK closes it | `42-b7-filter`, `46-popup-open`, `48-popup-back` | `1329A6C5BAD7`, `E223DDE5ED7F`, `C118516746B4` |
+| A slider: focused, then Left lowers it 192 → 176 | `31-volume-slider`, `32-slider-left` | `261773DD8D74`, `E2D5CC0DBAF4` |
+| Keymaps: the GUI's Up…Right list "D-pad" and "Hat", and the buttons remap | `61-km-gui-dirs` | `51D884634BE4` |
+| Game Options: an edit field focused, no keyboard | `115-b16-go-name` | `B8B80BC0DC2A` |
+| The search field: focused without the keyboard; OK opens it | `111-b14-search`, `112-b14-search-ok` | `083EB34E19E7`, `2612177C4A0B` |
+| About opens on its scroller, which Down scrolls; BACK returns to the About button | `21-b4-down1`, `23-about-back` | `CDB647F7222A`, `34F9089D6E54` |
+| Add Game's file browser: the list, the checkbox, Go up, Cancel, Choose | `91-addgame`, `98-b12-right` | `1571492A84BE`, `F27DBE27E32A` |
+| Showdown: D-pad long presses move the cursor at Sign In | `68-signin-dpad`, `69-signin-longpress` | `E2575B2A5308`, `362D84742B5F` |
+| The in-game menu opens on Resume; OK on Save opens the chooser on New Save | `70-gmm`, `72-save` | `691737627A1E`, `96A8F667EFB3` |
+| Return to Launcher from the menu | `89-back-launcher` | `B4322C388A1B` |
+
+The captures come from builds 26041021 to 26041036. Each build fixed what
+the earlier captures showed:
+- the list losing to the view toggle;
+- the pop-up's weak highlight;
+- the stale box after scrolling;
+- the checkbox's partial pill;
+- the Keymaps tab (options containers aren't "enabled", so their children
+  were skipped);
+- drop-down buttons without a focus look;
+- Load opening on the view toggle;
+- the grid's focus not told from its selection.
+
+### Not done or not checked
+
+- **Jeff's 3 m check with the remote** (criterion 4). The TCL remote "reports
+  each press twice" in the WP-085 notes. If that holds for ScummVM, each
+  press moves the focus twice, which adb can't show.
+- **D5:** the grid as the TV default waits for that check. On this TV
+  `scummvm.ini` already holds `gui_launcher_chooser=list` (a player's
+  choice), so a packaged default would only reach fresh installs. The view
+  toggles in the launcher switch it with the remote.
+- **The grid view has no remote route to Game Options or Load:** they are in
+  the tray a click opens, and OK starts the game, as scope 5 says. The list
+  view has both buttons. Options for Jeff: OK opens the tray (Play, Load,
+  Options) instead of starting the game; or keep the list as the TV default.
+- Help, a controller's stick and hat, the mouse and text-to-speech on
+  Windows: not checked.
+- Right from the grid's last entry goes to the nearest control to the right
+  (Quit), by the rule. It doesn't stay.
