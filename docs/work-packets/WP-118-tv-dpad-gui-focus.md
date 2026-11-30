@@ -5,13 +5,16 @@ title: "WP-118: TV remote D-pad focus in the launcher and menus"
 
 # WP-118: TV remote D-pad focus in the launcher and menus
 
-**Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL with
-adb's D-pad: fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46),
-private PR [barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64),
+**Status:** ✅ Done (2026-11-30). Built and checked on the TCL with
+adb's D-pad: fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46)
+merged on 2026-11-30 (merge commit `5cdb64e880`), private PR
+[barefootbetters/scooby-engine-private#64](https://github.com/barefootbetters/scooby-engine-private/pull/64)
+merged the same day (`6c8e3eb655`),
 versionCode 26041040 on the TV. The grid is the TV default again, and OK in it opens the tray (D5,
 2026-11-30). Jeff's 3 m check passed on 2026-11-30 (criterion 4).
-**Open:** the partly-checked criteria 3, 5 and 6 (Help, a controller,
-Windows beyond the launcher) ([§Result](#result)).
+Closed on Jeff's word (2026-11-30) with criteria 3, 5 and 6 partly checked,
+as noted under each: Help, a controller, and Windows beyond the launcher
+([§Result](#result)).
 Decisions D1–D6 answered by Jeff on 2026-11-29, all as recommended
 ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-29--wp-118-decisions-tv-remote-d-pad-focus)).
@@ -254,7 +257,7 @@ Jeff, 2026-11-29: "Yes, all six". Every recommendation below is the decision.
 Run on 2026-11-29 by the session that pre-flighted it. Fork branch
 `wp-118-tv-dpad-gui-focus`, seven commits on `scooby-engine @ dc8a9b3a57`, in
 fork PR [barefootbetters/scummvm#46](https://github.com/barefootbetters/scummvm/pull/46)
-(not merged):
+(merged on 2026-11-30, `5cdb64e880`):
 
 1. `GUI: Make GridWidget accept focus`: upstream `fa8126a019`, cherry-picked.
 2. `GUI: Move the focus between a dialog's controls with the arrow keys`

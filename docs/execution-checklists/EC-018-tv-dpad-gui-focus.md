@@ -8,7 +8,8 @@ title: "EC-018: TV remote D-pad focus in the launcher and menus run sheet"
 **Paired WP:** [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md)
 **Purpose:** Run WP-118 in a fixed order, recording each step's outcome as
 it's done.
-**Status:** in progress (2026-11-29). Steps 1–4, 6 and 7 done, step 5 partly.
+**Status:** done (2026-11-30). Steps 1–4, 6 and 7 done; step 5 partly, as
+WP-118 was closed with criteria 3, 5 and 6 partly checked.
 Step 6 done: D5 applied and Jeff's 3 m check passed, both on 2026-11-30.
 
 ---
