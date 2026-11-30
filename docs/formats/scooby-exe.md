@@ -2140,23 +2140,31 @@ group 1, no opening), where Ewan cooks:
 - **The way to the storage room** (`0x412D20`, room vtable `+0x24`): its
   movie (8) doesn't play once the screwdriver has been had.
 - **Each tick** (`0x4130D0`, after the base tick):
-  - **Ewan clicked** with the arrow:
+  - **Ewan clicked** with the arrow: the button coming up (game `+0x20`
+    bit 4), with him under the mouse (`+0x08`) and the game's own cursor
+    (`0x433300` against game vtable `+0x0C`):
     - **before his quiz is won:** the first time he is met (`0x40A8B0`) and
       introduces himself on Big Head (`Kitchen.190A_` on
       `BIG_HEAD_BG_P13`), then his quiz, `ROOM_Ewan`; after, straight to
       it (game vtable `+0x04`);
     - **won and awake:** with the speech lock free (`0x40A230`), one of
       `Kitchen.1010G_`, `1010G1_`, `1010G3_` in turn, played as a sound;
-      the lock is freed when it ends;
+      the lock is freed when it ends. With the lock held, a click does
+      nothing, and his next line stays;
     - **asleep:** `Kitchen.190F_`, `190F1_`, `190F2_` in turn, blocking.
-  - **His clue,** as Maria's: idle, he `GIVES`, input held; idle again,
-    the exit handler goes to `ROOM_Suspect_Chooser` with
-    `Global.Thank_You_`.
-  - **The grease** (`+0xC4`), input held: Fred idle, no scene playing and
-    the opening done, he fetches it (`OBJ_FRED_P13_GET_GREASE`, state
-    `0xD`, `Kitchen.Get_Grease`). The grease is hidden, the empty bottle
-    used, the arrow back. Idle again: the full bottle, unless ever had,
-    and `Kitchen.190G_`, blocking.
+  - **His clue,** as Maria's: idle, he `GIVES`, the cursor hidden at once
+    (`0x435E80` with 0) and input held (game `+0x24`); idle again, the exit
+    handler goes to `ROOM_Suspect_Chooser` with `Global.Thank_You_`.
+  - **The grease** (`+0xC4`): Fred idle, no scene playing and the opening
+    done, he fetches it (`OBJ_FRED_P13_GET_GREASE`, state `0xD`,
+    `Kitchen.Get_Grease`). The grease is hidden, the empty bottle used, the
+    arrow back. Every tick until he's idle again, the cursor is hidden and
+    input held. Idle again: the full bottle, unless ever had, and
+    `Kitchen.190G_`, blocking.
+
+  *(The click's bits, the line kept with the lock held, and the cursor
+  hidden while he gives and while Fred fetches: added 2026-11-30,
+  [WP-124](../work-packets/WP-124-kitchen.md), which played the room.)*
 - **The event** (`0x4136C0`): the grease with the empty bottle starts the
   above; with the arrow, `Kitchen.190C_`, blocking. Hotspot 3 scares
   Daphne (state `0x11`).
@@ -2221,6 +2229,20 @@ code:
   - **Wrong:** a `WRONG_1.` line, then the second.
 
   Either holds input.
+- **Played** *(added 2026-11-30, [WP-125](../work-packets/WP-125-ewan-quiz.md))*:
+  - **The click** is the requires object's (`0x402F20`): the button coming
+    up (game `+0x20` bit 4) over the answer (`+0x08`). With the game's own
+    cursor, the callback; with any other cursor, nothing. The cursor is
+    the game's again after.
+  - **Held:** every tick, from the first, input is held and the cursor
+    faded out (`0x435E80` with 0). Only the free state lets them go
+    (`0x435EF0` with 0), so nothing is clicked during the opening or the
+    reading.
+  - **From an answer straight to the board,** the answer's sound plays on.
+    The board takes the hover sound first, so the answer's no longer
+    matches it and isn't stopped. Moved off both, it stops.
+  - **Page 11's right answer** (`ANIM_EWAN_ANSWERA11`) has two steps, so
+    pressed (step 2) it shows its last, step 1.
 - **Leaving** (`0x410FB0`): the level + 3 answered, `EwanPuzzle` (game
   `+0x254`).
 - **The profile** (`0x411780`, `0x411850`): `CurrentQuestion`,
