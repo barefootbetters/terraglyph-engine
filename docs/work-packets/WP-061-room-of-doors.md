@@ -16,7 +16,7 @@ title: "WP-061: Phantom's room of doors and its Jester"
 
 ## Result (2026-11-16)
 
-> **The room played by [WP-118](WP-118-room-of-doors.md) (2026-11-29).** The
+> **The room played by [WP-119](WP-119-room-of-doors.md) (2026-11-29).** The
 > self-test now plays it through the engine's own event path. One reading
 > below was wrong: `130B_` doesn't hold input. The room's tick starts it
 > blocking, then gives input back and shows the cursor in the same tick, so

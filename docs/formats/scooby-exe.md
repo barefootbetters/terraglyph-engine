@@ -1813,7 +1813,7 @@ castle's ground floor:
     The same tick then shows the cursor at once (`0x435EF0` with 0) and
     gives input back (game `+0x24` = 0), so the scene plays with input on
     and the cursor shown. *(Corrected 2026-11-29,
-    [WP-118](../work-packets/WP-118-room-of-doors.md): read before as
+    [WP-119](../work-packets/WP-119-room-of-doors.md): read before as
     holding input.)*
 - **Idle chatter** (`0x4159D0`, `+0x34`): once the opening has played and
   Jane has stopped crying, by `rand() % 5`:

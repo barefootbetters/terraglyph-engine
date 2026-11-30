@@ -1,17 +1,21 @@
 ---
 layout: default
-title: "WP-118: Phantom's room of doors, played"
+title: "WP-119: Phantom's room of doors, played"
 ---
 
-# WP-118: Phantom's room of doors, played (Gen 1)
+# WP-119: Phantom's room of doors, played (Gen 1)
 
 **Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-061 ✅ (the port of the room and its Jester), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
-**Pre-flight:** [pre-flight-WP-118-2026-11-29](../reference/pre-flight-WP-118-2026-11-29.md). Required: the packet modifies `engines/terraglyph/**`.
+**Pre-flight:** [pre-flight-WP-119-2026-11-29](../reference/pre-flight-WP-119-2026-11-29.md). Required: the packet modifies `engines/terraglyph/**`.
 **Targets generation(s):** Gen 1, *Phantom of the Knight* only.
 **Estimated effort:** Two hours
+**Numbering:** claimed first as WP-118. Another session had reserved WP-118
+for the TV D-pad GUI focus packet about 30 seconds earlier (docs PR #300), so
+this packet is WP-119. The fork branch keeps the name `wp-118-room-of-doors`,
+and its first commit's subject says WP-118.
 
 ---
 
@@ -97,8 +101,9 @@ and the Jester.
 Evidence labels: **log** (a self-test's debug log), **live (session)** (a
 scripted run this session drove and read, with screenshots).
 
-- **The fix (source).** On `wp-118-room-of-doors` (`5aba4c0d30`):
-  `doors_rooms.cpp`, and a section at the end of `checkDoors`.
+- **The fix (source).** On `wp-118-room-of-doors` (`5aba4c0d30`, then
+  `1719c08bb9`, which only renumbers a comment): `doors_rooms.cpp`, and a
+  section at the end of `checkDoors`.
 - **Self-test (log).**
   - **Entry from the town:**
     - Fred walking in, a scream, and the opening `Room_Of_Doors.140_` held;
@@ -170,7 +175,8 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-118-room-of-doors`, PR [barefootbetters/scummvm#43](https://github.com/barefootbetters/scummvm/pull/43)
-  (`5aba4c0d30`). Staged by name: `doors_rooms.cpp`, `doors_check.cpp`.
+  (`5aba4c0d30`, `1719c08bb9`). Staged by name: `doors_rooms.cpp`,
+  `doors_check.cpp`.
 - Docs: this packet, its pre-flight, the correction in scooby-exe (`130B_`),
   the pointer in WP-061, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
