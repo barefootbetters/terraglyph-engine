@@ -7,8 +7,9 @@ title: "WP-123: Pointer speed per game (a Control tab in the game options)"
 
 **Status:** 🚧 In progress (2026-11-29). Built and checked on the TCL 65Q77K, the game options and the in-game options
 ([§Result](#result)). Fork PR [barefootbetters/scummvm#48](https://github.com/barefootbetters/scummvm/pull/48)
-and private PR [barefootbetters/scooby-engine-private#65](https://github.com/barefootbetters/scooby-engine-private/pull/65)
-are open. **Open:** Jeff sets the speed he wants per game.
+merged on 2026-11-30 (merge commit `0cf720acb4`), and private PR
+[barefootbetters/scooby-engine-private#65](https://github.com/barefootbetters/scooby-engine-private/pull/65)
+the same day (`aabfa75b06`). **Open:** Jeff sets the speed he wants per game.
 Pre-flighted [2026-11-29](../reference/pre-flight-WP-123-2026-11-29.md) and
 run inline in the session that ran WP-118.
 **Numbering:** WP-122 is the last on `main`. No branch, commit or PR in this
