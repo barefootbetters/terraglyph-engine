@@ -16,6 +16,12 @@ title: "WP-064: Phantom's Maria game"
 
 ## Result (2026-11-16)
 
+> **The game played by [WP-122](WP-122-maria-game.md) (2026-11-29).** The
+> self-test now plays it through the engine's own event path. The deviation
+> below, "a click is the fork's button going down", is gone: the items are
+> now taken and let go on the button coming up, as the original reads them.
+> It mattered for a drag, which the fork had turned into a carry.
+
 The reference is `wp065_ref.py`: WP-063's, plus Maria's game, written from the trace before the engine ran. It flies the items itself, rounding to 32-bit floats after each step as the original stores them. It reads the art's names and the disc's clips, and never runs the engine. At `script` level 3 the chase check now has 10 Maria lines on Phantom (67 in all), and one on Showdown, which has no Maria game (221 in all).
 
 The first run matched all 67 lines on Phantom and all 221 on Showdown, with no warnings.
