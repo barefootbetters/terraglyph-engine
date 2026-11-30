@@ -1809,7 +1809,12 @@ castle's ground floor:
   - Velma, once idle with no scene playing and the opening done, plays
     `OBJ_VELMA_P11_DOOR_LOCKED`, with `Room_Of_Doors.Velma_Door_Locked`;
   - input is held meanwhile;
-  - Velma idle again: `Room_of_Doors.130B_`, blocking, and input back.
+  - Velma idle again: `Room_of_Doors.130B_`, started blocking (`0x40B400`).
+    The same tick then shows the cursor at once (`0x435EF0` with 0) and
+    gives input back (game `+0x24` = 0), so the scene plays with input on
+    and the cursor shown. *(Corrected 2026-11-29,
+    [WP-119](../work-packets/WP-119-room-of-doors.md): read before as
+    holding input.)*
 - **Idle chatter** (`0x4159D0`, `+0x34`): once the opening has played and
   Jane has stopped crying, by `rand() % 5`:
   - `Room_Of_Doors.1401_`, `1402_`, `140D_` or `140D2_`;
