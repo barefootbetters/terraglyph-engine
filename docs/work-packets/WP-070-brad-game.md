@@ -16,6 +16,11 @@ title: "WP-070: Phantom's Brad game"
 
 ## Result (2026-11-17)
 
+> **The game played by [WP-129](WP-129-brad-game.md) (2026-11-30).** The
+> self-test now plays it through the engine's own event path, the pieces
+> pressed and dragged with the mouse. The class matches the original, and
+> nothing in the engine needed a change.
+
 The reference is `wp071_ref.py`: WP-069's, plus Brad's game, written from the trace before the engine ran. It reads the placements from the art and the way out from `object.ini`. It plays the game itself: springs, pushes, drags and flights, in single precision where the original stores a value. It never runs the engine. At `script` level 3 the chase check now has 8 Brad lines on Phantom (110 in all), and one on Showdown, which has no such rooms (227 in all).
 
 The first run matched all 110 lines on Phantom and all 227 on Showdown, with no warnings.
