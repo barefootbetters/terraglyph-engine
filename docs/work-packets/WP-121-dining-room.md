@@ -5,7 +5,7 @@ title: "WP-121: Phantom's dining room, played"
 
 # WP-121: Phantom's dining room, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#45](https://github.com/barefootbetters/scummvm/pull/45).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#45](https://github.com/barefootbetters/scummvm/pull/45) merged on 2026-11-29 (merge commit `9338192dd4`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-063 ✅ (the port of the room), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -73,7 +73,7 @@ which returns "thanks".
    the per-run random keys. No new warnings.
 3. [x] **Live.** Scripted runs show the hovers, hotspot 2's fright, a click on
    Maria into her game, and her clue with no cursor while she gives it.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -128,7 +128,9 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-121-dining-room`, PR [barefootbetters/scummvm#45](https://github.com/barefootbetters/scummvm/pull/45)
-  (`6a6f12487e`). Staged by name: `dining_check.cpp`.
+  (`6a6f12487e`), merged on 2026-11-29 as `9338192dd4`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `dining_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe, the pointer in
   WP-063, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profiles, and
