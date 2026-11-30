@@ -5,7 +5,7 @@ title: "WP-122: Phantom's Maria game, played"
 
 # WP-122: Phantom's Maria game, played (Gen 1)
 
-**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#47](https://github.com/barefootbetters/scummvm/pull/47).
+**Status:** ✅ Done (2026-11-29). Fork PR [barefootbetters/scummvm#47](https://github.com/barefootbetters/scummvm/pull/47) merged on 2026-11-29 (merge commit `900e4aa6b3`).
 **Phase:** 5 (rooms played)
 **Depends on:** WP-064 ✅ (the port of the game), WP-116 ✅ (`handleEvent()`)
 **Companion EC:** none (inline checklist under Exit criteria)
@@ -80,7 +80,7 @@ cup, where the original takes nothing. Now:
    random keys; WP-064's Maria lines are unchanged. No new warnings.
 3. [x] **Live.** A scripted run takes a cup on the release, throws it, drags
    another without taking it, and drops one into a tray.
-4. [x] **Process.** The fork PR against `scooby-engine` is open.
+4. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-29).
 
 ## Result
 
@@ -136,8 +136,10 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-122-maria-game`, PR [barefootbetters/scummvm#47](https://github.com/barefootbetters/scummvm/pull/47)
-  (`5d2ff3781e`). Staged by name: `room_class.h`, `terraglyph.h`,
-  `terraglyph.cpp`, `maria_rooms.h`, `maria_rooms.cpp`, `maria_check.cpp`.
+  (`5d2ff3781e`), merged on 2026-11-29 as `900e4aa6b3`; the fork worktree is
+  removed, and `C:\dev\scummvm` was rebuilt from it. Staged by name:
+  `room_class.h`, `terraglyph.h`, `terraglyph.cpp`, `maria_rooms.h`,
+  `maria_rooms.cpp`, `maria_check.cpp`.
 - Docs: this packet, its pre-flight, the note in scooby-exe (the click is the
   release), the pointer in WP-064, and the index row.
 - Local only: the self-test and live logs, the screenshots, the profile, and
