@@ -200,7 +200,7 @@ this WP):
 | D0 | Gate 0: send the outreach, or proceed on the license alone | Send it; wait a reasonable time for a reply |
 | D1 | App name, package id, icon and banner (tracked privately; not in this public WP) | — |
 | D2 | ~~Compile TerraGlyph in, dormant?~~ Settled by the re-scope: WP-085's app compiles it in | — |
-| D3 | Personal or organization Play developer account | Organization (D-U-N-S) if the studio account is the long-term publisher; a personal account adds the 12-tester / 14-day closed test |
+| D3 | Personal or organization Play developer account | ✅ **Organization**, Barefoot Betters (D-U-N-S), decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d3-the-play-developer-account-is-an-organization-account)). The account waits until the corrected D&B record (company name) has reached Google |
 | D4 | Let Google generate the app signing key, or supply our own | Supply our own, kept offline, so builds published elsewhere can share the signature |
 | D5 | Target audience / rating stance | 13+ (the App Store rates BASS 13+); outside Play's Families program |
 

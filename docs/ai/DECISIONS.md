@@ -11,6 +11,44 @@ the ones specific to this engine.
 
 ---
 
+## 2026-11-30 — WP-084 D3: the Play developer account is an organization account
+
+**Context.** [WP-084](../work-packets/WP-084-google-tv-first-release.md) D3
+asked whether the Google Play developer account is personal or an
+organization. A personal account created after 2023-11-13 must run a closed
+test (12 testers, 14 consecutive days) before production; Google's page on
+that rule covers personal accounts only. An organization account needs a
+D-U-N-S number, and the name and address in its Google payments profile must
+exactly match the Dun & Bradstreet record.
+
+**Decision (Jeff, 2026-11-30).** Jeff got a D-U-N-S number for Barefoot
+Betters and asked to "continue with the Play developer setup" on it. **The
+Play developer account is an organization account for Barefoot Betters.** The
+number itself is kept out of this public repo.
+
+**Status.** The D&B record listed Jeff's own name instead of Barefoot Betters.
+Jeff submitted the correction; D&B said it takes up to 2 weeks. Google's help
+says an updated D&B record reaches Google up to 5 business days after D&B
+finishes. Until then, the payments profile can't match the record under the
+company name, so **the account isn't created until the corrected record has
+reached Google** (expected by about 2026-12-21). Work that doesn't depend on
+the record can go ahead now. The developer account and its organization
+payments profile belong to the studio's own Google account, not Jeff's
+personal one. That account was verified as an owner of the barefootbetters.com
+domain property in Search Console on 2026-11-30 through its own DNS TXT record
+(Google requires website verification before an organization's phone can be
+verified). Still to do: the privacy policy URL and the upload key (D4).
+
+**Scope boundary.**
+
+- **In:** the account type, and the order: D&B correction first, then the
+  account.
+- **Out:** WP-084's D0, D1, D4 and D5; any Play launch date.
+
+**Tracked as:** [WP-084 §Decisions](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff),
+[EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7, and
+the dashboard's `play-testing` milestone.
+
 ## 2026-11-30 — WP-132 decisions (game thumbnails in the TV app's grid)
 
 **Context.** [WP-132](../work-packets/WP-132-tv-grid-thumbnails.md) gives each
