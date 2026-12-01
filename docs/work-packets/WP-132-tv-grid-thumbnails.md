@@ -365,7 +365,38 @@ At Jeff's request the English PNG is also in his pCloud set
 (`terraglyph/scooby-doo-phantom-of-the-knight.png`, SHA-256 `52EA0B7C…7AF5`,
 equal to the private copy). The German PNG stays beside it as
 `-de.png`. Its manifest entry matches the private one, but for the paths:
-the source is the WebP Jeff had already put in that folder.
+the source is the WebP Jeff had already put in that folder. (Jeff's later
+rebuild of that set moved the German PNG and the WebP to its archive folder,
+with the manifest's paths updated.)
+
+### Follow-up: Activity Challenge's cover (2026-11-30)
+
+Jeff: "add Activity Challenge's cover to the TV pack". The cover is the 2001
+*Bonus CD* sleeve front, a 640 × 559 JPG from archive.org that Jeff's
+rebuilt pCloud set carries. It's kept in the private identity's
+`thumbnails/source/`. The pCloud thumbnail centres the sleeve, which puts the
+language flag over the top of "ACTIVITY". The pack's copy is resized to 512
+wide with all the padding on top, so the flag sits on plain colour, and
+nothing is cropped or stretched. The bottom-right platform corner covers only
+the AOL trial badge and the end of "The Learning Company".
+
+- The map line `activitychallenge` gives the entry
+  `icons/terraglyph-activitychallenge.png`. The pack is now 2,241,484
+  bytes, SHA-256 `F33DBB7D…7C08`, with five entries, each byte-identical to
+  its cover, and two runs give the same pack.
+- On the TV: 26041061 (`2026.4.1-wp132.5`) was installed with `-r` over
+  26041060. Only the pack differs: `MD5SUMS`, `libscummvm.so` and the APK's
+  entry list are the same. The log shows the same load order. The grid
+  capture (`tv-ac-61`, `39A5D326D314`) is byte-identical to 26041060's.
+  `scummvm.ini` was restored byte-identical (`A1354D35…`) and stayed so after
+  a launch.
+- The fork detects *Activity Challenge* but marks it `ADGF_UNSUPPORTED`, so
+  the launcher won't add it, and its cover hasn't been seen in the grid. It
+  shows once the engine supports the game, as with *Jinx* and *Case File #1*.
+
+Private PR
+[barefootbetters/scooby-engine-private#71](https://github.com/barefootbetters/scooby-engine-private/pull/71)
+(`160601b`).
 
 ### Not done or not checked
 
