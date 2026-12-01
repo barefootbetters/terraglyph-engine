@@ -198,7 +198,7 @@ this WP):
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D0 | Gate 0: send the outreach, or proceed on the license alone | Send it; wait a reasonable time for a reply |
+| D0 | Gate 0: send the outreach, or proceed on the license alone | ✅ **Send it**, decided 2026-12-01 ([DECISIONS](../ai/DECISIONS.md#2026-12-01--wp-084-d0-ask-revolution-software-first)). Jeff emails Revolution; Gate 0 stays open until they reply |
 | D1 | App name, package id, icon and banner (tracked privately; not in this public WP) | — |
 | D2 | ~~Compile TerraGlyph in, dormant?~~ Settled by the re-scope: WP-085's app compiles it in | — |
 | D3 | Personal or organization Play developer account | ✅ **Organization**, Barefoot Betters (D-U-N-S), decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d3-the-play-developer-account-is-an-organization-account)). The account waits until the corrected D&B record (company name) has reached Google |

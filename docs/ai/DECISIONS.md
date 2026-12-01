@@ -11,6 +11,24 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-01 — WP-084 D0: ask Revolution Software first
+
+**Context.** WP-084's Gate 0 needs one of two things recorded before any
+execution step starts: (a) Revolution Software's written confirmation that the
+freeware CD version of *Beneath a Steel Sky* can be bundled in a free Google TV
+app, or (b) Jeff's decision to go ahead on the freeware license alone. D0 asked
+which route to take.
+
+**Decision (Jeff, 2026-12-01).** "I'll email Revolution." **Route (a): Jeff
+sends the outreach in WP-084 §Gate 0 from his own account.**
+
+**Not decided here.** Gate 0 itself stays open until Revolution replies, or
+until Jeff chooses (b). How long to wait for a reply before choosing (b) is
+not set.
+
+**Tracked as:** [WP-084 §Gate 0](../work-packets/WP-084-google-tv-first-release.md#gate-0--distribution-terms-blocking)
+and [§Decisions for Jeff](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff).
+
 ## 2026-11-30 — WP-084 D4: we supply our own app signing key
 
 **Context.** With Play App Signing, Google signs what users install with an
