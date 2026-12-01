@@ -5,7 +5,7 @@ title: "WP-130: Debug tools — state setters and the hit overlay"
 
 # WP-130: Debug tools — state setters and the hit overlay (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#55](https://github.com/barefootbetters/scummvm/pull/55) open. Decisions D1–D4 approved by Jeff, 2026-11-30.
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#55](https://github.com/barefootbetters/scummvm/pull/55) merged on 2026-11-30 (merge commit `bcefc97cf4`). Decisions D1–D4 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
 **Depends on:** WP-116 ✅ (where `handleEvent()` came in), WP-026 ✅ (the profile's Game
 section), WP-031 ✅ (`giveClue()`).
@@ -174,7 +174,7 @@ Jeff, 2026-11-30: "Yes, approve all". Every recommendation below is the decision
    sets `[Game]` values, gives an item and turns the overlay on. Its `shot`
    shows the exits and clickables tinted by kind, and the log has one
    `Debug:` line for each.
-5. [x] **Process.** The fork PR against `scooby-engine` is open.
+5. [x] **Process.** The fork PR against `scooby-engine` is open (merged on 2026-11-30).
 
 ## Result
 
@@ -243,7 +243,7 @@ scripted run this session drove and read, with screenshots).
 ## Deliverables
 
 - Fork: `wp-130-debug-tools`, PR [barefootbetters/scummvm#55](https://github.com/barefootbetters/scummvm/pull/55)
-  (`fb9ec5f62a`). Staged by name: `debug_tools.{h,cpp}`,
+  (`fb9ec5f62a`), merged on 2026-11-30 as `bcefc97cf4`. Staged by name: `debug_tools.{h,cpp}`,
   `debug_tools_check.cpp`, `console.{h,cpp}`, `room.h`, `clues.cpp`,
   `terraglyph.{h,cpp}`, `module.mk`.
 - Docs: this packet, its [pre-flight](../reference/pre-flight-WP-130-2026-11-30.md)
