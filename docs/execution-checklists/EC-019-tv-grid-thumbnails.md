@@ -156,8 +156,8 @@ as the baseline exe, and the grid's tiles are the same grey.
 (`4bb4c523a2`, `COMMON:`; `git log -p` and the PR text grepped, author line
 only). Private PR
 [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69),
-merged (squash `3d4f14c`). WP-132 §Result written; WP-132 is 🚧 until Jeff
-merges the fork PR. The English *Phantom* PNG is also in Jeff's pCloud set,
+merged (squash `3d4f14c`), and the fork PR as `e32c4137ae`, both on
+2026-11-30. WP-132 §Result written; WP-132 is ✅ Done. The English *Phantom* PNG is also in Jeff's pCloud set,
 the German one kept beside it as `-de.png`.
 
 ## Definition of done

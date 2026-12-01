@@ -5,10 +5,11 @@ title: "WP-132: Game thumbnails in the TV app's grid"
 
 # WP-132: Game thumbnails in the TV app's grid
 
-**Status:** 🚧 Executed (2026-11-30), every exit criterion met. Private PR
+**Status:** ✅ Done (2026-11-30), every exit criterion met. Fork PR
+[barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56)
+merged on 2026-11-30 (merge commit `e32c4137ae`), private PR
 [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69)
-is merged; awaiting Jeff's merge of fork PR
-[barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56).
+the same day (squash `3d4f14c`).
 The TV runs 26041060 with the covers ([§Result](#result)), *Phantom*'s the
 English front Jeff supplied after execution (D4). Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
@@ -263,10 +264,11 @@ Run on 2026-11-30 by the session that pre-flighted it
   bcefc97cf4`, in fork PR
   [barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56):
   `4bb4c523a2`, `COMMON: Load icon and shader packs that SearchMan holds`
-  (`common/zip-set.{h,cpp}`).
+  (`common/zip-set.{h,cpp}`), merged on 2026-11-30 as `e32c4137ae`; the fork
+  worktree and its branch are removed.
 - **Private:**
   [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69),
-  with:
+  merged on 2026-11-30 as `3d4f14c` (squash), with:
   - the four covers and the manifest in `tv-app-identity/thumbnails/`;
   - `tools/New-ThumbnailPack.ps1`;
   - `assets/gui-icons-tvapp.dat`;
