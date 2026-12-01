@@ -87,9 +87,10 @@ screenshot captured during the run. A box with no capture stays unchecked.
 - [ ] Organization developer account (D3) verified: the payments profile's
       legal name and address exactly match the D&B record, and
       barefootbetters.com is verified in Search Console.
-- [ ] App created; Play App Signing configured per D4; the AAB is signed with
-      the upload key, and Play shows the upload certificate with the SHA-256
-      recorded in [WP-084 §Play upload key](../work-packets/WP-084-google-tv-first-release.md#play-upload-key).
+- [ ] App created; our app signing key uploaded encrypted with PEPK (D4); the
+      AAB is signed with the upload key. Play's App signing page shows both
+      certificates with the SHA-256 values recorded in
+      [WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys).
 - [ ] Listing: description with "Powered by ScummVM", the GPL source link and
       the Revolution credit; 1280×720 banner; TV screenshots from the run.
 - [ ] Privacy policy URL; data safety; content rating questionnaire; target
