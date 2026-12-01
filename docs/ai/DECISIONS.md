@@ -11,6 +11,45 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-01 — WP-088: Play internal testing, reworked onto WP-084's account and keys
+
+**Context.** Jeff's 2026-11-26 session prompt asked for a repeatable Google
+Play internal-testing pipeline: build, sign, upload, and a family member
+installing the app from Google Play on a Sony Bravia and launching a legally
+obtained game. Internal testing bundles no game, so it doesn't wait for
+WP-084's Gate 0. The plan put to Jeff that day: a new WP after WP-085
+Milestone 1 and before WP-084, taking WP-084's account (D3) and signing key
+(D4) decisions with it; local PowerShell builds, manual uploads, no fork
+commits. Jeff answered "Approve as proposed." A relayed Copilot review then
+answered the draft's two decisions: an organization account, and "a
+Google-generated app-signing key and a separately secured upload key."
+
+The draft (WP-086 / EC-009, renumbered WP-088 / EC-011 the same day) stayed
+unmerged. Meanwhile WP-084 kept D3 and D4 and Jeff decided both there on
+2026-11-30: an organization account, and **our own** app signing key
+([D4](#2026-11-30--wp-084-d4-we-supply-our-own-app-signing-key)), which
+replaces the relayed answer.
+
+**Decision (Jeff, 2026-12-01).** Asked to rework WP-088 onto current main,
+narrowed to the build script, the runbook and the internal-testing acceptances,
+with the account and both keys left to WP-084, Jeff answered: "Yes, rework and
+PR."
+
+**Scope boundary.**
+
+- **In:** WP-088 as the internal-testing pipeline (script, runbook, app record
+  and track, acceptances A–C); the order WP-085 → WP-088 → WP-084's public
+  release.
+- **Out:** the account type and both keys (WP-084 D3 and D4, which govern);
+  everything else WP-084 owns (Gate 0, the bundled game, the listing, TV
+  review, the closed test, production). The app's name and package id stay
+  private per the
+  [naming decision](#2026-11-26--public-naming-the-packaged-edition-targets-google-tv).
+
+**Tracked as:** [WP-088](../work-packets/WP-088-play-internal-testing.md),
+[EC-011](../execution-checklists/EC-011-play-internal-testing.md), the
+[runbook](../reference/play-internal-testing.md).
+
 ## 2026-12-01 — WP-084 D5: the app targets ages 13 and up, outside Families
 
 **Context.** Play Console asks every app for its target audience, and apps

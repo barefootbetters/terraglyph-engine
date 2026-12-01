@@ -672,8 +672,13 @@ Every `LOAD` line should end in `0x4000`, and `zipalign` should print
 `Verification successful`. An alignment of `0x1000` means the library was
 linked for 4 KB pages only.
 
-The alignment is done. A Play release still needs an App Bundle carrying both
-ABIs, a release signing key, and a store listing, and none of those exists yet.
+The alignment is done. A Play release also needs an App Bundle carrying both
+ABIs, a signing key and a store listing. The
+[Play internal testing runbook](play-internal-testing.md) covers the bundle:
+`tools/Build-AndroidRelease.ps1` builds both ABIs (with libpng and FreeType for
+each), signs with the upload key and checks the result, 16 KB alignment
+included. The keys and the store listing are
+[WP-084](../work-packets/WP-084-google-tv-first-release.md)'s.
 
 ### TV smoke test
 

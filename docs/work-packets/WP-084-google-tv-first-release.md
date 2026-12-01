@@ -328,6 +328,12 @@ as the app signing certificate.
 
 ## Notes
 
+- **Internal testing comes first.** [WP-088](WP-088-play-internal-testing.md)
+  puts the app on Google Play's internal testing track before this release:
+  it creates the app record and enrols the app signing key (D4) with PEPK, and
+  its `tools/Build-AndroidRelease.ps1` builds and signs the bundle. This WP's
+  scope 10 then verifies those rather than repeating them, and its release
+  build adds the bundled game to the same script's build.
 - **Evidence discipline.** Every device claim (launch, playthrough, save/load)
   must come from a run that happened and was captured. Earlier closeout work
   had fabricated a live run ([DECISIONS 2026-11-21](../ai/DECISIONS.md)); this
