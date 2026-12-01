@@ -202,7 +202,7 @@ this WP):
 | D1 | App name, package id, icon and banner (tracked privately; not in this public WP) | — |
 | D2 | ~~Compile TerraGlyph in, dormant?~~ Settled by the re-scope: WP-085's app compiles it in | — |
 | D3 | Personal or organization Play developer account | ✅ **Organization**, Barefoot Betters (D-U-N-S), decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d3-the-play-developer-account-is-an-organization-account)). The account waits until the corrected D&B record (company name) has reached Google |
-| D4 | Let Google generate the app signing key, or supply our own | ✅ **Supply our own**, decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d4-we-supply-our-own-app-signing-key)). Kept offline; uploaded to Play encrypted (PEPK) when the app is created |
+| D4 | Let Google generate the app signing key, or supply our own | ✅ **Supply our own**, decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d4-we-supply-our-own-app-signing-key)). Uploaded to Play encrypted (PEPK) when the app is created; backups in [§Play signing keys](#play-signing-keys) |
 | D5 | Target audience / rating stance | 13+ (the App Store rates BASS 13+); outside Play's Families program |
 
 ## Dependencies
