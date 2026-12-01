@@ -10,9 +10,10 @@ title: "WP-132: Game thumbnails in the TV app's grid"
 merged on 2026-11-30 (merge commit `e32c4137ae`), private PR
 [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69)
 the same day (squash `3d4f14c`).
-The TV runs 26041061 with the covers ([§Result](#result)), *Phantom*'s the
+The TV runs 26041070 with the covers ([§Result](#result)), *Phantom*'s the
 English front Jeff supplied after execution (D4); they hold with ScummVM's
-downloaded icon packs too (2026-12-01). Decisions D1–D4 answered by Jeff on
+downloaded icon packs too (2026-12-01). The pack also carries 54 Humongous
+covers (2026-12-01), for when a TV build adds the SCUMM engine. Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
 as recommended ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid)).
@@ -423,6 +424,39 @@ the 12 packs removed through `run-as` (`files/icons` empty), and
 `scummvm.ini` restored from the pre-flight copy, byte-identical
 (`A1354D35…`) before and after a launch. The grid after that launch is
 `tv-ac-61` again. *Download Icons* fetches them again in about two minutes.
+At Jeff's request the packs were downloaded again the same day, and the TV
+keeps them.
+
+### Follow-up: Humongous covers in the pack (2026-12-01)
+
+Jeff: "Add the Humongous covers to the TV pack". His thumbnail set holds 68
+Humongous Entertainment (HE) titles. ScummVM's SCUMM engine detects 54 of them
+(`engines/scumm/detection_tables.h`), and those 54 go into the pack, byte for
+byte from his set, as `icons/scumm-<gameid>.png`. The other 14 aren't SCUMM
+games (the later Backyard Sports titles among them), so the launcher can't add
+them. The private pack script now maps covers per engine. The pack is
+23,429,684 bytes with 59 entries, and rebuilding it gives the same file.
+
+- **The TV:** 26041070 (`2026.4.1-wp132.6`) was installed with `-r` over
+  26041061. Only the pack differs (same `libscummvm.so` and `MD5SUMS`). Copies
+  of `scummvm.ini` added test targets for `pajama`, `freddi`, `spyfox` and
+  `Baseball2003`; the grid draws their tiles without the engine.
+  - With `iconspath` set to an empty folder, so the downloaded packs aren't
+    read, the log loads `gui-icons-tvapp.dat`, then `gui-icons.dat`, and all
+    four tiles show the new covers (`he-70-a-top`, `0D320980D9F9`).
+  - With the downloaded packs in place, ScummVM's own icons show for all four
+    (`he-70-b-top`, `15AEC67E3ABD`), as D1's load order gives.
+  - `scummvm.ini` went back to the pre-flight copy, byte-identical before and
+    after a launch, and the grid then matched `tv-ac-61` (`tv-he-70`,
+    `39A5D326D314`).
+- **ScummVM's packs carry an icon for all 54 games** (checked against the 12
+  downloaded packs). So these covers show on a TV that hasn't run *Download
+  Icons*, and ScummVM's after it. The stock `gui-icons.dat` has no SCUMM
+  icons.
+- **No HE game runs in the TV app yet.** Its builds enable only `terraglyph`
+  and `sky`. A build that adds `scumm` with its `he` subengine is what puts
+  these covers in front of a player.
+- **The pack is stored uncompressed**, so the APK grew from 63 MB to 84 MB.
 
 ### Not done or not checked
 
