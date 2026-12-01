@@ -479,6 +479,9 @@ authorize redistribution. Nothing was uploaded or published in this study.
 2. Write a per-title runtime file list (name, size, SHA-256) for *Showdown*
    Aug 2001, and later *Phantom*. Add a packaging script that builds the zip
    only from those files and refuses on any hash mismatch.
+   Done in [WP-134](../work-packets/WP-134-gen1-runtime-packages.md) for both
+   games: the lists are in `tools/packages/`, the builder is
+   `tools/New-GamePackage.ps1`.
 3. Add the free-space check and Range-resume to the WP-085 installer, test
    builds only, with a TCL re-verification. Drafted as
    [WP-096](../work-packets/WP-096-tv-package-reliability.md).
