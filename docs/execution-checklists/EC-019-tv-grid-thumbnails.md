@@ -8,7 +8,7 @@ title: "EC-019: Game thumbnails in the TV app's grid run sheet"
 **Paired WP:** [WP-132](../work-packets/WP-132-tv-grid-thumbnails.md)
 **Purpose:** Run WP-132 in a fixed order, recording each step's outcome as
 it's done.
-**Status:** done (2026-11-30), but for the optional icon download (step 3).
+**Status:** done (2026-11-30); the icon download in step 3 on 2026-12-01.
 
 ---
 
@@ -101,9 +101,9 @@ wide, stops it with an error.
       row, nothing lost under the flag or platform icon (criterion 3).
 - [x] The update install shows the thumbnails without a reinstall
       (criterion 5).
-- [ ] If the app offers an icon download, the thumbnails still show with a
-      downloaded pack in `iconspath`. *The app offers it; not run (a download
-      to the device needs Jeff's OK).*
+- [x] If the app offers an icon download, the thumbnails still show with a
+      downloaded pack in `iconspath`. *Run 2026-12-01 at Jeff's request; see
+      the outcome.*
 - [x] `scummvm.ini` byte-identical before and after any change made for the
       check.
 
@@ -124,9 +124,14 @@ For criterion 5, two more builds differ from 26041050 only in the pack (same
 
 `files/icons` stayed empty. With the German cover the flag sat over the end
 of its title, as measured in WP-132's draft. The English cover (26041060,
-the same kind of pack-only update) is cropped so that the flag falls on sky. The Global Options *Download Icons* button exists in this build
-(`USE_HTTP`) but wasn't used; the Windows stand-in pack covers its load
-order. `scummvm.ini` was restored from its pre-flight copy, byte-identical
+the same kind of pack-only update) is cropped so that the flag falls on sky.
+
+On 2026-12-01 (Jeff: "run the Download Icons check on the TV"), Global Options
+→ GUI → *Download Icons* on 26041061 fetched ScummVM's 12 packs (356.8 MB)
+into `files/icons`. The covers stayed, live and after a restart; the log
+loaded the 12 packs, then `gui-icons-tvapp.dat`, then `gui-icons.dat`, and the
+grid capture was byte-identical to `tv-ac-61`. The packs were then removed
+and `scummvm.ini` restored (WP-132 §Result). `scummvm.ini` was restored from its pre-flight copy, byte-identical
 (`A1354D35…`), and stayed so after a launch. Captures:
 `C:\pcloud\BB\DEV\wp-132-tv-captures\`, hashes in WP-132 §Result.
 

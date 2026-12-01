@@ -10,8 +10,9 @@ title: "WP-132: Game thumbnails in the TV app's grid"
 merged on 2026-11-30 (merge commit `e32c4137ae`), private PR
 [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69)
 the same day (squash `3d4f14c`).
-The TV runs 26041060 with the covers ([§Result](#result)), *Phantom*'s the
-English front Jeff supplied after execution (D4). Decisions D1–D4 answered by Jeff on
+The TV runs 26041061 with the covers ([§Result](#result)), *Phantom*'s the
+English front Jeff supplied after execution (D4); they hold with ScummVM's
+downloaded icon packs too (2026-12-01). Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
 as recommended ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid)).
@@ -398,13 +399,33 @@ Private PR
 [barefootbetters/scooby-engine-private#71](https://github.com/barefootbetters/scooby-engine-private/pull/71)
 (`160601b`).
 
+### Follow-up: the Download Icons check (2026-12-01)
+
+Jeff: "run the Download Icons check on the TV". On 26041061, Global Options →
+GUI → *Download Icons* found 12 packs, 356.8 MB, from scummvm.org, and fetched
+them into `iconspath` (`files/icons`, `gui-icons-20211112.dat` to
+`gui-icons-20261010.dat`).
+
+- **Live:** after the dialog closed, the launcher reloaded the icon set, and
+  *Showdown* and *Phantom* kept their covers (`dl-07-grid-live`,
+  `EC906F19BF31`; the pointer sits on *Global Options*).
+- **After a restart** with `debuglevel=2`, the log loads `shaders.dat`, the
+  12 downloaded packs newest-named first, then `gui-icons-tvapp.dat`, then
+  `gui-icons.dat`, as D1 gives, with no `already present` warning. The grid
+  capture (`dl-08-restart`, `39A5D326D314`) is byte-identical to
+  `tv-ac-61`. ScummVM's packs carry no `terraglyph-*` entry, so the lookup
+  falls through to the TV pack.
+- The dialog captures are `dl-04-dialog` (`C401D175660D`, 12 packs found) and
+  `dl-06-done` (`9EAFDA5BBE5C`, the download complete).
+
+Afterwards the TV went back to its state before the check: the app stopped,
+the 12 packs removed through `run-as` (`files/icons` empty), and
+`scummvm.ini` restored from the pre-flight copy, byte-identical
+(`A1354D35…`) before and after a launch. The grid after that launch is
+`tv-ac-61` again. *Download Icons* fetches them again in about two minutes.
+
 ### Not done or not checked
 
-- **A real downloaded icon pack on the TV:** the TV build offers Global
-  Options' *Download Icons* (`USE_HTTP`), which fetches ScummVM's pack from
-  scummvm.org into `iconspath`. It wasn't run, since it downloads to the
-  device and needs Jeff's OK. The Windows stand-in covers the same load
-  order.
 - *Jinx* and *Case File #1* aren't installed on the TV, so their covers were
   checked only as pack entries, byte for byte.
 - The plain APK wasn't installed (above).
