@@ -11,6 +11,22 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-01 — WP-084 D5: the app targets ages 13 and up, outside Families
+
+**Context.** Play Console asks every app for its target audience, and apps
+aimed at children fall under the Families policies. WP-084 D5 asked where the
+TV app stands. The App Store rates *Beneath a Steel Sky* 13+.
+
+**Decision (Jeff, 2026-12-01).** "Yes, 13+." **In Play Console's target
+audience, the app selects only age groups 13 and over, and it stays outside
+Play's Families program.**
+
+**Not decided here.** The content rating itself comes from Play's rating
+questionnaire, answered truthfully for the bundled game at EC-007 Step 7.
+
+**Tracked as:** [WP-084 §Decisions for Jeff](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff)
+and [EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7.
+
 ## 2026-12-01 — WP-084 D0: ask Revolution Software first
 
 **Context.** WP-084's Gate 0 needs one of two things recorded before any
