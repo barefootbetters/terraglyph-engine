@@ -5,11 +5,17 @@ title: "WP-132: Game thumbnails in the TV app's grid"
 
 # WP-132: Game thumbnails in the TV app's grid
 
-**Status:** 📝 Drafted (2026-11-30). Decisions D1–D4 answered by Jeff on
+**Status:** ✅ Done (2026-11-30), every exit criterion met. Fork PR
+[barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56)
+merged on 2026-11-30 (merge commit `e32c4137ae`), private PR
+[barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69)
+the same day (squash `3d4f14c`).
+The TV runs 26041061 with the covers ([§Result](#result)), *Phantom*'s the
+English front Jeff supplied after execution (D4); they hold with ScummVM's
+downloaded icon packs too (2026-12-01). Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
 as recommended ([§Decisions](#decisions-for-jeff),
-[DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid));
-ready for pre-flight.
+[DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid)).
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-104](WP-104-tv-reskin-theme-branding.md) (🚧): the private identity
@@ -206,22 +212,23 @@ all three". Every recommendation below is the decision.
 ## Exit criteria
 
 1. [x] D1–D4 answered and recorded in `docs/ai/DECISIONS.md` (2026-11-30).
-2. [ ] *Phantom*'s English retail front in the pack (D4), or, if none is to
-       hand, the German cover with that noted in §Result.
-3. [ ] On the TCL, each game the app has from D2's list shows its cover in
+2. [x] *Phantom*'s English retail front in the pack (D4), or, if none is to
+       hand, the German cover with that noted in §Result. *The English front
+       Jeff supplied, cropped square ([§Result](#d4-phantoms-cover)).*
+3. [x] On the TCL, each game the app has from D2's list shows its cover in
        the grid, at 4 and at 3 per row (captures, kept local). It is drawn
        at the measured size, 256 px at 4 per row.
-4. [ ] The pack is rebuilt by `New-ThumbnailPack.ps1` alone, and its entries
+4. [x] The pack is rebuilt by `New-ThumbnailPack.ps1` alone, and its entries
        are byte-identical to the covers.
-5. [ ] An update install (`adb install -r` over the previous build, no data
+5. [x] An update install (`adb install -r` over the previous build, no data
        cleared) shows the covers without a reinstall, with no hand-placed
        pack in `iconspath`. This is the `MD5SUMS` failure D1 avoids.
-6. [ ] With the identity unset, the APK has no `gui-icons-tvapp.dat` and the
+6. [x] With the identity unset, the APK has no `gui-icons-tvapp.dat` and the
        grid's tiles are unchanged (capture or debug log).
-7. [ ] The fork commit is brand-free: `git log -p` over it grepped for the
+7. [x] The fork commit is brand-free: `git log -p` over it grepped for the
        app's name, its distinctive word and the package id, with no hits
        beyond the author line.
-8. [ ] The build has no new warnings in the changed file under clang
+8. [x] The build has no new warnings in the changed file under clang
        (Android) and GCC (Windows).
 
 ## Deliverables
@@ -247,3 +254,178 @@ all three". Every recommendation below is the decision.
 - The covers are third-party retail artwork and stay in the private
   repository with the rest of the identity. The public fork carries only the
   loading mechanism.
+
+## Result
+
+Run on 2026-11-30 by the session that pre-flighted it
+([pre-flight-WP-132-2026-11-30](../reference/pre-flight-WP-132-2026-11-30.md),
+[EC-019](../execution-checklists/EC-019-tv-grid-thumbnails.md)).
+
+- **Fork:** one commit on `wp-132-searchman-icon-packs`, from `scooby-engine @
+  bcefc97cf4`, in fork PR
+  [barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56):
+  `4bb4c523a2`, `COMMON: Load icon and shader packs that SearchMan holds`
+  (`common/zip-set.{h,cpp}`), merged on 2026-11-30 as `e32c4137ae`; the fork
+  worktree and its branch are removed.
+- **Private:**
+  [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69),
+  merged on 2026-11-30 as `3d4f14c` (squash), with:
+  - the four covers and the manifest in `tv-app-identity/thumbnails/`;
+  - `tools/New-ThumbnailPack.ps1`;
+  - `assets/gui-icons-tvapp.dat`;
+  - the README's specification.
+- **The TV** runs versionCode 26041060 (`2026.4.1-wp132.4`), built in WSL
+  with FreeType and that identity, and installed with `adb install -r`. The
+  first build, 26041050, went over 26041041.
+
+### How it works
+
+- `generateZipSet()` adds, after the packs in `iconspath`, every
+  `gui-icons*.dat` SearchMan lists, then the default `gui-icons.dat` as
+  before. It skips:
+  - a file named as the default, in any case;
+  - a name the set already has, so a downloaded pack of the same name wins;
+  - a later copy of a name SearchMan lists twice.
+- On Android the APK's asset archive is in SearchMan, so
+  `gui-icons-tvapp.dat` at the asset root is read in place, as `tvapp.ini`
+  and the `tvapp.zip` theme are. Nothing is extracted, so `MD5SUMS` plays no
+  part.
+- The same applies to `shaders*.dat`; no port ships a shader pack in its data,
+  so nothing changes there.
+- The pack script stores the covers uncompressed, in name order and with a
+  fixed timestamp, so the same covers always give the same pack. It reads the
+  pack back against the covers.
+
+### Checked
+
+Captures are in `C:\pcloud\BB\DEV\wp-132-tv-captures\`, kept out of git as
+the TV's show the app. SHA-256 prefixes:
+
+| Check | Capture | SHA-256 |
+|---|---|---|
+| Pre-flight: preview pack removed, grey tiles again (pixel-identical to WP-118's grid capture) | `pf-grey-tiles` | `EB51BF3A5259` |
+| Windows, the baseline exe, no pack: `shaders.dat`, `gui-icons.dat` | `win-shot-A-base-nopack` | `D5C2F66C34A4` |
+| Windows, this commit, no pack: the same two files, grey tiles (criterion 6's debug log) | `win-shot-B-wp132-nopack` | `2067ADF94131` |
+| Windows, the pack in the current folder: loaded between them, both covers shown | `win-shot-C-wp132-datapack` | `760A3934159B` |
+| Windows, plus a stand-in downloaded pack in `iconspath` (a red card for `showdown`): it loads first and wins; *Phantom* falls through to the pack | `win-shot-D-wp132-both` | `C1E55776D684` |
+| Windows, the baseline exe with the pack in the current folder: ignored, grey tiles | `win-shot-E-base-datapack` | `B85BD14C23B2` |
+| TCL, 26041050, 4 per row: both covers; the log loads `shaders.dat`, `gui-icons-tvapp.dat`, `gui-icons.dat`, no `already present` warning. Each cover measures 256 × 256 px | `tv-4perrow` | `879D82765FEB` |
+| TCL, 3 per row: both covers, about 380 px wide | `tv-3perrow` | `3F46CCA4711D` |
+| TCL, the list view: unchanged | `tv-list` | `81B669763D5D` |
+| TCL, 26041051 over 26041050: only the pack changed (`showdown` a test card); the test card shows at once | `tv-upd-51` | `B96A53C378A8` |
+| TCL, 26041052 over 26041051: the real pack again; the cover shows, pixel-identical to 26041050 | `tv-upd-52`, `tv-final` | `879D82765FEB` |
+| TCL, 26041060 over 26041052: *Phantom*'s English cover (D4), a pack-only update; `scummvm.ini` byte-identical after | `tv-en-60` | `39A5D326D314` |
+
+- **The update builds** (criterion 5): 26041050, 26041051 and 26041052 have
+  the same `assets/MD5SUMS` (SHA-256 `5701c58f1e044631…`) and the same
+  `libscummvm.so`, and differ only in `gui-icons-tvapp.dat`. Before D1 such
+  an update would have left the old icons on the TV. `files/icons` stayed
+  empty throughout.
+- **The plain build** (criterion 6): with `-PtvAppId= -PtvAppLabel=
+  -PtvAppResDir= -PtvAppAssetsDir=` the APK has no `gui-icons-tvapp.dat` and
+  no `tvapp` file; only the stock `assets/assets/gui-icons.dat`. It wasn't
+  installed: its package id is the WP-079 app's on the TV. The Windows runs
+  show a build with no pack loads what it did before.
+- **Warnings** (criterion 8): none in `zip-set.cpp` under GCC 15 (UCRT64) or
+  clang (NDK, armeabi-v7a).
+- **Brand-free** (criterion 7): `git log -p` over the fork commit, grepped
+  for the app's name, its distinctive word and the package id, hits the
+  author line only. The PR text was grepped too.
+- **`scummvm.ini`**: backed up before the checks (SHA-256 `A1354D35…84ED2`);
+  `debuglevel=2`, `grid_items_per_row=3` and the list view were set in copies
+  of it. The original went back with the app stopped, byte-identical, and
+  stayed so after a launch.
+
+### D4: Phantom's cover
+
+This session looked for the English Windows front on MobyGames, but its
+covers page answered with a bot check (HTTP 403) that this session doesn't get
+past, and an archived copy was off limits. The first builds (26041050–52)
+shipped the German cover. Jeff first answered "Keep German cover", then
+supplied an English front: "here is an english cover". D4's notes are in
+[DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid).
+
+**The English cover** is the GSP edition's box front, a 714 × 1000 WebP
+(SHA-256 `95907731…4B35`), kept in the private identity at
+`thumbnails/source/`. A portrait box doesn't fit the square tile, so the
+thumbnail is cropped and resized:
+- the crop is 714 × 714 from y = 85, which drops the "PC CD-ROM" bar above
+  and the tagline below, and keeps the logo and the "Phantom of the Knight"
+  banner whole;
+- it is resized to 512 × 512 and saved as PNG colour type 2 (ImageMagick
+  7.1.2).
+
+The flag corner falls on sky and the platform corner on the stone floor. The
+other three covers are still Jeff's PNGs byte for byte; this one is derived,
+and the manifest records its source and crop.
+
+On the TV it went in as a pack-only update: 26041060 has the same
+`MD5SUMS` and `libscummvm.so` as 26041052, and only the pack differs.
+
+At Jeff's request the English PNG is also in his pCloud set
+(`terraglyph/scooby-doo-phantom-of-the-knight.png`, SHA-256 `52EA0B7C…7AF5`,
+equal to the private copy). The German PNG stays beside it as
+`-de.png`. Its manifest entry matches the private one, but for the paths:
+the source is the WebP Jeff had already put in that folder. (Jeff's later
+rebuild of that set moved the German PNG and the WebP to its archive folder,
+with the manifest's paths updated.)
+
+### Follow-up: Activity Challenge's cover (2026-11-30)
+
+Jeff: "add Activity Challenge's cover to the TV pack". The cover is the 2001
+*Bonus CD* sleeve front, a 640 × 559 JPG from archive.org that Jeff's
+rebuilt pCloud set carries. It's kept in the private identity's
+`thumbnails/source/`. The pCloud thumbnail centres the sleeve, which puts the
+language flag over the top of "ACTIVITY". The pack's copy is resized to 512
+wide with all the padding on top, so the flag sits on plain colour, and
+nothing is cropped or stretched. The bottom-right platform corner covers only
+the AOL trial badge and the end of "The Learning Company".
+
+- The map line `activitychallenge` gives the entry
+  `icons/terraglyph-activitychallenge.png`. The pack is now 2,241,484
+  bytes, SHA-256 `F33DBB7D…7C08`, with five entries, each byte-identical to
+  its cover, and two runs give the same pack.
+- On the TV: 26041061 (`2026.4.1-wp132.5`) was installed with `-r` over
+  26041060. Only the pack differs: `MD5SUMS`, `libscummvm.so` and the APK's
+  entry list are the same. The log shows the same load order. The grid
+  capture (`tv-ac-61`, `39A5D326D314`) is byte-identical to 26041060's.
+  `scummvm.ini` was restored byte-identical (`A1354D35…`) and stayed so after
+  a launch.
+- The fork detects *Activity Challenge* but marks it `ADGF_UNSUPPORTED`, so
+  the launcher won't add it, and its cover hasn't been seen in the grid. It
+  shows once the engine supports the game, as with *Jinx* and *Case File #1*.
+
+Private PR
+[barefootbetters/scooby-engine-private#71](https://github.com/barefootbetters/scooby-engine-private/pull/71)
+(`160601b`).
+
+### Follow-up: the Download Icons check (2026-12-01)
+
+Jeff: "run the Download Icons check on the TV". On 26041061, Global Options →
+GUI → *Download Icons* found 12 packs, 356.8 MB, from scummvm.org, and fetched
+them into `iconspath` (`files/icons`, `gui-icons-20211112.dat` to
+`gui-icons-20261010.dat`).
+
+- **Live:** after the dialog closed, the launcher reloaded the icon set, and
+  *Showdown* and *Phantom* kept their covers (`dl-07-grid-live`,
+  `EC906F19BF31`; the pointer sits on *Global Options*).
+- **After a restart** with `debuglevel=2`, the log loads `shaders.dat`, the
+  12 downloaded packs newest-named first, then `gui-icons-tvapp.dat`, then
+  `gui-icons.dat`, as D1 gives, with no `already present` warning. The grid
+  capture (`dl-08-restart`, `39A5D326D314`) is byte-identical to
+  `tv-ac-61`. ScummVM's packs carry no `terraglyph-*` entry, so the lookup
+  falls through to the TV pack.
+- The dialog captures are `dl-04-dialog` (`C401D175660D`, 12 packs found) and
+  `dl-06-done` (`9EAFDA5BBE5C`, the download complete).
+
+Afterwards the TV went back to its state before the check: the app stopped,
+the 12 packs removed through `run-as` (`files/icons` empty), and
+`scummvm.ini` restored from the pre-flight copy, byte-identical
+(`A1354D35…`) before and after a launch. The grid after that launch is
+`tv-ac-61` again. *Download Icons* fetches them again in about two minutes.
+
+### Not done or not checked
+
+- *Jinx* and *Case File #1* aren't installed on the TV, so their covers were
+  checked only as pack entries, byte for byte.
+- The plain APK wasn't installed (above).

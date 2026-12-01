@@ -1171,6 +1171,26 @@ same way.
    - Each kind gets a parent layer and a depth, which together set the draw
      order. The table is in
      [tgifile-art §Rendering a room](tgifile-art.md#rendering-a-room-2026-11-13).
+   - **The parent a class passes** when it claims a placement (audited
+     2026-11-30 against every claim in both games). The builders take it as
+     an argument:
+     - `0x408C80` (requires), `0x408D20` (exit), `0x408BD0` (inventory): −1
+       means layer 0 (game `+0x58`). Any other value is the parent itself.
+     - `0x408DC0` (clickable): −1 means the object's `layer=` slot (missing
+       → 0).
+     - `0x4314C0` (a plain sprite; Showdown's `0x430790`): no default.
+       `*(game + 0x58)` is layer 0, `*(game + 0x5C)` layer 1, and 0 the
+       root.
+
+     No room in either game has a layer slot other than 0, so game `+0x5C`
+     is always null and "under layer 1" means under the root. A root sprite
+     at any ordinary depth draws in front of the whole layer-0 subtree,
+     characters included. The audit added the parent to the notes below
+     for KST, the magic mirror room, the well, the maze map, the wizard's
+     skull and bedroom, and WFR. It checked the sprites the classes build
+     at entry, outside their claims, the same way. Only KST's cast (Shaggy,
+     the knights, the mugs) differed from the port: the original puts it
+     under the root, with the table overlays.
 4. Preload the `Global` and room-section sounds (see
    [Resource loading map](#resource-loading-map), Sound), then log progress
    (`Been loading objects for 4 seconds`) during long loads.
@@ -2766,10 +2786,16 @@ built by `0x4122D0`, entered by `0x412B80`, ticked by `0x4122E0`).
   (`+0xBC`); `HOTSPOT3` gives `Magic_Mirror_Room.HOTSPOT3_`, blocking;
   `HOTSPOT4` cycles `310X2_` / `310XA2_` / `310XA3_` (`+0xB8`). Only
   `HOTSPOT3` holds input.
-- **Placements** (`0x415060`): `HOTSPOT5` a looping sprite at depth 0;
-  `OBJ_P08_TO_WIZARDS_SKULL` a looping sprite at depth -500; both are never
-  hit (`+0x04 = 0`; added 2026-11-28, WP-110). The four cameras
-  (`OBJ_P08_MAGIC_MIRROR_CAM1`–`4`) are exits (`0x408D20`) at depth 1.
+- **Placements** (`0x415060`): `HOTSPOT5` a looping sprite under **layer 0**
+  at depth 0; `OBJ_P08_TO_WIZARDS_SKULL` a looping sprite under **layer 0** at
+  depth -500; both are never hit (`+0x04 = 0`; added 2026-11-28, WP-110). Both
+  read their parent from the game object's `+0x58`, `HOTSPOT5` through the
+  second copy of the game pointer at `0x474D9C` (set from the same factory,
+  `0x42E6C0`, as `0x474D60`). Both are `simpleobject`s, so a port that leaves
+  their layer to the default path puts them under the root, in front of the
+  gang: the mirror's animation then covers Scooby's head (corrected
+  2026-11-30). The four cameras (`OBJ_P08_MAGIC_MIRROR_CAM1`–`4`) are exits
+  (`0x408D20` under layer 0) at depth 1.
 
 | Address | What it does |
 |---|---|
@@ -2820,9 +2846,10 @@ no event, save or load of its own, and exits only to `ROOM_P12_Dining_Room`.
     only, `+0x150`), `ANIM_KST_MUGFULL` the drink-spawn row
     (`+0x168`/`+0x15C`), `ANIM_KST_MUGFULL_BREAKS` the bench-start row
     (`+0x12C`/`+0x120`);
-  - `OBJ_KST_OVERLAY1`–`3` the three table overlays, sprites at depth 0;
+  - `OBJ_KST_OVERLAY1`–`3` the three table overlays, sprites under the
+    **root** (`0x4314C0` parent 0) at depth 0;
   - `OBJ_KST_COUNTER` with `ANIM_KST_COUNTERNUMBERS` the two counter digits,
-    sprites at depth 100 (the smaller x the tens). Each marker set caps at 3
+    sprites under the root at depth 100 (the smaller x the tens). Each marker set caps at 3
     ("More than 3 objects of the same type"); a third digit asserts.
 
   The counter's box (`ANIM_KST_COUNTERBOX`), `OBJ_KST_EXIT` and
@@ -2892,6 +2919,13 @@ Shaggy, the knights, the overlays, the mugs and the counter digits).
 **The sprites.** Each updates itself in the tree walk (vtable `+0x0C`); the
 knights' and the mugs' players (`+0x08`) and updates are held while the room
 pauses (`+0xC0 > 0` or `+0x1A4 > 0`). Shaggy's player is not.
+
+Shaggy, the knights and their arms, and both kinds of mug are built under the
+**root** (`0x4314C0` parent 0), as the claim builds the three table overlays.
+They're all siblings, so their depths (each a bench row's y off) interleave
+them: a knight 5 behind his row's overlay, his arm 32 in front of it. Under
+layer 0 instead, the whole cast would draw behind every overlay (corrected
+2026-11-30).
 
 | Sprite | Constructor / vtable | Update | Notes |
 |---|---|---|---|
@@ -3031,7 +3065,8 @@ five slots (tick, enter, leave, claim, and a `+0x24` cleanup).
 
 **The maze map** (`ROOM_Maze_Map`, `0x42A7D0`, vtable `0x45F384`, music group
 `1`) is the close-up of the map item. Its entry (`0x42A830`) is the base plus
-the room's opening; its claim (`0x42A850`) builds a clickable for each of
+the room's opening; its claim (`0x42A850`) builds a button (`0x437980`, a
+`0x4314C0` sprite under the **root** at depth 0, stopped) for each of
 `OBJ_MAZEMAP_GARDEN`/`WELL`/`CENTER`/`BALCONY` (handler `0x42A9A0`) that jumps
 the game (game vtable `+0x04`) to `ROOM_P06_Garden`, `ROOM_P22_Well_In_Maze`,
 `ROOM_P23_Maze_Center` or `ROOM_P27_Below_Balcony`.
@@ -3143,8 +3178,8 @@ balcony.
   it, below the balcony clears it**, and it registers `ROOM_Hedge_Maze` as an
   entrance. (The fork sets this flag — named `MazeCenterFromGarden` — on entry
   from the garden or balcony, and WP-074's `HedgeMazeRoom` now reads it.)
-- **Placements** (`0x42A280`): `OBJ_P23_MAZE_CENTER_WATER` a looping sprite at
-  depth `−1500`; `OBJ_INV_RUSTY_SHEARS` a requires object until taken (then
+- **Placements** (`0x42A280`): `OBJ_P23_MAZE_CENTER_WATER` a looping sprite under
+  layer 0 (game `+0x58`) at depth `−1500`, so behind the gang and the exits; `OBJ_INV_RUSTY_SHEARS` a requires object until taken (then
   skipped); `OBJ_P23_TO_P44` the way to the fountain, **built by the default
   path until the tokens are held, then skipped** (the detour closes once the
   tokens are grabbed).
@@ -3258,7 +3293,8 @@ opening) sits in the maze and links back to the royal gallery.
   balcony's door (`0x4108C0`; added 2026-11-28, WP-109).
   `OBJ_P22_TO_P21`, `OBJ_P22_WELL` and
   `OBJ_P22_WELL_ROPE` are the climb, **gated on the rope being used** — the
-  rope then shows as a sprite (depth `0`) and the well and the way out become
+  rope then shows as a sprite (`0x4314C0` under **layer 0**, depth `0`; it's a
+  `simpleobject`, so the default path's layer would be the root) and the well and the way out become
   the default clickables.
 - **The event** (`0x42C8E0`): the yellow ball shown plays movie `0x42` (66)
   while `BlueBallFound` (`game+0x25c`) is clear, or `4` once the blue ball is
@@ -3435,7 +3471,8 @@ claim and save/load. Four skulls rotate through four faces; turned to the
 per-game combination, the way to the wizard's bedroom opens.
 
 - **Placements** (`0x42DBF0`, +0x18): `OBJ_SKULL1`..`OBJ_SKULL4`, each a
-  **clickable** showing `ANIM_SKULL{n}` + the letter of its saved rotation
+  **clickable** (`0x408DC0` with 0, −1: under layer 0, at the depth `priority=`
+  gives, −1 as they have none) showing `ANIM_SKULL{n}` + the letter of its saved rotation
   (`'A'` + `Skull{n}`, 0–3); `OBJ_SKULL_HAND`, whose placed position is recorded
   (the hand is shown only during the demo); `OBJ_SKULL_EXIT`, the way back to the
   magic mirror room (its object name and destination recorded).
@@ -3636,7 +3673,8 @@ class, is split off to WP-083.
 its own.
 
 - **Placements** (`0x42D140`, +0x18): `OBJ_INV_MAZE_MAP`, an **inventory** object
-  (builder `0x408BD0`) the enter shows or hides.
+  (builder `0x408BD0` with −1: under layer 0, at `0x4026B0`'s depth −100) the
+  enter shows or hides.
 - **Enter** (`0x42CD70`, +0x0C): the wizard is met (`0x40A8B0`). Up from
   `ROOM_P30_WFR` with his clue not yet given (`0x40A870`), his clue is given (game
   vtable `+0x44`), he ACTs `GIVES` (`0x4061F0`, state `0xF`) and the accusation is
@@ -3747,12 +3785,19 @@ a gap (6). The beat's entry is at `(beat & 3) + (((beat >> 2) & 1) + (beat >> 4)
   a life's width to its left (5 − difficulty in all);
 - the song plays.
 
-**The bottles** are plain sprites (`0x4314C0`) at depth 10, stopped, hit by
+**The bottles** are plain sprites (`0x4314C0`) under the root (parent 0) at
+depth 10, in front of the default path's `OBJ_WFR_TABLE` overlay (the root,
+depth 0); stopped, hit by
 their step polygon (`+4` = 2); the tick reads the click itself. Below row 240,
 the cursor opens over a bottle. **The skulls** (`ANIM_WFR_SKULLSWIZARD`,
-`…SCOOBY`) mouth the song and the colour last called (their lip shape,
-`0x435A70`). **Scooby and the wizard** are the dancers (`0x41BAC0`, vtable
-`0x45EE54`): mode `+0x5C` (`0x41BC80`) plays `ANIM_WFR_<name>`:
+`…SCOOBY`), plain sprites (`0x4314C0`) under the second layer (game `+0x5C`;
+none in WFR, so the root) at depth 100, stopped, hit by their cels, mouth the song and the colour last called (their lip shape,
+`0x435A70`). The counter's two numbers (`ANIM_WFR_COUNTERNUMBERS`) are sprites
+under the root at depth 100, looping; a third asserts ("Found 3 counter numbers
+in WFR"). The lives are a sprite under the root at depth 0, as the default path
+would build them. **Scooby and the wizard** are the dancers (`0x41BAC0`, vtable
+`0x45EE54`), each a `0x4314C0` sprite under the root at depth −10, so behind the
+table overlay, looping and hit by its cels: mode `+0x5C` (`0x41BC80`) plays `ANIM_WFR_<name>`:
 - `IDLE`, looping;
 - `TURN_DANCE`, `TURN_WATCH`, `DANCE<n>` or `WATCH`, once each.
 

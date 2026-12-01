@@ -677,11 +677,18 @@ Scooby-Doo license but is architecturally unrelated to this project.
 > **Macromedia Flash**. A raw scan of `Scooby Doo! #3.iso` finds **456 `.swf` + 6 `.flv`** and 92 `FWS`/`CWS` SWF
 > headers, and **zero** Director markers (no `.dcr`/`.dxr`/`.dir`/`.cst`, `MV93`, `RIFX`, "Macromedia Director",
 > "Lingo"). Mounted, the disc root holds only `AUTORUN.inf`, `scooby_icon.ico` and the installer. Confirms Mony's
-> 2026-11-21 report; it plays under **Ruffle**, and ScummVM has no Flash engine, so #3 is permanently out of scope.
+> 2026-11-21 report that the game is Flash. His statement that it plays under **Ruffle** is *Reported*. **Update 2026-12-01:** on this
+> project's machines it plays from the title screen into its first rooms under Ruffle desktop v0.8.0 on Windows
+> (*Observed*); full play is still *Reported*. ScummVM has no Flash engine, so #3 is permanently out of scope.
+>
+> **Refined 2026-11-30:** the 456/6 figures counted name strings in the packed bytes. Unpacked read-only (7-Zip plus
+> the MSI's `File`/`Directory` tables, nothing executed), the installer holds **191 files, 179,068,719 B: 146 `.swf`,
+> 2 `.flv`**, 36 `.mp3` and a few others, in 12 folders. The game exe is a Flash Player 8 projector (`8.0.22.0`) with
+> its main SWF appended, and every SWF is version 8, ActionScript 1/2 only.
 
 - **ISO source:** `C:\pcloud\scooby-engine\Scooby Doo! #3.iso` (182,718,464 B, SHA-1 `bc709817…b11`)
 - **Publisher:** The Learning Company (TLC) / Broderbund
-- **Engine:** Macromedia Flash (verified 2026-11-21 — 456 `.swf` + `.flv` payload; no Director markers). *Was logged
+- **Engine:** Macromedia Flash (verified 2026-11-21, no Director markers; 146 `.swf` + 2 `.flv` per the installer's file table, 2026-11-30). *Was logged
   as Director 2026-06-03 from a misread of the installer's version resource.*
 - **Disc exe:** `Scooby-Doo!.exe` — a TLC Windows installer database (v4.1.07), **not** an engine binary
 - **Disc layout:** Single-file installer at disc root — the Flash payload is packed inside it, not loose on the disc
@@ -705,6 +712,6 @@ disc if the Flash payload structure ever becomes useful for comparison or archiv
 
 **Why out of scope:** This project targets the IBS engine family (Gen 1–4 above). Flash titles share no engine
 code, asset formats, or scripting surface with the IBS engine reimplementation, and ScummVM does not support Flash
-(and is not expected to). CF#3 already plays well under **Ruffle**, so there is nothing for this project to add; it
-stays permanently out of scope.
+(and is not expected to). CF#3 plays into its first rooms under **Ruffle** here (2026-12-01; full play reported by Mony), and nothing in it is for this project
+to add; it stays permanently out of scope.
 

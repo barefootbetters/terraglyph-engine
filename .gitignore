@@ -96,6 +96,10 @@ decompdecomp.json
 # ewiki; never committed here.
 _private/
 
+# Wrangler's local state (its account cache), left wherever wrangler runs,
+# the repo root included. Deploy config is ewiki/wrangler.jsonc, tracked.
+.wrangler/
+
 # Agent-provider API keys and other local credentials
 .env
 .env.*

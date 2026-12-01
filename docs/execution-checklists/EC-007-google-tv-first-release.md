@@ -37,7 +37,8 @@ screenshot captured during the run. A box with no capture stays unchecked.
 
 ## Step 2 — Build (time-box: 2:00)
 
-- [ ] `configure` line and make target recorded verbatim.
+- [ ] `configure` line and make target recorded verbatim; the line includes
+      `--disable-cloud` and `configure`'s summary doesn't list cloud support.
 - [ ] AAB built; `bundletool dump` (or unzip listing) shows
       `lib/armeabi-v7a` and `lib/arm64-v8a`, and the game under the
       `mainAssets` pack's `assets/games/`.
@@ -83,15 +84,21 @@ screenshot captured during the run. A box with no capture stays unchecked.
 
 ## Step 7 — Google Play (time-box: 2:00 + closed-test wall clock)
 
-- [ ] App created; Play App Signing configured per D4; upload key stored
-      offline.
+- [ ] Organization developer account (D3) verified: the payments profile's
+      legal name and address exactly match the D&B record, and
+      barefootbetters.com is verified in Search Console.
+- [ ] App created; our app signing key uploaded encrypted with PEPK (D4); the
+      AAB is signed with the upload key. Play's App signing page shows both
+      certificates with the SHA-256 values recorded in
+      [WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys).
 - [ ] Listing: description with "Powered by ScummVM", the GPL source link and
       the Revolution credit; 1280×720 banner; TV screenshots from the run.
 - [ ] Privacy policy URL; data safety; content rating questionnaire; target
       audience per D5; ads / health / financial declarations.
 - [ ] Android TV form factor opted in; TV review policy accepted.
-- [ ] Closed test track live; tester count and start date recorded (personal
-      account: 12 testers, 14 consecutive days).
+- [ ] Closed test track live; tester count and start date recorded. (The
+      12-tester, 14-day rule applies to personal accounts; D3 chose an
+      organization account.)
 - [ ] **Stop.** Production release waits for Jeff's explicit go
       (WP-084 exit criterion 12).
 
