@@ -199,7 +199,7 @@ this WP):
 | # | Decision | Recommendation |
 |---|---|---|
 | D0 | Gate 0: send the outreach, or proceed on the license alone | ✅ **Send it**, decided 2026-12-01 ([DECISIONS](../ai/DECISIONS.md#2026-12-01--wp-084-d0-ask-revolution-software-first)). Sent to Revolution 2026-12-01; Gate 0 stays open until they reply |
-| D1 | App name, package id, icon and banner (tracked privately; not in this public WP) | — |
+| D1 | App name, package id, icon and banner (tracked privately; not in this public WP) | ✅ **Answered upstream; tracked privately.** The package id is [WP-085 D1](WP-085-tv-app-pipeline.md#decisions-for-jeff) (2026-11-26); the name is [WP-104 D1](WP-104-tv-reskin-theme-branding.md#decisions-for-jeff) (2026-11-28); the icon and banner are WP-104's, injected at build time (scope 2) |
 | D2 | ~~Compile TerraGlyph in, dormant?~~ Settled by the re-scope: WP-085's app compiles it in | — |
 | D3 | Personal or organization Play developer account | ✅ **Organization**, Barefoot Betters (D-U-N-S), decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d3-the-play-developer-account-is-an-organization-account)). The account waits until the corrected D&B record (company name) has reached Google |
 | D4 | Let Google generate the app signing key, or supply our own | ✅ **Supply our own**, decided 2026-11-30 ([DECISIONS](../ai/DECISIONS.md#2026-11-30--wp-084-d4-we-supply-our-own-app-signing-key)). Uploaded to Play encrypted (PEPK) when the app is created; backups in [§Play signing keys](#play-signing-keys) |
