@@ -299,6 +299,8 @@ At the pin, channel values are ids starting at 1, not bit masks.
 
 With `start_room` and `start_items`, it runs a live test minimized, so it doesn't take over the mouse of a machine in use.
 
+**Debug tools (WP-130, WP-131, 2026-11-30).** The debug console, the `test_script` debug verbs (`room`, `game`, `give`, `take`, `clue`, `hits`) and an ImGui panel behind ScummVM's common `imgui` channel all set state through one set of operations over the engine's own setters, each logging a `Debug:` line on `script`. A hit overlay tints what `hitTest()` reaches by sprite kind. How to use them: [The engine's debug tools](reference/debug-tools.md).
+
 ---
 
 ## 10. Build system integration
