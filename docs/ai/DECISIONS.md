@@ -11,6 +11,31 @@ the ones specific to this engine.
 
 ---
 
+## 2026-11-30 — WP-084 D4: we supply our own app signing key
+
+**Context.** With Play App Signing, Google signs what users install with an
+app signing key, and we sign what we upload with a separate upload key. The
+app signing key can never change once the app is published. WP-084 D4 asked
+whether Google generates it, so it never leaves Google, or we supply our own.
+
+**Decision (Jeff, 2026-11-30).** "Supply our own." **We generate the app
+signing key and upload it to Play encrypted with Google's PEPK tool when the
+app is created.** Copies distributed outside Google Play
+can then carry the same signature as the Play build, so they update each
+other.
+
+**Handling.** It's a separate keystore from the upload key, with a different
+password kept in Jeff's password manager. It stays off every repo. Backups
+(Jeff's choice, 2026-11-30: "backup to pcloud and sharepoint instead of USB"):
+attached to its password-manager item, and copied to the studio's pCloud drive
+and its OneDrive for Business (SharePoint). Each copy was checked against the
+original's SHA-256. The keystore's password is the only protection on those
+copies. The key isn't needed for everyday Play builds, which are signed with
+the upload key.
+
+**Tracked as:** [WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys)
+and [EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7.
+
 ## 2026-11-30 — No cloud saves in the Google Play build
 
 **Context.** Drafting the TV app's privacy policy
@@ -64,9 +89,10 @@ payments profile belong to the studio's own Google account, not Jeff's
 personal one. That account was verified as an owner of the barefootbetters.com
 domain property in Search Console on 2026-11-30 through its own DNS TXT record
 (Google requires website verification before an organization's phone can be
-verified). Still to do: publishing the privacy policy (drafted in
-[barefootbetters/bb-studio-www#21](https://github.com/barefootbetters/bb-studio-www/pull/21)
-for `studio.barefootbetters.com/tv-app-privacy/`) and the upload key (D4).
+verified). Since done: the privacy policy is live at
+`studio.barefootbetters.com/tv-app-privacy/` (2026-11-30), and the upload key
+exists ([WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys)).
+The app signing key is D4, recorded below.
 
 **Scope boundary.**
 
