@@ -19,15 +19,19 @@ app signing key can never change once the app is published. WP-084 D4 asked
 whether Google generates it, so it never leaves Google, or we supply our own.
 
 **Decision (Jeff, 2026-11-30).** "Supply our own." **We generate the app
-signing key, keep it offline, and upload it to Play encrypted with Google's
-PEPK tool when the app is created.** Copies distributed outside Google Play
+signing key and upload it to Play encrypted with Google's PEPK tool when the
+app is created.** Copies distributed outside Google Play
 can then carry the same signature as the Play build, so they update each
 other.
 
 **Handling.** It's a separate keystore from the upload key, with a different
-password kept in Jeff's password manager. It stays off every repo, with at
-least two offline backups. It isn't needed for everyday Play builds, which
-are signed with the upload key.
+password kept in Jeff's password manager. It stays off every repo. Backups
+(Jeff's choice, 2026-11-30: "backup to pcloud and sharepoint instead of USB"):
+attached to its password-manager item, and copied to the studio's pCloud drive
+and its OneDrive for Business (SharePoint). Each copy was checked against the
+original's SHA-256. The keystore's password is the only protection on those
+copies. The key isn't needed for everyday Play builds, which are signed with
+the upload key.
 
 **Tracked as:** [WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys)
 and [EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7.
