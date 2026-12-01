@@ -11,6 +11,43 @@ the ones specific to this engine.
 
 ---
 
+## 2026-11-30 — WP-132 decisions (game thumbnails in the TV app's grid)
+
+**Context.** [WP-132](../work-packets/WP-132-tv-grid-thumbnails.md) gives each
+TerraGlyph game in the TV app's grid its own thumbnail. The pack has to ship
+with the private identity, which the icon loader doesn't read today. Four
+decisions were put to Jeff.
+
+**Decisions (Jeff, 2026-11-30).** D3 by supplying the art; D1, D2 and D4
+with "Yes, all three": every recommendation approved.
+
+- **D1, delivery:** the pack `gui-icons-tvapp.dat` ships at the APK's asset
+  root, and one brand-free fork commit lets `generateZipSet()` also load
+  `gui-icons*.dat` packs from `SearchMan`: after the `iconspath` packs,
+  before the default file, never the default file twice. Not a merged
+  `gui-icons.dat` (its `MD5SUMS` extraction goes stale on updates), and not a
+  Java copy into `iconspath`.
+- **D2, which covers:** every detected TerraGlyph game with a cover:
+  `showdown`, `phantomknight`, `jinxsphinx`, `casefile1`. No
+  `terraglyph.png` fallback until there's art for one.
+- **D3, the art:** the games' own retail box-front covers, 512 × 512 PNG,
+  supplied by Jeff and packed byte for byte. They stay in the private
+  repository.
+- **D4, *Phantom*'s cover:** the English retail front replaces the German
+  edition Jeff's set has. The German cover ships only if no English scan is
+  to hand when WP-132 runs.
+
+**Scope boundary.**
+
+- **In:** how the pack loads, which games get a cover, what the covers are.
+- **Out (not decided here):** covers for games the fork doesn't detect yet,
+  the Humongous covers (the TV build has no SCUMM engine), store graphics
+  (WP-084).
+
+**Tracked as:** [WP-132 §Decisions](../work-packets/WP-132-tv-grid-thumbnails.md#decisions-for-jeff).
+WP-132 is ready for pre-flight.
+
+---
 ## 2026-11-29 — WP-118 decisions (TV remote D-pad focus)
 
 **Context.** [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md) makes the
