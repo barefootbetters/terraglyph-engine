@@ -5,7 +5,11 @@ title: "WP-106: Hotspot Magnet navigation core"
 
 # WP-106: Hotspot Magnet navigation core — `navigate()` and its self-test
 
-**Status:** 📝 Drafted (2026-11-28).
+**Status:** ✅ Done (2026-12-01). Fork PR
+[barefootbetters/scummvm#61](https://github.com/barefootbetters/scummvm/pull/61)
+merged on 2026-12-01 (merge commit `837ca576da`). All nine exit criteria are
+met, with one recorded deviation: the Pi timing is left to packet 11
+([§Result](#result)).
 **Phase:** 5 (polish and accessibility).
 **Depends on:**
 - WP-091 ✅: the rules, the guarantee and the examples, in the plan's
@@ -229,3 +233,70 @@ sees no change.
   shared `C:\dev\scummvm` checkout.
 - **Build hint.** `New-ForkWorktree.ps1` still prints
   `--enable-engine=scooby`. Use `terraglyph`; the fix is in open PR #211.
+
+## Result
+
+Pre-flight: [pre-flight-WP-106-2026-12-01](../reference/pre-flight-WP-106-2026-12-01.md),
+at fork `1cb2dd945a`. Run sheet: [EC-016](../execution-checklists/EC-016-hotspot-magnet-core.md).
+
+**In the fork** ([barefootbetters/scummvm#61](https://github.com/barefootbetters/scummvm/pull/61),
+two commits, `569aa6d637` and `ee71799aba`, merged as `837ca576da`):
+- `engines/terraglyph/hotspot_magnet.{h,cpp}`: `HotspotMagnet::navigate()`,
+  `isGeometricConnected()`, `geometricChoice()` and `readingOrder()`;
+- `engines/terraglyph/magnet_check.cpp`: `checkMagnetCore()`, called last
+  among the script checks;
+- the two objects in `module.mk`, and the declaration and call in
+  `terraglyph.{h,cpp}`.
+
+**The self-test,** on both titles, debug build, `--debuglevel=11` (logs kept
+local):
+
+```
+magnet core check examples: 802 checks, 0 failed
+magnet core check connectivity: 15 checks, 0 failed
+magnet core check targeted: 4 checks, 0 failed
+magnet core check property: seed 9106; 20000 layouts of 40-64 screened, 11 need the fallback,
+  0 disagree with the independent search; 211 of 211 layouts checked in full passed; empty list ok; 11148 ms
+magnet core check time: 2160 presses at 54 targets in 129 ms, 59 us a press, the slowest 1 ms
+```
+
+*Phantom*'s lines are identical, except the timings: 10950 ms; 140 ms and
+64 µs a press.
+
+| # | Exit criterion | Met | Evidence |
+|---|---|---|---|
+| 1 | Pre-flight | ✅ | The pre-flight above, verdict READY: the pin, the files, the call site and the risks |
+| 2 | The core | ✅ | `hotspot_magnet.cpp` implements §5.1–5.5 and §5.8 with Appendix B's signatures, plus `geometricChoice()` and `readingOrder()` (recorded in Appendix B). Integers only, no engine type, no state |
+| 3 | Appendix C passes | ✅ | "examples: 802 checks, 0 failed". The C++ tables were compared with the plan's tables as text by a script before the build: 14 layouts, 264 expectations, 0 differences |
+| 4 | The property test | ✅ | Seed 9106: 20,000 layouts of 40–64 targets screened, 11 needing the fallback. All 211 layouts checked in full pass (the 11 and 200 others of 1–64). `isGeometricConnected()` agrees with an independent search on every screened layout. The empty list gives −1 |
+| 5 | Performance | ✅ (deviation) | Windows, debug build: about 60 µs a press at 54 targets, and the slowest single press is 1 ms, the clock's resolution. **The Pi isn't measured:** §5.7 gave that to this packet, and it's left to packet 11, which sets up the Pi. §5.7 now carries the measured figure |
+| 6 | Self-test on both titles | ✅ | Every check line matches the baseline run at the pin (*Showdown* 2,220 lines, *Phantom* 1,998), except lines that differ between any two runs: random sound and page picks, item positions, and one millisecond timing. All of them are logged before the magnet check runs. Warnings: none new in the build (two in shared code, as at the baseline), and in the logs *Showdown* 0 and *Phantom* 18, as at the baseline |
+| 7 | No change in play | ✅ | `git grep` in the fork: `navigate()` is called only from `magnet_check.cpp`. No keymap, option or input file changed |
+| 8 | The fork PR | ✅ | #61 merged as `837ca576da` |
+| 9 | Records | ✅ | Plan §11 (packet 4 ✅), §5.7, Appendix B, §14.3 and the revision history; WORK_INDEX; `dashboard.json`; this section. The strict wiki build passes |
+
+**The review.** A cold review ported the core line for line and confirmed
+every rule, the integer bounds, both connectivity searches and the check's
+arithmetic. It found one bug and some gaps in the check, all fixed in the
+second commit before the merge:
+- **The seed's layouts depended on the compiler.** A point's two random
+  draws were in one constructor call, whose argument order C++ leaves open.
+- **Mutations the check couldn't catch.** Dropping or reversing the tie on
+  major, and three mistakes in reading order's rows, all passed. Four
+  targeted cases now catch them, through the exposed `readingOrder()`.
+- **The backward half of `isGeometricConnected()` was never exercised.** It
+  now is, by C9 with its stranded target listed first. An independent search
+  also checks every screened layout.
+- **A stale `current`** was read as no selection. `navigate()` now asserts
+  it's −1 or a valid index.
+- **The coordinate assert would crash a release build.** It's now in
+  development builds only.
+
+**For the next packets:**
+- **WP-107's provider must keep every point on screen** and pass a valid
+  `current`. In a development build a slip stops on the assert; in a release
+  build an off-screen point isn't checked.
+- **The check runs about 11 s** in a debug build, mostly the property
+  test's screen.
+- **WP-113's keymap** (`terraglyph-default`, OK as left click) is what packet
+  6 builds on. WP-113 already corrected the plan's §6.4.
