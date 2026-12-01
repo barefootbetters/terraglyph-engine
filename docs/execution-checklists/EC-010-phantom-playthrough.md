@@ -22,7 +22,7 @@ line). A row without one stays ☐.
 
 ## Pre-flight
 
-- [x] Pre-flight verdict **READY**: [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md) (docs `main` @ `9cc89c4`, fork `scooby-engine` @ `e1dd7bea63`). If the fork tip has moved past that, note what landed; gates 1–9 run on the commit actually built.
+- [x] Pre-flight verdict **READY**: [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md) (docs `main` @ `9cc89c4`, fork `scooby-engine` @ `e1dd7bea63`; updated 2026-12-01 at fork `1b5db3fc40`, after WP-133 and the draw-order fixes #58 and #59, [§Update](../reference/pre-flight-WP-087-2026-11-30.md#update-2026-12-01-the-sequencing-call-answered-the-tip-moved)). If the fork tip has moved past that, note what landed; gates 1–9 run on the commit actually built.
 - [ ] Fork worktree from `tools/New-ForkWorktree.ps1 -Branch wp-087-phantom-closeout`, not `C:\dev\scummvm` (shared, and other sessions switch it). Built there with only this engine enabled: `./configure --disable-all-engines --enable-engine=terraglyph && make -j32` under MSYS2 UCRT64. Record the fork commit, the pin as its ancestor, and warnings in `engines/terraglyph/` (gate 1).
 - [ ] *Phantom* disc image mounted, unmodified (the drive letter is whatever Windows gives). Record the drive and `Scooby.exe`'s SHA-256; it must be `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ([tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
 - [ ] Who drives Part A is recorded: Jeff, or a session under computer use (and who watches).
