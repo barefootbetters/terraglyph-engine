@@ -11,7 +11,7 @@ and load cycle and the gate walk, without it turning into bug-fixing. Each
 defect is **logged as a one-line gap and the run goes on**; fixes are
 follow-up WPs. Only a hard progression blocker (no legal way forward) stops the
 run, and it becomes the top gap.
-**Status:** 📝 Not started.
+**Status:** 🚧 In progress (2026-12-01): the session's build, detection and gate walk; the live run (Steps 0 boot onward, 1, 2) is Jeff's.
 
 **Evidence labels** (one per row, as WP-087 §Notes defines them): **log**
 (named file and quoted line), **self-test** (named trace), **live — Jeff**,
