@@ -3752,7 +3752,8 @@ depth 10, in front of the default path's `OBJ_WFR_TABLE` overlay (the root,
 depth 0); stopped, hit by
 their step polygon (`+4` = 2); the tick reads the click itself. Below row 240,
 the cursor opens over a bottle. **The skulls** (`ANIM_WFR_SKULLSWIZARD`,
-`…SCOOBY`) mouth the song and the colour last called (their lip shape,
+`…SCOOBY`), plain sprites (`0x4314C0`) under the second layer (game `+0x5C`;
+none in WFR, so the root) at depth 100, stopped, hit by their cels, mouth the song and the colour last called (their lip shape,
 `0x435A70`). **Scooby and the wizard** are the dancers (`0x41BAC0`, vtable
 `0x45EE54`): mode `+0x5C` (`0x41BC80`) plays `ANIM_WFR_<name>`:
 - `IDLE`, looping;
