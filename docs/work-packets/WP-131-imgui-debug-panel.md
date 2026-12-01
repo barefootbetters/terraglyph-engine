@@ -5,14 +5,12 @@ title: "WP-131: The ImGui debug panel"
 
 # WP-131: The ImGui debug panel (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-30). Decisions D1–D3 approved by Jeff, 2026-11-30.
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#57](https://github.com/barefootbetters/scummvm/pull/57) merged on 2026-11-30 (merge commit `a890f32625`); Jeff ran the panel and accepted it on 2026-11-30. Decisions D1–D3 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
 **Depends on:** [WP-130](WP-130-debug-tools.md) ✅ (the operations the
 panel calls, and the hit overlay).
 **Companion EC:** none (inline checklist under Exit criteria).
-**Pre-flight:** required. The packet modifies `engines/terraglyph/**` and
-the build's configuration. The pre-flight is written at the start of
-execution, as `docs/reference/pre-flight-WP-131-<date>.md`.
+**Pre-flight:** [pre-flight-WP-131-2026-11-30](../reference/pre-flight-WP-131-2026-11-30.md). Required: the packet modifies `engines/terraglyph/**` and the build's configuration.
 **Targets generation(s):** Gen 1, both titles. Desktop (SDL) builds only.
 **Estimated effort:** a day.
 
@@ -135,25 +133,98 @@ Jeff, 2026-11-30: "Yes, approve all". Every recommendation below is the decision
 
 ## Exit criteria
 
-1. [ ] **Build.** `configure` reports `ImGui... yes`. The engine builds with
+1. [x] **Build.** `configure` reports `ImGui... yes`. The engine builds with
    no new warnings, with and without `--disable-imgui`.
-2. [ ] **Off by default.** Without the `imgui` channel, no panel shows, the
+2. [x] **Off by default.** Without the `imgui` channel, no panel shows, the
    `render` callback is unset, and the self-test matches the WP-130 run but
    for the random keys.
-3. [ ] **One path.** The panel's code has no direct `setGame*`,
+3. [x] **One path.** The panel's code has no direct `setGame*`,
    `giveClue`, `Inventory` or `showRoom` call. Every write goes through
    `debug_tools.cpp`, and each logs its `Debug:` line.
-4. [ ] **Live.** With `--debugflags=imgui`: a room picked from the list is
+4. [x] **Live.** With `--debugflags=imgui`: a room picked from the list is
    entered with its opening; a flag set in the table reads back in `game
    KEY` in the console; a clue given shows in the Clues window and in the
    clue book; the overlay toggles. A screenshot shows the panel beside the
-   game.
-5. [ ] **Process.** The fork PR against `scooby-engine` is open.
+   game. **Met on Jeff's run and acceptance** (see Result): his screenshot
+   shows the panel beside the game with the overlay on; the flag and clue
+   clicks aren't in it, and the run kept no log.
+5. [x] **Process.** The fork PR against `scooby-engine` is open.
+
+## Result
+
+Evidence labels: **log** (a self-test's or a run's debug log), **live
+(session)** (a scripted run this session drove and read), **live (Jeff)**
+(Jeff's own run and his screenshot).
+
+- **The change (source).** On `wp-131-imgui-debug-panel` (`1abb8d4231`),
+  fork PR [barefootbetters/scummvm#57](https://github.com/barefootbetters/scummvm/pull/57):
+  - `configure.engine` names the `imgui` component; `module.mk` builds
+    `debug_panel.o` under `USE_IMGUI`;
+  - `debug_panel.{h,cpp}`: the seven windows, the View menu and the
+    callbacks;
+  - `debug_tools.cpp`: `runDebugCommand()`, the one dispatcher for the
+    script's debug verbs and the panel's queue, which also plays sounds and
+    movies (`sound`, `sound_stop`, `movie`), and `runDebugRequests()`, which
+    the loop calls before each tick;
+  - `terraglyph.cpp`: the callbacks in `run()`, set and cleared with the
+    channel as Director and qdengine do; the script driver on the
+    dispatcher;
+  - `terraglyph.h`, `clues.cpp`: the getters the windows read
+    (`getSuspects()`, `getInventoryObjectNames()`, `getStartRoom()`,
+    `hasRoomClass()`).
+
+  Two parts of the plan changed:
+  - The channel is ScummVM's common `kDebugImGui`, not a new one.
+  - The panel doesn't call the operations: it queues commands, because its
+    callback runs inside `updateScreen()`.
+- **Build (log).** `ImGui... yes` (SDL renderer 2) with FreeType, and
+  `ImGui... no`, `USE_IMGUI` undefined, with `--disable-imgui`. Neither
+  build has warnings; the style checker finds nothing in the source.
+- **A crash, found and fixed.** The first run with `--debugflags=imgui`
+  crashed at the title screen. gdb put it in `getGameValues()`:
+  `INIFile::getKeys("Game")` reads through a missing section, and before a
+  game starts there's no `[Game]`. That bug came in with WP-130, whose
+  console `game` command would crash the same way at the title; WP-130's
+  runs never listed the values before setting one. Fixed in this PR.
+- **Self-test (log).** With the channel off, on the final build, the check
+  lines match the WP-130 run except for the per-run random picks and the
+  overlay's time (56 ms against 35). Same 18 warnings.
+- **The script on the dispatcher (live (session)).** WP-130's live script
+  on this build:
+  - the same `Debug:` lines: room, two `[Game]` values, the ruby, Ewan's
+    clue, hits on and off, the ruby taken;
+  - the same four refusals;
+  - the same five screenshots.
+- **The panel running (log).** After the fix, a run with
+  `--debugflags=imgui,script,input` stayed up for five minutes in the town,
+  its script's `Debug:` lines logged, until it was stopped. The render
+  callback runs every frame with the channel on: the crash was inside it.
+- **The clicks (live (Jeff)).** ImGui reads SDL's events, not the
+  engine's, so `test_script` can't click the panel, and desktop control of
+  the game window was declined. Jeff ran the build himself on 2026-11-30
+  and accepted it ("Looks good"). His screenshot shows:
+  - the View menu above the game, with the Room and Hits windows open
+    beside it;
+  - the room changed from the script's Town to
+    `ROOM_P05_Gardeners_House`, the Room window reading it and listing the
+    rooms under its filter;
+  - the hit overlay on, tinted by kind: the exit green, the
+    requires-gated curtain magenta, the drawers yellow, the gang orange,
+    the toolbar's van blue, the layers untinted;
+  - the Hits window reading the sprite under the mouse (`Sprite 1: layer`,
+    hit type 1).
+
+  The run kept no log, so a flag set in the table and a clue given from
+  its button rest on Jeff's acceptance, not on a `Debug:` line.
 
 ## Deliverables
 
-- Toolchain: `mingw-w64-ucrt-x86_64-freetype` in UCRT64, and the configure
-  line in the pre-flight.
-- Fork: `debug_panel.cpp` / `.h`, `detection.h` / `.cpp` (`kDebugImGui`),
-  `terraglyph.cpp` / `.h` (the callbacks in `run()`), `module.mk`.
+- Toolchain: `mingw-w64-ucrt-x86_64-freetype` 2.15.0 in UCRT64; the
+  configure line is in the [pre-flight](../reference/pre-flight-WP-131-2026-11-30.md).
+- Fork: `wp-131-imgui-debug-panel`, PR [barefootbetters/scummvm#57](https://github.com/barefootbetters/scummvm/pull/57)
+  (`1abb8d4231`), merged as `a890f32625`. Staged by name: `configure.engine`, `module.mk`,
+  `debug_panel.{h,cpp}`, `debug_tools.cpp`, `clues.cpp`,
+  `terraglyph.{h,cpp}`.
 - Docs: this packet, its pre-flight and the index row.
+- Local only: the logs, the gdb backtrace and the screenshots, Jeff's
+  among them.
