@@ -32,8 +32,10 @@ says an updated D&B record reaches Google up to 5 business days after D&B
 finishes. Until then, the payments profile can't match the record under the
 company name, so **the account isn't created until the corrected record has
 reached Google** (expected by about 2026-12-21). Work that doesn't depend on
-the record can go ahead now: verifying barefootbetters.com in Search Console
-(Google requires it before an organization's phone can be verified), choosing
+the record can go ahead now. barefootbetters.com is already a domain
+property in Search Console (Jeff's screenshot, 2026-11-30); Google requires
+website verification before an organization's phone can be verified. Still
+to do: choosing
 the Google account that will own the developer account, the privacy policy
 URL, and the upload key (D4).
 
