@@ -1,0 +1,261 @@
+{
+  "format": 1,
+  "id": "showdown-en-aug2001",
+  "title": "Scooby-Doo! Showdown in Ghost Town (English, Aug 2001)",
+  "generation": 1,
+  "root": "scooby",
+  "rule": "docs/reference/iso-free-execution-feasibility-2026-11-28.md#d-resource-dependency-findings-gen-1",
+  "source": {
+    "image": "Scooby Doo Showdown in Ghost Town.iso",
+    "size": 636268544,
+    "sha256": "698caea433a7fce9e1f2c9c74efee2ccc6fdf4e44091f93552b4b20e495652a8"
+  },
+  "leftOut": [
+    "binkw32.dll",
+    "Scooby.eng"
+  ],
+  "fileCount": 48,
+  "totalSize": 556351281,
+  "files": [
+    {
+      "name": "BK.001",
+      "size": 18968800,
+      "sha256": "0b829462160ad56797fd5b3aa7b264e65f789cce2a67a9096d7d1e491a147568"
+    },
+    {
+      "name": "BK.002",
+      "size": 2332124,
+      "sha256": "34bf13284a598ead7d7716d94e98fb0ca28ba27adcab7800f6d854ad17fea28e"
+    },
+    {
+      "name": "BK.003",
+      "size": 2732468,
+      "sha256": "7329cfe11e1ea6deea274ec871705633a85b21f409d97c17daacf6bed372299f"
+    },
+    {
+      "name": "BK.004",
+      "size": 14212404,
+      "sha256": "c9b34f9fa1f61ac0107bb33bee208fab722da34b38bca2983a97d34f3a3f4e3a"
+    },
+    {
+      "name": "BK.005",
+      "size": 6620608,
+      "sha256": "02a32d3ff9eccc70920411a5917b486ca8dc6066ffdfc91fd7a6f5f3b635dd78"
+    },
+    {
+      "name": "BK.006",
+      "size": 17053944,
+      "sha256": "abc0570ae0536844efdba9fb1b5c31bea434cd8ee035db31af0af61715eb3c6b"
+    },
+    {
+      "name": "BK.007",
+      "size": 5062268,
+      "sha256": "89dfd612082de5f3c95671b05d9d901c523a4593faf994f825ee3c08e4ae4513"
+    },
+    {
+      "name": "BK.008",
+      "size": 3537756,
+      "sha256": "2854cab74fdfb05951821488f71c8b061a09dc019093575693430c7bb5a4dc1f"
+    },
+    {
+      "name": "BK.009",
+      "size": 1744836,
+      "sha256": "759f3bee474ea7d4e7591516e4852bf067d4879e2b672ec829f9e641274a7f95"
+    },
+    {
+      "name": "BK.010",
+      "size": 1670724,
+      "sha256": "873d8b31615098948e6f511fea4a2a2e786fc71ef242c5fe85bbc2923da2c723"
+    },
+    {
+      "name": "BK.011",
+      "size": 1807956,
+      "sha256": "a6f5c327b8dc22b22e800e7d0e84746ef4057a6107625f21741c5004966e101d"
+    },
+    {
+      "name": "BK.012",
+      "size": 1816220,
+      "sha256": "fad21888d8c6b5f3d2082e20bcc069f0c550ec2ff8bb9f768d7c484cba7126c3"
+    },
+    {
+      "name": "BK.013",
+      "size": 1806140,
+      "sha256": "710cb0df40a73a03ce66a2f4e026a2a6a6e4403b79b4bb8e7ff3d445747a8ebc"
+    },
+    {
+      "name": "BK.014",
+      "size": 8685656,
+      "sha256": "c85ca9bdec84d1322a314f16cd600cc20338beba10e51e724e1e74fc853bb78b"
+    },
+    {
+      "name": "BK.015",
+      "size": 962060,
+      "sha256": "27a329b2e0de2809b6a9a8075a3da5a3f7f2c5b97bd03f45fa30103e7da53c8d"
+    },
+    {
+      "name": "BK.016",
+      "size": 934980,
+      "sha256": "567f9e0532b725188fb844ee47791a290569874812d7d9651ae299764796e577"
+    },
+    {
+      "name": "BK.017",
+      "size": 977776,
+      "sha256": "e8ee92ce06bae7c971c28c5cfd68ff411384bb519ca2ec67a0de643fa55da60b"
+    },
+    {
+      "name": "BK.018",
+      "size": 963788,
+      "sha256": "b5337f52887da3b7e4482976df8d5d6ede6bf9f51a5e2f2d47075a62b5575fd1"
+    },
+    {
+      "name": "BK.019",
+      "size": 942316,
+      "sha256": "edeba8f5d9194ac14c6b8226c6ef6c69c1f7c401694be03dba957a5d7f84bea7"
+    },
+    {
+      "name": "BK.020",
+      "size": 1000052,
+      "sha256": "22af6f7d05a1b836e4eeb51aec33551e5f0c5ced8e2989b52e7fea3553b62fc1"
+    },
+    {
+      "name": "BK.021",
+      "size": 950968,
+      "sha256": "b568ca747180979591c46fccff8769c64c529c92fb1d1be7e6c10b0fc8572eed"
+    },
+    {
+      "name": "BK.022",
+      "size": 874440,
+      "sha256": "12efef2ad36a7be8b508cc62e14734e47734c961acc9efb35f9a606b63b04dd2"
+    },
+    {
+      "name": "BK.023",
+      "size": 990844,
+      "sha256": "6c9436bc61daf373bd979e743911facff9a5c74379f015f80e3b4291e69371e6"
+    },
+    {
+      "name": "BK.025",
+      "size": 276,
+      "sha256": "6c93e3e56e2fa3fb15365b3e5963f11ca7f8ba083a1e66647eabcd9787faa623"
+    },
+    {
+      "name": "BK.026",
+      "size": 2579044,
+      "sha256": "a56aaf10f2d0969e670735a1f186bc7bc22c2f1e272e56aca6eeb099556b6d81"
+    },
+    {
+      "name": "BK.027",
+      "size": 736500,
+      "sha256": "a2a00514011ff24143c7d7b58b03aae11c6fa789279e67355046c4eff1a1074b"
+    },
+    {
+      "name": "BK.028",
+      "size": 847768,
+      "sha256": "6f52bc921db9feb359d719a65ee75d6d0c3c90f9c1e16cda359bdba288852178"
+    },
+    {
+      "name": "BK.029",
+      "size": 9340864,
+      "sha256": "7dfccd7ca4b111c02748771256c352b4e5549597cdf0e435ffa0955076205c18"
+    },
+    {
+      "name": "BK.030",
+      "size": 1469528,
+      "sha256": "9ebc434fd36b20d0033a580f2d0d24d4523de4ed2baee097355b6be904500821"
+    },
+    {
+      "name": "BK.031",
+      "size": 2214052,
+      "sha256": "e640d9cd3ee49195f92ad12a16af3f306ecf172f428623b8beeef6af2e3413df"
+    },
+    {
+      "name": "BK.032",
+      "size": 4276344,
+      "sha256": "0d34e82c6f472a19aa3bb3d07c70aee478a195780062d21288efdb7a02a79d1d"
+    },
+    {
+      "name": "BK.033",
+      "size": 8544852,
+      "sha256": "6cd8e4e9322a9c68d88b616ad47ebc7a0974ad2c127c878e614f6e61b32f8609"
+    },
+    {
+      "name": "BK.034",
+      "size": 8517968,
+      "sha256": "c6f1846ddf9d8c21db14737fcf3e37457aa34d4cd494ac29dfdeace8a83d766c"
+    },
+    {
+      "name": "BK.035",
+      "size": 9129780,
+      "sha256": "2ea55cd68f04d02bce704bb96c88e861a54e4e15bbd465299a9cb051d1da928b"
+    },
+    {
+      "name": "BK.036",
+      "size": 7528112,
+      "sha256": "53ab396169867e88a9d3b60e246dc5a6b7144049f8c48d46ccafcbbe1a7cb2e4"
+    },
+    {
+      "name": "BK.037",
+      "size": 7625740,
+      "sha256": "3bfa283750cf2b61843e6309689758011611b71a75fa54d21101b56555c5fb4a"
+    },
+    {
+      "name": "BK.038",
+      "size": 1425764,
+      "sha256": "97e9da8a726208517ac81763f8fbcd80ad27267d3f976ed8002028b79434501e"
+    },
+    {
+      "name": "BK.039",
+      "size": 1191832,
+      "sha256": "d2601e39aecdfc0b90ca8f955498e3814016b7dbebf84abf422653c65d26dcd5"
+    },
+    {
+      "name": "BK.040",
+      "size": 1308788,
+      "sha256": "99b2946e46c79d6c3bc1c876d814e852b225294d946a36ba9f25e9fdc02461f9"
+    },
+    {
+      "name": "BK.041",
+      "size": 1349536,
+      "sha256": "de65e874faaeda24a1c5d5a623f048f7dffb2c3125a610f51333f78ed95b9320"
+    },
+    {
+      "name": "BK.042",
+      "size": 1349148,
+      "sha256": "3cd37fb8dd342a280b5cbf1350a3fa303fed2bda0048e72242ef6904c8b1c5e8"
+    },
+    {
+      "name": "BK.058",
+      "size": 7966080,
+      "sha256": "12afb3e2b540aa4b414a6c3e7120f18a5453a18095f1f15a9303e8ede9861865"
+    },
+    {
+      "name": "Music.dat",
+      "size": 96182128,
+      "sha256": "43cc40e83f97782bdcfce4150498bb42399ac8e37fadc0b88ce2e64a1b63eb1e"
+    },
+    {
+      "name": "object.ini",
+      "size": 25196,
+      "sha256": "027928bb0219b9eadfec1e066278d9bd3521b48b3e2d420dd7fea69558a41c49"
+    },
+    {
+      "name": "Scooby.exe",
+      "size": 487473,
+      "sha256": "1328454334cddb9518168b78ba7ffeb13ba7b772e6b52f4e2b87098d18af7478"
+    },
+    {
+      "name": "Sfx.dat",
+      "size": 32197616,
+      "sha256": "d6e92447688aa84da2bc8c22c00f2e0ba5abaa9fdadfe4e6a7f979c8a924fdcc"
+    },
+    {
+      "name": "TGIFILE.ART",
+      "size": 144592896,
+      "sha256": "b3006e127b4efa19cf419e92a97a8aa0a565378243cbe396aba9707f3310c807"
+    },
+    {
+      "name": "Voice.dat",
+      "size": 108814868,
+      "sha256": "9db041e42be3e2c90650829c8fbd8dca84df5bc9b7eb46253ca893760761630e"
+    }
+  ]
+}
