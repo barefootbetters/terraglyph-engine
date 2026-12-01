@@ -186,9 +186,9 @@ Both re-checked at the [pre-flight](../reference/pre-flight-WP-088-2026-12-01.md
 - **The optional TCL launch check runs** when `adb` reaches the TCL and no
   package with the exact release id is installed there: the release build
   type runs R8, and no record shows a release build launched on a device.
-- **bundletool runs from `%USERPROFILE%\tools\bundletool\1.18.3\`**, passed
-  with `-BundletoolPath`: the `%LOCALAPPDATA%` copy was written inside the
-  Claude desktop app's virtualized folder, which WSL can't see.
+- **bundletool runs from `%USERPROFILE%\tools\bundletool\1.18.3\`**, the
+  script's default since 2026-12-01: the `%LOCALAPPDATA%` copy was written
+  inside the Claude desktop app's virtualized folder, which WSL can't see.
 - **Jeff runs each real build in his own terminal**, so the upload password
   never passes through a session.
 
@@ -209,8 +209,8 @@ Both re-checked at the [pre-flight](../reference/pre-flight-WP-088-2026-12-01.md
   folders it points to.
 - The WSL toolchain: `/opt/android-sdk` (platform 37, NDK 23.2.8568313), JDK
   17+, Oboe 1.11.0, libpng 1.6.59 and FreeType 2.13.3 for both ARM ABIs;
-  bundletool 1.18.3 (`%USERPROFILE%\tools\bundletool\1.18.3\`, passed with
-  `-BundletoolPath`; SHA-256
+  bundletool 1.18.3 (`%USERPROFILE%\tools\bundletool\1.18.3\`, the
+  script's default; SHA-256
   `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29`, matching
   the GitHub release digest).
 - WP-084's upload keystore on the build PC, and its app signing keystore for

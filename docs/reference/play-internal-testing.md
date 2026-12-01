@@ -136,8 +136,9 @@ personal accounts created after 2023-11-13 (Unverified for organizations).
    ```
 
    It must print `A099CFA1543F55593BC2ED16A70A7C67FE54B1747BB7301F37FDFD6D91028E29`.
-   Pass the jar to the script with `-BundletoolPath` (its default is under
-   `%LOCALAPPDATA%`). Why not `%LOCALAPPDATA%` (Observed 2026-12-01): a
+   This is the script's default `-BundletoolPath` (since 2026-12-01; it was
+   under `%LOCALAPPDATA%` before). Why not `%LOCALAPPDATA%` (Observed
+   2026-12-01): a
    download made from a Claude desktop app session lands in the app's
    virtualized copy of that folder (`AppData\Local\Packages\Claude_…\LocalCache\Local\`).
    Windows tools inside the app see it at `%LOCALAPPDATA%`; WSL and other
@@ -223,7 +224,7 @@ git -C C:\dev\scummvm push origin android-<versionCode>
    ```
 
    ```powershell
-   pwsh C:\dev\scooby-engine\tools\Build-AndroidRelease.ps1 -VersionCode 26041100 -VersionName 2026.4.1-play.1 -ExpectedApplicationId <package-id> -KeystorePath <upload keystore on the build PC> -BundletoolPath "$env:USERPROFILE\tools\bundletool\1.18.3\bundletool-all-1.18.3.jar"
+   pwsh C:\dev\scooby-engine\tools\Build-AndroidRelease.ps1 -VersionCode 26041100 -VersionName 2026.4.1-play.1 -ExpectedApplicationId <package-id> -KeystorePath <upload keystore on the build PC>
    ```
 
    ```powershell
@@ -410,7 +411,7 @@ product needs its own license review.
 | `bundle package is '…', expected '…'` | The identity properties name another id, or `-ExpectedApplicationId` is mistyped |
 | `the identity assets (tvapp.ini) are not in the bundle` | `tvAppAssetsDir` points at an empty or wrong folder |
 | `the build changed tracked files` | Something in the build wrote to the source tree; inspect the kept worktree |
-| `bundletool does not run` / `Unable to access jarfile` | The jar isn't where `-BundletoolPath` points, or WSL can't see that folder; check with `wsl ls /mnt/c/...`. A jar under `%LOCALAPPDATA%` that Windows finds and WSL doesn't was written inside the Claude desktop app's virtualized folder: use the `%USERPROFILE%\tools\` copy ([setup step 4](#one-time-build-machine-setup)) |
+| `bundletool does not run` / `Unable to access jarfile` | The jar isn't where `-BundletoolPath` points, or WSL can't see that folder; check with `wsl ls /mnt/c/...`. A jar under `%LOCALAPPDATA%` that Windows finds and WSL doesn't was written inside the Claude desktop app's virtualized folder: use the `%USERPROFILE%\tools\` copy, the script's default ([setup step 4](#one-time-build-machine-setup)) |
 | Play rejects the package name | The id is taken (by us or anyone); package names are permanent |
 | Play says the version code was already used | Bump the code; the ledger missed one (record it) |
 | Play: upload certificate mismatch | The bundle was signed with a different key than the app's upload key |
