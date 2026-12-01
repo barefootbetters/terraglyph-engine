@@ -96,7 +96,9 @@
 
 .PARAMETER BundletoolPath
     Windows path of bundletool-all-<ver>.jar
-    (default: %LOCALAPPDATA%\bundletool\1.18.3\bundletool-all-1.18.3.jar).
+    (default: %USERPROFILE%\tools\bundletool\1.18.3\bundletool-all-1.18.3.jar).
+    Not under %LOCALAPPDATA%: a copy downloaded from a Claude desktop app
+    session lands in the app's virtualized folder, which WSL can't see.
 
 .PARAMETER WslDistro
     WSL distribution with the toolchain (default: Ubuntu).
@@ -155,7 +157,7 @@ param(
     [string]$Ref,
     [string]$Engines = 'sky,terraglyph',
     [string]$ReleaseDir = 'C:\pcloud\scooby-engine\releases\android',
-    [string]$BundletoolPath = (Join-Path $env:LOCALAPPDATA 'bundletool\1.18.3\bundletool-all-1.18.3.jar'),
+    [string]$BundletoolPath = (Join-Path $env:USERPROFILE 'tools\bundletool\1.18.3\bundletool-all-1.18.3.jar'),
     [string]$WslDistro = 'Ubuntu',
     [string]$WslSourceRepo = '/opt/build/scummvm',
     [string]$AndroidSdkRoot = '/opt/android-sdk',
@@ -219,7 +221,7 @@ if (-not (Get-Command wsl.exe -ErrorAction SilentlyContinue)) { Stop-Build 'wsl.
 $env:WSL_UTF8 = '1'
 $distros = (& wsl.exe -l -q) -replace "`0", '' | ForEach-Object { $_.Trim() } | Where-Object { $_ }
 if ($distros -notcontains $WslDistro) { Stop-Build "WSL distro '$WslDistro' not installed (have: $($distros -join ', '))" }
-if (-not (Test-Path -LiteralPath $BundletoolPath -PathType Leaf)) { Stop-Build "bundletool not found: $BundletoolPath" }
+if (-not (Test-Path -LiteralPath $BundletoolPath -PathType Leaf)) { Stop-Build "bundletool not found: $BundletoolPath (docs/reference/play-internal-testing.md, build machine setup)" }
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 
 if (-not $DryRun) {

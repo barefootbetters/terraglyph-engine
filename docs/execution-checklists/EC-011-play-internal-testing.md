@@ -37,8 +37,9 @@ a gap in one is logged and the other goes ahead.
       properties in WSL's `/root/.gradle/gradle.properties` and no version
       properties, bundletool 1.18.3 with the matching SHA-256. Evidence: the
       pre-flight's [build machine table](../reference/pre-flight-WP-088-2026-12-01.md#build-machine-wsl-ubuntu-default-user-root).
-      bundletool runs from `%USERPROFILE%\tools\bundletool\1.18.3\`, passed
-      with `-BundletoolPath`: the `%LOCALAPPDATA%` copy is invisible to WSL.
+      bundletool runs from `%USERPROFILE%\tools\bundletool\1.18.3\` (passed
+      with `-BundletoolPath` at the pre-flight; the script's default since):
+      the `%LOCALAPPDATA%` copy is invisible to WSL.
 - [x] The package id in `gradle.properties` matches the private record
       (`private/tv-app-identity/`): Play makes it permanent at the first
       upload. Compared 2026-12-01 in the pre-flight session: matches (value
