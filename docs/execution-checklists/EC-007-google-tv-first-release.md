@@ -83,6 +83,9 @@ screenshot captured during the run. A box with no capture stays unchecked.
 
 ## Step 7 — Google Play (time-box: 2:00 + closed-test wall clock)
 
+- [ ] Organization developer account (D3) verified: the payments profile's
+      legal name and address exactly match the D&B record, and
+      barefootbetters.com is verified in Search Console.
 - [ ] App created; Play App Signing configured per D4; upload key stored
       offline.
 - [ ] Listing: description with "Powered by ScummVM", the GPL source link and
@@ -90,8 +93,9 @@ screenshot captured during the run. A box with no capture stays unchecked.
 - [ ] Privacy policy URL; data safety; content rating questionnaire; target
       audience per D5; ads / health / financial declarations.
 - [ ] Android TV form factor opted in; TV review policy accepted.
-- [ ] Closed test track live; tester count and start date recorded (personal
-      account: 12 testers, 14 consecutive days).
+- [ ] Closed test track live; tester count and start date recorded. (The
+      12-tester, 14-day rule applies to personal accounts; D3 chose an
+      organization account.)
 - [ ] **Stop.** Production release waits for Jeff's explicit go
       (WP-084 exit criterion 12).
 
