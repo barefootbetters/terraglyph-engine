@@ -37,7 +37,8 @@ screenshot captured during the run. A box with no capture stays unchecked.
 
 ## Step 2 — Build (time-box: 2:00)
 
-- [ ] `configure` line and make target recorded verbatim.
+- [ ] `configure` line and make target recorded verbatim; the line includes
+      `--disable-cloud` and `configure`'s summary doesn't list cloud support.
 - [ ] AAB built; `bundletool dump` (or unzip listing) shows
       `lib/armeabi-v7a` and `lib/arm64-v8a`, and the game under the
       `mainAssets` pack's `assets/games/`.
