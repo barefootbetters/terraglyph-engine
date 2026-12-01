@@ -82,6 +82,12 @@ them, and this room led the list.
 
 ## Result
 
+> **The bottles played by [WP-133](WP-133-wfr-bottles-played.md) (2026-12-01).**
+> The self-test now clicks them through the engine's own event path, the mouse
+> moved onto each and the button pressed. They match the original. The play
+> found one bug: a phrase's first beat danced the last phrase's first dance
+> (dance 0 on the song's first beat, so the wizard vanished). It's fixed.
+
 Every claim is Gen 1, Phantom. Evidence labels: **source** (the decompile),
 **self-test**, **log** (the engine's debug log of a live run), **live —
 session** (a scripted run this session drove). Nothing here is **live —

@@ -3803,6 +3803,19 @@ table overlay, looping and hit by its cels: mode `+0x5C` (`0x41BC80`) plays `ANI
 
 Their update (`0x41BC50`) chains a turn into the dance or the watching.
 
+- **Played** *(added 2026-12-01, [WP-133](../work-packets/WP-133-wfr-bottles-played.md))*:
+  - **The cursor** is the tick's own. With the mouse below row 240
+    (`DAT_00474d60 +0x1E > 0xF0`), it's the open hand while any bottle is
+    under the mouse (`+0x08`), else the default (vtable `+0x0C`).
+  - **A click** counts only on the player's beat, inside its window, with the
+    beat's bottle under the mouse and the button gone down that tick (input
+    `+0x20`, bit value 4). A press late in a beat, on the wizard's beats or on
+    a gap is lost.
+  - **The dances** are drawn at the top of a phrase's first beat (`+0xC0`,
+    `rand() % 6 + 1`) and read after. The port read first until WP-133, so
+    the song's first beat asked for `ANIM_WFR_WIZARDDANCE0`, which doesn't
+    exist.
+
 | Address | What |
 |---|---|
 | `0x41BEA0` | WFR constructor (no room music, no opening) |
