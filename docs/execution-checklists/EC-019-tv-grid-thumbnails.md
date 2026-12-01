@@ -79,13 +79,19 @@ skipped by name.
 
 **Outcome:** the four covers and `artwork-manifest.json` are in
 `private/tv-app-identity/thumbnails/`, SHA-256 equal to Jeff's files, and the
-committed blobs too. *Phantom*'s is the **German** cover: MobyGames' covers
-page answered with a bot check this session couldn't pass, so no English
-front was found to put to Jeff. Jeff then kept it: "Keep German cover" (D4 amended, 2026-11-30). The script
-stores the entries uncompressed with a fixed timestamp and reads the pack back
-against the covers: two runs gave the same pack (1,897,920 bytes, SHA-256
-`9AC3CB34…7085`). A cover with colour type 3, or 256 px wide, stops it with
-an error.
+committed blobs too. MobyGames' covers page answered with a bot check this
+session couldn't pass, so no English front was found, and *Phantom* first
+shipped Jeff's **German** cover. Jeff first answered "Keep German cover",
+then supplied an English front ("here is an english cover"). That front is
+now `scooby-doo-phantom-of-the-knight.png`, cropped square from his WebP,
+which is kept in `thumbnails/source/` (WP-132 §Result, D4). The other three
+covers are still byte for byte.
+
+The script stores the entries uncompressed with a fixed timestamp and reads
+the pack back against the covers. Two runs gave the same pack (1,897,920
+bytes, SHA-256 `9AC3CB34…7085`, with the German cover), and the English cover
+gives 1,744,871 bytes, `3A913E1F…F59B`. A cover with colour type 3, or 256 px
+wide, stops it with an error.
 
 ## Step 3 — TV build and check (time-box: 2:00)
 
@@ -116,9 +122,9 @@ For criterion 5, two more builds differ from 26041050 only in the pack (same
 - 26041052 has the real pack, and the cover came back, pixel-identical to
   26041050's capture.
 
-`files/icons` stayed empty. *Phantom*'s flag sits over the end of the German
-title, as measured in WP-132's draft. The cover's own logo and art stay
-clear. The Global Options *Download Icons* button exists in this build
+`files/icons` stayed empty. With the German cover the flag sat over the end
+of its title, as measured in WP-132's draft. The English cover (26041060,
+the same kind of pack-only update) is cropped so that the flag falls on sky. The Global Options *Download Icons* button exists in this build
 (`USE_HTTP`) but wasn't used; the Windows stand-in pack covers its load
 order. `scummvm.ini` was restored from its pre-flight copy, byte-identical
 (`A1354D35…`), and stayed so after a launch. Captures:

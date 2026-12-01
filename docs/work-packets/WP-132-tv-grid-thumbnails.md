@@ -10,8 +10,8 @@ Jeff's merge of fork PR
 [barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56)
 and private PR
 [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69).
-The TV runs 26041052 with the covers ([§Result](#result)). *Phantom* ships
-its German cover, Jeff's call after execution (D4). Decisions D1–D4 answered by Jeff on
+The TV runs 26041060 with the covers ([§Result](#result)), *Phantom*'s the
+English front Jeff supplied after execution (D4). Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
 as recommended ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid)).
@@ -212,8 +212,8 @@ all three". Every recommendation below is the decision.
 
 1. [x] D1–D4 answered and recorded in `docs/ai/DECISIONS.md` (2026-11-30).
 2. [x] *Phantom*'s English retail front in the pack (D4), or, if none is to
-       hand, the German cover with that noted in §Result. *The German cover,
-       kept by Jeff's call ([§Result](#d4-phantoms-cover)).*
+       hand, the German cover with that noted in §Result. *The English front
+       Jeff supplied, cropped square ([§Result](#d4-phantoms-cover)).*
 3. [x] On the TCL, each game the app has from D2's list shows its cover in
        the grid, at 4 and at 3 per row (captures, kept local). It is drawn
        at the measured size, 256 px at 4 per row.
@@ -272,9 +272,9 @@ Run on 2026-11-30 by the session that pre-flighted it
   - `tools/New-ThumbnailPack.ps1`;
   - `assets/gui-icons-tvapp.dat`;
   - the README's specification.
-- **The TV** runs versionCode 26041052 (`2026.4.1-wp132.3`), built in WSL
-  with FreeType and that identity, and installed with `adb install -r` over
-  26041041.
+- **The TV** runs versionCode 26041060 (`2026.4.1-wp132.4`), built in WSL
+  with FreeType and that identity, and installed with `adb install -r`. The
+  first build, 26041050, went over 26041041.
 
 ### How it works
 
@@ -312,6 +312,7 @@ the TV's show the app. SHA-256 prefixes:
 | TCL, the list view: unchanged | `tv-list` | `81B669763D5D` |
 | TCL, 26041051 over 26041050: only the pack changed (`showdown` a test card); the test card shows at once | `tv-upd-51` | `B96A53C378A8` |
 | TCL, 26041052 over 26041051: the real pack again; the cover shows, pixel-identical to 26041050 | `tv-upd-52`, `tv-final` | `879D82765FEB` |
+| TCL, 26041060 over 26041052: *Phantom*'s English cover (D4), a pack-only update; `scummvm.ini` byte-identical after | `tv-en-60` | `39A5D326D314` |
 
 - **The update builds** (criterion 5): 26041050, 26041051 and 26041052 have
   the same `assets/MD5SUMS` (SHA-256 `5701c58f1e044631…`) and the same
@@ -335,21 +336,29 @@ the TV's show the app. SHA-256 prefixes:
 
 ### D4: Phantom's cover
 
-The pack ships the **German** cover ("Entführung im Spukschloss"), as
-criterion 2 allows. This session looked for the English Windows front on
-MobyGames, but its covers page answered with a bot check (HTTP 403) that this
-session doesn't get past, and an archived copy was off limits. So no English
-image URL was found to put to Jeff.
-
-**Jeff, 2026-11-30, after execution: "Keep German cover".** The German
-cover is *Phantom*'s thumbnail, and D4 is amended in
+This session looked for the English Windows front on MobyGames, but its
+covers page answered with a bot check (HTTP 403) that this session doesn't get
+past, and an archived copy was off limits. The first builds (26041050–52)
+shipped the German cover. Jeff first answered "Keep German cover", then
+supplied an English front: "here is an english cover". D4's notes are in
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid).
-If an English front turns up later, swapping it in is three steps:
-- save it over `thumbnails/scooby-doo-phantom-of-the-knight.png`;
-- update its manifest entry;
-- re-run `New-ThumbnailPack.ps1`.
 
-The TV would pick that up as a pack-only update, as it did 26041051.
+**The English cover** is the GSP edition's box front, a 714 × 1000 WebP
+(SHA-256 `95907731…4B35`), kept in the private identity at
+`thumbnails/source/`. A portrait box doesn't fit the square tile, so the
+thumbnail is cropped and resized:
+- the crop is 714 × 714 from y = 85, which drops the "PC CD-ROM" bar above
+  and the tagline below, and keeps the logo and the "Phantom of the Knight"
+  banner whole;
+- it is resized to 512 × 512 and saved as PNG colour type 2 (ImageMagick
+  7.1.2).
+
+The flag corner falls on sky and the platform corner on the stone floor. The
+other three covers are still Jeff's PNGs byte for byte; this one is derived,
+and the manifest records its source and crop.
+
+On the TV it went in as a pack-only update: 26041060 has the same
+`MD5SUMS` and `libscummvm.so` as 26041052, and only the pack differs.
 
 ### Not done or not checked
 
