@@ -13,7 +13,9 @@ Approved 2026-11-26 (Jeff: "Approve as proposed") and reworked onto WP-084's
 account and key decisions on 2026-12-01 (Jeff: "Yes, rework and PR"); see
 [DECISIONS](../ai/DECISIONS.md#2026-12-01--wp-088-play-internal-testing-reworked-onto-wp-084s-account-and-keys).
 Drafted as WP-086 / EC-009 and renumbered on 2026-11-26, when those numbers
-went to the Hotspot Magnet research.
+went to the Hotspot Magnet research. **Pre-flight READY 2026-12-01**
+([pre-flight-WP-088-2026-12-01](../reference/pre-flight-WP-088-2026-12-01.md);
+execution prompt [session-WP-088-2026-12-01](../sessions/session-WP-088-2026-12-01.md)).
 **Phase:** 5 (polish & distribution).
 **Depends on:** [WP-085](WP-085-tv-app-pipeline.md) Milestone 1 ✅ (the app's
 own identity, injected at build time; fork PR
@@ -175,6 +177,30 @@ an unfinished import route doesn't make a working delivery path look broken.
   will. The 2026-11-30 decision lets *test* builds keep cloud; internal-test
   builds aren't those.
 
+Both re-checked at the [pre-flight](../reference/pre-flight-WP-088-2026-12-01.md#engineering-calls)
+(2026-12-01) and kept. It added four more:
+
+- **Fork tags are annotated** (`git tag -a`), not signed: no signing key is
+  set up on the build PC, and nobody verifies a signature for an internal
+  test. WP-084's public source release can revisit it.
+- **The optional TCL launch check runs** when `adb` reaches the TCL and no
+  package with the exact release id is installed there: the release build
+  type runs R8, and no record shows a release build launched on a device.
+- **bundletool runs from `%USERPROFILE%\tools\bundletool\1.18.3\`**, passed
+  with `-BundletoolPath`: the `%LOCALAPPDATA%` copy was written inside the
+  Claude desktop app's virtualized folder, which WSL can't see.
+- **Jeff runs each real build in his own terminal**, so the upload password
+  never passes through a session.
+
+### Pre-flight answers (2026-12-01)
+
+| # | Question | Jeff's answer |
+|---|---|---|
+| Q1 | How testers get the private identity input the build injects (GPL) | "Written offer, zip on request (Recommended)": the release notes give the fork tag and say the build inputs are available from Jeff; on request he sends a zip of them as of that build |
+| Q2 | `adb push` with developer mode on the family Bravia, if no picker route works | "Yes, dev mode is OK" |
+| Q3 | The family tester, and their Google account on the Bravia | "Yes, named and on the Bravia" (named in the 1Password register) |
+| — | The organization account's state | "D&B record pending" |
+
 ## Dependencies
 
 - WP-085 Milestone 1 ✅ and WP-104's art and theme: on the build machine as
@@ -183,7 +209,8 @@ an unfinished import route doesn't make a working delivery path look broken.
   folders it points to.
 - The WSL toolchain: `/opt/android-sdk` (platform 37, NDK 23.2.8568313), JDK
   17+, Oboe 1.11.0, libpng 1.6.59 and FreeType 2.13.3 for both ARM ABIs;
-  bundletool 1.18.3 (`%LOCALAPPDATA%\bundletool\1.18.3\`, SHA-256
+  bundletool 1.18.3 (`%USERPROFILE%\tools\bundletool\1.18.3\`, passed with
+  `-BundletoolPath`; SHA-256
   `a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29`, matching
   the GitHub release digest).
 - WP-084's upload keystore on the build PC, and its app signing keystore for
@@ -253,7 +280,7 @@ three pass. It isn't done because the script runs or an AAB exists: criteria
 
 | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|
-| **No import route on the Bravia** (B). On the TCL, WP-085 found no route without a computer: no system document picker, USB unreadable by path. The Play build also has no cloud saves (so no cloud import) and no advanced mode (WP-085 D4: test builds only). | med | high for B | Record the Bravia's facts first (EC-011 Step 2). Routes to try, in order: the system picker if this model has one; a file manager that provides a document picker; `adb push` with developer mode on the Bravia. A failure is recorded for WP-085 criterion 3, and A and C go ahead |
+| **No import route on the Bravia** (B). On the TCL, WP-085 found no route without a computer: no system document picker, USB unreadable by path. The Play build also has no cloud saves (so no cloud import) and no advanced mode (WP-085 D4: test builds only). | med | high for B | Record the Bravia's facts first (EC-011 Step 2). Routes to try, in order: the system picker if this model has one; a file manager that provides a document picker; `adb push` with developer mode on the Bravia (allowed: pre-flight Q2). A failure is recorded for WP-085 criterion 3, and A and C go ahead |
 | The app record fixes the package id and app signing key for good | low | high | The pre-flight checks the package id against the private record, and the App signing page against WP-084's certificates, before the first upload |
 | A sideloaded build on a test TV blocks the Play install (different signature) | med on the TCL, none on the Bravia | low | Uninstall the sideloaded app before installing from Play; the Bravia has none |
 
