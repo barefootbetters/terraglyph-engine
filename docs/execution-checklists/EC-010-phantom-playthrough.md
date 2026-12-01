@@ -23,16 +23,20 @@ line). A row without one stays ☐.
 ## Pre-flight
 
 - [x] Pre-flight verdict **READY**: [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md) (docs `main` @ `9cc89c4`, fork `scooby-engine` @ `e1dd7bea63`; updated 2026-12-01 at fork `1b5db3fc40`, after WP-133 and the draw-order fixes #58 and #59, [§Update](../reference/pre-flight-WP-087-2026-11-30.md#update-2026-12-01-the-sequencing-call-answered-the-tip-moved)). If the fork tip has moved past that, note what landed; gates 1–9 run on the commit actually built.
-- [ ] Fork worktree from `tools/New-ForkWorktree.ps1 -Branch wp-087-phantom-closeout`, not `C:\dev\scummvm` (shared, and other sessions switch it). Built there with only this engine enabled: `./configure --disable-all-engines --enable-engine=terraglyph && make -j32` under MSYS2 UCRT64. Record the fork commit, the pin as its ancestor, and warnings in `engines/terraglyph/` (gate 1).
-- [ ] *Phantom* disc image mounted, unmodified (the drive letter is whatever Windows gives). Record the drive and `Scooby.exe`'s SHA-256; it must be `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ([tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
+- [x] Fork worktree from `tools/New-ForkWorktree.ps1 -Branch wp-087-phantom-closeout`, not `C:\dev\scummvm` (shared, and other sessions switch it). Built there with only this engine enabled: `./configure --disable-all-engines --enable-engine=terraglyph && make -j32` under MSYS2 UCRT64. Record the fork commit, the pin as its ancestor, and warnings in `engines/terraglyph/` (gate 1).
+  **2026-12-01 (log):** worktree `C:\claude-worktrees\scummvm-wp-087-phantom-closeout`, branch `wp-087-phantom-closeout` (pushed as the claim), at `scooby-engine` **`1b5db3fc40122f745cd0360e593e4787226ee24a`**, the tip the pre-flight update named; nothing landed after it. `git merge-base --is-ancestor c553503d9d HEAD`: the pin is an ancestor. Configure: `Engines (builtin): TerraGlyph`, GCC 16.2.0. `make -j32` exit 0, 10:50:55–10:54:53; **0 warnings in `engines/terraglyph/`**. The build's two warnings are upstream code, `engines/gob/dataio.cpp:238` and `audio/mac/halestorm.cpp:266`. Logs `configure.log` and `make.log`, kept in the session's scratchpad.
+- [x] *Phantom* disc image mounted, unmodified (the drive letter is whatever Windows gives). Record the drive and `Scooby.exe`'s SHA-256; it must be `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ([tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
+  **2026-12-01 (log):** `C:\pcloud\scooby-engine\Scooby Doo Phantom of the Knight.iso` was already attached when this session started, as **`M:`** (CDFS, label `Phantom`, 621,656,064 bytes, `phantom.cd` present), and *Showdown*'s image as `L:`. Both were left mounted rather than remounted, since another session may hold them; CDFS is read-only. `M:\scooby\Scooby.exe` SHA-256 = `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ✓.
 - [ ] Who drives Part A is recorded: Jeff, or a session under computer use (and who watches).
-- [ ] Capture folder set outside this repo (scratchpad or the verification run's folder); nothing from the disc is staged.
+- [x] Capture folder set outside this repo (scratchpad or the verification run's folder); nothing from the disc is staged.
+  **2026-12-01:** `C:\pcloud\scooby-engine\verification\wp-087-2026-12-01\` holds the run's config (`wp087.ini`: a fresh `savepath` under `saves\`, `enable_unsupported_game_warning=false`, `path=M:\`), its saves and its logs. Build logs stay in the session's scratchpad.
 
 ---
 
 ## Step 0 — Detection and boot (time-box: 15 min)
 
-- [ ] `scummvm.exe --detect --path='<drive>:\scooby'` → `terraglyph:phantomknight` (gate 3). Evidence: the command's output.
+- [x] `scummvm.exe --detect --path='<drive>:\scooby'` → `terraglyph:phantomknight` (gate 3). Evidence: the command's output.
+  **2026-12-01 (log):** `--detect --path='M:\scooby'` → `terraglyph:phantomknight  Scooby-Doo! Phantom of the Knight (Windows/English)  M:\scooby\`. The disc root `M:\` gives the same.
 - [ ] Title movies play, then Sign In. Evidence:
 - [ ] New player → new game; *Phantom*'s story values are set (WP-057): the banner colours, the crest order and the skull combination for this game. Evidence (the `new game` log lines):
 - [ ] The first story room, `ROOM_P01_Drawbridge`, opens with its opening and music. Evidence:
@@ -105,16 +109,16 @@ quote WP-079 or WP-082.
 
 | Gate | Check | Result | Evidence |
 |---|---|---|---|
-| 1 | Clean build against the pin; 0 warnings in `engines/terraglyph/` | ☐ | |
-| 2 | Registered; `--list-engines` shows `terraglyph` | ☐ | |
-| 3 | Detects `phantomknight`; *Showdown*'s disc still `showdown`; an unrelated folder finds nothing | ☐ | |
-| 4 | `grep -rnE '(fopen\|std::ifstream\|CreateFile[AW]?)' engines/terraglyph/` → none outside comments | ☐ | |
-| 5 | All audio through `Audio::Mixer`; no platform audio calls | ☐ | |
-| 6 | Bink through `Video::BinkDecoder`; `grep -rni binkw32 engines/terraglyph/` → none | ☐ | |
-| 7 | Single-threaded: `grep -rnE '(pthread_\|std::thread\|CreateThread\|_beginthread)' engines/terraglyph/` → none | ☐ | |
-| 8 | Style: re-assessed on the built commit (the engine's files have changed throughout since WP-082, so its assessment isn't quoted) | ☐ | |
-| 9 | GPL-3.0 header on every `engines/terraglyph/*.{cpp,h}` | ☐ | |
-| 10 | `phantomknight` declared `ADGF_TESTING` (expected ✗ until Step 4's GO flip) | ☐ | |
+| 1 | Clean build against the pin; 0 warnings in `engines/terraglyph/` | ✅ | **log** (`make.log`): `1b5db3fc40`, the pin `c553503d9d` an ancestor, GCC 16.2.0 under UCRT64, `make` exit 0, no warning in `engines/terraglyph/` (the two warnings are upstream's `gob` and `halestorm`) |
+| 2 | Registered; `--list-engines` shows `terraglyph` | ✅ | **log**: `--list-engines` → `terraglyph      TerraGlyph` |
+| 3 | Detects `phantomknight`; *Showdown*'s disc still `showdown`; an unrelated folder finds nothing | ✅ | **log**: `M:\scooby` and `M:\` → `terraglyph:phantomknight`; `L:\scooby` (*Showdown*) → `terraglyph:showdown`; a scratch folder holding `readme.txt` and a `Scooby.exe` that is really Windows' `notepad.exe` → `ScummVM could not find any game` |
+| 4 | `grep -rnE '(fopen\|std::ifstream\|CreateFile[AW]?)' engines/terraglyph/` → none outside comments | ✅ | **source**: no match at all (exit 1) |
+| 5 | All audio through `Audio::Mixer`; no platform audio calls | ✅ | **source**: a grep for `waveOut`, `DirectSound`, `dsound`, `mmsystem`, `PlaySound`, SDL audio, OpenAL and XAudio finds two comments describing the original (`sound.cpp:109`, `sound_archive.cpp:179`) and no call; the mixer is used in `sound.cpp`, `movie.cpp` and `options_rooms.cpp` |
+| 6 | Bink through `Video::BinkDecoder`; `grep -rni binkw32 engines/terraglyph/` → none | ✅ | **source**: no `binkw32`; `Video::BinkDecoder` at `movie.cpp:76` and `:171` |
+| 7 | Single-threaded: `grep -rnE '(pthread_\|std::thread\|CreateThread\|_beginthread)' engines/terraglyph/` → none | ✅ | **source**: no match (exit 1) |
+| 8 | Style: re-assessed on the built commit (the engine's files have changed throughout since WP-082, so its assessment isn't quoted) | ⚠ (no blocker) | **source**, re-run on all 160 files. `devtools/code_check.sh` still doesn't exist. `clang-format` 23.1.5 `--dry-run --style=file` (the root `.clang-format`) flags 149/160 files; upstream's own engines at the same commit drift as much (director 51/53, sci 16/19, bolt 8/15), so whole-file drift isn't the bar, as WP-082 found. The checks ScummVM's conventions name are clean: tab indentation (5 space-led lines, each a continuation aligned under a parameter list), no trailing whitespace, no `throw`/`try`/`catch`, no STL headers, `if (` spacing throughout, K&R braces, CamelCase types. A targeted upstream review stays with WP-082 |
+| 9 | GPL-3.0 header on every `engines/terraglyph/*.{cpp,h}` | ✅ | **source**: 160/160 files carry "GNU General Public License … either version 3" in their first 25 lines |
+| 10 | `phantomknight` declared `ADGF_TESTING` (expected ✗ until Step 4's GO flip) | ✗ (expected) | **source**: `detection_tables.h:78`, `ADGF_UNSTABLE` at `1b5db3fc40` |
 
 **Per-variant *Phantom* record** (detection MD5 over the first 5000 bytes, from
 `detection_tables.h`; SHA-256 from [tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
@@ -122,9 +126,11 @@ Confirm each against the mounted disc:
 
 | File | Size (bytes) | Detection MD5 | Full-file SHA-256 | Confirmed |
 |---|---|---|---|---|
-| `Scooby.exe` | 483,377 | `c36473c3204c10d75eebf0241e35aee8` | `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` | ☐ |
-| `TGIFILE.ART` | 114,386,944 | `a0c28dd3e75241794cb19481496bd919` | `AC24E9AE88CD7D15B1137ADBAA331FD987D8CE54B94A5A808042665BA012BF04` | ☐ |
-| `object.ini` | 28,788 | `aafe695ae3f6c2db91858661e28e1c6c` | `67B9EF7967B1EDEB7331D3D41F9EFABC326F4740A6C8D7A8781965CFE9D67870` | ☐ |
+| `Scooby.exe` | 483,377 | `c36473c3204c10d75eebf0241e35aee8` | `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` | ✅ log, 2026-12-01, `M:\scooby` |
+| `TGIFILE.ART` | 114,386,944 | `a0c28dd3e75241794cb19481496bd919` | `AC24E9AE88CD7D15B1137ADBAA331FD987D8CE54B94A5A808042665BA012BF04` | ✅ log, 2026-12-01, `M:\scooby` |
+| `object.ini` | 28,788 | `aafe695ae3f6c2db91858661e28e1c6c` | `67B9EF7967B1EDEB7331D3D41F9EFABC326F4740A6C8D7A8781965CFE9D67870` | ✅ log, 2026-12-01, `M:\scooby\OBJECT.INI` (upper case on the disc) |
+
+Hashed by this session with .NET's MD5 over the first 5,000 bytes and `Get-FileHash -Algorithm SHA256` over the whole file. Sizes, MD5s and SHA-256s all match `detection_tables.h:73–75` and the README.
 
 **Outcome:**
 
