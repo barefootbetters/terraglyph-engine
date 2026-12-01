@@ -5,10 +5,10 @@ title: "WP-087: Phantom closeout"
 
 # WP-087: Phantom closeout — full playthrough and release readiness (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-26) · needs pre-flight.
+**Status:** 📝 Drafted (2026-11-26) · pre-flight **READY** (2026-11-30, [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md); updated 2026-12-01 at fork `1b5db3fc40`, the eleventh played check landed); not started.
 **Numbering:** WP-086 is held twice by parallel drafts (the Hotspot Magnet research on `docs/wp-086-hotspot-magnet-research`, and a Play internal-testing draft in another worktree), and both also use EC-009. This WP takes WP-087 and EC-010 to stay clear of both ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
 **Phase:** 5 (polish & contribution). It also meets the Phase 3 success criterion for *Phantom* ([01-VISION §Phase 3](../01-VISION.md)).
-**Depends on:** every *Phantom* game class ported: the [Phantom room-class audit](../reference/room-class-audit-phantom-2026-11-16.md)'s rooms, WP-057 ✅ … WP-083 ✅ (the last, the Wizard's Rule Room, landed 2026-11-22), and with them the Gen 1 chain WP-014 ✅ … WP-056 ✅; WP-079 ✅ (*Showdown*'s closeout, the model this follows); WP-080 ✅ (the suspect-board fix, shared with *Phantom*)
+**Depends on:** every *Phantom* game class ported: the [Phantom room-class audit](../reference/room-class-audit-phantom-2026-11-16.md)'s rooms, WP-057 ✅ … WP-083 ✅ (the last, the Wizard's Rule Room, landed 2026-11-22), and with them the Gen 1 chain WP-014 ✅ … WP-056 ✅; WP-079 ✅ (*Showdown*'s closeout, the model this follows); WP-080 ✅ (the suspect-board fix, shared with *Phantom*). Landed since the draft and run on by this WP, not prerequisites: the original's games ported from the decompile (WP-090, WP-092–095, WP-097, WP-098), the rooms played through the engine's mouse or event path (WP-099–103, WP-108–112, WP-114–117, WP-119–122, WP-124, WP-125, WP-127–129), and WP-126 (a player's save rewritten while it loads). By the packets' own count, one of the 11 played checks that click through a class or script function is still to come; it has no packet yet, and it isn't a prerequisite ([pre-flight §Dependency check](../reference/pre-flight-WP-087-2026-11-30.md#dependency-check))
 **Unblocks:** *Phantom* shipping in the fork at `ADGF_TESTING`, and in any packaged edition that carries it
 **Companion EC:** [EC-010](../execution-checklists/EC-010-phantom-playthrough.md) (the run sheet)
 **Pre-flight:** Required (Yes). This WP claims "*Phantom* (Gen 1) is release-ready", exercises `engines/terraglyph/**` through a full run, and on a GO changes the fork's detection flag for `phantomknight` ([wp-lifecycle §Phase 1 DoD](../reference/wp-lifecycle.md#work_index-row--phase-1-definition-of-done)).
@@ -62,10 +62,23 @@ stood in front of *Showdown* at WP-079:
    the Wizard's Rule Room without the wizard's clue sets movie `0xb`, which the
    engine's `leaving()` hook does not expose. The destination and every gameplay
    contract are the same either way
-   ([WP-083 §One deferral](WP-083-wfr.md)). The run records whether it is
-   visible; the verdict decides whether it blocks. *(Resolved 2026-11-27 by
+   ([WP-083 §One deferral](WP-083-wfr.md)). *(Resolved 2026-11-27 by
    [WP-094](WP-094-wfr-game.md), which ports the variant with the room's
-   original game.)*
+   original game. The run checks the exit plays it; the gap-list line says
+   "none — passes" or names what differs.)*
+5. **The save written after a load.** [WP-126](WP-126-player-save-during-load.md)
+   (2026-11-30) stopped the room shown during a load from rewriting the save
+   the load has open. It closed without anyone seeing a later room's write
+   after a load, on either title. Step 2 of the run checks it on *Phantom*.
+
+**Since the draft.** The played packets (2026-11-28 to 11-30) put a self-test
+behind every EC-010 beat except the ghost spot, the castle balcony and the
+ending, each against the decompile and through the engine's mouse or event
+path; several found and fixed gaps on the way. They narrow what the run has
+to find. They don't replace it: each check starts its room from a seeded
+state, none goes through the backend's own input, and none has played the
+suspect chooser, Big Head or the credits on *Phantom*
+([pre-flight §Coverage](../reference/pre-flight-WP-087-2026-11-30.md#coverage-what-the-played-packets-show-and-what-only-a-live-run-can)).
 
 **On evidence.** WP-079's first §Result reported a live run that never happened
 ([DECISIONS 2026-11-21](../ai/DECISIONS.md)). This WP labels every piece of
@@ -96,8 +109,12 @@ evidence by its source, and nothing in it is claimed without one (see
 4. Run save and load: save before a room change, quit the engine, relaunch,
    load, and confirm the room, inventory and progression restore
    ([02-SCUMMVM-INTEGRATION §8](../02-SCUMMVM-INTEGRATION.md#8-save--load)).
-5. Record whether the WP-083 movie `0xb` variant is noticeable when leaving the
-   Wizard's Rule Room without the clue.
+   Then enter a new game room and confirm the save is written again (the
+   `player <name> saved in slot <n>` line and the file's time), and load once
+   more to see the newer state: the write after a load that WP-126 left
+   unchecked.
+5. Record whether leaving the Wizard's Rule Room without the clue plays movie
+   `0xb`, which WP-094 ported.
 
 **Part B — the release gates, for *Phantom*.**
 
@@ -105,8 +122,9 @@ evidence by its source, and nothing in it is claimed without one (see
    ([02-SCUMMVM-INTEGRATION §Acceptance gates](../02-SCUMMVM-INTEGRATION.md#acceptance-gates-tldr))
    against the fork's current `scooby-engine` tip and record pass or fail with
    evidence. Re-run each mechanical check (gates 1, 2, 3, 4, 5, 6, 7, 9); do not
-   quote WP-079 or WP-082. Gate 8 takes WP-082's assessment unless the engine's
-   files have changed since.
+   quote WP-079 or WP-082. Gate 8 is re-assessed too: the engine's files have
+   changed a great deal since WP-082 (WP-090 onward), so its assessment no
+   longer stands on its own.
 7. Gate 3 on *Phantom*: `--detect` on the mounted disc returns
    `terraglyph:phantomknight`, the *Showdown* disc still returns `showdown`, and an
    unrelated folder returns nothing. Record *Phantom*'s per-variant MD5s from
@@ -117,7 +135,7 @@ evidence by its source, and nothing in it is claimed without one (see
 
 8. Write the **go/no-go verdict** and the gap list in §Result, each gap tagged
    with the WP that owns its fix, or "none — passes".
-9. **On a GO only:** in a fork worktree (`tools/New-ForkWorktree.ps1`), change
+9. **On a GO only:** in the run's fork worktree (`wp-087-phantom-closeout`), change
    `phantomknight` from `ADGF_UNSTABLE` to `ADGF_TESTING` in
    `engines/terraglyph/detection_tables.h`, build, re-run gate 10, and open the
    fork PR. Update the [wiki-page draft](../reference/scummvm-wiki-scooby.md)'s
@@ -137,9 +155,12 @@ evidence by its source, and nothing in it is claimed without one (see
 
 ## Dependencies
 
-- The fork at `C:\dev\scummvm` on `scooby-engine`, built with only this engine
-  enabled (`./configure --disable-all-engines --enable-engine=terraglyph`) against
-  the pinned ScummVM commit, under MSYS2 UCRT64.
+- The fork's `scooby-engine` tip in its own worktree,
+  `tools/New-ForkWorktree.ps1 -Branch wp-087-phantom-closeout` (the branch is
+  the claim, and on a GO the flag commit lands on it), not the shared
+  `C:\dev\scummvm` checkout. Built with only this engine enabled
+  (`./configure --disable-all-engines --enable-engine=terraglyph`) against the
+  pinned ScummVM commit, under MSYS2 UCRT64.
 - An unmodified *Phantom of the Knight* disc image
   (`C:\pcloud\scooby-engine\Scooby Doo Phantom of the Knight.iso`), mounted, with
   `Scooby.exe` SHA-256 `619EA687…07ED`
@@ -174,8 +195,8 @@ next step.
 5. [ ] *Phantom*'s per-variant MD5s and SHA-256 locks are recorded in EC-010 and
    the wiki-page draft.
 6. [ ] A written **go/no-go verdict** and a gap list, each item tagged with the
-   WP that owns its fix (or "none — passes"). The WP-083 movie `0xb` variant has a
-   line in the gap list either way.
+   WP that owns its fix (or "none — passes"). The movie `0xb` exit (WP-083's deferral,
+   ported by WP-094) has a line in the gap list either way.
 7. [ ] **On a GO:** `phantomknight` is `ADGF_TESTING` in a merged fork PR, and
    the wiki-page draft's *Phantom* entries are updated. **On a NO-GO:** this
    criterion is "n/a — NO-GO", and the WP stays 🚧 until the blockers' WPs land and
