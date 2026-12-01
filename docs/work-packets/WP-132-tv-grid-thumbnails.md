@@ -5,11 +5,10 @@ title: "WP-132: Game thumbnails in the TV app's grid"
 
 # WP-132: Game thumbnails in the TV app's grid
 
-**Status:** 🚧 Executed (2026-11-30), every exit criterion met; awaiting
-Jeff's merge of fork PR
-[barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56)
-and private PR
-[barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69).
+**Status:** 🚧 Executed (2026-11-30), every exit criterion met. Private PR
+[barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69)
+is merged; awaiting Jeff's merge of fork PR
+[barefootbetters/scummvm#56](https://github.com/barefootbetters/scummvm/pull/56).
 The TV runs 26041060 with the covers ([§Result](#result)), *Phantom*'s the
 English front Jeff supplied after execution (D4). Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
@@ -359,6 +358,12 @@ and the manifest records its source and crop.
 
 On the TV it went in as a pack-only update: 26041060 has the same
 `MD5SUMS` and `libscummvm.so` as 26041052, and only the pack differs.
+
+At Jeff's request the English PNG is also in his pCloud set
+(`terraglyph/scooby-doo-phantom-of-the-knight.png`, SHA-256 `52EA0B7C…7AF5`,
+equal to the private copy). The German PNG stays beside it as
+`-de.png`. Its manifest entry matches the private one, but for the paths:
+the source is the WebP Jeff had already put in that folder.
 
 ### Not done or not checked
 
