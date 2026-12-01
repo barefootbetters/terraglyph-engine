@@ -274,6 +274,27 @@ this WP):
 - Gitignored / never committed: the BASS data, the signing keys, run captures
   containing personal data.
 
+## Play upload key
+
+Generated 2026-11-30 by Jeff, on the build PC, with keytool from JDK 27. The
+keystore and its password are kept outside every repo: the keystore on the
+build PC (a backup off the PC is Jeff's to make), and the password in Jeff's
+password manager.
+This is the **upload** key only. The app signing key users' devices see is D4,
+still open.
+
+| | |
+|---|---|
+| Keystore | PKCS12, alias `upload` |
+| Key | RSA 4096, SHA384withRSA |
+| Subject | CN=Barefoot Betters, O=Barefoot Betters, L=North Las Vegas, ST=Nevada, C=US |
+| Valid | 2026-11-30 to 2054-04-17 |
+| SHA-1 | `D4:F2:73:30:F4:62:E6:11:C2:9D:B5:85:F2:7F:41:D0:21:3A:8C:50` |
+| SHA-256 | `61:50:00:95:B9:CD:7C:07:EC:3A:1B:D3:0A:8A:69:05:C0:AC:FF:4D:D6:C4:AE:4F:5B:E8:0A:A3:63:AB:16:09` |
+
+If the upload key is lost or exposed, Play support can register a new one; the
+app signing key doesn't change.
+
 ## Notes
 
 - **Evidence discipline.** Every device claim (launch, playthrough, save/load)

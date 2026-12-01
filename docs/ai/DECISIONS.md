@@ -64,9 +64,10 @@ payments profile belong to the studio's own Google account, not Jeff's
 personal one. That account was verified as an owner of the barefootbetters.com
 domain property in Search Console on 2026-11-30 through its own DNS TXT record
 (Google requires website verification before an organization's phone can be
-verified). Still to do: publishing the privacy policy (drafted in
-[barefootbetters/bb-studio-www#21](https://github.com/barefootbetters/bb-studio-www/pull/21)
-for `studio.barefootbetters.com/tv-app-privacy/`) and the upload key (D4).
+verified). Since done: the privacy policy is live at
+`studio.barefootbetters.com/tv-app-privacy/` (2026-11-30), and the upload key
+exists ([WP-084 §Play upload key](../work-packets/WP-084-google-tv-first-release.md#play-upload-key)).
+The app signing key is D4, still open.
 
 **Scope boundary.**
 
