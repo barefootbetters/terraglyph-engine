@@ -10,8 +10,8 @@ title: "EC-015: TV app theme and branding run sheet"
 the D4 overlay test first, then the theme, the art and the device check on
 the TCL 65Q77K. A failed step is fixed on the WP branch before the next
 starts.
-**Status:** 🚧 Run 2026-11-28; criteria 3 (splash), 4 (partly, Jeff's check
-recorded), 7 and 10 (the arrows move the pointer) open. Results in [WP-104 §Result](../work-packets/WP-104-tv-reskin-theme-branding.md#result).
+**Status:** 🚧 Run 2026-11-28; criteria 3 (splash), 4 (partly: Help and a
+controller) and 7 open; 10 met by WP-118 on 2026-11-30. Results in [WP-104 §Result](../work-packets/WP-104-tv-reskin-theme-branding.md#result).
 Pre-flight [READY 2026-11-28](../reference/pre-flight-WP-104-2026-11-28.md).
 
 **Evidence rule:** every checked box cites a screenshot, a `logcat` excerpt or
@@ -161,7 +161,9 @@ Build with the identity (versionCode ≥ 26041006), `adb install -r`, launch.
       `diff`. WP-104 exit criterion 10. *Partly: list by default, grid kept
       across a relaunch, `scummvm.ini` restored and `cmp`-identical. Not met:
       Jeff, "arrows move the pointer, not the highlight". The D-pad focus
-      packet.*
+      packet.* *Met by WP-118 (2026-11-30): the D-pad moves a visible focus
+      in both views, the grid is the TV default again, and Jeff: "Everything
+      worked."*
 
 ## Step 6: About, licenses and close (time-box 1:00)
 
