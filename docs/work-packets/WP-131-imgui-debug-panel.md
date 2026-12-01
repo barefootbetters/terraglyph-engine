@@ -5,7 +5,7 @@ title: "WP-131: The ImGui debug panel"
 
 # WP-131: The ImGui debug panel (Gen 1)
 
-**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#57](https://github.com/barefootbetters/scummvm/pull/57) open; Jeff ran the panel and accepted it on 2026-11-30. Decisions D1–D3 approved by Jeff, 2026-11-30.
+**Status:** ✅ Done (2026-11-30). Fork PR [barefootbetters/scummvm#57](https://github.com/barefootbetters/scummvm/pull/57) merged on 2026-11-30 (merge commit `a890f32625`); Jeff ran the panel and accepted it on 2026-11-30. Decisions D1–D3 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
 **Depends on:** [WP-130](WP-130-debug-tools.md) ✅ (the operations the
 panel calls, and the hit overlay).
@@ -222,7 +222,7 @@ Evidence labels: **log** (a self-test's or a run's debug log), **live
 - Toolchain: `mingw-w64-ucrt-x86_64-freetype` 2.15.0 in UCRT64; the
   configure line is in the [pre-flight](../reference/pre-flight-WP-131-2026-11-30.md).
 - Fork: `wp-131-imgui-debug-panel`, PR [barefootbetters/scummvm#57](https://github.com/barefootbetters/scummvm/pull/57)
-  (`1abb8d4231`). Staged by name: `configure.engine`, `module.mk`,
+  (`1abb8d4231`), merged as `a890f32625`. Staged by name: `configure.engine`, `module.mk`,
   `debug_panel.{h,cpp}`, `debug_tools.cpp`, `clues.cpp`,
   `terraglyph.{h,cpp}`.
 - Docs: this packet, its pre-flight and the index row.
