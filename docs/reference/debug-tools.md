@@ -15,6 +15,8 @@ These tools let you set up a test without playing up to it: enter a room, set a 
 | **`test_script` verbs** | The `test_script` key in the game's config domain | Live runs that set their own state, repeatably |
 | **The ImGui panel** | Launch with `--debugflags=imgui` | Point and click: room list, value table, buttons |
 
+The design follows Legendary Arena's operator panel ([below](#where-the-design-comes-from)). The panel uses Dear ImGui rather than the Tweakpane library that Legendary Arena uses, for the reasons [under the panel](#why-dear-imgui-not-tweakpane).
+
 ## One write path
 
 Every change goes through one set of operations in `engines/terraglyph/debug_tools.cpp`. Each one calls the engine's own setter, the same one the game uses in play: `showRoom()`, `setGameString()`, `giveClue()`, `Inventory`. So a room entered from the panel plays its music, script and opening, and a clue lands in the first free `CluesFound` slot with its owner.
@@ -91,6 +93,17 @@ With the overlay on, each point of the visible 640×480 is tinted by the kind of
 
 ![The panel on Phantom's Gardener's House: the Room window with its room list, and the Hits window over the hit overlay, which shows the exit in green, the curtain that needs an item in magenta, the drawers in yellow and the gang in orange.](images/debug-panel-phantom.png)
 
+### Why Dear ImGui, not Tweakpane
+
+Legendary Arena's panel puts its setter controls in a Tweakpane pane ([The shape it takes](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#the-shape-it-takes-d-24689)). The Herbs vs. Ailments design names Tweakpane as the debug-panel library shared by both games. The article's [open question](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#open-questions) on the UI library was answered by D-24689 §6: a lazily loaded Vue panel, with Tweakpane for the setters. TerraGlyph uses Dear ImGui instead, for these reasons:
+
+- **Tweakpane needs a browser.** It's a JavaScript library that builds its controls in the page's DOM, and both of those games are web games. TerraGlyph is a C++ engine inside ScummVM's native executable, so it has no DOM and no JavaScript runtime for Tweakpane to run in.
+- **ScummVM already ships ImGui for this.** It vendors Dear ImGui (`backends/imgui/`) as the optional `imgui` component, and the SDL backend draws it over the game through `OSystem::setImGuiCallbacks()`. Director, qdengine, SCUMM, twp, Ultima 8 and other engines build their debuggers with it. The only new dependency was FreeType in the UCRT64 toolchain ([WP-131 D2](../work-packets/WP-131-imgui-debug-panel.md)).
+- **It uses the gate upstream already uses.** The panel draws only while ScummVM's common `imgui` debug channel is on, as Director's and qdengine's do ([WP-131 D1](../work-packets/WP-131-imgui-debug-panel.md)). An ImGui debugger is a shape upstream already accepts, so it adds nothing to the [upstream submission](../work-packets/WP-082-upstream-submission-prep.md)'s risk.
+- **What carries over is the rule, not the library.** In those games the Tweakpane controls send intents, and the engine decides what changes. The same holds here: the panel queues commands, and the engine's own code paths change the state ([One write path](#one-write-path)).
+
+**The costs.** The panel works only in desktop builds, because ImGui needs an SDL backend, so the TV builds have no panel. It also reads SDL's input events, not the engine's, so a `test_script` run can't click it. A browser pane, by contrast, could be driven by a browser-automation tool. The script verbs cover what a scripted run needs, and the panel is for hands-on sessions.
+
 ### Building it
 
 ScummVM vendors Dear ImGui. `configure` builds it when FreeType and an SDL backend are present, and when an enabled engine names the `imgui` component (TerraGlyph's `configure.engine` does). In MSYS2 UCRT64:
@@ -128,3 +141,18 @@ The **View** menu at the top shows or hides each window. Room, Game values and H
 | **Profile** | The profile as a save holds it (the original's `<name>.sav`) | **Refresh**, or **Copy** it to the clipboard |
 
 The panel doesn't write anything itself. Each control queues a command in the script's form (`room ROOM_P05_Gardeners_House`, `game WellVisited Yes`), and the game loop runs it before the next tick, through the same dispatcher as the `test_script` verbs. The queue exists because ImGui's render callback runs inside `updateScreen()`, and entering a room redraws the screen, which can't happen from inside that callback.
+
+## Where the design comes from
+
+These tools are modelled on Legendary Arena's operator panel, described in [Why Play Needs a Debug Panel](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/) (Legendary Arena's ewiki, behind Cloudflare Access). That panel follows the Herbs vs. Ailments debug-panel design. Legendary Arena is a turn-based web game with a server and several players, while TerraGlyph is a single-player engine running on one machine. So the rules carry over, but the mechanisms behind them don't. Here is where each part of the article shows up in TerraGlyph:
+
+| Legendary Arena | Here |
+|---|---|
+| [Summary](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#summary): get to the interesting state fast, instead of playing until the board happens to reach it | The same goal. Each "played" packet (WP-100 to WP-129) used to reach its room's state through a `.sav` profile written by hand for the run ([WP-130](../work-packets/WP-130-debug-tools.md)). |
+| [What it costs today](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#what-it-costs-today): several full games to verify one fix | A wrong key in a hand-written profile meant a wrong start, found only after the run. Now a script sets the state in its own text. |
+| [The Herbs vs. Ailments model, and what changes here](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#the-herbs-vs-ailments-model-and-what-changes-here): controls send intents through the code paths real play uses | The same rule ([WP-130 D1](../work-packets/WP-130-debug-tools.md)): only the engine's own setters, so nothing can build a state the game couldn't reach. What differs: here nothing is hidden from another player, but the `[Game]` values never appear on screen; and the gate is a debug channel on a local build, not a debug match on the production server, because there's no server and nothing is scored. |
+| [What the panel shows](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#what-the-panel-shows-read-only-wp-804): every hidden zone, plus the bot's choices | The Game values, Clues, Inventory and Profile windows show the hidden state. In place of the bot's choices, the [hit overlay](#the-hit-overlay) shows another thing that can't be seen in play: which sprite a click would reach. |
+| [What it lets an operator do](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#what-it-lets-an-operator-do): setters, and copying the state as a fixture | `room`, `game`, `clue`, `give` and `take`. The Profile window's **Copy** puts the state on the clipboard in the save's own format. There's no "jump to turn N", because the engine keeps no move log to replay. |
+| [The shape it takes](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#the-shape-it-takes-d-24689): a lazily loaded panel, setters as engine moves, a Tweakpane pane | The panel is set up only while its channel is on, and its commands go through the same dispatcher as the script verbs. It uses Dear ImGui, not Tweakpane ([why](#why-dear-imgui-not-tweakpane)). |
+| [Guardrails](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#guardrails): operator only, never competitive, everything logged, the engine owns truth | **Operator only:** off unless `--debugflags=imgui` or the console. **Never competitive:** nothing is scored, so a save carries no debug marker ([WP-130 D3](../work-packets/WP-130-debug-tools.md)). **Everything logged:** each change writes a `Debug:` line. **The engine owns truth:** [one write path](#one-write-path). |
+| [Edge Cases](https://ewiki.legendary-arena.com/why-play-needs-a-debug-panel/#edge-cases): boards the rules can't reach; setting state mid-choice or mid-bot-turn | Where a state has no setter of its own (a sprite's step, a timer), there's no debug operation for it yet (WP-130 D1). The panel's commands run between ticks, never inside a frame's drawing. That's the same kind of rule as Legendary Arena running its setters only on the operator's own turn. |
