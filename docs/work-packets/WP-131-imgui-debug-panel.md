@@ -7,7 +7,7 @@ title: "WP-131: The ImGui debug panel"
 
 **Status:** 📝 Drafted (2026-11-30). Decisions D1–D3 approved by Jeff, 2026-11-30.
 **Phase:** 5 (tooling for the rooms-played packets).
-**Depends on:** [WP-130](WP-130-debug-tools.md) 📝 (the operations the
+**Depends on:** [WP-130](WP-130-debug-tools.md) ✅ (the operations the
 panel calls, and the hit overlay).
 **Companion EC:** none (inline checklist under Exit criteria).
 **Pre-flight:** required. The packet modifies `engines/terraglyph/**` and
