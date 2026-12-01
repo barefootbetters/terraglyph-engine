@@ -134,8 +134,9 @@ this WP):
 ### In scope
 
 1. **Release build** of the WP-085 app on a fork branch
-   `wp-084-google-tv-first-release`: `--enable-release`, both armeabi-v7a and
-   arm64-v8a in one App Bundle, 16 KB-aligned.
+   `wp-084-google-tv-first-release`: `--enable-release --disable-cloud`, both
+   armeabi-v7a and arm64-v8a in one App Bundle, 16 KB-aligned. No cloud saves
+   in the Play build ([decided 2026-11-30](../ai/DECISIONS.md#2026-11-30--no-cloud-saves-in-the-google-play-build)).
 2. **App identity:** WP-085's (per [D1](#decisions-for-jeff)), with the
    Play-specific pieces added here: release version code, "Powered by
    ScummVM" in the about text and listing, no "ScummVM" product name.

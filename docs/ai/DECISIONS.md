@@ -11,6 +11,33 @@ the ones specific to this engine.
 
 ---
 
+## 2026-11-30 — No cloud saves in the Google Play build
+
+**Context.** Drafting the TV app's privacy policy
+([barefootbetters/bb-studio-www#21](https://github.com/barefootbetters/bb-studio-www/pull/21))
+showed that the current TV build has ScummVM's cloud saves compiled in:
+`_cloud=auto` turns on when HTTP is available, and Android always has HTTP.
+Connecting Box, Dropbox, Google Drive or OneDrive signs in through ScummVM's
+service at `cloud.scummvm.org`, and the access tokens land in `scummvm.ini`,
+which Android Auto Backup copies (`allowBackup="true"`, no rules). That puts a
+third-party sign-in service in the privacy policy and on Play's Data safety
+form.
+
+**Decision (Jeff, 2026-11-30).** "Drop cloud saves." **The Play build is
+configured with `--disable-cloud`.** Saves stay on the TV, apart from Android
+backup.
+
+**Scope boundary.**
+
+- **In:** WP-084's release `configure` line, and the privacy policy's text.
+- **Out:** test builds (they may keep cloud); Android Auto Backup, which stays
+  as is, now holding only settings and saves; the icon and shader downloads
+  from `downloads.scummvm.org`, which stay as a user-started feature.
+
+**Tracked as:** [WP-084](../work-packets/WP-084-google-tv-first-release.md)
+scope 1, [EC-007](../execution-checklists/EC-007-google-tv-first-release.md)
+Step 2, and the privacy policy PR above.
+
 ## 2026-11-30 — WP-084 D3: the Play developer account is an organization account
 
 **Context.** [WP-084](../work-packets/WP-084-google-tv-first-release.md) D3
@@ -37,7 +64,9 @@ payments profile belong to the studio's own Google account, not Jeff's
 personal one. That account was verified as an owner of the barefootbetters.com
 domain property in Search Console on 2026-11-30 through its own DNS TXT record
 (Google requires website verification before an organization's phone can be
-verified). Still to do: the privacy policy URL and the upload key (D4).
+verified). Still to do: publishing the privacy policy (drafted in
+[barefootbetters/bb-studio-www#21](https://github.com/barefootbetters/bb-studio-www/pull/21)
+for `studio.barefootbetters.com/tv-app-privacy/`) and the upload key (D4).
 
 **Scope boundary.**
 
