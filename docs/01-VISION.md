@@ -51,7 +51,7 @@ partially open (Case Files) — see the provenance check below.
 | *Scooby-Doo! Jinx at the Sphinx* | 2001 | `Scooby Doo Jinx at the Sphinx.iso` | 554 MB | |
 | *Scooby-Doo! Case File #1: The Glowing Bug Man* | 2002 | `Case File 1.iso` | 407 MB | |
 | *Scooby-Doo! Case File #2: The Scary Stone Dragon* | 2003 | `Case File #2.iso` | 584 MB | |
-| *Scooby-Doo! Case File #3: Frights, Camera, Mystery!* | 2003 / 2007 re-release | `Scooby Doo! #3.iso` | 174 MB | **Confirmed out of scope.** Disc is a single TLC installer (`Scooby-Doo!.exe`), published by The Learning Company / Broderbund. **Engine corrected 2026-11-21 — Macromedia *Flash*, not Director** (the 2026-06-03 "Director" reading misread installer metadata): the installed payload is Flash (**456 `.swf` + `.flv`**, verified by raw scan; zero Director markers). Runs today under **Ruffle**; ScummVM has no Flash engine and never will, so it stays out of scope permanently. No IBS engine payload. |
+| *Scooby-Doo! Case File #3: Frights, Camera, Mystery!* | 2003 / 2007 re-release | `Scooby Doo! #3.iso` | 174 MB | **Confirmed out of scope.** Disc is a single TLC installer (`Scooby-Doo!.exe`), published by The Learning Company / Broderbund. **Engine corrected 2026-11-21 — Macromedia *Flash*, not Director** (the 2026-06-03 "Director" reading misread installer metadata): the installed payload is Flash (**146 `.swf` + 2 `.flv`** per the installer's file table, 2026-11-30; zero Director markers). Reported to run under **Ruffle** (Mony; not yet run here); ScummVM has no Flash engine and never will, so it stays out of scope permanently. No IBS engine payload. |
 
 Also on disk: `ScoobyDoo.iso` (221 MB). Identified via the companion
 `archive.org-activity-challenge.url` shortcut (pointing to
@@ -96,8 +96,12 @@ August 2001 re-pressing of both games (installer version 1.2, exes
   engine; a raw scan of the disc payload finds **456 `.swf` + 6 `.flv`** Flash
   movies and 92 `FWS`/`CWS` SWF headers, and **zero** Director markers
   (no `.dcr`/`.dxr`/`.dir`/`.cst`, `MV93`, `RIFX`, "Macromedia Director",
-  "Lingo"). It plays today under **Ruffle**; ScummVM has no Flash engine, so #3
-  is permanently out of scope regardless of what happens with #2.
+  "Lingo"). *Refined 2026-11-30:* those counts were name strings in the packed
+  bytes; the installer's file table lists **146 `.swf` + 2 `.flv`** (191 files),
+  all SWF version 8 and ActionScript 1/2 only, run by a Flash Player 8 projector.
+  That it plays under **Ruffle** is *Reported* (Mony, 2026-11-21) and not yet run
+  on this project's machines. ScummVM has no Flash engine, so #3 is permanently
+  out of scope regardless of what happens with #2.
 
 Implication: the "single shared engine" assumption only holds with
 confidence for the three TerraGlyph titles. Whether the Case Files share
@@ -212,7 +216,7 @@ reuse. This is the strongest possible engine-family signal.
   is one engine build over two data sets.
 - **Case File #3: confirmed out of scope** — Macromedia Flash engine
   (corrected 2026-11-21; was misread as Director), TLC/Broderbund publisher.
-  Not part of this lineage; plays under Ruffle, never a ScummVM target.
+  Not part of this lineage; reported to play under Ruffle, never a ScummVM target.
 - **Activity Challenge (2001): Gen 2** — WP-013 (2026-11-14). Same `MMFW`
   framework as Jinx, from the same source tree. 323 of its 510 RTTI names
   and 532 of its 549 engine strings are Jinx's, and its imports differ by
