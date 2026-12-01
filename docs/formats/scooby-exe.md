@@ -3143,8 +3143,8 @@ balcony.
   it, below the balcony clears it**, and it registers `ROOM_Hedge_Maze` as an
   entrance. (The fork sets this flag — named `MazeCenterFromGarden` — on entry
   from the garden or balcony, and WP-074's `HedgeMazeRoom` now reads it.)
-- **Placements** (`0x42A280`): `OBJ_P23_MAZE_CENTER_WATER` a looping sprite at
-  depth `−1500`; `OBJ_INV_RUSTY_SHEARS` a requires object until taken (then
+- **Placements** (`0x42A280`): `OBJ_P23_MAZE_CENTER_WATER` a looping sprite under
+  layer 0 (game `+0x58`) at depth `−1500`, so behind the gang and the exits; `OBJ_INV_RUSTY_SHEARS` a requires object until taken (then
   skipped); `OBJ_P23_TO_P44` the way to the fountain, **built by the default
   path until the tokens are held, then skipped** (the detour closes once the
   tokens are grabbed).
@@ -3747,10 +3747,13 @@ a gap (6). The beat's entry is at `(beat & 3) + (((beat >> 2) & 1) + (beat >> 4)
   a life's width to its left (5 − difficulty in all);
 - the song plays.
 
-**The bottles** are plain sprites (`0x4314C0`) at depth 10, stopped, hit by
+**The bottles** are plain sprites (`0x4314C0`) under the root (parent 0) at
+depth 10, in front of the default path's `OBJ_WFR_TABLE` overlay (the root,
+depth 0); stopped, hit by
 their step polygon (`+4` = 2); the tick reads the click itself. Below row 240,
 the cursor opens over a bottle. **The skulls** (`ANIM_WFR_SKULLSWIZARD`,
-`…SCOOBY`) mouth the song and the colour last called (their lip shape,
+`…SCOOBY`), plain sprites (`0x4314C0`) under the second layer (game `+0x5C`;
+none in WFR, so the root) at depth 100, stopped, hit by their cels, mouth the song and the colour last called (their lip shape,
 `0x435A70`). **Scooby and the wizard** are the dancers (`0x41BAC0`, vtable
 `0x45EE54`): mode `+0x5C` (`0x41BC80`) plays `ANIM_WFR_<name>`:
 - `IDLE`, looping;
