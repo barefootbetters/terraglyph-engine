@@ -36,6 +36,10 @@ with "Yes, all three": every recommendation approved.
 - **D4, *Phantom*'s cover:** the English retail front replaces the German
   edition Jeff's set has. The German cover ships only if no English scan is
   to hand when WP-132 runs.
+  - **Amended (Jeff, 2026-11-30, after execution):** "Keep German cover".
+    No English scan was to hand (MobyGames' covers page is bot-checked), so
+    the German cover ships as *Phantom*'s thumbnail. WP-132 no longer looks
+    for the English front.
 
 **Scope boundary.**
 

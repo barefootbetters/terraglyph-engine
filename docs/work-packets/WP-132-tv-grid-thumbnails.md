@@ -11,7 +11,7 @@ Jeff's merge of fork PR
 and private PR
 [barefootbetters/scooby-engine-private#69](https://github.com/barefootbetters/scooby-engine-private/pull/69).
 The TV runs 26041052 with the covers ([§Result](#result)). *Phantom* ships
-its German cover for now (D4). Decisions D1–D4 answered by Jeff on
+its German cover, Jeff's call after execution (D4). Decisions D1–D4 answered by Jeff on
 2026-11-30: D3 by supplying the games' box-front covers, D1, D2 and D4 all
 as recommended ([§Decisions](#decisions-for-jeff),
 [DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid)).
@@ -213,7 +213,7 @@ all three". Every recommendation below is the decision.
 1. [x] D1–D4 answered and recorded in `docs/ai/DECISIONS.md` (2026-11-30).
 2. [x] *Phantom*'s English retail front in the pack (D4), or, if none is to
        hand, the German cover with that noted in §Result. *The German cover,
-       noted in [§Result](#d4-phantoms-cover).*
+       kept by Jeff's call ([§Result](#d4-phantoms-cover)).*
 3. [x] On the TCL, each game the app has from D2's list shows its cover in
        the grid, at 4 and at 3 per row (captures, kept local). It is drawn
        at the measured size, 256 px at 4 per row.
@@ -339,12 +339,17 @@ The pack ships the **German** cover ("Entführung im Spukschloss"), as
 criterion 2 allows. This session looked for the English Windows front on
 MobyGames, but its covers page answered with a bot check (HTTP 403) that this
 session doesn't get past, and an archived copy was off limits. So no English
-image URL was found to put to Jeff. Swapping it in later means three steps:
-- save the English front over `thumbnails/scooby-doo-phantom-of-the-knight.png`;
+image URL was found to put to Jeff.
+
+**Jeff, 2026-11-30, after execution: "Keep German cover".** The German
+cover is *Phantom*'s thumbnail, and D4 is amended in
+[DECISIONS.md](../ai/DECISIONS.md#2026-11-30--wp-132-decisions-game-thumbnails-in-the-tv-apps-grid).
+If an English front turns up later, swapping it in is three steps:
+- save it over `thumbnails/scooby-doo-phantom-of-the-knight.png`;
 - update its manifest entry;
 - re-run `New-ThumbnailPack.ps1`.
 
-That gives a pack-only update, which the TV picks up as 26041051 did.
+The TV would pick that up as a pack-only update, as it did 26041051.
 
 ### Not done or not checked
 

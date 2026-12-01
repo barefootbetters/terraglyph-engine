@@ -81,7 +81,7 @@ skipped by name.
 `private/tv-app-identity/thumbnails/`, SHA-256 equal to Jeff's files, and the
 committed blobs too. *Phantom*'s is the **German** cover: MobyGames' covers
 page answered with a bot check this session couldn't pass, so no English
-front was found to put to Jeff (D4 open; see WP-132 §Result). The script
+front was found to put to Jeff. Jeff then kept it: "Keep German cover" (D4 amended, 2026-11-30). The script
 stores the entries uncompressed with a fixed timestamp and reads the pack back
 against the covers: two runs gave the same pack (1,897,920 bytes, SHA-256
 `9AC3CB34…7085`). A cover with colour type 3, or 256 px wide, stops it with
