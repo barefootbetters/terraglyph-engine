@@ -1187,7 +1187,10 @@ same way.
      at any ordinary depth draws in front of the whole layer-0 subtree,
      characters included. The audit added the parent to the notes below
      for KST, the magic mirror room, the well, the maze map, the wizard's
-     skull and bedroom, and WFR.
+     skull and bedroom, and WFR. It checked the sprites the classes build
+     at entry, outside their claims, the same way. Only KST's cast (Shaggy,
+     the knights, the mugs) differed from the port: the original puts it
+     under the root, with the table overlays.
 4. Preload the `Global` and room-section sounds (see
    [Resource loading map](#resource-loading-map), Sound), then log progress
    (`Been loading objects for 4 seconds`) during long loads.
