@@ -120,21 +120,28 @@ personal accounts created after 2023-11-13 (Unverified for organizations).
    wsl -d Ubuntu -- git clone https://github.com/barefootbetters/scummvm.git /opt/build/scummvm
    ```
 
-4. **bundletool** (Google's AAB tool), checked against the release digest:
+4. **bundletool** (Google's AAB tool), checked against the release digest,
+   in a folder outside `AppData`:
 
    ```powershell
-   $d = "$env:LOCALAPPDATA\bundletool\1.18.3"; New-Item -ItemType Directory -Force $d | Out-Null
+   $d = "$env:USERPROFILE\tools\bundletool\1.18.3"; New-Item -ItemType Directory -Force $d | Out-Null
    ```
 
    ```powershell
-   curl.exe -L -o "$env:LOCALAPPDATA\bundletool\1.18.3\bundletool-all-1.18.3.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+   curl.exe -L -o "$env:USERPROFILE\tools\bundletool\1.18.3\bundletool-all-1.18.3.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
    ```
 
    ```powershell
-   (Get-FileHash "$env:LOCALAPPDATA\bundletool\1.18.3\bundletool-all-1.18.3.jar").Hash
+   (Get-FileHash "$env:USERPROFILE\tools\bundletool\1.18.3\bundletool-all-1.18.3.jar").Hash
    ```
 
    It must print `A099CFA1543F55593BC2ED16A70A7C67FE54B1747BB7301F37FDFD6D91028E29`.
+   Pass the jar to the script with `-BundletoolPath` (its default is under
+   `%LOCALAPPDATA%`). Why not `%LOCALAPPDATA%` (Observed 2026-12-01): a
+   download made from a Claude desktop app session lands in the app's
+   virtualized copy of that folder (`AppData\Local\Packages\Claude_…\LocalCache\Local\`).
+   Windows tools inside the app see it at `%LOCALAPPDATA%`; WSL and other
+   terminals don't, and the script fails at "bundletool does not run".
 5. **The app's identity**, per WP-085's pre-flight (Q1, "Inject at build
    time") and WP-104: `tvAppId`, `tvAppLabel`, `tvAppResDir` and
    `tvAppAssetsDir` in `/root/.gradle/gradle.properties` in WSL, with the
@@ -185,10 +192,18 @@ variables), so no file changes. A failed build writes no ledger row, so its
 code can be retried.
 
 Each ledger row names the fork commit. To tie a release to its source
-publicly (for GPL, below), tag that commit after the build:
+publicly (for GPL, below), tag that commit after the build. The tag is
+annotated, not signed: no signing key is set up on the build PC, and nobody
+verifies one for an internal test (WP-088 pre-flight, 2026-12-01). Tagging
+only adds a ref, so the shared checkout's branch doesn't change; fetch first so
+the commit is there:
 
 ```powershell
-git -C C:\dev\scummvm tag -s android-<versionCode> <fork commit>
+git -C C:\dev\scummvm fetch origin
+```
+
+```powershell
+git -C C:\dev\scummvm tag -a android-<versionCode> -m "Play internal build <versionCode> (<versionName>)" <fork commit>
 ```
 
 ```powershell
@@ -208,7 +223,7 @@ git -C C:\dev\scummvm push origin android-<versionCode>
    ```
 
    ```powershell
-   pwsh C:\dev\scooby-engine\tools\Build-AndroidRelease.ps1 -VersionCode 26041100 -VersionName 2026.4.1-play.1 -ExpectedApplicationId <package-id> -KeystorePath <upload keystore on the build PC>
+   pwsh C:\dev\scooby-engine\tools\Build-AndroidRelease.ps1 -VersionCode 26041100 -VersionName 2026.4.1-play.1 -ExpectedApplicationId <package-id> -KeystorePath <upload keystore on the build PC> -BundletoolPath "$env:USERPROFILE\tools\bundletool\1.18.3\bundletool-all-1.18.3.jar"
    ```
 
    ```powershell
@@ -225,7 +240,7 @@ git -C C:\dev\scummvm push origin android-<versionCode>
    before installing from Play, as the signatures differ):
 
    ```powershell
-   wsl -d Ubuntu -- java -jar "/mnt/c/Users/$env:USERNAME/AppData/Local/bundletool/1.18.3/bundletool-all-1.18.3.jar" build-apks --mode=universal --bundle=<aab as /mnt/c path> --output=<folder as /mnt/c path>/test.apks --ks=<upload keystore as /mnt/c path> --ks-key-alias=upload
+   wsl -d Ubuntu -- java -jar "/mnt/c/Users/$env:USERNAME/tools/bundletool/1.18.3/bundletool-all-1.18.3.jar" build-apks --mode=universal --bundle=<aab as /mnt/c path> --output=<folder as /mnt/c path>/test.apks --ks=<upload keystore as /mnt/c path> --ks-key-alias=upload
    ```
 
    bundletool prompts for the keystore password. `test.apks` is a zip
@@ -241,7 +256,10 @@ git -C C:\dev\scummvm push origin android-<versionCode>
    2. Upload the `.aab` from the release folder. Play shows the upload
       certificate; check it matches the ledger's `uploadCertSha256`.
    3. Release notes, e.g. `Build 26041100 from fork <sha7>. Source:
-      https://github.com/barefootbetters/scummvm/tree/android-26041100`.
+      https://github.com/barefootbetters/scummvm/tree/android-26041100. The
+      build inputs not in that tree (the app's art, theme and settings) are
+      available from Jeff on request.` That last sentence is the written offer
+      Jeff chose for the injected input (WP-088 pre-flight Q1).
    4. Save → Review release → fix any blocking error → **Start rollout to
       Internal testing**.
    5. Fill the ledger row's `play` column (`internal <date>`).
@@ -359,7 +377,10 @@ distribution, so for every internal release, **before it goes to any tester**:
       properties, the `res/` art and the `assets/` theme, defaults and About
       text) is available to the testers too: it's part of what produces the
       binary they receive. Offer it with the source location, and record that
-      in EC-011.
+      in EC-011. Jeff's choice (WP-088 pre-flight Q1, "Written offer, zip on
+      request"): the release notes carry the offer, and on a request he sends
+      a zip of the private `tv-app-identity` input as of that build. Nothing
+      private is published.
 - [ ] The release notes or the tester message say where the source is
       (`https://github.com/barefootbetters/scummvm/tree/android-<versionCode>`).
 - [ ] Check which license notices the app shows on the TV (the About dialog:
@@ -389,7 +410,7 @@ product needs its own license review.
 | `bundle package is '…', expected '…'` | The identity properties name another id, or `-ExpectedApplicationId` is mistyped |
 | `the identity assets (tvapp.ini) are not in the bundle` | `tvAppAssetsDir` points at an empty or wrong folder |
 | `the build changed tracked files` | Something in the build wrote to the source tree; inspect the kept worktree |
-| `bundletool does not run` / `Unable to access jarfile` | The jar isn't where `-BundletoolPath` points, or WSL can't see that folder; check with `wsl ls /mnt/c/...` |
+| `bundletool does not run` / `Unable to access jarfile` | The jar isn't where `-BundletoolPath` points, or WSL can't see that folder; check with `wsl ls /mnt/c/...`. A jar under `%LOCALAPPDATA%` that Windows finds and WSL doesn't was written inside the Claude desktop app's virtualized folder: use the `%USERPROFILE%\tools\` copy ([setup step 4](#one-time-build-machine-setup)) |
 | Play rejects the package name | The id is taken (by us or anyone); package names are permanent |
 | Play says the version code was already used | Bump the code; the ledger missed one (record it) |
 | Play: upload certificate mismatch | The bundle was signed with a different key than the app's upload key |
@@ -423,6 +444,7 @@ theme set on the build machine. The private package id is left out here.
 | `-DryRun` | Passed in 2 min 8 s. Both ABIs configured with Beneath a Steel Sky and TerraGlyph, libpng, FreeType, no cloud. Signed with a throwaway key; `jarsigner -verify` and `bundletool validate` passed; armeabi-v7a and arm64-v8a `libscummvm.so` and `libloader.so` present, every `LOAD` segment `0x4000`. Bundle 100,747,677 bytes: the injected banner (5 densities), icon, theme, defaults, About text and thumbnails pack in `base/`; `fonts.dat` and `fonts-cjk.dat` in the `mainAssets` pack. Version kept at `26041000` / `2026.4.1`. Worktree removed |
 | `-DryRun -VersionCode 26041100 -VersionName 2026.4.1-play.0` | Passed; the manifest read back `26041100` / `2026.4.1-play.0` |
 | Real path with a test PKCS12 key (not the upload key) | Built and signed, then stopped as designed: `signed with a certificate that isn't the upload key`. No artifact, no ledger row; worktree kept, then removed by hand |
+| `-DryRun -BundletoolPath <%USERPROFILE%\tools copy>` (WP-088 pre-flight) | Passed in 1 min 48 s on the same fork commit: both ABIs with the two engines, libpng, FreeType, no cloud; 16 KB aligned; bundle 100,746,554 bytes, SHA-256 `cae2531f…0933ffd`. See the [pre-flight](pre-flight-WP-088-2026-12-01.md#dry-run) |
 
 An earlier dry run on 2026-11-26 (`ff490ad9449f`, before WP-085's identity
 and WP-104's art) also passed, and the refusals before the build were checked

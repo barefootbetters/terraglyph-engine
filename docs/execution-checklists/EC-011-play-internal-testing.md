@@ -10,7 +10,9 @@ title: "EC-011: Google Play internal testing run sheet"
 through Google Play's internal testing track, then deliver a second build the
 same way, with evidence at every step. Procedures are in the
 [runbook](../reference/play-internal-testing.md); this sheet records results.
-**Status:** not started.
+**Status:** pre-flight READY (2026-12-01); Step 1 can run, Step 2 waits for
+the organization account. Execution prompt:
+[session-WP-088-2026-12-01](../sessions/session-WP-088-2026-12-01.md).
 
 **Evidence rule:** every checked box cites a script output, a Play Console
 screenshot, a photo of the TV, or a `logcat` excerpt captured in the run. No
@@ -26,16 +28,21 @@ a gap in one is logged and the other goes ahead.
 
 ## Pre-flight
 
-- [ ] WP-088 pre-flight verdict **READY**
-      (`docs/reference/pre-flight-WP-088-<date>.md`).
-- [ ] Build machine per the
+- [x] WP-088 pre-flight verdict **READY**
+      ([pre-flight-WP-088-2026-12-01](../reference/pre-flight-WP-088-2026-12-01.md)),
+      signed against docs `a8c22bc` and fork `837ca576da`.
+- [x] Build machine per the
       [runbook](../reference/play-internal-testing.md#one-time-build-machine-setup):
-      libpng and FreeType for both ABIs, the four identity properties in WSL's
-      `/root/.gradle/gradle.properties`, bundletool 1.18.3 with the matching
-      SHA-256.
-- [ ] The package id in `gradle.properties` matches the private record
+      libpng 1.6.59 and FreeType 2.13.3 for both ABIs, the four identity
+      properties in WSL's `/root/.gradle/gradle.properties` and no version
+      properties, bundletool 1.18.3 with the matching SHA-256. Evidence: the
+      pre-flight's [build machine table](../reference/pre-flight-WP-088-2026-12-01.md#build-machine-wsl-ubuntu-default-user-root).
+      bundletool runs from `%USERPROFILE%\tools\bundletool\1.18.3\`, passed
+      with `-BundletoolPath`: the `%LOCALAPPDATA%` copy is invisible to WSL.
+- [x] The package id in `gradle.properties` matches the private record
       (`private/tv-app-identity/`): Play makes it permanent at the first
-      upload.
+      upload. Compared 2026-12-01 in the pre-flight session: matches (value
+      not recorded publicly).
 
 ## Step 1 — Build ready (time-box: 1:00)
 
@@ -51,7 +58,10 @@ a gap in one is logged and the other goes ahead.
       gives); the certificate check passes; ledger row written; artifact
       SHA-256 recorded.
 - [ ] Optional: the bundle's universal APK installs on the TCL and launches
-      (a local check only; uninstall it before installing from Play).
+      (a local check only; uninstall it afterwards). Run it only if `adb`
+      reaches the TCL and no package with the exact release id is installed
+      there; otherwise record why it was skipped
+      ([pre-flight call 4](../reference/pre-flight-WP-088-2026-12-01.md#engineering-calls)).
 
 **Outcome:** build ready / gap.
 
