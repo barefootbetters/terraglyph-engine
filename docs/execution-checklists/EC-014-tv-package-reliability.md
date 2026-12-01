@@ -339,7 +339,10 @@ met, its §Result is written, and its WORK_INDEX row is updated.
   stale partial downloads are deleted at start-up and on a manifest load,
   and `store.log` is synced after each line.
 - A test-only extract delay would make the power-cut window longer than 8 s
-  for a person at the plug.
+  for a person at the plug. Done 2026-11-28 in fork PR
+  [barefootbetters/scummvm#33](https://github.com/barefootbetters/scummvm/pull/33).
+  For a rerun of Step 5b's power cut, write a delay such as `5000` to
+  `files/packages/debug-extract-delay-ms` first, and delete it afterwards.
 - Old packages (`bass-cd`) have no file list until they're reinstalled.
   Done 2026-11-28: `bass-cd` 1.2.1 was removed (saves kept) and reinstalled
   on the TCL, and Verify now passes 5 of 5.

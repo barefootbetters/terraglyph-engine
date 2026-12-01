@@ -144,6 +144,12 @@ Test builds can pretend to have a given amount of free space: put a number of
 bytes in `files/packages/debug-free-bytes` (through `run-as`). The
 diagnostics show it as an override while it's there.
 
+For a power-cut test, test builds can also slow the extract down: put a
+number of milliseconds in `files/packages/debug-extract-delay-ms`. The extract
+then pauses that long after each file is written and synced, up to 60 s per
+file. The store log, the "Extracting..." status and the diagnostics say so.
+Delete the file to go back to normal.
+
 ## Resume
 
 A download that stops for any reason but a refusal or a full disk (a dropped

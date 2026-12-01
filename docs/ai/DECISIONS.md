@@ -11,6 +11,184 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-01 — WP-084 D5: the app targets ages 13 and up, outside Families
+
+**Context.** Play Console asks every app for its target audience, and apps
+aimed at children fall under the Families policies. WP-084 D5 asked where the
+TV app stands. The App Store rates *Beneath a Steel Sky* 13+.
+
+**Decision (Jeff, 2026-12-01).** "Yes, 13+." **In Play Console's target
+audience, the app selects only age groups 13 and over, and it stays outside
+Play's Families program.**
+
+**Not decided here.** The content rating itself comes from Play's rating
+questionnaire, answered truthfully for the bundled game at EC-007 Step 7.
+
+**Tracked as:** [WP-084 §Decisions for Jeff](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff)
+and [EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7.
+
+## 2026-12-01 — WP-084 D0: ask Revolution Software first
+
+**Context.** WP-084's Gate 0 needs one of two things recorded before any
+execution step starts: (a) Revolution Software's written confirmation that the
+freeware CD version of *Beneath a Steel Sky* can be bundled in a free Google TV
+app, or (b) Jeff's decision to go ahead on the freeware license alone. D0 asked
+which route to take.
+
+**Decision (Jeff, 2026-12-01).** "I'll email Revolution." **Route (a): Jeff
+sends the outreach in WP-084 §Gate 0 from his own account.**
+
+**Sent (Jeff, 2026-12-01)** to Revolution's press address (its contact page
+names no licensing address). Besides the permission itself, it asks about the
+game's title, screenshots and cover art on the store listing, their preferred
+credit wording and link, the app's later scope, other Android TV stores, and
+who to contact in future.
+
+**Not decided here.** Gate 0 itself stays open until Revolution replies, or
+until Jeff chooses (b). How long to wait for a reply before choosing (b) is
+not set.
+
+**Tracked as:** [WP-084 §Gate 0](../work-packets/WP-084-google-tv-first-release.md#gate-0--distribution-terms-blocking)
+and [§Decisions for Jeff](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff).
+
+## 2026-11-30 — WP-084 D4: we supply our own app signing key
+
+**Context.** With Play App Signing, Google signs what users install with an
+app signing key, and we sign what we upload with a separate upload key. The
+app signing key can never change once the app is published. WP-084 D4 asked
+whether Google generates it, so it never leaves Google, or we supply our own.
+
+**Decision (Jeff, 2026-11-30).** "Supply our own." **We generate the app
+signing key and upload it to Play encrypted with Google's PEPK tool when the
+app is created.** Copies distributed outside Google Play
+can then carry the same signature as the Play build, so they update each
+other.
+
+**Handling.** It's a separate keystore from the upload key, with a different
+password kept in Jeff's password manager. It stays off every repo. Backups
+(Jeff's choice, 2026-11-30: "backup to pcloud and sharepoint instead of USB"):
+attached to its password-manager item, and copied to the studio's pCloud drive
+and its OneDrive for Business (SharePoint). Each copy was checked against the
+original's SHA-256. The keystore's password is the only protection on those
+copies. The key isn't needed for everyday Play builds, which are signed with
+the upload key.
+
+**Tracked as:** [WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys)
+and [EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7.
+
+## 2026-11-30 — No cloud saves in the Google Play build
+
+**Context.** Drafting the TV app's privacy policy
+([barefootbetters/bb-studio-www#21](https://github.com/barefootbetters/bb-studio-www/pull/21))
+showed that the current TV build has ScummVM's cloud saves compiled in:
+`_cloud=auto` turns on when HTTP is available, and Android always has HTTP.
+Connecting Box, Dropbox, Google Drive or OneDrive signs in through ScummVM's
+service at `cloud.scummvm.org`, and the access tokens land in `scummvm.ini`,
+which Android Auto Backup copies (`allowBackup="true"`, no rules). That puts a
+third-party sign-in service in the privacy policy and on Play's Data safety
+form.
+
+**Decision (Jeff, 2026-11-30).** "Drop cloud saves." **The Play build is
+configured with `--disable-cloud`.** Saves stay on the TV, apart from Android
+backup.
+
+**Scope boundary.**
+
+- **In:** WP-084's release `configure` line, and the privacy policy's text.
+- **Out:** test builds (they may keep cloud); Android Auto Backup, which stays
+  as is, now holding only settings and saves; the icon and shader downloads
+  from `downloads.scummvm.org`, which stay as a user-started feature.
+
+**Tracked as:** [WP-084](../work-packets/WP-084-google-tv-first-release.md)
+scope 1, [EC-007](../execution-checklists/EC-007-google-tv-first-release.md)
+Step 2, and the privacy policy PR above.
+
+## 2026-11-30 — WP-084 D3: the Play developer account is an organization account
+
+**Context.** [WP-084](../work-packets/WP-084-google-tv-first-release.md) D3
+asked whether the Google Play developer account is personal or an
+organization. A personal account created after 2023-11-13 must run a closed
+test (12 testers, 14 consecutive days) before production; Google's page on
+that rule covers personal accounts only. An organization account needs a
+D-U-N-S number, and the name and address in its Google payments profile must
+exactly match the Dun & Bradstreet record.
+
+**Decision (Jeff, 2026-11-30).** Jeff got a D-U-N-S number for Barefoot
+Betters and asked to "continue with the Play developer setup" on it. **The
+Play developer account is an organization account for Barefoot Betters.** The
+number itself is kept out of this public repo.
+
+**Status.** The D&B record listed Jeff's own name instead of Barefoot Betters.
+Jeff submitted the correction; D&B said it takes up to 2 weeks. Google's help
+says an updated D&B record reaches Google up to 5 business days after D&B
+finishes. Until then, the payments profile can't match the record under the
+company name, so **the account isn't created until the corrected record has
+reached Google** (expected by about 2026-12-21). Work that doesn't depend on
+the record can go ahead now. The developer account and its organization
+payments profile belong to the studio's own Google account, not Jeff's
+personal one. That account was verified as an owner of the barefootbetters.com
+domain property in Search Console on 2026-11-30 through its own DNS TXT record
+(Google requires website verification before an organization's phone can be
+verified). Since done: the privacy policy is live at
+`studio.barefootbetters.com/tv-app-privacy/` (2026-11-30), and the upload key
+exists ([WP-084 §Play signing keys](../work-packets/WP-084-google-tv-first-release.md#play-signing-keys)).
+The app signing key is D4, recorded below.
+
+**Scope boundary.**
+
+- **In:** the account type, and the order: D&B correction first, then the
+  account.
+- **Out:** WP-084's D0, D1, D4 and D5; any Play launch date.
+
+**Tracked as:** [WP-084 §Decisions](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff),
+[EC-007](../execution-checklists/EC-007-google-tv-first-release.md) Step 7, and
+the dashboard's `play-testing` milestone.
+
+## 2026-11-30 — WP-132 decisions (game thumbnails in the TV app's grid)
+
+**Context.** [WP-132](../work-packets/WP-132-tv-grid-thumbnails.md) gives each
+TerraGlyph game in the TV app's grid its own thumbnail. The pack has to ship
+with the private identity, which the icon loader doesn't read today. Four
+decisions were put to Jeff.
+
+**Decisions (Jeff, 2026-11-30).** D3 by supplying the art; D1, D2 and D4
+with "Yes, all three": every recommendation approved.
+
+- **D1, delivery:** the pack `gui-icons-tvapp.dat` ships at the APK's asset
+  root, and one brand-free fork commit lets `generateZipSet()` also load
+  `gui-icons*.dat` packs from `SearchMan`: after the `iconspath` packs,
+  before the default file, never the default file twice. Not a merged
+  `gui-icons.dat` (its `MD5SUMS` extraction goes stale on updates), and not a
+  Java copy into `iconspath`.
+- **D2, which covers:** every detected TerraGlyph game with a cover:
+  `showdown`, `phantomknight`, `jinxsphinx`, `casefile1`. No
+  `terraglyph.png` fallback until there's art for one.
+- **D3, the art:** the games' own retail box-front covers, 512 × 512 PNG,
+  supplied by Jeff and packed byte for byte. They stay in the private
+  repository.
+- **D4, *Phantom*'s cover:** the English retail front replaces the German
+  edition Jeff's set has. The German cover ships only if no English scan is
+  to hand when WP-132 runs.
+  - **Amended (Jeff, 2026-11-30, after execution):** "Keep German cover".
+    No English scan was to hand (MobyGames' covers page is bot-checked), so
+    the German cover ships as *Phantom*'s thumbnail. WP-132 no longer looks
+    for the English front.
+  - **Superseded (Jeff, 2026-11-30, later):** "here is an english cover".
+    Jeff supplied an English retail front (the GSP edition, a 714 × 1000
+    scan), so D4 stands as first decided: it replaces the German cover,
+    cropped to a square (714 × 714 from y = 85) and resized to 512.
+
+**Scope boundary.**
+
+- **In:** how the pack loads, which games get a cover, what the covers are.
+- **Out (not decided here):** covers for games the fork doesn't detect yet,
+  the Humongous covers (the TV build has no SCUMM engine), store graphics
+  (WP-084).
+
+**Tracked as:** [WP-132 §Decisions](../work-packets/WP-132-tv-grid-thumbnails.md#decisions-for-jeff).
+WP-132 is ready for pre-flight.
+
+---
 ## 2026-11-29 — WP-118 decisions (TV remote D-pad focus)
 
 **Context.** [WP-118](../work-packets/WP-118-tv-dpad-gui-focus.md) makes the

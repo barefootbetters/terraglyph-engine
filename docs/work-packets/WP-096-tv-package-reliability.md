@@ -467,8 +467,23 @@ here.
      on launch (`FM_medium_quality`, `FM_high_quality`, `fullscreen`). The
      first launch wrote them back, and the entry then matched the original
      exactly. No code change was needed.
-4. Make longer extract windows possible for a power-cut test (a test-only
-   delay), if it's run again.
+4. ~~Make longer extract windows possible for a power-cut test (a test-only
+   delay), if it's run again.~~ Done 2026-11-28 in fork PR
+   [barefootbetters/scummvm#33](https://github.com/barefootbetters/scummvm/pull/33).
+   - **How:** a number of milliseconds in `files/packages/debug-extract-delay-ms`
+     (through `run-as`) makes the extract pause that long after each file is
+     written and synced, up to 60 s per file. The store log, the
+     "Extracting..." status and the diagnostics show it.
+   - **Example:** 5000 gives the 6-file synthetic package about 30 s of
+     extract instead of 8.
+   - **Tested:** in the desktop JVM harness (33 passed: a 1,500 ms delay on
+     three files took 4,502 ms, with the same files and CRC-32s). The release
+     APK doesn't contain it.
+   - **On the TCL, 2026-11-30, with 5000 ms:** the diagnostics and the
+     "Extracting..." status showed the delay. The six files appeared 5–8 s
+     apart, and the log said `Extracted 6 file(s) … in 38445 ms (each file
+     synced; test delay 5000 ms after each)`. It verified 6 of 6, and
+     deleting the file turned the delay off.
 5. Out of scope for this WP and still open: the production host and access
    scheme for licensed packages, a free-up-space UI (D1 b), and the
    package-building script.
