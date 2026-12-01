@@ -22,6 +22,12 @@ which route to take.
 **Decision (Jeff, 2026-12-01).** "I'll email Revolution." **Route (a): Jeff
 sends the outreach in WP-084 §Gate 0 from his own account.**
 
+**Sent (Jeff, 2026-12-01)** to Revolution's press address (its contact page
+names no licensing address). Besides the permission itself, it asks about the
+game's title, screenshots and cover art on the store listing, their preferred
+credit wording and link, the app's later scope, other Android TV stores, and
+who to contact in future.
+
 **Not decided here.** Gate 0 itself stays open until Revolution replies, or
 until Jeff chooses (b). How long to wait for a reply before choosing (b) is
 not set.
