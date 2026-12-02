@@ -11,6 +11,23 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-02 — WP-136 decision (portrait cover slots)
+
+**Context.** The private redesign page's 1920×1080 TV mockup, composited from
+the real covers, showed that only *Phantom*'s box front is portrait; the
+others are square. The grid's slots are square in code, so whole box fronts
+need either a portrait slot holding covers of mixed shapes or today's square
+slot with *Phantom* cropped or letterboxed
+([WP-136](../work-packets/WP-136-tv-grid-portrait-slots.md) §Background).
+
+**Decision (Jeff, 2026-12-02).**
+
+- **D1, the slot:** "Portrait, bottom-aligned". Portrait slots with each
+  cover at the bottom, centred, as the mockup draws them, through one
+  brand-free fork commit that falls back to today's square slot.
+
+---
+
 ## 2026-12-02 — WP-135 decisions (the TV grid's own colours)
 
 **Context.** Jeff asked for the TV grid on a tan panel with a purple
