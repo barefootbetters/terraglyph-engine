@@ -81,9 +81,11 @@ step M.2 of the feasibility study.
 - **Detecting without `Scooby.exe`** (study §J.5, §L.2): an engine change.
 - **A manifest format 2** with a per-file list: the lists here hold what it
   would carry, but the app doesn't read one.
-- **A TV install of these packages.** WP-085 and WP-096 already proved the
-  installer on the TCL with an extracted *Showdown* and with BASS; a TV run
-  belongs with the hosting WP's end-to-end test (study §M.4).
+- **A hosted download to the TV.** WP-085 and WP-096 already proved the
+  installer's download path with BASS; downloading these packages belongs
+  with the hosting WP's end-to-end test (study §M.4). The install path from
+  a staged zip was run on the TV after this WP merged, at Jeff's request
+  ([§TV install](#tv-install-2026-12-02)).
 
 ## Dependencies
 
@@ -207,6 +209,38 @@ as study §F.3 found for the hand-built *Showdown* set.
 timestamp unchanged; *Phantom*'s `K:` mount was left as found. `git status`
 shows only the files under [§Deliverables](#deliverables); nothing was
 uploaded.
+
+### TV install (2026-12-02)
+
+Run after the WP merged, at Jeff's request, on the TCL Smart TV Pro (Android
+14) with the test build `2026.4.1-wp132.6` (26041070). No zip left the house:
+
+- **The manifest** (both entries as [§Result](#result) prints them, with a
+  never-fetched `https://packages.invalid/…` zip URL) was put in a secret
+  GitHub gist on Jeff's account, the only HTTPS host involved. It holds ids,
+  titles, sizes and hashes, no game data.
+- **The zips** went over `adb` into the app's `files/packages/.staging/` as
+  complete `<id>-1.zip.part` files with matching sidecars, one at a time:
+  installing one package clears every other package's staging. The installer
+  then re-hashes the file, logs *Reusing the complete download … not fetching
+  it again*, and goes on as after a real download.
+- **The library:** the earlier hand-copied entries `showdown-win` and
+  `phantomknight-win` were removed from `scummvm.ini` first (backup
+  `scummvm.ini.bak-wp134`), so `--add` would take the packages. It re-created
+  both under the same names, so the existing `showdown-win.00N` saves still
+  belong to the game.
+
+| | `showdown-en-aug2001` 1 | `phantomknight-en` 1 |
+|---|---|---|
+| Space check | passed: needs 594.6 MB, 14,446 MB free | passed: needs 579.7 MB, 14,322 MB free |
+| SHA-256 | verified (`e5b9bee7…`, 425,569,015 B) | verified (`b36185e7…`, 435,585,544 B) |
+| Extract | 48 files in 121 s, each synced | 62 files in 115 s, each synced |
+| Added as | `showdown-win` → `packages/showdown-en-aug2001/1` | `phantomknight-win` → `packages/phantomknight-en/1` |
+| Verify (app button) | PASS, 48 of 48, 556,351,281 B | PASS, 62 of 62, 540,771,169 B |
+| Launch | title screen (v1.2); `TGIFILE.ART` MD5 `ba57da01…` as on the desktop | title screen; `TGIFILE.ART` MD5 `a0c28dd3…` as on the desktop |
+
+Not done here: playing past the title screen, and a download from a real
+host (the hosting WP).
 
 **Re-check at the WP-087 closeout** (study §L.4). *Phantom*'s list is the disc
 as it is; the engine's use of it can still change while WP-087 is open. To
