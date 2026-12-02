@@ -96,3 +96,59 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
   database, the Worker and its custom domain.
 - **No game data leaves the account:** the bucket is private, and the only
   key is Jeff's own.
+
+## Progress (2026-12-02)
+
+**Built and live:**
+
+- R2 bucket `scooby-beta-packages`: private, with no `r2.dev` URL.
+- D1 `beta-testers` (`05e7291d-…`), with the schema applied.
+- Worker `scooby-beta-data` (version `b1805862`) on
+  `beta-data.barefootbetters.com`, a custom domain, with `workers_dev` and
+  `preview_urls` off.
+- The code is on the private repo's branch `claude/wp-139-beta-data`
+  (`beta-data/`).
+
+**Uploaded:**
+
+| Package | Object | Size |
+|---|---|---|
+| *BASS* `bass-cd` 1.2 | `packages/bass-cd/1.2/bass-cd-1.2.zip` | 69,377,781 B |
+| `neg-wrong-hash` 1 (its manifest SHA-256 is one digit off) | `packages/neg-wrong-hash/1/neg-wrong-hash-1.zip` | 199 B |
+| The manifest | `manifests/beta.json` | — |
+
+One tester exists, `jeff-tcl`.
+
+**Not uploaded: *Showdown*.** At 425,569,015 B it's over wrangler's 300 MiB
+upload limit. It needs the S3 API, and the rclone `r2` remote on this
+machine holds no keys (`env_auth`). An R2 API token scoped to this bucket is
+Jeff's to create.
+
+**HTTP checks with `curl`** (criterion 2 and the headers criterion 5 relies
+on), all as specified:
+
+| Request | Answer |
+|---|---|
+| Manifest, good key (dashed, or lower case without dashes) | `200`; each `url` is `/p/<key>/<id>/<version>/<id>-<version>.zip` |
+| Unknown key, malformed key, bare `/m/`, `/`, package with an unknown key, a missing object, a wrong file name | `404`, 0 bytes |
+| Whole package | `200`, 69,377,781 B; SHA-256 matches the manifest; strong `ETag` `"1d4401cd…"` |
+| `Range: bytes=1000-1999` | `206`, `Content-Range: bytes 1000-1999/69377781` |
+| `Range` with a matching `If-Range` (ETag or Last-Modified) | `206` |
+| `Range` with a stale `If-Range` | `200`, the whole object |
+| `Range` past the end | `416`, `Content-Range: bytes */69377781` |
+| Multi-range | `200`, the whole object |
+| Tester `suspended`; `active` but expired; restored | `404`; `404`; `200` |
+
+**Criterion 7, Worker side:** a `wrangler tail` taken during two requests
+shows only the Worker's lines, which are tester, object, range start, bytes
+and status. The key appears only in Cloudflare's own request metadata (the
+URL), as the plan expected.
+
+**Criterion 8, so far:** `Get-BetaDownloads` lists every request above by
+tester, object, range start, bytes and status.
+
+**Waiting on Jeff:**
+
+- The TV on the network, with Wireless debugging on. It wasn't reachable on
+  2026-12-02: no mDNS service, and `192.168.0.47` didn't answer.
+- The R2 token for *Showdown*.
