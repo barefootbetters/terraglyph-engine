@@ -5,8 +5,13 @@ title: "WP-137: A play band under square covers in the TV grid"
 
 # WP-137: A play band under square covers in the TV grid
 
-**Status:** 🚧 In progress (2026-12-02). Decision D1 answered by Jeff on
-2026-12-02 ([§Decisions](#decisions)).
+**Status:** ✅ Done (2026-12-02), every exit criterion met. Fork PR
+[barefootbetters/scummvm#65](https://github.com/barefootbetters/scummvm/pull/65)
+merged on 2026-12-02 (merge commit `c1f2825762`), private PR
+[barefootbetters/scooby-engine-private#93](https://github.com/barefootbetters/scooby-engine-private/pull/93)
+the same day (squash `277ea98`). The TV runs 26041073 with the play band
+([§Result](#result)). Decision D1 answered by Jeff on 2026-12-02
+([§Decisions](#decisions)).
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-136](WP-136-tv-grid-portrait-slots.md) ✅: the portrait slots this
@@ -143,3 +148,62 @@ Answered by Jeff on 2026-12-02 ([DECISIONS.md](../ai/DECISIONS.md#2026-12-02--wp
 
 - **Leak check.** The fork commit and this repo carry no identity values
   (the app name, its distinctive word, the package id), as in EC-015.
+
+## Result
+
+Drafted, pre-flighted and run on 2026-12-02 in one session
+([pre-flight-WP-137-2026-12-02](../reference/pre-flight-WP-137-2026-12-02.md)).
+
+- **Fork:** one commit on `wp-137-grid-play-band`, from `scooby-engine
+  @ 1fbc5d5439`: `8c1a8da030`, `GUI: Let themes put a play band under short
+  grid covers` (`gui/widgets/grid.{h,cpp}`). Fork PR
+  [barefootbetters/scummvm#65](https://github.com/barefootbetters/scummvm/pull/65),
+  merged on 2026-12-02 as `c1f2825762`.
+- **Private:**
+  [barefootbetters/scooby-engine-private#93](https://github.com/barefootbetters/scooby-engine-private/pull/93),
+  merged on 2026-12-02 as `277ea98` (squash): the variable in the TV theme's
+  layout, the rebuilt `tvapp.zip`, and the captures on the redesign page.
+- **The TV** runs versionCode 26041073 (`2026.4.1-wp137.1`), built in WSL as
+  WP-136 and installed over 26041072 with `adb install -r`.
+
+### How it works
+
+- `GridWidget::reflowLayout()` reads `Globals.Grid.PlayBand` (default 0)
+  only when the theme sets `Globals.Grid.ThumbnailHeightPercent`, into
+  `_playBand`.
+- `GridItemWidget::drawWidget()`, with `_playBand`: the cover's rectangle is
+  its own size plus the margin, centred at the top of the slot (a square for
+  a missing cover). If the slot has at least a line and a margin left below
+  it, that is the band. The tile is drawn over cover and band together; the
+  band's "Play" (`_("Play")`, bold, centred) is drawn inside the margin,
+  through `kTextInversionFocus` for the selected entry while the grid has the
+  focus, else in the normal text colour, greyed for a missing game.
+- Without the variable the code takes WP-136's path unchanged.
+
+### Checked
+
+1. **Build:** two files synced into WP-136's tree; no warnings in the
+   changed files.
+2. **The TV theme** at four per row, measured in the captures: every tile
+   starts at y = 306; the slots are 279 × 389 px (5:7). *Beneath a Steel
+   Sky* and *Showdown* sit at the top of their tiles with "Play" below on the
+   same tile; *Phantom*'s whole front fills its slot with no band. With
+   *Showdown* selected its band is violet from y = 595 to the tile's bottom
+   at 694, and *Beneath a Steel Sky*'s is dark; selecting *Beneath a Steel
+   Sky* swaps them. The flags and platform badges sit on the covers' corners,
+   above the band.
+3. **The stock Remastered theme** (through `run-as` in `scummvm.ini`): square
+   slots, covers at the top, no band, as under WP-136. `scummvm.ini` was
+   byte-identical to its backup afterwards (SHA-256 `95FFF6A5…1334C`).
+4. **`logcat`:** no "Missing data asset" and no layout warnings.
+5. **Private PR** merged.
+
+The TV was asleep when the captures started (the first set came back black);
+it was woken with `KEYCODE_WAKEUP` for the captures, then dropped off `adb`
+afterwards, most likely asleep again.
+
+### Noted, not changed
+
+- As under WP-136, the selected first-row ring meets the panel's top border
+  and titles are cut at two lines at four per row. Both wait for the smaller
+  header on the redesign page's list.
