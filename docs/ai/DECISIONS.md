@@ -11,6 +11,23 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-02 — WP-137 decision (a play band under square covers)
+
+**Context.** WP-136 gave the TV grid 5:7 slots with each cover bottom-centred.
+Every cover in Jeff's set is square except *Phantom*'s, so most slots showed a
+strip of ecru above a square cover
+([WP-137](../work-packets/WP-137-tv-grid-play-band.md) §Background).
+
+**Decision (Jeff, 2026-12-02).**
+
+- **D1, the square covers in portrait slots:** "keep a fix portrait cell size
+  and below the square images we have text such as 'Play'". Covers move to the
+  top of the slot, and the room under a square cover becomes a band reading
+  "Play", through one brand-free fork commit a theme opts into. OK still opens
+  the tray (2026-11-30); the band is a label and the selected game's focus cue.
+
+---
+
 ## 2026-12-02 — WP-136 decision (portrait cover slots)
 
 **Context.** The private redesign page's 1920×1080 TV mockup, composited from
