@@ -11,6 +11,26 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-02 — WP-135 decisions (the TV grid's own colours)
+
+**Context.** Jeff asked for the TV grid on a tan panel with a purple
+selection (his mockup `scumm-reskin01.png`, Copilot's colour
+recommendation). A theme can't do it: the grid's panel, its titles and its
+selected title bar share drawdata and text colours with every list and label
+in the app ([WP-135](../work-packets/WP-135-tv-grid-colours.md) §Background).
+
+**Decisions (Jeff, 2026-12-02).**
+
+- **D1, how:** "Small fork change (Recommended)". One brand-free fork commit
+  gives the grid optional theme entries that fall back to today's drawing; a
+  WP drafted for it. Not a theme-only compromise, and not the change without
+  a WP.
+- **D2, which colours:** "Brand ecru + violet (Recommended)". Ecru `#D7C481`
+  for the panel and violet `#592E59` for the selection, from the art brief's
+  palette, rather than Copilot's proposed `#D6C596` and `#713A79`.
+
+---
+
 ## 2026-12-01 — WP-088: Play internal testing, reworked onto WP-084's account and keys
 
 **Context.** Jeff's 2026-11-26 session prompt asked for a repeatable Google
