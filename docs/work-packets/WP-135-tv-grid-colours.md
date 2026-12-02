@@ -5,8 +5,13 @@ title: "WP-135: The TV grid's own colours"
 
 # WP-135: The TV grid's own colours
 
-**Status:** 📝 Drafted (2026-12-02). Decisions D1 and D2 answered by Jeff
-on 2026-12-02 ([§Decisions](#decisions)).
+**Status:** ✅ Done (2026-12-02), every exit criterion met. Fork PR
+[barefootbetters/scummvm#63](https://github.com/barefootbetters/scummvm/pull/63)
+merged on 2026-12-02 (merge commit `0af756551f`), private PR
+[barefootbetters/scooby-engine-private#85](https://github.com/barefootbetters/scooby-engine-private/pull/85)
+the same day (squash `13378fc`). The TV runs 26041071 with the ecru and violet
+grid ([§Result](#result)). Decisions D1 and D2 answered by Jeff on 2026-12-02
+([§Decisions](#decisions)).
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-104](WP-104-tv-reskin-theme-branding.md) (🚧): the TV app's theme and
@@ -45,7 +50,7 @@ other list; the TV app's theme then sets those colours.
   2026-12-01 TV capture) puts the grid on a tan panel. Copilot's
   recommendation: a tan library, a rich purple selection ring and title bar
   with white text, dark plum titles, the chrome unchanged. The redesign
-  notes are on the private wiki page `private/classics-ui-redesign.md`.
+  notes are on the private repo's UI redesign page.
 - **Why a theme can't do it today** (fork `origin/scooby-engine`
   `837ca576da`):
   - The grid's panel is drawn by `ContainerWidget::drawWidget()` with
@@ -119,7 +124,7 @@ Both answered by Jeff on 2026-12-02 ([DECISIONS.md](../ai/DECISIONS.md#2026-12-0
 - **D2, which colours:** the brand palette's ecru `#D7C481` and violet
   `#592E59` (art brief §2), not Copilot's proposed tan `#D6C596` and purple
   `#713A79`. Off-white `#FAFAFA` on violet is 10.27:1, the violet ring on
-  ecru 6.27:1, ink on ecru 9.46:1. *Answered: "Brand ecru
+  ecru 6.18:1, ink on ecru 9.46:1. *Answered: "Brand ecru
   + violet (Recommended)".*
 
 ## Dependencies
@@ -127,8 +132,7 @@ Both answered by Jeff on 2026-12-02 ([DECISIONS.md](../ai/DECISIONS.md#2026-12-0
 - The fork at `origin/scooby-engine`; a worktree from
   `tools/New-ForkWorktree.ps1 -Branch wp-135-grid-colours`.
 - The private repo's `tv-app-identity` (`assemble_theme.py`,
-  `Build-TvAppTheme.ps1`) and the art export under
-  `C:\pcloud\BB\brand\classics\export`.
+  `Build-TvAppTheme.ps1`) and the brand art export on pCloud.
 - WSL's Android build tree and toolchain as in WP-132 (FreeType, libpng,
   `armeabi-v7a`, the identity from `/opt/build/tv-app-identity`).
 - The TCL 65Q77K over Windows `adb`, on 26041070 (`2026.4.1-wp132.6`).
@@ -180,3 +184,65 @@ Both answered by Jeff on 2026-12-02 ([DECISIONS.md](../ai/DECISIONS.md#2026-12-0
 - **Focus colour.** The grid's focus moves from apple green to violet. The
   rest of the app keeps apple green for focus; the redesign page's palette
   notes still apply there.
+
+## Result
+
+Drafted, pre-flighted and run on 2026-12-02 in one session
+([pre-flight-WP-135-2026-12-02](../reference/pre-flight-WP-135-2026-12-02.md)).
+
+- **Fork:** one commit on `wp-135-grid-colours`, from `scooby-engine @
+  dcf2630b21`: `ff83c9d4ca`, `GUI: Let themes give the grid its own background
+  and title colors` (`gui/ThemeEngine.{h,cpp}`, `gui/ThemeParser.cpp`,
+  `gui/widgets/grid.cpp`). Fork PR
+  [barefootbetters/scummvm#63](https://github.com/barefootbetters/scummvm/pull/63),
+  merged on 2026-12-02 as `0af756551f`; the fork worktree and its branch are
+  removed.
+- **Private:**
+  [barefootbetters/scooby-engine-private#85](https://github.com/barefootbetters/scooby-engine-private/pull/85),
+  merged on 2026-12-02 as `13378fc` (squash): `assemble_theme.py`, the
+  regenerated `tvapp_gfx.stx` and `assets/tvapp.zip` (308,009 bytes), and the
+  captures on the redesign page.
+- **The TV** runs versionCode 26041071 (`2026.4.1-wp135.1`), built in WSL as
+  WP-132 and installed over 26041070 with `adb install -r`.
+
+### How it works
+
+- Two new drawdata, `grid_bg` and `griditem_title_focus`, are in the
+  defaults table but skipped by the "Missing data asset" check, so a theme
+  may leave them out.
+- `GridWidget` draws its panel with a new background type, `kGridBackground`.
+  It draws `grid_bg` if the theme has it, else `widget_default` as before.
+- Valid titles use a new font colour, `kFontColorGridItem`. It reads
+  `color_griditem` (inverted: `color_griditem_inverted`) and falls back to
+  `color_normal` (`color_normal_inverted`). Disabled and hover states take the
+  normal colours. Unreachable games keep `kFontColorAlternate`.
+- The focused title's bar is `griditem_title_focus` when the theme has it and
+  the text is a grid title; otherwise `text_selection_focus`.
+
+### Checked
+
+1. **Build:** the Android build (`armeabi-v7a`, release) recompiled
+   `ThemeEngine.o`, `ThemeParser.o` and `grid.o` with no warnings in the
+   changed files.
+2. **The TV theme**, sampled from a capture on the TCL: panel ecru `#D7C481`;
+   unselected titles ink `#2A1A2A`; the selected cover's ring violet
+   `#592E59`, 6 px on the 1080-line frame; its title bar violet with
+   off-white `#FAFAFA` text.
+3. **The list view** is unchanged from 26041070: violet frame, apple-green
+   focused row.
+4. **The stock Remastered theme** (set through `run-as` in `scummvm.ini`):
+   the grid draws Remastered's cream panel, black titles and green title bar,
+   as before. `scummvm.ini` was byte-identical to its backup afterwards
+   (SHA-256 `95FFF6A5…1334C`).
+5. **Contrast**, from the capture's pixels: ink on ecru 9.46:1, off-white on
+   violet 10.27:1, the ring on ecru 6.18:1.
+6. **No "Missing data asset" warnings** in `logcat` over four launches, with
+   either theme.
+
+### Noted, not changed
+
+- The panel's top border breaks above the gaps between covers, where each
+  item's `griditem_bg` rectangle overlaps it. The stock theme shows the same,
+  so it's the grid's layout, not this packet.
+- The Windows preview (`tools/Start-TvAppPreview.ps1`) needs a rebuild with
+  the fork commit before it shows the new colours (out of scope, as planned).
