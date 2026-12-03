@@ -105,13 +105,15 @@ Also note, on the way: the suspect board opened mid-game returns to the room
 
 ## Step 2 — Save and load (time-box: 20 min)
 
-- [ ] Save mid-run in a *Phantom* room, before a room change. Evidence (the `profile saved` line):
-- [ ] Quit the engine fully; relaunch as a new process. Evidence:
-- [ ] Load (Sign In's existing player, or ScummVM's load menu); the room, inventory and progression restore. Evidence (the `profile read` line, or "live visual — Jeff"). The load itself should log `player <name> not saved in slot <n>: the slot is loading` and leave the slot file's time unchanged ([WP-126](../work-packets/WP-126-player-save-during-load.md)):
-- [ ] **The write after a load** (WP-126's criteria 2 and 4, never run): enter one new game room. Expect `player <name> saved in slot <n>` in the log and the slot file's time to change. Quit, relaunch and load again; the newer room and state come back. Evidence:
-- [ ] Optional: the headless `save N` / `load N` verbs in `test_script` on a *Phantom* room. Evidence:
+Jeff drove all three runs on fork `c1f2825762`, with the same config and save folder as run 1 (`C:\pcloud\scooby-engine\verification\wp-087-2026-12-01\`, logs `run3.log`, `run4.log` and `run5.log`). Player J is new: run 1's J was deleted at the credits, so run 3 signed in as J into a new slot. Jeff said *"I saved as J instead of K"*; the name doesn't change the check.
 
-**Outcome:**
+- [x] Save mid-run in a *Phantom* room, before a room change. ✅ **Log** (`run3.log`): 21:04:10 `signed in as J, slot 1`; 21:06:14 `exit OBJ_P01_TO_P04: going to ROOM_P04_Town`, `profile saved: 6036 bytes, StartRoom ROOM_P04_Town`, `player J saved in slot 1: No error`. The slot file `phantomknight.001` is stamped 21:06:14. **Live — Jeff:** *"run 3 done, in the Town"*.
+- [x] Quit the engine fully; relaunch as a new process. ✅ **Log**: `run3.log` closes at 21:06:40 after `quit: the line is over: quitting`; `run4.log` opens at 21:08 as a new process.
+- [x] Load (Sign In's existing player); the room and progression restore. ✅ **Log** (`run4.log`): 21:08:33 `sign in: J is saved in slot 1; loading it`, `profile read: StartRoom ROOM_P04_Town, 1 movies seen, 1 exits taken`, then `player J not saved in slot 1: the slot is loading` (WP-126's guard). **Live — Jeff:** *"started in the Town"*. Inventory wasn't exercised: J held nothing yet.
+- [x] **The write after a load** (WP-126's criteria 2 and 4). ✅ **Log** (`run4.log`): 21:08:50 `exit OBJ_P04_TO_P06: going to ROOM_P05_Gardeners_House`; 21:08:51 `profile saved: 6065 bytes, StartRoom ROOM_P05_Gardeners_House`, `player J saved in slot 1: No error`. The slot file's time moved from 21:06:14 to 21:08:51. **Live — Jeff:** *"went to a new room"*. Then a new process loaded it again (`run5.log`): 21:10:10 `profile read: StartRoom ROOM_P05_Gardeners_House, 1 movies seen, 2 exits taken`, then `not saved in slot 1: the slot is loading`, and the slot file stays at 21:08:51 after that load. **Live — Jeff:** *"opened in the Gardener's House"*.
+- [ ] Optional: the headless `save N` / `load N` verbs in `test_script` on a *Phantom* room. Not run.
+
+**Outcome:** ✅ Save, quit, relaunch and load restore the room and progression. The save after a load writes, and the next load returns the newer room. Not covered: inventory across a load (J held nothing), and ScummVM's own save/load menus.
 
 ## Step 3 — Acceptance-gate walk (time-box: 45 min)
 
