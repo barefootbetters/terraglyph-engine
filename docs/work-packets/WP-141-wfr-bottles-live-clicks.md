@@ -5,7 +5,7 @@ title: "WP-141: the Wizard's Rule Room bottles don't take a live player's clicks
 
 # WP-141: the Wizard's Rule Room bottles don't take a live player's clicks (Gen 1)
 
-**Status:** ✅ Done (2026-12-03): **finding**. The port matches the original; Jeff's call is a "your turn" cue plus more forgiving timing, as a new WP. The diagnostic line is fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69).
+**Status:** ✅ Done (2026-12-03): **finding**. The port matches the original; Jeff's call is a "your turn" cue plus more forgiving timing, as WP-143. The diagnostic line is fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69).
 **Pre-flight (done):** [pre-flight-WP-141-2026-12-03](../reference/pre-flight-WP-141-2026-12-03.md), verdict **FINDING**.
 **Phase:** 5 (polish)
 **Depends on:** WP-083 ✅, WP-094 ✅, WP-133 ✅ (the bottles, played through the event path)
@@ -82,7 +82,7 @@ real mouse.
    (`wfr: a phrase played clean`). No phrase was played clean in the replay.
    With the finding, Jeff decided to make the room easier rather than ask for
    the original's difficulty to be beaten, so a clean phrase with the real
-   mouse moves to the new WP's exit criteria.
+   mouse moves to WP-143's exit criteria.
 3. [x] The self-test matches its baseline but for the random keys and any
    line the fix changes on purpose. All 16 `wizard's rule room check` lines
    match; the only new lines are the diagnostic ones ([§Result](#result)).
@@ -160,5 +160,5 @@ b59ea35fd8` is empty). WP-140's two baseline runs give the noise floor.
 has it, add a "your turn" cue, or add a cue plus more forgiving timing, Jeff
 chose **"Cue + forgiving timing"**: a cue when the player's half starts, a
 window that opens a little before the beat, and a light or sound for a lost
-click. It's a departure from the original and new work in its own WP, not yet
-drafted. That WP carries exit criterion 2, a clean phrase with the real mouse.
+click. It's a departure from the original and new work in its own packet,
+WP-143 (drafted 2026-12-03). WP-143 carries exit criterion 2, a clean phrase with the real mouse.
