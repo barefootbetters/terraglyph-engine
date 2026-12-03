@@ -11,7 +11,7 @@ and load cycle and the gate walk, without it turning into bug-fixing. Each
 defect is **logged as a one-line gap and the run goes on**; fixes are
 follow-up WPs. Only a hard progression blocker (no legal way forward) stops the
 run, and it becomes the top gap.
-**Status:** ✅ Run and verdict done (2026-12-02): **GO**. Jeff played Steps 0–2 on fork `c1f2825762`; the session did the build, detection, gates and self-tests. The flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), waiting for Jeff to merge it.
+**Status:** ✅ Run and verdict done (2026-12-02): **GO**. Jeff played Steps 0–2 on fork `c1f2825762`; the session did the build, detection, gates and self-tests. The flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), merged by Jeff on 2026-12-02 (`6725e6e288`).
 
 **Evidence labels** (one per row, as WP-087 §Notes defines them): **log**
 (named file and quoted line), **self-test** (named trace), **live — Jeff**,
@@ -179,10 +179,10 @@ Hashed by this session with .NET's MD5 over the first 5,000 bytes and `Get-FileH
 ## Step 4 — Verdict, and on a GO the release (time-box: 45 min)
 
 - [x] Verdict and gap list written in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md), each gap tagged with its owner WP; the WP-083 movie `0xb` variant has its line.
-- [x] **GO only:** in the run's fork worktree (`wp-087-phantom-closeout`), fast-forwarded to the fork tip `37b75bf77e` (#66, WP-107, landed after the live run), `phantomknight` → `ADGF_TESTING` at `detection_tables.h:78`, commit `8cb9617318`. The build has 0 warnings in `engines/terraglyph/` (log `make2.log`). **Log**, re-run on this build: `--list-engines` → `terraglyph`; `K:\scooby` → `terraglyph:phantomknight`; *Showdown*'s `Showdown.iso` and `Scooby Doo Showdown in Ghost Town.iso` → `terraglyph:showdown`; the Feb 2001 pressing (`… (2001).iso`, `NonZero.exe`) → no game, as before (it isn't in the table); the scratch folder → no game. **Gate 10** ✅ (source): `ADGF_TESTING`. **Self-test** (`selftest-phantom-8cb9617318.log`, 192,540 lines, 76 s): the same summary lines as on `c1f2825762` (cels 5810/0, movies 56/0, inventory 58/0, hints 82/54/0, accusation exit button 3, magnet 802/15/4 with 0 failed), the same 18 KST warnings, no error. #66's changes weren't played live. Fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67) is open; Jeff merges it.
+- [x] **GO only:** in the run's fork worktree (`wp-087-phantom-closeout`), fast-forwarded to the fork tip `37b75bf77e` (#66, WP-107, landed after the live run), `phantomknight` → `ADGF_TESTING` at `detection_tables.h:78`, commit `8cb9617318`. The build has 0 warnings in `engines/terraglyph/` (log `make2.log`). **Log**, re-run on this build: `--list-engines` → `terraglyph`; `K:\scooby` → `terraglyph:phantomknight`; *Showdown*'s `Showdown.iso` and `Scooby Doo Showdown in Ghost Town.iso` → `terraglyph:showdown`; the Feb 2001 pressing (`… (2001).iso`, `NonZero.exe`) → no game, as before (it isn't in the table); the scratch folder → no game. **Gate 10** ✅ (source): `ADGF_TESTING`. **Self-test** (`selftest-phantom-8cb9617318.log`, 192,540 lines, 76 s): the same summary lines as on `c1f2825762` (cels 5810/0, movies 56/0, inventory 58/0, hints 82/54/0, accusation exit button 3, magnet 802/15/4 with 0 failed), the same 18 KST warnings, no error. #66's changes weren't played live. Fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), merged by Jeff on 2026-12-02 (`6725e6e288`).
 - [x] **GO only:** [`scummvm-wiki-scooby.md`](../reference/scummvm-wiki-scooby.md) — *Phantom*'s row, its known limitations, and the `ADGF` lines updated.
 
-**Outcome:** ✅ **GO** (Jeff, 2026-12-02). The verdict is in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md#result). The flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), commit `8cb9617318` on the fork tip `37b75bf77e`; it waits for Jeff to merge it.
+**Outcome:** ✅ **GO** (Jeff, 2026-12-02). The verdict is in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md#result). The flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), commit `8cb9617318` on the fork tip `37b75bf77e`, merged by Jeff on 2026-12-02 (`6725e6e288`).
 
 ---
 
@@ -190,7 +190,7 @@ Hashed by this session with .NET's MD5 over the first 5,000 bytes and `Get-FileH
 
 - [x] Steps 0–3 recorded with an evidence label on every filled row.
 - [x] WP-087's exit criteria each marked met, not met or n/a, with the evidence named.
-- [ ] Verdict written; on a GO, the flag PR merged and the wiki-page draft updated.
+- [x] Verdict written; on a GO, the flag PR merged and the wiki-page draft updated.
 - [x] WP-087's row in [WORK_INDEX](../work-packets/WORK_INDEX.md) updated.
 
 ## Out-of-scope captures

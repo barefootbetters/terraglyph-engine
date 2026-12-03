@@ -5,7 +5,7 @@ title: "WP-087: Phantom closeout"
 
 # WP-087: Phantom closeout — full playthrough and release readiness (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-26) · pre-flight **READY** (2026-11-30, [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md); updated 2026-12-01 at fork `1b5db3fc40`, the eleventh played check landed); 🚧 executing since 2026-12-01 (fork branch `wp-087-phantom-closeout`); run done 2026-12-02 on fork `c1f2825762`. ✅ **GO** (Jeff, 2026-12-02); the flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), which Jeff merges.
+**Status:** 📝 Drafted (2026-11-26) · pre-flight **READY** (2026-11-30, [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md); updated 2026-12-01 at fork `1b5db3fc40`, the eleventh played check landed); 🚧 executing since 2026-12-01 (fork branch `wp-087-phantom-closeout`); run done 2026-12-02 on fork `c1f2825762`. ✅ **Done — GO** (Jeff, 2026-12-02); the flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), merged by Jeff on 2026-12-02 (`6725e6e288`).
 **Numbering:** WP-086 is held twice by parallel drafts (the Hotspot Magnet research on `docs/wp-086-hotspot-magnet-research`, and a Play internal-testing draft in another worktree), and both also use EC-009. This WP takes WP-087 and EC-010 to stay clear of both ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
 **Phase:** 5 (polish & contribution). It also meets the Phase 3 success criterion for *Phantom* ([01-VISION §Phase 3](../01-VISION.md)).
 **Depends on:** every *Phantom* game class ported: the [Phantom room-class audit](../reference/room-class-audit-phantom-2026-11-16.md)'s rooms, WP-057 ✅ … WP-083 ✅ (the last, the Wizard's Rule Room, landed 2026-11-22), and with them the Gen 1 chain WP-014 ✅ … WP-056 ✅; WP-079 ✅ (*Showdown*'s closeout, the model this follows); WP-080 ✅ (the suspect-board fix, shared with *Phantom*). Landed since the draft and run on by this WP, not prerequisites: the original's games ported from the decompile (WP-090, WP-092–095, WP-097, WP-098), the rooms played through the engine's mouse or event path (WP-099–103, WP-108–112, WP-114–117, WP-119–122, WP-124, WP-125, WP-127–129), and WP-126 (a player's save rewritten while it loads). By the packets' own count, one of the 11 played checks that click through a class or script function is still to come; it has no packet yet, and it isn't a prerequisite ([pre-flight §Dependency check](../reference/pre-flight-WP-087-2026-11-30.md#dependency-check))
@@ -197,7 +197,7 @@ next step.
 6. [x] A written **go/no-go verdict** and a gap list, each item tagged with the
    WP that owns its fix (or "none — passes"). The movie `0xb` exit (WP-083's deferral,
    ported by WP-094) has a line in the gap list either way.
-7. [ ] **On a GO:** `phantomknight` is `ADGF_TESTING` in a merged fork PR, and
+7. [x] **On a GO:** `phantomknight` is `ADGF_TESTING` in a merged fork PR, and
    the wiki-page draft's *Phantom* entries are updated. **On a NO-GO:** this
    criterion is "n/a — NO-GO", and the WP stays 🚧 until the blockers' WPs land and
    the run is redone.
@@ -271,4 +271,4 @@ The self-test logs the same 18 KST and Pie Noon data warnings (`kst_rooms.cpp:88
 | 4 | The ten gates recorded, each mechanical check re-run here | ✅ Met | EC-010 Step 3, on `1b5db3fc40` and again on `c1f2825762`; gate 10 ✗ until the flag |
 | 5 | MD5s and SHA-256 locks in EC-010 and the wiki-page draft | ✅ Met | EC-010 Step 3's per-variant table; [`scummvm-wiki-scooby.md`](../reference/scummvm-wiki-scooby.md)'s MD5 table, and its pointer to the locks in `tools/exes/README` |
 | 6 | A written verdict and gap list, the `0xb` exit on it | ✅ Met | above |
-| 7 | On a GO, `ADGF_TESTING` in a merged fork PR and the wiki draft updated | ☐ Met once Jeff merges the PR | GO given by Jeff on 2026-12-02; fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67) open; the wiki draft's *Phantom* row, limitations, `ADGF` lines and detect note updated |
+| 7 | On a GO, `ADGF_TESTING` in a merged fork PR and the wiki draft updated | ✅ Met | GO given by Jeff on 2026-12-02; fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67) merged by Jeff on 2026-12-02 (`6725e6e288`); the wiki draft's *Phantom* row, limitations, `ADGF` lines and detect note updated |
