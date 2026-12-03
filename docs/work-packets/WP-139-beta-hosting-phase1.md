@@ -30,7 +30,7 @@ request. Prove it end to end on the TCL 65Q77K with no app change.
 
 **In:**
 
-- A private R2 bucket, `scooby-beta-packages`, with no `r2.dev` URL and no
+- A private R2 bucket, `bbstudio-gamedata-packages`, with no `r2.dev` URL and no
   custom domain of its own.
 - A D1 database, `beta-testers`: `testers` (SHA-256 of the key, name, status
   `active` / `suspended` / `revoked`, optional expiry) and `downloads`
@@ -86,7 +86,7 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
 ## Pre-flight
 
 - **Account:** the barefootbetters.com zone is on the Cloudflare account that
-  wrangler is logged in to, and no `scooby-beta-packages` bucket, `beta-testers`
+  wrangler is logged in to, and no `bbstudio-gamedata-packages` bucket, `beta-testers`
   database or `beta-data` hostname exists yet.
 - **Credentials:** the Worker reads R2 through a binding, so it needs no R2
   token. Uploads use the existing rclone `r2` remote if its key can write the
@@ -101,9 +101,13 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
 
 **Built and live:**
 
-- R2 bucket `scooby-beta-packages`: private, with no `r2.dev` URL.
+- R2 bucket `bbstudio-gamedata-packages`: private, with no `r2.dev` URL.
+  It replaced the first bucket, `scooby-beta-packages`, the same day at
+  Jeff's request: the objects were copied across with matching SHA-256s, the
+  Worker was rebound, the checks below passed again, and the old bucket was
+  deleted.
 - D1 `beta-testers` (`05e7291d-…`), with the schema applied.
-- Worker `scooby-beta-data` (version `b1805862`) on
+- Worker `scooby-beta-data` (version `f46f6281`) on
   `beta-data.barefootbetters.com`, a custom domain, with `workers_dev` and
   `preview_urls` off.
 - The code is on the private repo's branch `claude/wp-139-beta-data`
