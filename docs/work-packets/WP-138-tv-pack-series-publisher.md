@@ -5,8 +5,11 @@ title: "WP-138: Series, publisher and year for the TerraGlyph games in the TV ap
 
 # WP-138: Series, publisher and year for the TerraGlyph games in the TV app
 
-**Status:** 📝 Drafted (2026-12-02). [Pre-flight](../reference/pre-flight-WP-138-2026-12-02.md)
-READY on the desk checks; the TV's state is checked when execution starts.
+**Status:** ✅ Done (2026-12-02), every exit criterion met. Private PR
+[barefootbetters/scooby-engine-private#98](https://github.com/barefootbetters/scooby-engine-private/pull/98)
+merged on 2026-12-02 (`20c9579`); no fork change.
+[Pre-flight](../reference/pre-flight-WP-138-2026-12-02.md) READY. See
+[§Result](#result).
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-132](WP-132-tv-grid-thumbnails.md) ✅: the TV pack
@@ -175,6 +178,57 @@ None open. Choices made in the draft, each reversible in one line:
   `gui-icons-tvapp.dat`, the captures.
 - Public: this WP, its pre-flight and the `WORK_INDEX.md` row. Captures that
   show the app name stay private.
+
+## Result
+
+Drafted, pre-flighted and run on 2026-12-02 in one session
+([pre-flight-WP-138-2026-12-02](../reference/pre-flight-WP-138-2026-12-02.md)).
+
+- **Private:**
+  [barefootbetters/scooby-engine-private#98](https://github.com/barefootbetters/scooby-engine-private/pull/98),
+  merged on 2026-12-02 as `20c9579` (squash): the three metadata files
+  (`thumbnails/metadata/tvapp-{engines,series,games}.xml`, pinned LF by a
+  `.gitattributes` so the pack rebuilds to the same bytes on any checkout),
+  `New-ThumbnailPack.ps1`, the rebuilt `gui-icons-tvapp.dat` (23,588,395
+  bytes, SHA-256 `BEE071E3…328B`) and the TV captures on the redesign page.
+- **Activity Challenge's year and publisher** came from what WP-013 already
+  recorded (the TLC logo and `INSTALL\TLC\BONUSCD.CD`, mastered 2001-09-18):
+  2001, `tlc`. The disc wasn't read again.
+- **The TV** runs versionCode 26041074 (`2026.4.1-wp138.1`), built in WSL on
+  WP-137's fork tree with only the pack changed, and installed over 26041073
+  with `adb install -r`. The pack inside the APK hashes the same as the
+  rebuilt one.
+
+### Checked
+
+1. **The script.** The three files sit at the pack's root, byte-identical to
+   their sources in the read-back. A copy missing a required attribute and a
+   malformed copy were each refused, with no pack written.
+2. **Windows** (the fork's Windows build, `e1dd7bea63`, list view; the
+   rebuilt pack in a scratch `iconspath` beside the stock pack; the five
+   TerraGlyph games plus Freddi Fish and Putt-Putt configured):
+   - **Series:** the TerraGlyph games under *Scooby-Doo*; Freddi Fish and
+     Putt-Putt under their stock series.
+   - **Publisher:** under *The Learning Company*.
+   - **Engine:** under *TerraGlyph*.
+   - **Year:** 2000, 2001 and 2002 as in the table; Activity Challenge
+     under 2001.
+   - **Stock pack only:** *No Series* and *Unknown Publisher*, as before.
+   - No "Failed to load/parse XML file" in any of the eight logs.
+3. **The TCL** (the installed games: *Showdown*, *Phantom of the Knight*,
+   *Beneath a Steel Sky*), the grid grouped each way through `scummvm.ini`
+   (`run-as`): *Scooby-Doo* and *No Series*; *Revolution* and *The Learning
+   Company*; *Sky (Beneath a Steel Sky)* and *TerraGlyph*; 1994, 2000
+   (*Showdown*) and 2001 (*Phantom*). The TV theme's group headers keep the
+   names' case and hyphen, so the engine name file shows there as
+   *TerraGlyph*; the stock theme's list view on Windows uppercases headers.
+4. **`logcat`:** no XML warning and no "Missing data asset".
+5. **`scummvm.ini`** was byte-identical to its backup after each run. The
+   app rewrites the file in its own key order when it runs, so the backup
+   was taken at the start of each run; the keys and values matched the first
+   backup throughout.
+
+Captures that show the app name are on the private redesign page.
 
 ## Notes
 
