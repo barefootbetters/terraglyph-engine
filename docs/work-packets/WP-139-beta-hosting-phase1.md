@@ -35,7 +35,7 @@ request. Prove it end to end on the TCL 65Q77K with no app change.
 - A D1 database, `beta-testers`: `testers` (SHA-256 of the key, name, status
   `active` / `suspended` / `revoked`, optional expiry) and `downloads`
   (tester, object, bytes, status, time).
-- A Worker, `scooby-beta-data`, on `beta-data.barefootbetters.com`:
+- A Worker, `bbstudio-gamedata`, on `beta-data.barefootbetters.com`:
   - `GET /m/<key>` returns `manifests/beta.json` with each `url` rewritten to
     `/p/<key>/<id>/<version>/<file>`.
   - `GET /p/<key>/…` streams the object. It sends R2's strong `ETag`, answers
@@ -107,9 +107,11 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
   Worker was rebound, the checks below passed again, and the old bucket was
   deleted.
 - D1 `beta-testers` (`05e7291d-…`), with the schema applied.
-- Worker `scooby-beta-data` (version `f46f6281`) on
+- Worker `bbstudio-gamedata` (version `299b3a3d`) on
   `beta-data.barefootbetters.com`, a custom domain, with `workers_dev` and
-  `preview_urls` off.
+  `preview_urls` off. It replaced the first Worker, `scooby-beta-data`, the
+  same day: the old one was deleted, the new one deployed on the same domain,
+  and the checks below passed again.
 - The code is on the private repo's branch `claude/wp-139-beta-data`
   (`beta-data/`).
 
