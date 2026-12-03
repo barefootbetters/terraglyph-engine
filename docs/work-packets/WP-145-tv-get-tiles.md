@@ -1,11 +1,11 @@
 ---
 layout: default
-title: "WP-143: Beta games appear in the TV library: Get and Update tiles"
+title: "WP-145: Beta games appear in the TV library: Get and Update tiles"
 ---
 
-# WP-143: Beta games appear in the TV library: Get and Update tiles
+# WP-145: Beta games appear in the TV library: Get and Update tiles
 
-**Status:** 📝 Drafted (2026-12-03). Not started.
+**Status:** 📝 Drafted (2026-12-03). Not started. Drafted as WP-143 ([#376](https://github.com/barefootbetters/terraglyph-engine/pull/376)); renumbered because [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375) claimed WP-143 first.
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-085](WP-085-tv-app-pipeline.md) ✅ and [WP-096](WP-096-tv-package-reliability.md) ✅: the package store, its resume and the manifest, in test builds.
@@ -157,7 +157,7 @@ matches the TV's build 26041074 by file hash.
 
 ## Execution
 
-1. **Pre-flight.** Write `pre-flight-WP-143-<date>.md`: a fork worktree from
+1. **Pre-flight.** Write `pre-flight-WP-145-<date>.md`: a fork worktree from
    `origin/scooby-engine` via `tools/New-ForkWorktree.ps1` (not the stale
    `C:\dev\scummvm` checkout), the shared `gui/` files touched, and the
    release-check baseline.
