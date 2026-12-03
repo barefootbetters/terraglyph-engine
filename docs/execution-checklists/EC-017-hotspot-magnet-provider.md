@@ -8,8 +8,9 @@ title: "EC-017: Hotspot Magnet TerraGlyph provider run sheet"
 **Paired WP:** [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md)
 **Purpose:** Run WP-107 in a fixed order, recording each step's outcome as
 it's done.
-**Status:** run 2026-12-01. Every step is done; WP-107 waits on two decisions
-of Jeff's ([WP-107 §Result](../work-packets/WP-107-hotspot-magnet-provider.md#result)).
+**Status:** run 2026-12-01; the character targets added 2026-12-02 (H25).
+Every step is done. WP-107 waits on one decision of Jeff's, the covered
+targets and empty rooms ([WP-107 §Result](../work-packets/WP-107-hotspot-magnet-provider.md#result)).
 
 ---
 
@@ -68,8 +69,9 @@ Wizard's Rule implement them.
 **Outcome:** 32 overrides in 28 headers at `837ca576da`, the same headers as
 at the draft's pin. Verdicts: A 8, B 3 (the drawbridge added), C 6, D 15. The
 D rows are classes that give a character click a meaning, 11 of them
-progress. They're raised to Jeff in WP-107's §Result. No new §6.8 row is
-needed. The drawbridge's row is added, and Sign In's and Wizard's Rule's are
+progress. They were raised to Jeff in WP-107's §Result, and he decided on
+2026-12-02 that all 15 add their characters (H25). The hooks are in fork
+#66, so the verdicts are A 8, B 18, C 6. No new §6.8 row is needed. The drawbridge's row is added, and Sign In's and Wizard's Rule's are
 updated.
 
 ## Step 4 — One target per interaction, and the entry points (time-box: 1:30)
@@ -112,11 +114,17 @@ with `hotspotDirty()`'s pure read.
 - 122 rooms and 173 states, with 0 failures;
 - 147 listed states pass reachability, and none needs the fallback;
 - 5,090 `current` cases pass, and so do the `hotspotDirty()` cases;
+- with the character targets (#66), the check also holds each item a
+  class target answers and enters seven rooms a second time with their
+  characters placed: 188 states, 162 listed, 5,505 `current` cases, 0
+  failures. All 18 character targets are listed, 17 with a point; Brad's
+  box is behind the armour pile;
 - the menus list their buttons, and Wizard's Rule lists six bottles.
 
 15 unpointed targets (covered by a door, the throne or Scooby) and the empty
-rooms are listed with their reasons. Jeff's decision on them is open. A cold
-review's fixes are in the second commit.
+rooms are listed with their reasons (18 unpointed with the character
+targets). Jeff's decision on them is open. A cold review's fixes are in the
+second commit.
 
 ## Step 6 — Build, PR, records (time-box: 1:00)
 
@@ -139,7 +147,8 @@ review's fixes are in the second commit.
 matches the baseline, except lines that vary between any two runs. Nothing
 outside the check calls the provider. Fork #62 merged as `dcf2630b21`. The
 style check isn't on main (PR #209). Records updated; the strict wiki build
-passes.
+passes. Fork #66 (the character targets) merged as `37b75bf77e`, checked
+against a baseline at its pin, `c1f2825762`, the same way.
 
 ---
 
