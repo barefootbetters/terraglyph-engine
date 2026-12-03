@@ -174,15 +174,15 @@ Confirm each against the mounted disc:
 
 Hashed by this session with .NET's MD5 over the first 5,000 bytes and `Get-FileHash -Algorithm SHA256` over the whole file. Sizes, MD5s and SHA-256s all match `detection_tables.h:73–75` and the README.
 
-**Outcome:**
+**Outcome:** ✅ Gates 1–7 and 9 pass on `1b5db3fc40` and again on `c1f2825762`, the commit the live run played. Gate 8 is ⚠ with no blocker: whole-file `clang-format` drift is no worse than upstream's own engines, and the conventions' checks are clean. Gate 10 is ✗ until Step 4's flag. The self-test is clean on both commits.
 
 ## Step 4 — Verdict, and on a GO the release (time-box: 45 min)
 
-- [ ] Verdict and gap list written in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md), each gap tagged with its owner WP; the WP-083 movie `0xb` variant has its line.
+- [x] Verdict and gap list written in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md), each gap tagged with its owner WP; the WP-083 movie `0xb` variant has its line.
 - [ ] **GO only:** in the run's fork worktree (`wp-087-phantom-closeout`), `phantomknight` → `ADGF_TESTING` in `engines/terraglyph/detection_tables.h`; build; gate 10 re-run; fork PR opened and merged. Record the PR and squash commit.
 - [ ] **GO only:** [`scummvm-wiki-scooby.md`](../reference/scummvm-wiki-scooby.md) — *Phantom*'s row, its known limitations, and the `ADGF` lines updated.
 
-**Outcome:**
+**Outcome:** The verdict is written in [WP-087 §Result](../work-packets/WP-087-phantom-closeout.md#result): **GO recommended**. The flag change waits for Jeff's GO.
 
 ---
 
