@@ -72,7 +72,7 @@ taken 2026-12-03; re-run the inventory before starting Phase C.
 | fork | [#69](https://github.com/barefootbetters/scummvm/pull/69) | WP-141, the Wizard's Rule Room bottles |
 | fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | Mony's engine-layout refactor. Its timing with Phase C needs agreeing with Mony: it should land on the engine-only branch, before or after the split, not across it. |
 | this repo | [#373](https://github.com/barefootbetters/terraglyph-engine/pull/373), [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374) | WP-141 docs |
-| this repo | [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375), [#376](https://github.com/barefootbetters/terraglyph-engine/pull/376) | Two drafts both numbered WP-143; one renumbers. The TV one (Get and Update tiles) is Classics work: land it here as drafted, and Phase D moves it. |
+| this repo | [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375), [#376](https://github.com/barefootbetters/terraglyph-engine/pull/376) | Two drafts both numbered WP-143. #375 keeps WP-143; the TV one (Get and Update tiles) landed as drafted and was renumbered [WP-145](WP-145-tv-get-tiles.md). It is Classics work, and Phase D moves it. |
 | this repo | [#360](https://github.com/barefootbetters/terraglyph-engine/pull/360) | WP-107, Hotspot Magnet provider (one decision open) |
 | this repo | [#209](https://github.com/barefootbetters/terraglyph-engine/pull/209), [#211](https://github.com/barefootbetters/terraglyph-engine/pull/211) | Style checker and Copilot review workflow; fork-script engine id fix |
 
