@@ -11,6 +11,99 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-02 — WP-137 decision (a play band under square covers)
+
+**Context.** WP-136 gave the TV grid 5:7 slots with each cover bottom-centred.
+Every cover in Jeff's set is square except *Phantom*'s, so most slots showed a
+strip of ecru above a square cover
+([WP-137](../work-packets/WP-137-tv-grid-play-band.md) §Background).
+
+**Decision (Jeff, 2026-12-02).**
+
+- **D1, the square covers in portrait slots:** "keep a fix portrait cell size
+  and below the square images we have text such as 'Play'". Covers move to the
+  top of the slot, and the room under a square cover becomes a band reading
+  "Play", through one brand-free fork commit a theme opts into. OK still opens
+  the tray (2026-11-30); the band is a label and the selected game's focus cue.
+
+---
+
+## 2026-12-02 — WP-136 decision (portrait cover slots)
+
+**Context.** The private redesign page's 1920×1080 TV mockup, composited from
+the real covers, showed that only *Phantom*'s box front is portrait; the
+others are square. The grid's slots are square in code, so whole box fronts
+need either a portrait slot holding covers of mixed shapes or today's square
+slot with *Phantom* cropped or letterboxed
+([WP-136](../work-packets/WP-136-tv-grid-portrait-slots.md) §Background).
+
+**Decision (Jeff, 2026-12-02).**
+
+- **D1, the slot:** "Portrait, bottom-aligned". Portrait slots with each
+  cover at the bottom, centred, as the mockup draws them, through one
+  brand-free fork commit that falls back to today's square slot.
+
+---
+
+## 2026-12-02 — WP-135 decisions (the TV grid's own colours)
+
+**Context.** Jeff asked for the TV grid on a tan panel with a purple
+selection (his mockup `scumm-reskin01.png`, Copilot's colour
+recommendation). A theme can't do it: the grid's panel, its titles and its
+selected title bar share drawdata and text colours with every list and label
+in the app ([WP-135](../work-packets/WP-135-tv-grid-colours.md) §Background).
+
+**Decisions (Jeff, 2026-12-02).**
+
+- **D1, how:** "Small fork change (Recommended)". One brand-free fork commit
+  gives the grid optional theme entries that fall back to today's drawing; a
+  WP drafted for it. Not a theme-only compromise, and not the change without
+  a WP.
+- **D2, which colours:** "Brand ecru + violet (Recommended)". Ecru `#D7C481`
+  for the panel and violet `#592E59` for the selection, from the art brief's
+  palette, rather than Copilot's proposed `#D6C596` and `#713A79`.
+
+---
+
+## 2026-12-01 — WP-088: Play internal testing, reworked onto WP-084's account and keys
+
+**Context.** Jeff's 2026-11-26 session prompt asked for a repeatable Google
+Play internal-testing pipeline: build, sign, upload, and a family member
+installing the app from Google Play on a Sony Bravia and launching a legally
+obtained game. Internal testing bundles no game, so it doesn't wait for
+WP-084's Gate 0. The plan put to Jeff that day: a new WP after WP-085
+Milestone 1 and before WP-084, taking WP-084's account (D3) and signing key
+(D4) decisions with it; local PowerShell builds, manual uploads, no fork
+commits. Jeff answered "Approve as proposed." A relayed Copilot review then
+answered the draft's two decisions: an organization account, and "a
+Google-generated app-signing key and a separately secured upload key."
+
+The draft (WP-086 / EC-009, renumbered WP-088 / EC-011 the same day) stayed
+unmerged. Meanwhile WP-084 kept D3 and D4 and Jeff decided both there on
+2026-11-30: an organization account, and **our own** app signing key
+([D4](#2026-11-30--wp-084-d4-we-supply-our-own-app-signing-key)), which
+replaces the relayed answer.
+
+**Decision (Jeff, 2026-12-01).** Asked to rework WP-088 onto current main,
+narrowed to the build script, the runbook and the internal-testing acceptances,
+with the account and both keys left to WP-084, Jeff answered: "Yes, rework and
+PR."
+
+**Scope boundary.**
+
+- **In:** WP-088 as the internal-testing pipeline (script, runbook, app record
+  and track, acceptances A–C); the order WP-085 → WP-088 → WP-084's public
+  release.
+- **Out:** the account type and both keys (WP-084 D3 and D4, which govern);
+  everything else WP-084 owns (Gate 0, the bundled game, the listing, TV
+  review, the closed test, production). The app's name and package id stay
+  private per the
+  [naming decision](#2026-11-26--public-naming-the-packaged-edition-targets-google-tv).
+
+**Tracked as:** [WP-088](../work-packets/WP-088-play-internal-testing.md),
+[EC-011](../execution-checklists/EC-011-play-internal-testing.md), the
+[runbook](../reference/play-internal-testing.md).
+
 ## 2026-12-01 — WP-084 D5: the app targets ages 13 and up, outside Families
 
 **Context.** Play Console asks every app for its target audience, and apps

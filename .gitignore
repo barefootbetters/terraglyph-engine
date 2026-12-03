@@ -50,6 +50,9 @@ Voice.dat
 object.ini
 BK.*
 binkw32.dll
+# Game-data packages (tools/New-GamePackage.ps1, WP-134) are built outside the repo.
+*.zip
+*.zip.partial
 
 # =============================================================
 #  Jekyll / GitHub Pages

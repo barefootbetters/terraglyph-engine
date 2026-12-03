@@ -860,8 +860,9 @@ Designed in WP-089 (Gen 1); the rules are in
 - **Cost per press.** One direction's choice is one pass over the list:
   O(n). The guarantee (5.8) computes every target's choice in all four
   directions and two reachability searches: O(4n²) scores, about 12,000 at
-  n = 54. That's far under a millisecond (an inference; packet 4 measures it
-  on the Pi).
+  n = 54. Measured in WP-106's self-test on Windows, in an unoptimized
+  debug build: about 60 µs a press at 54 targets, and no single press over
+  1 ms, the clock's resolution. The Pi's figure is left to packet 11.
 - **No per-frame work.** The core runs only on a directional press (H8). The
   per-tick checks of 4.4 read the one selected target, not the list.
 
@@ -1540,7 +1541,7 @@ in the packets. Numbers are assigned when each packet is drafted.
 | 1 | Input and hotspot-feature research (Section 3 except 3.6) | [WP-086](../work-packets/WP-086-hotspot-magnet-research.md) ✅ |
 | 2 | Hotspot Magnet interface design | [WP-089](../work-packets/WP-089-hotspot-magnet-interface-design.md) ✅ |
 | 3 | Directional algorithm design and test cases (including the reachability check) | [WP-091](../work-packets/WP-091-hotspot-magnet-algorithm.md) ✅ |
-| 4 | Directional selection implementation (hand-written) | [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) 📝 |
+| 4 | Directional selection implementation (hand-written) | [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) ✅ |
 | 5 | TerraGlyph hotspot provider, with the listing hook and the per-room check | [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) 📝 |
 | 6 | TerraGlyph input integration | — |
 | 7 | Dynamic hotspot handling | — |
@@ -1751,6 +1752,10 @@ Requirements adopted on 2026-11-26 from the review:
     Packet 5 writes the provider, with the listing hook and the per-room
     check of 5.8, and checks each room class that catches clicks itself for
     targets H7's kinds leave out (4.6, E45).
+14. ~~Run WP-106~~ ✅ 2026-12-01: the core is in the fork
+    ([barefootbetters/scummvm#61](https://github.com/barefootbetters/scummvm/pull/61),
+    `837ca576da`), with its self-test passing on both titles.
+15. Run WP-107, the provider and the per-room check.
 
 ### 15. Appendices
 
@@ -1850,6 +1855,15 @@ int navigate(const Common::Array<Graphics::HotspotInfo> &targets,
 // When false, navigate() uses the reading-order fallback for left and right
 // (5.8). For the per-room check and the log.
 bool isGeometricConnected(const Common::Array<Graphics::HotspotInfo> &targets);
+
+// Added in WP-106, for the core's self-test: the choice by direction alone
+// from a point (5.1, before the fallback), or -1 when nothing lies that way;
+// and the targets' indices in reading order (5.8). navigate() also asserts
+// that current is -1 or a valid index.
+int geometricChoice(const Common::Array<Graphics::HotspotInfo> &targets,
+                    const Common::Point &from, Direction dir);
+void readingOrder(const Common::Array<Graphics::HotspotInfo> &targets,
+                  Common::Array<int> &order);
 
 // --- C. Input adapter (shared) ---
 enum Mode { kModeMagnet, kModeCursor };
@@ -2216,3 +2230,4 @@ it stays unresolved.
 | 2026-11-28 | WP-091 run: §5 designed (5.1–5.5, 5.7, 5.8) at fork `1539a7b59cf3`. The geometric rules on points, a reading-order fallback that makes every list strongly connected, the per-room check, no repeats in Phase 1 (6.3), the Knights of the Snack Table and Wizard's Rule rows (6.8), evidence E45–E50, proposals H17–H24, Appendices C (navigation examples) and E (prior art). §5.6 now agrees with 4.4. |
 | 2026-11-28 | Jeff's decisions on H17–H24 (10.4): all approved; H17, H20 and H22 with clarifications, H21's 80 ms provisional. Reachability and one-target-per-interaction added to the Phase 1 acceptance criteria (7.6); H24's direction-consumption requirement added to packet 16 (§11); the 80 ms named constant (6.3). |
 | 2026-11-28 | Packets 4 and 5 drafted as [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) (the core) and [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) (the provider) (§11, §14.3). |
+| 2026-12-01 | WP-106 run: the navigation core is in the fork (`837ca576da`), with its self-test (Appendix C's 802 checks, the connectivity and targeted cases, and a fixed-seed property test) passing on both titles. §5.7's cost is measured; Appendix B gains `geometricChoice()` and `readingOrder()`. |
