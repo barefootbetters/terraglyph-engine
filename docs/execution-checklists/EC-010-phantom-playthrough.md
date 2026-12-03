@@ -29,7 +29,7 @@ line). A row without one stays ☐.
   **2026-12-01 (log):** `C:\pcloud\scooby-engine\Scooby Doo Phantom of the Knight.iso` was already attached when this session started, as **`M:`** (CDFS, label `Phantom`, 621,656,064 bytes, `phantom.cd` present), and *Showdown*'s image as `L:`. Both were left mounted rather than remounted, since another session may hold them; CDFS is read-only. `M:\scooby\Scooby.exe` SHA-256 = `619EA6871A2FD305CA30814C438F9552DB85FDADB65AD7BE5B82A1656AF807ED` ✓.
   **Remounted, 2026-12-01 ~11:55 (log):** both images were dismounted between 10:56 and 11:54 by something outside this session; a self-test launch logged `Game data path does not exist or is not a directory (M:\)`. This session remounted *Phantom* with `Mount-DiskImage -Access ReadOnly` as **`K:`** (CDFS, label `Phantom`), re-hashed `K:\scooby\Scooby.exe` (`619EA687…07ED` ✓) and pointed the run's config at `path=K:\`. Every run from here on is on `K:`.
 - [x] Who drives Part A is recorded: Jeff, or a session under computer use (and who watches).
-  **2026-12-02:** Jeff drove the engine window himself. This session asked to drive it under computer use, but its computer-use tool couldn't grant the worktree build (it resolves only apps in its own list). The session launched the window, `run1.log`, and read the log; every "live — Jeff" below is his words in this conversation.
+  **2026-12-02:** Jeff drove the engine window himself (**live — Jeff**: *"I played the game"*). This session asked to drive it under computer use, but its computer-use tool couldn't grant the worktree build (it resolves only apps in its own list). The session launched the window, `run1.log`, and read the log; every "live — Jeff" below is his words in this conversation.
 - [x] **Tip moved before the run.** By 2026-12-02 the fork's `scooby-engine` was at **`c1f282576257de6621fcbbcd7d4ee18ee46d7edf`**: Hotspot Magnet, WP-106 and WP-107 (#61, #62), adding about 2,000 lines in `engines/terraglyph/`, among them `wfr_rooms.cpp`; and WP-135–137, GUI grid theming (#63–#65). `wp-087-phantom-closeout` was fast-forwarded to it and rebuilt (`make -j32` exit 0, 19:48–19:50; 0 warnings in `engines/terraglyph/`; the same two upstream warnings). **The live run is on `c1f2825762`.** Gates 1–9 and the self-test above ran on `1b5db3fc40`; Step 3 records their re-run on `c1f2825762`.
 - [x] Capture folder set outside this repo (scratchpad or the verification run's folder); nothing from the disc is staged.
   **2026-12-01:** `C:\pcloud\scooby-engine\verification\wp-087-2026-12-01\` holds the run's config (`wp087.ini`: a fresh `savepath` under `saves\`, `enable_unsupported_game_warning=false`, `path=M:\`), its saves and its logs. Build logs stay in the session's scratchpad.
@@ -94,7 +94,7 @@ Also note, on the way: the suspect board opened mid-game returns to the room
 - **The suspect board, mid-game:** ✅ **log**: opened from five rooms and back each time (`suspects: 1 clues, back to ROOM_P14_Arena2` … `suspects: back to ROOM_P22_Well_In_Maze`, after `Suspect_and_Clues.SHAGGY.Click_On_Back_Button`, 20:36:18–26).
 - **The snack box:** ✅ **log**: `toolbar: the snack box flashes` (19:57:10, 20:24:13, 20:39:36), and snacks paid to the fire (`the fire wants 2 snacks`).
 - **Scrappy's hints:** ☐ not exercised: no hint line in `run1.log`. Scrappy read each clue on the board (`Global.Scrappy.Clue.*`).
-- **The draw order by eye (#58, #59):** in the gallery, the KST, the maze and its interior, the WFR and the wizard's rooms. See Jeff's answer under Step 1's outcome.
+- **The draw order by eye (#58, #59):** ✅ **live — Jeff** (2026-12-02), asked about the gallery, the KST, the maze and its centre, the WFR and the wizard's rooms: *"The draw order was fine"*. (The cavern's missing animation, beat 18, is a separate gap: WP-142.)
 
 - [x] Every beat reached, with evidence; no missing asset, crash, assertion or dead end. (Beat 21, the ghost spot, wasn't reached: no ghost came. The engine logged no `WARNING`, error or assertion in `run1.log`, 6,021 lines, and exited 0.)
 
@@ -139,6 +139,26 @@ quote WP-079 or WP-082.
 - `accusation check exit: button 3, click to ROOM_P01_Drawbridge` (the WP-080 board exit, on *Phantom*).
 
 Its only `WARNING`s are the KST's own data warnings, ported from the original's messages (`kst_rooms.cpp:88`, `:144`, `:192`; 18 lines), raised while the KST check builds its room. That's no gap. This is the per-room check against seeded states, not a playthrough; it isn't diffed line by line against an earlier baseline here, since the played packets each did that for their own sections.
+
+**Re-run on `c1f2825762`, the commit the live run played** (2026-12-02, 20:52–20:57). The tip moved after the first walk (see Pre-flight), so each mechanical gate and the self-test ran again:
+- **gate 1** ✅ (log): `make` exit 0, no warning in `engines/terraglyph/` (`make2.log`, the scratchpad);
+- **gate 2** ✅ (log): `terraglyph      TerraGlyph`;
+- **gate 3** ✅ (log): `K:\scooby` → `terraglyph:phantomknight`; *Showdown*'s image, dismounted by then outside this session, was remounted read-only for the check, `G:\scooby` → `terraglyph:showdown`, then dismounted again; the scratch folder → `could not find any game`;
+- **gates 4, 6, 7** ✅ (source): no match;
+- **gate 5** ✅ (source): the same two `DirectSound` comments, no call;
+- **gate 8** ⚠, no blocker (source): `clang-format` drift 155/165, the 5 new files being Hotspot Magnet's; 10 space-led lines, every one a continuation under a parameter list or a table (`hotspot_magnet.{h,cpp}` and `magnet_provider.cpp` add five); 0 trailing whitespace, 0 exceptions, 0 STL headers, 0 `if(`;
+- **gate 9** ✅ (source): 165/165 files GPL-3+;
+- **gate 10** ✗, expected (source): `ADGF_UNSTABLE`.
+
+The self-test (`selftest-phantom-c1f2825762.log`, 192,539 lines, 2,002 `check` lines, 82 s) shows:
+- `cel check: 5810 cels, 0 bad`;
+- `movie check: 56 movies, 0 bad`;
+- `inventory check: 58 checks, 0 stuck`;
+- `hint check: 82 hints, 54 snacks, 0 stuck`;
+- `accusation check exit: button 3, click to ROOM_P01_Drawbridge`;
+- the new `magnet core check examples: 802 checks, 0 failed`, `connectivity: 15 checks, 0 failed` and `targeted: 4 checks, 0 failed`.
+
+Its warnings are only the same 18 KST data lines.
 
 **Per-variant *Phantom* record** (detection MD5 over the first 5000 bytes, from
 `detection_tables.h`; SHA-256 from [tools/exes/README](../../tools/exes/README.md#phantom-gen-1)).
