@@ -3827,8 +3827,10 @@ Their update (`0x41BC50`) chains a turn into the dance or the watching.
     click must be the next of the wizard's bottles, at any time in the turn,
     and the turn must be played out by its end. A wrong bottle, or a turn not
     played out, breaks the glass and spends a life, as a missed beat does in
-    the original. The snack comes on the beat after the last click. The
-    original wants each beat's own bottle in the first 0.49 of that beat.
+    the original. The snack comes on the beat after the last click. A click
+    late in the beat before the turn (beat 7, from 0.49 of it) is held and
+    judged as the turn's first. The original wants each beat's own bottle in
+    the first 0.49 of that beat.
   - **A lost click** lights its bottle for 4 ticks and plays `Sign_In.Click`,
     with no colour called. The original drops it silently.
 

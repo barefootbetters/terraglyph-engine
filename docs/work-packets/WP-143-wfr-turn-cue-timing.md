@@ -5,7 +5,7 @@ title: "WP-143: a \"your turn\" cue and forgiving timing in the Wizard's Rule Ro
 
 # WP-143: a "your turn" cue and forgiving timing in the Wizard's Rule Room (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. Jeff's live check 2 passed on D5's build (8 of 12 turns clean); the fork PR waits on Jeff's merge. D1, D3 and D4 decided by Jeff (2026-12-03): the wizard turns to watch, a short light and click for a lost click, always on. D2's early window failed Jeff's first live check and is replaced by D5, the turn judged by order (Jeff's call, 2026-12-03).
+**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. Jeff's live check 2 passed on D5's build (8 of 12 turns clean); the fork PR waits on Jeff's merge. D1, D3 and D4 decided by Jeff (2026-12-03): the wizard turns to watch, a short light and click for a lost click, always on. D2's early window failed Jeff's first live check and is replaced by D5, the turn judged by order (Jeff's call, 2026-12-03). D6, a click just before the turn held for it, followed live check 2 (Jeff's call, 2026-12-03).
 **Pre-flight (done):** [pre-flight-WP-143-2026-12-03](../reference/pre-flight-WP-143-2026-12-03.md), verdict **READY**.
 **Phase:** 5 (polish)
 **Depends on:** WP-094 ✅ (the rhythm game), WP-133 ✅ (the bottles played through the event path), WP-141 ✅ (the finding; docs PR [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374)), fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69) (the `wfr: a click on …` line the live check reads), merged first
@@ -119,6 +119,19 @@ applies on the player's turn. The wizard's half keeps the original's
 rules. It goes further from the original than D2 did: the turn becomes a
 memory game in the song's time, not a rhythm game.
 
+### D6: a click just before the turn *(added 2026-12-03, after live check 2)*
+
+In live check 2 Jeff clicked PINK, the turn's first bottle, at beat 23.58.
+That is late in the wizard's last beat, so D5 lost it. His next click,
+YELLOW, was then judged against PINK and the turn was missed: a right turn
+that read as a failure.
+
+**Decided** (Jeff, 2026-12-03, "Yes, count it"): a click in the last part
+of the beat before the turn (beat 7 of a phrase, from 0.49 of it) is held
+and judged as the turn's first click. Earlier in beat 7 the click is still
+the wizard's and lost. That keeps D5's rule that the wizard's half follows
+the original's rules for every click it judges.
+
 ### D3: the answer to a lost click
 
 | Option | A lost click | A counted click (unchanged) |
@@ -162,6 +175,8 @@ and in WP-094.
 4. **D5** (added after live check 1): the turn judged by order in
    `wfr_rooms.{h,cpp}`, and a `play order` check line in place of
    `play early press`.
+5. **D6** (added after live check 2): the held click in `wfr_rooms.{h,cpp}`,
+   and three `play order` cases in place of `before the turn`.
 
 ### Out of scope
 
@@ -344,3 +359,27 @@ play a clean turn."
 - **The cue (live).** `--debuglevel=2` doesn't log the dancers' anims, and
   Jeff didn't say whether the wizard's turn to watch reads. The source and
   the self-test (`clean`, `play clean`) show it on beat 8.
+
+### D6, a click held for the turn
+
+**The change (source).** Fork `495a4a35de`, `wfr_rooms.{h,cpp}`. A click
+late in beat 7 of a phrase (from 0.49 of the beat) is held, not lost, and
+logged `before the turn, held for it`. The turn's first tick judges it as
+the turn's first click, before that tick's own click. If it's the first
+bottle it counts, and if not the turn is missed. One click is held; a
+second one late in beat 7 is lost. A click earlier in beat 7 is still the
+wizard's and is lost, with D3's light and click.
+
+**Self-test (self-test).** `seeded-wp143-d6.log` against
+`seeded-wp143-order.log`, `random_seed=140`. The expected line was written
+to `expected-d6.txt` before the first build, and the run matches it
+character for character:
+
+| Line | Change |
+|---|---|
+| `play order` | `before the turn` is replaced by `held for the turn: 7.85 RED 9.20 GREEN 10.20 BLUE; snacks 1, phrases missed 0`, heard without `Sign_In.Click`; `the wrong one held: 7.85 GREEN; snacks 0, phrases missed 1, life 4 hidden`; `too early: 7.30 RED 8.20 RED 9.20 GREEN 10.20 BLUE; snacks 1`, with `Sign_In.Click` for the 7.30 press |
+| every other WFR line, and all 140 clue lines | unchanged |
+| a second run (`seeded-wp143-d6-run2.log`) | all 159 lines identical to the first |
+
+No live check is asked for D6 on its own: it changes only a click in the
+last part of beat 7, and live check 2's miss at beat 23.58 is its case.
