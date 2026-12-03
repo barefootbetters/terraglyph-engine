@@ -5,7 +5,7 @@ title: "WP-140: the pointer stays visible in the Knights of the Snack Table"
 
 # WP-140: the pointer stays visible in the Knights of the Snack Table (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-03). All four exit criteria met (Jeff's live check passed 2026-12-03); waiting only on Jeff's merge of fork PR [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68), then ✅.
+**Status:** ✅ Done (2026-12-03). Fork PR [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68) merged by Jeff on 2026-12-03 (`b59ea35fd8`); Jeff's live check passed the same day. Actual effort: one session.
 **Phase:** 5 (polish)
 **Depends on:** WP-073 ✅ (the room), WP-090 ✅ (the serving game), WP-116 ✅ (`handleEvent()`)
 **Found by:** [WP-087](WP-087-phantom-closeout.md)'s live run, 2026-12-02, EC-010 beat 13
@@ -133,4 +133,4 @@ game data `tools/exes/phantom`, `--debugflags=script,graphics
 [2026-12-03 06:11:04] dining room: from ROOM_P31_KST
 ```
 
-**Fork PR:** [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68), open; Jeff merges.
+**Fork PR:** [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68), merged by Jeff on 2026-12-03 (`b59ea35fd8`).
