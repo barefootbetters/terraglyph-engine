@@ -162,11 +162,12 @@ stubs.
 
 ## Decisions for Jeff
 
-1. **The repo name.** `barefootbetters/barefoot-classics` already exists: the
-   private campaign landing site behind classics.barefootbetters.com. Either
-   make a new `classics` repo for the product and leave `barefoot-classics` as
-   the campaign site (recommended: the site deploys on its own schedule), or
-   grow `barefoot-classics` into the product repo.
+1. **The repo name.** **Decided (Jeff, 2026-12-03):** a new private
+   `barefootbetters/classics` repo for the product. The campaign site's repo,
+   formerly `barefoot-classics`, is renamed `barefootbettersclassics-com` (at
+   `C:\www\barefootbettersclassics-com`) after the site's own domain,
+   `barefootbettersclassics.com`. `classics.barefootbetters.com` redirects
+   there once the new domain is live.
 2. **The fork branch name.** `classics` is proposed.
 3. **Finished TV WPs.** Recommended: they stay here as history, and only open
    or future TV work moves.
