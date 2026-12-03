@@ -5,7 +5,7 @@ title: "WP-140: the pointer stays visible in the Knights of the Snack Table"
 
 # WP-140: the pointer stays visible in the Knights of the Snack Table (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-02). Fork PR [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68) open; the self-test passes; Jeff's live check is pending.
+**Status:** 🚧 In progress (2026-12-03). All four exit criteria met (Jeff's live check passed 2026-12-03); waiting only on Jeff's merge of fork PR [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68), then ✅.
 **Phase:** 5 (polish)
 **Depends on:** WP-073 ✅ (the room), WP-090 ✅ (the serving game), WP-116 ✅ (`handleEvent()`)
 **Found by:** [WP-087](WP-087-phantom-closeout.md)'s live run, 2026-12-02, EC-010 beat 13
@@ -60,12 +60,12 @@ deliberate change from the original's behaviour, for playability.
 
 ## Exit criteria
 
-1. [ ] Over the KST's play area the pointer is drawn: **self-test** (a
+1. [x] Over the KST's play area the pointer is drawn: **self-test** (a
    `kst_check` line with the mouse below row 100 records the cursor shown)
    and **live** (Jeff or a session sees it while serving).
-   *Self-test ✅:* `kst check cursor: hidden at y 100 0, at y 101 0`, and
+   *Self-test:* `kst check cursor: hidden at y 100 0, at y 101 0`, and
    `kst check play entry` shows `ANIM_CURSORARROW` at y 300 during the hold
-   and after it. *Live: pending, Jeff's.*
+   and after it. *Live — Jeff (2026-12-03):* see §Result.
 2. [x] Shaggy still follows the mouse between the benches, and a press
    still fills a mug and the release slides it (the WP-090 lines match
    their baseline but for the cursor). *Self-test:* `kst check shaggy`,
@@ -121,6 +121,16 @@ below row 100 over the table overlays it now logs them, with the arrow.
 Logs: `C:\pcloud\scooby-engine\verification\wp-140-2026-12-02\` (local).
 0 warnings in `engines/terraglyph/`.
 
-**Live — Jeff:** pending.
+**Live — Jeff (2026-12-03):** *"Yes, I see the mouse cursor in the root
+beer game, thank you, it is fixed."* His screenshot shows the arrow over
+the top bench, below row 100, with two snacks served. Build `0ea2574dab`,
+game data `tools/exes/phantom`, `--debugflags=script,graphics
+--debuglevel=1`. The log (`live1.log`, local) places him in the room:
+
+```
+[2026-12-03 06:08:27] exit OBJ_P12_DINING_ROOM_MUG: going to ROOM_P31_KST at tick 137
+[2026-12-03 06:11:04] room ROOM_P31_KST: 5652 ticks after 157004 ms
+[2026-12-03 06:11:04] dining room: from ROOM_P31_KST
+```
 
 **Fork PR:** [barefootbetters/scummvm#68](https://github.com/barefootbetters/scummvm/pull/68), open; Jeff merges.
