@@ -120,15 +120,21 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
 | Package | Object | Size |
 |---|---|---|
 | *BASS* `bass-cd` 1.2 | `packages/bass-cd/1.2/bass-cd-1.2.zip` | 69,377,781 B |
+| *Showdown* `showdown-en-aug2001` 1 | `packages/showdown-en-aug2001/1/showdown-en-aug2001-1.zip` | 425,569,015 B |
 | `neg-wrong-hash` 1 (its manifest SHA-256 is one digit off) | `packages/neg-wrong-hash/1/neg-wrong-hash-1.zip` | 199 B |
 | The manifest | `manifests/beta.json` | — |
 
 One tester exists, `jeff-tcl`.
 
-**Not uploaded: *Showdown*.** At 425,569,015 B it's over wrangler's 300 MiB
-upload limit. It needs the S3 API, and the rclone `r2` remote on this
-machine holds no keys (`env_auth`). An R2 API token scoped to this bucket is
-Jeff's to create.
+***Showdown* went up over the S3 API.** At 425,569,015 B it's over wrangler's
+300 MiB upload limit. Jeff created an R2 token scoped to this bucket (Object
+Read & Write), and `beta-data/tools/Set-R2Keys.ps1` saved its keys as User
+env vars `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`. rclone then uploaded it
+in 12 s, reading the keys from the environment. A full download through the
+Worker took 22 s, and its SHA-256 matches the manifest. R2's ETag for a
+multipart upload, `"2e5879bc…-82"`, is still strong, which is what
+`Resume.java` needs (it refuses only `W/`). A range request on the last
+bytes got `206`.
 
 **HTTP checks with `curl`** (criterion 2 and the headers criterion 5 relies
 on), all as specified:
@@ -157,4 +163,3 @@ tester, object, range start, bytes and status.
 
 - The TV on the network, with Wireless debugging on. It wasn't reachable on
   2026-12-02: no mDNS service, and `192.168.0.47` didn't answer.
-- The R2 token for *Showdown*.
