@@ -5,7 +5,7 @@ title: "WP-143: a \"your turn\" cue and forgiving timing in the Wizard's Rule Ro
 
 # WP-143: a "your turn" cue and forgiving timing in the Wizard's Rule Room (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. The live check (exit criterion 3) is Jeff's. D1, D3 and D4 decided by Jeff (2026-12-03): the wizard turns to watch, a short light and click for a lost click, always on. D2's early window failed Jeff's first live check and is replaced by D5, the turn judged by order (Jeff's call, 2026-12-03).
+**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. Jeff's live check 2 passed on D5's build (8 of 12 turns clean); the fork PR waits on Jeff's merge. D1, D3 and D4 decided by Jeff (2026-12-03): the wizard turns to watch, a short light and click for a lost click, always on. D2's early window failed Jeff's first live check and is replaced by D5, the turn judged by order (Jeff's call, 2026-12-03).
 **Pre-flight (done):** [pre-flight-WP-143-2026-12-03](../reference/pre-flight-WP-143-2026-12-03.md), verdict **READY**.
 **Phase:** 5 (polish)
 **Depends on:** WP-094 ✅ (the rhythm game), WP-133 ✅ (the bottles played through the event path), WP-141 ✅ (the finding; docs PR [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374)), fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69) (the `wfr: a click on …` line the live check reads), merged first
@@ -195,8 +195,11 @@ and in WP-094.
    his own words whether the cue and the lost-click answer read. Carried
    over from WP-141's exit criterion 2. *Live check 1 failed (Jeff: "Still
    can't click the potions at the required time and don't see any changes
-   you made"); see [§Live check 1](#live-check-1). Open for live check 2, on
-   D5's build; the launch line is in [§Result](#result).*
+   you made"); see [§Live check 1](#live-check-1).* **Met by live check 2**
+   on D5's build: Jeff, "It works now, I could play a clean turn." His log
+   has 8 turns played out and `wfr: a phrase played clean` 8 times
+   ([§Live check 2](#live-check-2)). He didn't say separately whether the
+   cue or the lost-click answer reads.
 4. [ ] **Process.** The fork PR against `scooby-engine` is opened from its
    own worktree (`tools/New-ForkWorktree.ps1`); Jeff merges. Opened:
    [#70](https://github.com/barefootbetters/scummvm/pull/70), from
@@ -307,8 +310,37 @@ down before the run. Each changed line was read against the change above.
 | `play late press` | `missed 0`, `beat 11 snacks 1` | RED at 8.7 now counts. |
 | `play not the player's` | `gap 11 pressed lit RED+BLUE` | BLUE's 12-tick light is still on (the check's two ticks a beat). |
 | every other WFR line, and all 140 clue lines | unchanged from the first WP-143 run | |
+| a second run (`seeded-wp143-order-run2.log`) | all 159 WFR and clue lines identical to the first | |
 
 **For Jeff's live check 2.** Build: `C:\claude-worktrees\scummvm-wp-143-wfr-turn-cue-timing\build-tg\scummvm.exe`
 (fork `31a4c93fcd`). Config `wp143-live.ini` opens straight into the room
 (`start_room=ROOM_P30_WFR`). The log goes to `live2.log`. A clean turn logs
 `wfr: the turn played out`, then `wfr: a phrase played clean`.
+
+### Live check 2
+
+On fork `31a4c93fcd`, 2026-12-03, `live2.log`. Jeff: "It works now, I could
+play a clean turn."
+
+- **The turns (live).** 12 turns: 8 played out, each followed by
+  `wfr: a phrase played clean` (snacks 2 to 9), and 4 missed. The clicks
+  that counted came anywhere from 0.01 to 0.98 of a beat, so the timing that
+  failed live check 1 no longer matters.
+- **The misses (live).** Three were a wrong bottle partway through a turn:
+  - at beat 89, GREEN when RED was next;
+  - at beat 107, GREEN, which isn't in that turn;
+  - at beat 122, BLUE before RED.
+  
+  Each time, the right bottles came on the next clicks. The log can't tell
+  whether these were the order misremembered or a click that landed on the
+  next bottle over.
+- **A click just before the turn (live).** The fourth miss: PINK, the
+  turn's first bottle, clicked at beat 23.58. That is late in the wizard's
+  last beat, so it was lost (`late in the beat, lost`). Then YELLOW at
+  25.50 was judged against PINK, and the turn was missed. D5 starts the
+  turn at beat 8 exactly, so a click 0.42 of a beat early still loses it.
+  Counting a click in the late part of beat 7 as the turn's first would be
+  a new decision.
+- **The cue (live).** `--debuglevel=2` doesn't log the dancers' anims, and
+  Jeff didn't say whether the wizard's turn to watch reads. The source and
+  the self-test (`clean`, `play clean`) show it on beat 8.
