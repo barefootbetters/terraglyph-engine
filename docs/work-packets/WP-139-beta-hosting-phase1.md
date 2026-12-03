@@ -5,7 +5,8 @@ title: "WP-139: Beta game-data hosting, Phase 1"
 
 # WP-139: Beta game-data hosting, Phase 1
 
-**Status:** 🚧 Executing (2026-12-02). Claimed by pushing this branch.
+**Status:** ✅ Done (2026-12-02). All eight acceptance criteria met on the
+TCL 65Q77K ([§Result](#result)).
 **Phase:** 5 (polish & distribution).
 **Depends on:** [WP-134](WP-134-gen1-runtime-packages.md) ✅ (the packages);
 [WP-085](WP-085-tv-app-pipeline.md) ✅ and [WP-096](WP-096-tv-package-reliability.md) ✅
@@ -97,7 +98,7 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
 - **No game data leaves the account:** the bucket is private, and the only
   key is Jeff's own.
 
-## Progress (2026-12-02)
+## Result
 
 **Built and live:**
 
@@ -124,7 +125,8 @@ Criteria 2 and 5's headers are also checked with `curl` before the TV.
 | `neg-wrong-hash` 1 (its manifest SHA-256 is one digit off) | `packages/neg-wrong-hash/1/neg-wrong-hash-1.zip` | 199 B |
 | The manifest | `manifests/beta.json` | — |
 
-One tester exists, `jeff-tcl`.
+One tester is active, `jeff-tcl`. Its first key was retired after the TV
+run (see [the key swap](#the-key-swap)).
 
 ***Showdown* went up over the S3 API.** At 425,569,015 B it's over wrangler's
 300 MiB upload limit. Jeff created an R2 token scoped to this bucket (Object
@@ -156,10 +158,50 @@ shows only the Worker's lines, which are tester, object, range start, bytes
 and status. The key appears only in Cloudflare's own request metadata (the
 URL), as the plan expected.
 
-**Criterion 8, so far:** `Get-BetaDownloads` lists every request above by
-tester, object, range start, bytes and status.
+### On the TV (2026-12-02, 19:23–19:37 Pacific)
 
-**Waiting on Jeff:**
+The test build is `com.barefootbetters.classics.debug` 2026.4.1-wp138.1
+(26041074) on the TCL 65Q77K (Android 14), driven over Windows `adb`. The
+advanced mode was opened with its D-pad gesture, and its controls were tapped
+by their `uiautomator` bounds. The manifest URL was written into the app's
+`tv_packages` preferences through `run-as` instead of typed. Before the run,
+*BASS* 1.2.1, *Showdown* 1 and *Phantom* 1 were installed from WP-134's gist
+manifest; *Showdown* was removed (saves kept, 3 before and after) so it could
+come back through the Worker.
 
-- The TV on the network, with Wireless debugging on. It wasn't reachable on
-  2026-12-02: no mDNS service, and `192.168.0.47` didn't answer.
+| # | Criterion | What happened | |
+|---|---|---|---|
+| 1 | Known key installs, Verify passes | The manifest loaded (3 packages). *Showdown* 1 downloaded through the Worker, verified (SHA-256 `e5b9bee7…`), extracted 48 files, and was added as `showdown-win`. Verify: **PASS, 48 of 48 files match** (556,351,281 B) | ✅ |
+| 2 | Unknown key gets an empty 404 | The app: *Couldn't load the manifest: HTTP 404 from beta-data.barefootbetters.com*. The malformed-key, bare-`/m/` and package-URL cases are in the `curl` table above | ✅ |
+| 3 | Revoke mid-download; restore | With 167,815,598 B kept: revoked, the resume request (`Range: bytes=167815598-`) got **404**, the part kept; the next manifest load **404**. Suspended: manifest **404**. Restored to `active`: manifest loaded, resume worked (row 5) | ✅ |
+| 4 | Wrong SHA-256 refused | `neg-wrong-hash` downloaded (199 B) and was **REFUSED**: `…d220` doesn't match the manifest's `…d221`. `installed.json` unchanged, staging empty | ✅ |
+| 5 | Resume appends; a replaced object restarts | Cut at 167.8 MB (force-stop). The retry sent `If-Range: "2e5879bc…-82"` and got **`HTTP 206`**, `Content-Range bytes 167815598-425569014/425569015` → **APPEND**. Cut again at 317.8 MB, then the object was re-uploaded with a 16 MiB part size (same bytes, ETag `"899a6085…-26"`). The retry got **`HTTP 200`** → **RESTART_WITH_BODY**, fetched all 425,569,015 B, and installed (row 1) | ✅ |
+| 6 | A failed update leaves the installed version playable | A temporary `showdown-en-aug2001` 2 (v1's bytes, copied server-side; the manifest's SHA-256 one digit off) offered *Update to 2*. All 425,569,015 B came through the Worker and were **REFUSED**; `installed.json` unchanged, v1's folder untouched, staging empty. *Launch showdown-win* went to the game's title screen. The v2 object and manifest entry were then removed | ✅ |
+| 7 | No key in the app's logs | Key matches, dashed or not: the shared diagnostic log (*Share diagnostic log*, saved to `Android/data/…/files/`; 65 lines) **0**; `store.log` (707 lines) **0**; `scummvm.log` **0**. The store log names only the host. Logcat's one match was `AccessibilityNodeInfoDumper` printing the URL field during this run's own `uiautomator` dumps, not the app | ✅ |
+| 8 | `Get-BetaDownloads` lists every download | Every TV request from an active key is a row: the 6 manifest loads, `neg-wrong-hash` (199 B, 200), *Showdown* 1 from 0 (200), from 167,815,598 (206, 257,753,417 B), from 0 again (200), and *Showdown* 2 (200) | ✅ |
+
+**Noted:**
+
+- `bytes` in the download log is the length each response declared, not
+  what reached the TV: the first *Showdown* download, cut at 167.8 MB, is
+  logged at its full 425,569,015 B. `Get-BetaDownloads` now says so.
+- Requests with a revoked, suspended, expired or unknown key get their `404`
+  and no row, because the Worker can't tie them to an active tester. Phase 2's
+  admin page may want those attempts counted.
+- `Get-BetaDownloads` printed D1's UTC times as if they were local; it now
+  labels them UTC.
+- While installing, the app keeps the package URL, key included, in its
+  private staging sidecar (`.zip.part.json`) and in its preferences. Both are
+  inside the app's own storage and the sidecar goes when the install ends;
+  neither is in the shared log.
+- Through the Worker, the TV pulled 425 MB in 26–28 s (≈15–16 MB/s) on its
+  home network. Extracting took 132 s, because each file is synced.
+
+### The key swap
+
+During the run, the session printed the staging sidecar, which holds the
+first key, into its own transcript. Nothing was committed. After the run that
+tester was renamed `jeff-tcl-key1` and revoked (its download history stays),
+a new `jeff-tcl` was issued, and the TV's preferences were moved to the new
+URL: the old key gets `404`, the new key `200`, and the TV loads the manifest
+with it.
