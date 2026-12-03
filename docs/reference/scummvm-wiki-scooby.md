@@ -24,9 +24,8 @@ point-and-click adventure engine used by the Scooby-Doo CD-ROM games
 re-packed assets — and plays the Bink cutscenes through ScummVM's own
 `Video::BinkDecoder` (the disc's `binkw32.dll` is never loaded).
 
-Engine id: `terraglyph`. *Showdown* is declared `ADGF_TESTING` (shown in the
-launcher, flagged as needing testing); *Phantom* remains `ADGF_UNSTABLE`
-(hidden unless unstable games are enabled) while its room port finishes.
+Engine id: `terraglyph`. *Showdown* and *Phantom* are both declared
+`ADGF_TESTING` (shown in the launcher, flagged as needing testing).
 
 To see it running, browse the
 [Screenshots gallery](https://github.com/barefootbetters/terraglyph-engine/wiki/Screenshots)
@@ -39,7 +38,7 @@ for how the rooms connect, built from the engine's real exits.
 | Title | Game id | Generation | Status |
 |---|---|---|---|
 | Scooby-Doo! Showdown in Ghost Town | `showdown` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; the suspect/clue-board soft-lock is **fixed** (WP-080, fork PR #5 merged 2026-11-21); full release-verification playthrough on the fixed build in progress |
-| Scooby-Doo! Phantom of the Knight | `phantomknight` | Gen 1 | In development — room port in progress |
+| Scooby-Doo! Phantom of the Knight | `phantomknight` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; played from an unmodified disc to the end credits, with save and load, on 2026-12-02 (WP-087) |
 | Scooby-Doo! Jinx at the Sphinx | `jinxsphinx` | Gen 2 | Detected only — unsupported (MMFW archive reader not implemented) |
 | Scooby-Doo! Case File #1: The Glowing Bug Man | `casefile1` | Gen 3 | Detected only — unsupported |
 | Scooby-Doo! Activity Challenge | `activitychallenge` | Gen 2 | Detected only — unsupported |
@@ -99,8 +98,12 @@ pauses while a scene or an exit transition is playing).
 - **Testing status.** *Showdown* is `ADGF_TESTING` — believed complete and
   playable start to finish (the suspect/clue-board soft-lock that previously
   trapped the player was fixed in WP-080), but still being release-verified by
-  full playthrough; expect rough edges. *Phantom* is `ADGF_UNSTABLE` (room port
-  in progress).
+  full playthrough; expect rough edges. *Phantom* is `ADGF_TESTING` too (WP-087, 2026-12-02).
+  Its known rough edges: in the Knights of the Snack Table the pointer hides
+  over the table, as the original's does (WP-140); the Wizard's Rule Room
+  bottles don't yet take a player's clicks, though losing still gives the clue
+  (WP-141); and one Mermaid's Cavern hotspot plays its sound without its
+  animation (WP-142).
 - **English Windows discs** are what the detection entries cover.
 
 > *Previously-blocking defect, now resolved:* opening the suspects-and-clues
@@ -137,4 +140,6 @@ Full-file SHA-256 identity locks for the Gen 1 discs are in
 2026-11-19: `--detect` on a mounted Showdown disc (`H:\scooby`) returns
 `terraglyph:showdown`, and on a mounted Phantom disc (`G:\scooby`) returns
 `terraglyph:phantomknight` — the two Gen 1 discs are discriminated with no false
-positive, and an unrelated directory returns no game.
+positive, and an unrelated directory returns no game. Re-verified on
+2026-12-02 on fork `8cb9617318` (WP-087): *Phantom* → `terraglyph:phantomknight`,
+two *Showdown* images → `terraglyph:showdown`, an unrelated folder → no game.

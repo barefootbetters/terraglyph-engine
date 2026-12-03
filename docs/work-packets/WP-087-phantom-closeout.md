@@ -5,7 +5,7 @@ title: "WP-087: Phantom closeout"
 
 # WP-087: Phantom closeout — full playthrough and release readiness (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-26) · pre-flight **READY** (2026-11-30, [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md); updated 2026-12-01 at fork `1b5db3fc40`, the eleventh played check landed); not started.
+**Status:** 📝 Drafted (2026-11-26) · pre-flight **READY** (2026-11-30, [pre-flight-WP-087-2026-11-30](../reference/pre-flight-WP-087-2026-11-30.md); updated 2026-12-01 at fork `1b5db3fc40`, the eleventh played check landed); 🚧 executing since 2026-12-01 (fork branch `wp-087-phantom-closeout`); run done 2026-12-02 on fork `c1f2825762`. ✅ **Done — GO** (Jeff, 2026-12-02); the flag is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67), merged by Jeff on 2026-12-02 (`6725e6e288`).
 **Numbering:** WP-086 is held twice by parallel drafts (the Hotspot Magnet research on `docs/wp-086-hotspot-magnet-research`, and a Play internal-testing draft in another worktree), and both also use EC-009. This WP takes WP-087 and EC-010 to stay clear of both ([wp-lifecycle §Supersession check](../reference/wp-lifecycle.md#supersession-check-required-before-reserving-a-number)).
 **Phase:** 5 (polish & contribution). It also meets the Phase 3 success criterion for *Phantom* ([01-VISION §Phase 3](../01-VISION.md)).
 **Depends on:** every *Phantom* game class ported: the [Phantom room-class audit](../reference/room-class-audit-phantom-2026-11-16.md)'s rooms, WP-057 ✅ … WP-083 ✅ (the last, the Wizard's Rule Room, landed 2026-11-22), and with them the Gen 1 chain WP-014 ✅ … WP-056 ✅; WP-079 ✅ (*Showdown*'s closeout, the model this follows); WP-080 ✅ (the suspect-board fix, shared with *Phantom*). Landed since the draft and run on by this WP, not prerequisites: the original's games ported from the decompile (WP-090, WP-092–095, WP-097, WP-098), the rooms played through the engine's mouse or event path (WP-099–103, WP-108–112, WP-114–117, WP-119–122, WP-124, WP-125, WP-127–129), and WP-126 (a player's save rewritten while it loads). By the packets' own count, one of the 11 played checks that click through a class or script function is still to come; it has no packet yet, and it isn't a prerequisite ([pre-flight §Dependency check](../reference/pre-flight-WP-087-2026-11-30.md#dependency-check))
@@ -181,23 +181,23 @@ next step.
 
 ## Exit criteria
 
-1. [ ] A run from a mounted, unmodified *Phantom* disc reaches the end credits
+1. [x] A run from a mounted, unmodified *Phantom* disc reaches the end credits
    with **no missing asset, fatal error, assertion or progression blocker**, and
    EC-010's beat table is filled in with an evidence label on every row. A row
    with no evidence stays ☐ and the criterion is not met.
-2. [ ] The win condition is shown end to end on *Phantom*: final clue →
+2. [x] The win condition is shown end to end on *Phantom*: final clue →
    accusation → the right suspect through Big Head → credits to the end.
-3. [ ] Save before a room change, relaunch, load, and the state restores; the
+3. [x] Save before a room change, relaunch, load, and the state restores; the
    `profile read` line is captured in a log, or the row says it is a live visual
    confirmation.
-4. [ ] Each of the ten gates is recorded pass or fail with evidence for
+4. [x] Each of the ten gates is recorded pass or fail with evidence for
    *Phantom*, and every mechanical check was re-run in this WP.
-5. [ ] *Phantom*'s per-variant MD5s and SHA-256 locks are recorded in EC-010 and
+5. [x] *Phantom*'s per-variant MD5s and SHA-256 locks are recorded in EC-010 and
    the wiki-page draft.
-6. [ ] A written **go/no-go verdict** and a gap list, each item tagged with the
+6. [x] A written **go/no-go verdict** and a gap list, each item tagged with the
    WP that owns its fix (or "none — passes"). The movie `0xb` exit (WP-083's deferral,
    ported by WP-094) has a line in the gap list either way.
-7. [ ] **On a GO:** `phantomknight` is `ADGF_TESTING` in a merged fork PR, and
+7. [x] **On a GO:** `phantomknight` is `ADGF_TESTING` in a merged fork PR, and
    the wiki-page draft's *Phantom* entries are updated. **On a NO-GO:** this
    criterion is "n/a — NO-GO", and the WP stays 🚧 until the blockers' WPs land and
    the run is redone.
@@ -230,3 +230,45 @@ next step.
   checkable and the WP closable.
 - **The verdict advises Jeff.** Shipping *Phantom* in a packaged edition is his
   call; a GO makes it eligible.
+
+## Result
+
+**Verdict: GO (Jeff, 2026-12-02), on fork `c1f2825762`.** No progression blocker. Jeff played an unmodified *Phantom* disc from Sign In to the end of the credits. Save and load restore the room and progression, including the save written after a load that WP-126 left open. Every mechanical gate passes. Three gaps came out of the run, each with its own WP, and none stops a player from finishing. On Jeff's GO, the flag (gate 10) is fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67): commit `8cb9617318` on the fork tip `37b75bf77e`. That tip carries #66 (WP-107), which landed after the live run; on it the build, detection, gate 10 and the self-test were re-run, all clean, but it wasn't played live. Shipping *Phantom* in a packaged edition stays Jeff's call.
+
+Every claim below is labelled in [EC-010](../execution-checklists/EC-010-phantom-playthrough.md). Logs are in `C:\pcloud\scooby-engine\verification\wp-087-2026-12-01\`, outside the repo:
+- `run1.log`: the live run to the credits;
+- `run2.log`: a launch quit at Sign In, no player;
+- `run3.log`, `run4.log`, `run5.log`: save and load;
+- `selftest-phantom-1b5db3fc40.log` and `selftest-phantom-c1f2825762.log`: the self-test on each commit.
+
+### Gap list
+
+| # | Gap | Evidence | Blocks? | Owner |
+|---|---|---|---|---|
+| 1 | Knights of the Snack Table: the pointer is hidden below row 100, so Shaggy is steered blind | **live — Jeff**; **source** `kst_rooms.cpp:57`, `:740`: the original does the same (`0x45EDAC`) | No: the round was served and the room left (`run1.log`) | [WP-140](WP-140-kst-cursor-visible.md) (Jeff's call: keep it visible) |
+| 2 | Wizard's Rule Room: the bottles don't take a live player's clicks | **live — Jeff**; **log** `run1.log` 20:32:55–20:34:13, five phrases missed | No: losing returns to the bedroom and the wizard's clue is still given | [WP-141](WP-141-wfr-bottles-live-clicks.md) |
+| 3 | Mermaid's Cavern: `OBJ_P21_MERMAID_HOTSPOT2`'s animation runs but doesn't show | **live — Jeff**; **log** `run1.log` 20:38:03 | No: a decoration | [WP-142](WP-142-cavern-hotspot-animation.md) |
+| 4 | The movie `0xb` exit (WP-083's deferral, ported by WP-094) | **log** `run1.log`: `Playing movie (11): 234 frames` on leaving the WFR with no clue owned | — | none — passes |
+| 5 | Gate 8, style | **source**: `clang-format` drift 155/165 files, no worse than upstream's engines; the conventions' checks are clean | No | [WP-082](WP-082-upstream-submission-prep.md) (the upstream review) |
+| 6 | Gate 10, `ADGF_UNSTABLE` | **source** `detection_tables.h:78`; `ADGF_TESTING` at `8cb9617318` | It's the release flag itself | this WP: fork PR [#67](https://github.com/barefootbetters/scummvm/pull/67) |
+
+Not exercised in the live runs. These are coverage notes, not defects:
+- the ghost spot (no ghost came in run 1; the self-test covers WP-056);
+- Scrappy's hints (the self-test's `hint check: 82 hints, 54 snacks, 0 stuck` covers them);
+- the right-accusation verdict 720 (Jeff accused Brad, so the 730 verdict played);
+- inventory carried across a load (J held nothing);
+- ScummVM's own save and load menus.
+
+The self-test logs the same 18 KST and Pie Noon data warnings (`kst_rooms.cpp:88`, `:144`, `:192`) on both commits; they weren't investigated here.
+
+### Exit criteria
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | A run to the end credits, no missing asset, fatal error or progression blocker; the beat table labelled | ✅ Met | **live — Jeff** *"reached the credits, Big Head showed Ewan."*, *"I played the game"*; **log** `run1.log` 19:51–20:45, `the game is over for J`. Every row is labelled; beat 21 (ghost spot) stays ☐ with its log label, because no ghost came |
+| 2 | The win condition end to end: final clue → accusation → Big Head → credits | ✅ Met | **log** `run1.log`: `suspects: BRAD accused, wrong; movie 15`, `big head: Treasury.730A_ … then ROOM_Credits`, `credits: EWAN's movie 47`; **live — Jeff**, Big Head showed Ewan, the villain drawn for the game. The right-accusation verdict (720) wasn't seen |
+| 3 | Save, relaunch, load, the state restores; `profile read` logged | ✅ Met | **log** `run3.log`–`run5.log`: `profile read: StartRoom ROOM_P04_Town`; after a load, `profile saved … StartRoom ROOM_P05_Gardeners_House` and the slot file's time moves; the next load reads `ROOM_P05_Gardeners_House`; **live — Jeff** at each step |
+| 4 | The ten gates recorded, each mechanical check re-run here | ✅ Met | EC-010 Step 3, on `1b5db3fc40` and again on `c1f2825762`; gate 10 ✗ until the flag |
+| 5 | MD5s and SHA-256 locks in EC-010 and the wiki-page draft | ✅ Met | EC-010 Step 3's per-variant table; [`scummvm-wiki-scooby.md`](../reference/scummvm-wiki-scooby.md)'s MD5 table, and its pointer to the locks in `tools/exes/README` |
+| 6 | A written verdict and gap list, the `0xb` exit on it | ✅ Met | above |
+| 7 | On a GO, `ADGF_TESTING` in a merged fork PR and the wiki draft updated | ✅ Met | GO given by Jeff on 2026-12-02; fork PR [barefootbetters/scummvm#67](https://github.com/barefootbetters/scummvm/pull/67) merged by Jeff on 2026-12-02 (`6725e6e288`); the wiki draft's *Phantom* row, limitations, `ADGF` lines and detect note updated |
