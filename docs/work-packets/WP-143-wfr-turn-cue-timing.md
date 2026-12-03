@@ -5,7 +5,7 @@ title: "WP-143: a \"your turn\" cue and forgiving timing in the Wizard's Rule Ro
 
 # WP-143: a "your turn" cue and forgiving timing in the Wizard's Rule Room (Gen 1)
 
-**Status:** 📝 Drafted (2026-12-03). Not started; D1–D4 open for Jeff.
+**Status:** 📝 Drafted (2026-12-03). Not started. D1–D4 decided by Jeff (2026-12-03): the wizard turns to watch, a window 0.25 of a beat early, a short light and click for a lost click, always on.
 **Phase:** 5 (polish)
 **Depends on:** WP-094 ✅ (the rhythm game), WP-133 ✅ (the bottles played through the event path), WP-141 ✅ (the finding; docs PR [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374)), fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69) (the `wfr: a click on …` line the live check reads), merged first
 **Found by:** [WP-141](WP-141-wfr-bottles-live-clicks.md), Jeff's call of 2026-12-03
@@ -62,7 +62,9 @@ Read from `tools\exes\phantom` for this draft:
 - **Short UI sounds** from other rooms: `Sign_In.Click`,
   `Gardeners_House.Button_Click`. No chime or bell.
 
-## Decisions for Jeff
+## Decisions
+
+Jeff took all four recommendations on 2026-12-03 ("Yes, all four").
 
 ### D1: the cue
 
@@ -72,7 +74,7 @@ Read from `tools\exes\phantom` for this draft:
 | B. A tick on each of the player's beats | `Sign_In.Click` on beats 8–15 | Also shows *where* the beats are, which is the timing problem. It's a sound from another room, over the song. |
 | C. The bottles flash on beat 8 | All six bottles lit for a few ticks | Lit bottles already mean "the wizard's pattern", so this could mislead. |
 
-**Recommendation: A.** It uses the room's own art and keeps the song clean.
+**Decided: A.** It uses the room's own art and keeps the song clean.
 If Jeff's live check finds the beats still hard to place, B can be added on
 top in the same packet.
 
@@ -88,7 +90,7 @@ and taken on that beat's first tick, as if it had landed on it.
 | **B. 0.25 of a beat** | `[beat − 0.25, beat + 0.49)` | ~180 ms |
 | C. 0.35 of a beat | `[beat − 0.35, beat + 0.49)` | ~255 ms |
 
-**Recommendation: B.** It covers Jeff's PINK (0.14 early) with room to
+**Decided: B.** It covers Jeff's PINK (0.14 early) with room to
 spare, and still leaves a gap between beats so a late click on one beat
 can't count for the next. The late end stays 0.49, the original's.
 
@@ -100,7 +102,7 @@ can't count for the next. The late end stays 0.49, the original's.
 | B. A short light only | the bottle lit 4 ticks, silent | same |
 | C. The potion sound only | `WFR.Potion_<n>`, no light, no colour | same |
 
-**Recommendation: A.** The light says the click was taken, the click says
+**Decided: A.** The light says the click was taken, the click says
 it didn't score, and only a counted click calls the colour. Option C
 borrows a counted click's sound, so a lost click would sound like a hit.
 
@@ -111,7 +113,7 @@ borrows a counted click's sound, so a lost click would sound like a hit.
 | **A. Always on** | As WP-140's pointer. One way to play. |
 | B. A game option, on by default | A ScummVM game option ("Original rhythm timing") brings back the retail rules. More code and a check per mode. |
 
-**Recommendation: A**, as WP-140. The original's rules stay in the history
+**Decided: A**, as WP-140. The original's rules stay in the history
 and in WP-094.
 
 ## Scope
