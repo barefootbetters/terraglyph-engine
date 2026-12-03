@@ -3823,9 +3823,12 @@ Their update (`0x41BC50`) chains a turn into the dance or the watching.
     (`ANIM_WFR_WIZARDTURN_WATCH`, then `…WIZARDWATCH`), as Scooby does on the
     wizard's. The original has him dance on; it ships both anims and never
     plays them.
-  - **The early window.** A click in the last quarter of the beat before a
-    player's beat with a bottle is held and taken on that beat. The original
-    loses it. The late end stays 0.49.
+  - **The turn judged by order.** On the player's half (beats 8–15) each
+    click must be the next of the wizard's bottles, at any time in the turn,
+    and the turn must be played out by its end. A wrong bottle, or a turn not
+    played out, breaks the glass and spends a life, as a missed beat does in
+    the original. The snack comes on the beat after the last click. The
+    original wants each beat's own bottle in the first 0.49 of that beat.
   - **A lost click** lights its bottle for 4 ticks and plays `Sign_In.Click`,
     with no colour called. The original drops it silently.
 

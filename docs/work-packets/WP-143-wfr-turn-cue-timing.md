@@ -5,7 +5,7 @@ title: "WP-143: a \"your turn\" cue and forgiving timing in the Wizard's Rule Ro
 
 # WP-143: a "your turn" cue and forgiving timing in the Wizard's Rule Room (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. The live check (exit criterion 3) is Jeff's. D1–D4 decided by Jeff (2026-12-03): the wizard turns to watch, a window 0.25 of a beat early, a short light and click for a lost click, always on.
+**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. The live check (exit criterion 3) is Jeff's. D1, D3 and D4 decided by Jeff (2026-12-03): the wizard turns to watch, a short light and click for a lost click, always on. D2's early window failed Jeff's first live check and is replaced by D5, the turn judged by order (Jeff's call, 2026-12-03).
 **Pre-flight (done):** [pre-flight-WP-143-2026-12-03](../reference/pre-flight-WP-143-2026-12-03.md), verdict **READY**.
 **Phase:** 5 (polish)
 **Depends on:** WP-094 ✅ (the rhythm game), WP-133 ✅ (the bottles played through the event path), WP-141 ✅ (the finding; docs PR [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374)), fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69) (the `wfr: a click on …` line the live check reads), merged first
@@ -95,6 +95,30 @@ and taken on that beat's first tick, as if it had landed on it.
 spare, and still leaves a gap between beats so a late click on one beat
 can't count for the next. The late end stays 0.49, the original's.
 
+**Replaced by D5** after Jeff's first live check (below).
+
+### D5: the turn judged by order *(added 2026-12-03, after live check 1)*
+
+Jeff's first live check (`live1.log`, on fork `5fc9c15e0f`) clicked the
+right bottles in the right order in both phrases: RED, GREEN, BLUE at beats
+8.91, 10.67 and 12.29, then PINK, YELLOW, RED at 24.69, 26.31 and 28.30.
+Every click landed 0.3–0.9 of a beat after its beat and drifted later
+through the phrase, so all six were lost. The 8.91 RED was even held by
+D2 for beat 9 and judged against GREEN. A wider window would still lose the
+second and third click of each phrase.
+
+| Option | |
+|---|---|
+| **A. Order, not beat** | On the player's turn (beats 8–15) each click must be the next of the wizard's bottles, at any time in the turn. A wrong bottle, or a turn not played out by its end, is a miss. |
+| B. A wider window only | A click counts until a full beat after its beat. By `live1.log` it still loses the 2nd and 3rd click. |
+| C. Order, plus a clearer cue | A, and a lost click lit 12 ticks, not 4. |
+
+**Decided: A** (Jeff, 2026-12-03). Both of his live phrases pass under
+it. It replaces D2: no click is held, and the beat window no longer
+applies on the player's turn. The wizard's half keeps the original's
+rules. It goes further from the original than D2 did: the turn becomes a
+memory game in the song's time, not a rhythm game.
+
 ### D3: the answer to a lost click
 
 | Option | A lost click | A counted click (unchanged) |
@@ -135,11 +159,16 @@ and in WP-094.
    WP-141 §Result, and a "Departs from the original" note in the WFR section
    of [scooby-exe](../formats/scooby-exe.md#phantoms-wizards-rule-room-wp-083).
 
+4. **D5** (added after live check 1): the turn judged by order in
+   `wfr_rooms.{h,cpp}`, and a `play order` check line in place of
+   `play early press`.
+
 ### Out of scope
 
 - **The miss called on the next beat** (point 2 above). It isn't part of
   Jeff's call. If his live check still finds it harsh, it's a new decision
-  and a new line here, not a silent extra.
+  and a new line here, not a silent extra. *D5 changes it anyway: a wrong
+  bottle is called at once, and a turn not played out at the turn's end.*
 - The song's clock, the beat rate, the late end of the window, the phrase
   table and the lives (WP-094).
 - Any other room.
@@ -164,8 +193,10 @@ and in WP-094.
 3. [ ] **Live — Jeff.** With the real mouse, Jeff plays a clean phrase
    (`wfr: a phrase played clean` in his `--debuglevel=2` log), and says in
    his own words whether the cue and the lost-click answer read. Carried
-   over from WP-141's exit criterion 2. *Open: the launch line is in
-   [§Result](#result).*
+   over from WP-141's exit criterion 2. *Live check 1 failed (Jeff: "Still
+   can't click the potions at the required time and don't see any changes
+   you made"); see [§Live check 1](#live-check-1). Open for live check 2, on
+   D5's build; the launch line is in [§Result](#result).*
 4. [ ] **Process.** The fork PR against `scooby-engine` is opened from its
    own worktree (`tools/New-ForkWorktree.ps1`); Jeff merges. Opened:
    [#70](https://github.com/barefootbetters/scummvm/pull/70), from
@@ -218,6 +249,66 @@ the same moment Scooby turns to dance. That marks the player's half rather
 than announcing it. If the live check finds the first beat still hard to
 catch, turning him on beat 7 is a one-line change, and a new decision.
 
-**For Jeff's live check.** Build: `C:\claude-worktrees\scummvm-wp-143-wfr-turn-cue-timing\build-tg\scummvm.exe`
-(fork `5fc9c15e0f`). Config `wp143-live.ini` opens straight into the room
-(`start_room=ROOM_P30_WFR`). The log goes to `live1.log`.
+### Live check 1
+
+On fork `5fc9c15e0f`, 2026-12-03, `live1.log`. Jeff: "Still can't click the
+potions at the required time and don't see any changes you made."
+
+- **The clicks (live).** The build was WP-143's: the log has
+  `early, held for beat 9`. Jeff clicked the wizard's bottles in order in
+  both phrases, every click 0.3–0.9 of a beat after its beat, and lost all
+  six: the 8.91 RED held by D2 for beat 9 and judged against GREEN, then
+  `late in the beat`, `a gap` and `not the beat's bottle`. The timing rule,
+  not the window's width, was the problem. That led to D5.
+- **The cue not seen (source).** On a player's beat the tick ran the
+  dancers' beat logic on every tick until a click counted. On beats 8 and
+  12, the bar's first beats, that idled both dancers and turned them again
+  each tick, so their turn anims restarted 36 times a second through the
+  beat's first 0.49. The wizard's turn started half a beat late, at about
+  the moment the click window closed. D5's tick runs the beat logic once a
+  beat.
+- **The lost-click light** is 4 ticks (about 110 ms), and in live check 1
+  it came with the glass breaking. D3 is unchanged; live check 2 says
+  whether it reads.
+
+### D5, the turn judged by order
+
+**The change (source).** Fork `31a4c93fcd`, `wfr_rooms.{h,cpp}`:
+
+- On the player's turn (beats 8–15) a click counts if it's the next of the
+  turn's bottles, at any part of any beat. Counted, it lights its bottle 12
+  ticks, plays `WFR.Potion_<n>` and calls the colour, as before. The light
+  runs its 12 ticks: the turn doesn't darken the bottles at 0.49 of the beat
+  or at a new beat.
+- A wrong bottle is a miss at once (`missTurn`): Scooby stops, the glass
+  breaks, a life goes, an Incorrect line. A turn not played out is the
+  same miss at the next phrase's first beat. The next phrase counts it, as
+  before.
+- The turn played out: `wfr: the turn played out`, and the snack on the
+  next beat.
+- A click after the turn is over is lost, with D3's light and click.
+- The early window and the held click are gone. The wizard's half keeps the
+  original's rules.
+- The click line's verdicts on the turn are `bottle <n> of <m>, counted`,
+  `not the next bottle (<COLOUR>), the turn missed`, `the turn played out,
+  lost` and `the turn missed, lost`.
+
+**Self-test (self-test).** `seeded-wp143-order.log` against
+`seeded-wp143.log`, `random_seed=140`. These expectations were not written
+down before the run. Each changed line was read against the change above.
+
+| Line | Change | Why |
+|---|---|---|
+| `play order` (new, replaces `play early press`) | `off the beat: 8.91 RED 10.67 GREEN 12.29 BLUE; snacks 1, phrases missed 0`; `wrong first: 8.30 GREEN; … phrases missed 1, life 4 hidden`; `not played out: 8.50 RED 9.50 GREEN; … phrases missed 1`; `before the turn: 7.85 RED 8.20 RED 9.20 GREEN 10.20 BLUE; snacks 1`, with `Sign_In.Click` for the 7.85 press | D5. The first case is Jeff's own live clicks. |
+| `clean`, `play clean` | beats 11–15 read `BLUE`, `late in each beat dark 0` | The check ticks twice a beat, so the 12-tick light outlasts the turn. In real time it's about a third of a second. Snacks, misses and sounds are unchanged. |
+| `missed` | heard ends at the Incorrect line, without `WFR.Potion_3 Wizards_Rule.Blue` | Beat 10's BLUE is now the wrong next bottle, and the miss. |
+| `lives` | `hidden at beat 16 32 48` (was 9 25 41) | A turn not played out is missed at its end. Three missed is still beat 48. |
+| `play wrong bottle` | `beat 8 lit -`, heard `Knights.Glass_Breaks.1 Wizards_Rule.Incorrect2_1_NARRATOR Sign_In.Click` | The wrong bottle misses the turn at once; the presses after it are lost. |
+| `play late press` | `missed 0`, `beat 11 snacks 1` | RED at 8.7 now counts. |
+| `play not the player's` | `gap 11 pressed lit RED+BLUE` | BLUE's 12-tick light is still on (the check's two ticks a beat). |
+| every other WFR line, and all 140 clue lines | unchanged from the first WP-143 run | |
+
+**For Jeff's live check 2.** Build: `C:\claude-worktrees\scummvm-wp-143-wfr-turn-cue-timing\build-tg\scummvm.exe`
+(fork `31a4c93fcd`). Config `wp143-live.ini` opens straight into the room
+(`start_room=ROOM_P30_WFR`). The log goes to `live2.log`. A clean turn logs
+`wfr: the turn played out`, then `wfr: a phrase played clean`.
