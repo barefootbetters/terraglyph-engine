@@ -5,7 +5,8 @@ title: "WP-143: a \"your turn\" cue and forgiving timing in the Wizard's Rule Ro
 
 # WP-143: a "your turn" cue and forgiving timing in the Wizard's Rule Room (Gen 1)
 
-**Status:** 📝 Drafted (2026-12-03). Not started. D1–D4 decided by Jeff (2026-12-03): the wizard turns to watch, a window 0.25 of a beat early, a short light and click for a lost click, always on.
+**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. The live check (exit criterion 3) is Jeff's. D1–D4 decided by Jeff (2026-12-03): the wizard turns to watch, a window 0.25 of a beat early, a short light and click for a lost click, always on.
+**Pre-flight (done):** [pre-flight-WP-143-2026-12-03](../reference/pre-flight-WP-143-2026-12-03.md), verdict **READY**.
 **Phase:** 5 (polish)
 **Depends on:** WP-094 ✅ (the rhythm game), WP-133 ✅ (the bottles played through the event path), WP-141 ✅ (the finding; docs PR [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374)), fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69) (the `wfr: a click on …` line the live check reads), merged first
 **Found by:** [WP-141](WP-141-wfr-bottles-live-clicks.md), Jeff's call of 2026-12-03
@@ -145,18 +146,78 @@ and in WP-094.
 
 ## Exit criteria
 
-1. [ ] **Self-test.** The new lines match text written from the source and
+1. [x] **Self-test.** The new lines match text written from the source and
    committed to the pre-flight before the first run. Seeded
    (`random_seed`), with the baseline run twice for the noise floor, the
    rest of the self-test matches but for the lines named as changing on
-   purpose.
-2. [ ] **The original's rules otherwise hold.** The `play clean`,
+   purpose. The three new lines match the pre-flight (`9085f73`)
+   character for character. Every other difference is named in
+   [§Result](#result).
+2. [x] **The original's rules otherwise hold.** The `play clean`,
    `play wrong bottle`, `play late press` and `play not the player's` lines
    match the baseline. Where D1 changes the wizard's anim on beat 8, the
-   changed text is named in the pre-flight first.
+   changed text is named in the pre-flight first. Met with one gap in the
+   wording: D3 also changes three of these lines, because a lost click now
+   lights its bottle and plays a click. The changed text was named in the
+   pre-flight first. What each line says about the rules is the baseline's:
+   which beat counts, the miss, the life, the snacks.
 3. [ ] **Live — Jeff.** With the real mouse, Jeff plays a clean phrase
    (`wfr: a phrase played clean` in his `--debuglevel=2` log), and says in
    his own words whether the cue and the lost-click answer read. Carried
-   over from WP-141's exit criterion 2.
+   over from WP-141's exit criterion 2. *Open: the launch line is in
+   [§Result](#result).*
 4. [ ] **Process.** The fork PR against `scooby-engine` is opened from its
-   own worktree (`tools/New-ForkWorktree.ps1`); Jeff merges.
+   own worktree (`tools/New-ForkWorktree.ps1`); Jeff merges. Opened:
+   [#70](https://github.com/barefootbetters/scummvm/pull/70), from
+   `C:\claude-worktrees\scummvm-wp-143-wfr-turn-cue-timing`, stacked on #69.
+   Not yet merged.
+
+## Result
+
+Every claim is Gen 1, *Phantom*. Evidence labels: **source**, **self-test**.
+The live label waits for Jeff.
+
+**The change (source).** Fork `5fc9c15e0f`, `wfr_rooms.{h,cpp}`. Each change
+is marked in a comment as not the original's, with this packet's number.
+
+- **D1, the cue.** On the player's dance beats, the wizard now turns to
+  watch where he used to dance. With the bar's idle, he turns on beat 8 and
+  again on 12, as Scooby does on 0 and 4.
+- **D2, the early window.** In the late part of a beat, a click at 0.75 or
+  later is held when the next beat is the player's and has a bottle. It's
+  taken on that beat's first tick in its window. `[0.49, 0.75)` still loses
+  the click.
+- **D3, a lost click.** Every exit that drops a click lights its bottle for
+  4 ticks and plays `Sign_In.Click` (in `SFX.DAT`, found). It runs on its own
+  timer, which leaves a bottle the room lit itself alone.
+- **The click line** gains `early, held for beat <n>` and
+  `…, taken on beat <n>: <verdict>`.
+
+**Self-test (self-test).** `random_seed=140` against WP-141's
+`seeded-wp141.log` on `e5cbe578a3`, this branch's base. Logs are in
+`C:\pcloud\scooby-engine\verification\wp-143-2026-12-03\`.
+
+| Lines | Result |
+|---|---|
+| `play cue`, `play early press`, `play lost click` (new) | identical to the pre-flight's text |
+| `clean`, `play clean` | the wizard's anim on beat 8 is `ANIM_WFR_WIZARDTURN_WATCH`, as predicted; the rest unchanged |
+| `play wrong bottle`, `play late press`, `play not the player's` | the lost-click light and `Sign_In.Click`, as predicted; the misses, lives and snacks unchanged |
+| the other 11 `wizard's rule room check` lines | unchanged |
+| a second run (`seeded-wp143-run2.log`) | every WFR line and every clue line identical to the first |
+| the debug-tools check's clue (`EWAN_BELLOWS` → `EWAN_K`) | from the new checks. A control build with the three new blocks skipped (`seeded-control-no-new-checks.log`) gives the baseline's clues back. The new checks' room entries advance the engine's random stream before that draw. |
+| a room-walk visit's `wfr: beat 0 at … ms` | 0 ms in every earlier run and in the control; 13 and 12 ms in the two WP-143 runs. The value is the mixer's position on the real clock, read before any code this packet changes. |
+| other | the build stamp, two FRED lip-sync lines, the debug-tools milliseconds, and the order of the audio rate-converter lines: WP-140's noise floor |
+
+The click line's counts in the run: `counted` 32, the 7.85 press among them
+as `taken on beat 8`; `early, held for beat 8` 1; `the wizard's beat, lost`
+5; `late in the beat, lost` 4; `not the beat's bottle (RED), lost` 1;
+`a gap, lost` 1.
+
+**The cue's timing.** The wizard turns on beat 8, the player's first beat,
+the same moment Scooby turns to dance. That marks the player's half rather
+than announcing it. If the live check finds the first beat still hard to
+catch, turning him on beat 7 is a one-line change, and a new decision.
+
+**For Jeff's live check.** Build: `C:\claude-worktrees\scummvm-wp-143-wfr-turn-cue-timing\build-tg\scummvm.exe`
+(fork `5fc9c15e0f`). Config `wp143-live.ini` opens straight into the room
+(`start_room=ROOM_P30_WFR`). The log goes to `live1.log`.

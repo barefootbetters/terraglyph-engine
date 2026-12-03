@@ -3815,6 +3815,19 @@ Their update (`0x41BC50`) chains a turn into the dance or the watching.
     `rand() % 6 + 1`) and read after. The port read first until WP-133, so
     the song's first beat asked for `ANIM_WFR_WIZARDDANCE0`, which doesn't
     exist.
+- **Departs from the original** *(added 2026-12-03, [WP-143](../work-packets/WP-143-wfr-turn-cue-timing.md))*.
+  Everything above is the original's. On Jeff's call after
+  [WP-141](../work-packets/WP-141-wfr-bottles-live-clicks.md#result), the port
+  changes three things:
+  - **The cue.** On the player's dance beats the wizard turns to watch
+    (`ANIM_WFR_WIZARDTURN_WATCH`, then `…WIZARDWATCH`), as Scooby does on the
+    wizard's. The original has him dance on; it ships both anims and never
+    plays them.
+  - **The early window.** A click in the last quarter of the beat before a
+    player's beat with a bottle is held and taken on that beat. The original
+    loses it. The late end stays 0.49.
+  - **A lost click** lights its bottle for 4 ticks and plays `Sign_In.Click`,
+    with no colour called. The original drops it silently.
 
 | Address | What |
 |---|---|
