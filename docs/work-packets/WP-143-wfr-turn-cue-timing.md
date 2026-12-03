@@ -330,7 +330,7 @@ play a clean turn."
   - at beat 89, GREEN when RED was next;
   - at beat 107, GREEN, which isn't in that turn;
   - at beat 122, BLUE before RED.
-  
+
   Each time, the right bottles came on the next clicks. The log can't tell
   whether these were the order misremembered or a click that landed on the
   next bottle over.
