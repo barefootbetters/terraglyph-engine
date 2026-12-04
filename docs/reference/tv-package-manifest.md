@@ -61,6 +61,8 @@ The mode asks for the manifest's URL; there's no built-in one.
 | `sha256` | yes | The zip's SHA-256, 64 hex digits. A mismatch is refused |
 | `url` | yes | Any **HTTPS** URL. The app holds no host: moving a package to another host is a manifest change, not an app change. A redirect may change host but not leave HTTPS |
 | `installedSize` | no | The sum of the zip's uncompressed file sizes, in bytes (directories don't count). It lets the app check before downloading that the package will fit once extracted ([§Space check](#space-check)). Must be 0 or more |
+| `engineid` | no | The ScummVM engine id of the game inside, as its library entry will have it (`terraglyph`, `sky`). With `gameid`, it places a package that isn't installed in the test build's library ([§Get and Update tiles](#get-and-update-tiles)) |
+| `gameid` | no | The game's id within that engine (`showdown`, `phantomknight`, `sky`). An entry without both fields gets no tile; it stays in the advanced mode only |
 
 An entry that breaks a rule is skipped and listed as skipped; the rest of the
 manifest still loads. The manifest itself must be HTTPS and at most 1 MB.
@@ -68,6 +70,11 @@ manifest still loads. The manifest itself must be HTTPS and at most 1 MB.
 `installedSize` was added by [WP-096](../work-packets/WP-096-tv-package-reliability.md)
 and is still format 1: the parser ignores fields it doesn't know, so older test
 builds read a manifest that has it, and newer ones read one that doesn't.
+
+`engineid` and `gameid` were added by [WP-145](../work-packets/WP-145-tv-get-tiles.md),
+also within format 1. The runtime file lists (`tools/packages/<id>.json`) carry
+them, so `New-GamePackage.ps1` and the private `Publish-BetaGame.ps1` write
+them; a package not built from a list (*BASS*) gets them by hand.
 
 ## The package
 
@@ -114,6 +121,40 @@ An empty zip is refused too.
 ScummVM's `--add` skips a game whose usual target name (for example `sky`) is
 already in the library. Remove an earlier entry for the same game before
 installing it as a package.
+
+## Get and Update tiles
+
+Test builds read the manifest at every start, in the background, from the URL
+the advanced mode stored ([WP-145](../work-packets/WP-145-tv-get-tiles.md)).
+The start never waits for it.
+
+- **Success:** the app writes `files/packages/available.json` (temp file,
+  sync, rename). It holds each entry that has `engineid` and `gameid`: its
+  `id`, `title`, `version`, `size`, `engineid`, `gameid`, and a `kind`
+  worked out against `installed.json`: `get` (not installed), `update` (an
+  older version is installed) or `installed`. It holds **no URLs**, so no
+  key.
+- **HTTP 404** (the tester's key is revoked or expired): the file is deleted,
+  and the Get tiles go. Installed games stay.
+- **Any other failure** (offline, a timeout): the last good file is kept.
+
+The library reads the file. Each `get` entry becomes a tile with the game's
+cover and a **Get** band, in the same series, publisher and year groups as
+an installed copy. An installed game whose target lives under
+`files/packages/<id>/` for an `update` entry shows **Update**, and its tray
+gets an **Update** button. The library checks the file's time once a second,
+so a fetch that finishes after the library is drawn still shows.
+
+Choosing a Get tile, or the tray's Update, opens a one-package install
+screen: the title, a progress bar ("MB of MB", then "Extracting") and Cancel.
+It fetches the manifest again for the URL, then installs as below, and the
+library comes back with the game playable. Cancel keeps the partial download,
+so choosing the tile again resumes it. Release builds have none of this; a
+desktop build never looks for the file.
+
+The advanced mode's LOAD MANIFEST writes the same file, and so does every
+add, update and remove (which re-marks each entry against the new
+`installed.json`). They go through one writer.
 
 ## Space check
 
