@@ -9,8 +9,8 @@ title: "EC-017: Hotspot Magnet TerraGlyph provider run sheet"
 **Purpose:** Run WP-107 in a fixed order, recording each step's outcome as
 it's done.
 **Status:** run 2026-12-01; the character targets added 2026-12-02 (H25).
-Every step is done. WP-107 waits on one decision of Jeff's, the covered
-targets and empty rooms ([WP-107 §Result](../work-packets/WP-107-hotspot-magnet-provider.md#result)).
+Every step is done. Jeff accepted the covered targets and empty rooms as
+listed on 2026-12-04 ([WP-107 §Result](../work-packets/WP-107-hotspot-magnet-provider.md#result)).
 
 ---
 
@@ -123,7 +123,7 @@ with `hotspotDirty()`'s pure read.
 
 15 unpointed targets (covered by a door, the throne or Scooby) and the empty
 rooms are listed with their reasons (18 unpointed with the character
-targets). Jeff's decision on them is open. A cold review's fixes are in the
+targets). Jeff accepted them as listed (2026-12-04). A cold review's fixes are in the
 second commit.
 
 ## Step 6 — Build, PR, records (time-box: 1:00)

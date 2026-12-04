@@ -5,10 +5,10 @@ title: "WP-107: Hotspot Magnet TerraGlyph provider"
 
 # WP-107: Hotspot Magnet TerraGlyph provider — targets, points and the per-room check (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-02). The provider is in the fork (#62,
+**Status:** ✅ Done (2026-12-04). The provider is in the fork (#62,
 `dcf2630b21`), and so are the character targets of Jeff's H25 (#66,
-`37b75bf77e`). Every check passes. One decision is still Jeff's: the
-covered targets and empty rooms ([§Result](#result)).
+`37b75bf77e`). Every check passes. Jeff accepted the covered targets and
+empty rooms as listed ([§Result](#result)).
 **Phase:** 5 (polish and accessibility).
 **Depends on:**
 - [WP-106](WP-106-hotspot-magnet-core.md) ✅: the core's `navigate()`,
@@ -363,8 +363,9 @@ at fork `837ca576da`. Run sheet: [EC-017](../execution-checklists/EC-017-hotspot
 
 **Jeff's decisions** are at the end of this section. He decided the first
 on 2026-12-02: the 15 classes that answer a click on a character add those
-characters as targets (H25), done in a second fork PR. The second, on the
-covered targets and the empty rooms (exit criterion 6), is still open.
+characters as targets (H25), done in a second fork PR. He decided the
+second on 2026-12-04: the covered targets and the empty rooms (exit
+criterion 6) stand as listed.
 
 **In the fork** ([barefootbetters/scummvm#62](https://github.com/barefootbetters/scummvm/pull/62),
 two commits, `a8badf89d9` and `fbcbe7aedd`, merged as `dcf2630b21`), all in
@@ -586,7 +587,7 @@ add their characters.
 | 3 | The hooks | ✅ | The three hooks on `RoomClass`, and no other. The listing shows the menus' buttons and the six bottles; the check fails a menu with nothing listed, and Wizard's Rule with other than six |
 | 4 | The click audit | ✅ | The table above: all 32 overrides, each with a verdict and each "hook added" with its hook. The 15 "Jeff decides" rows became hooks with H25 (#66) |
 | 5 | One target per interaction | ✅ | No shared point, failed hit test or off-screen point in any room, and at most one toolbar target per index |
-| 6 | Unpointed sprites and empty lists | ⏳ | Each is listed above with its reason. **Jeff's decision on them is still open** |
+| 6 | Unpointed sprites and empty lists | ✅ | Each is listed above with its reason. Jeff accepted them as listed (2026-12-04) |
 | 7 | `current` and the overrides | ✅ | 5,505 `current` cases pass (5,090 before the character targets). The show-all list equals `listTargets()` in every state, the `hotspotDirty()` cases pass in 112 rooms, and the room-entry case passes on each title |
 | 8 | The per-room check | ✅ | 162 listed states pass (147 before the character targets). No room needs the fallback. Every failing or empty room is named |
 | 9 | Self-test on both titles | ✅ | For each fork PR, every check line matches the baseline at its pin (`837ca576da`, then `c1f2825762`; *Showdown* 2,220 lines, *Phantom* 2,004), except lines that differ between any two runs. Those are timings and random draws: *Phantom*'s clips, positions, and the drawbridge's, Ewan's and Maria's draws; in #66's run, also one of *Showdown*'s bank clock times, missing from its 80 draws. All of them are logged before the new check runs. Warnings: none new in the build; logs *Showdown* 0, *Phantom* 18, as at the baseline |
@@ -638,8 +639,7 @@ merge are right, and nothing in play changes. Fixed in the second commit:
    yes, all 15** (H25 in the plan's §10.4). Each class adds its characters
    through its hook, as §4.6 rule 2 reads. Characters that no class answers
    stay out, as H7 has it. Done in #66.
-2. **The unpointed targets and the empty rooms** above. **Open.** Accept
-   them as listed, or name any to treat otherwise. The recommendation is to
-   accept them: each matches what a mouse click there does, since it hits
-   the door, character or blocker in front, or the room holds input or
-   leaves by itself.
+2. **The unpointed targets and the empty rooms** above. **Decided
+   2026-12-04: accepted as listed.** Each matches what a mouse click there
+   does, since it hits the door, character or blocker in front, or the room
+   holds input or leaves by itself.
