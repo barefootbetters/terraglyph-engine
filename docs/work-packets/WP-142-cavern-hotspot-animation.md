@@ -5,7 +5,7 @@ title: "WP-142: the Mermaid's Cavern hotspot's animation doesn't show"
 
 # WP-142: the Mermaid's Cavern hotspot's animation doesn't show (Gen 1)
 
-**Status:** 🚧 Executed (2026-12-03): a finding. The port draws the animation; the self-test line is fork PR [barefootbetters/scummvm#73](https://github.com/barefootbetters/scummvm/pull/73), open. Waiting on Jeff's live re-check (exit criterion 2). See [§Result](#result).
+**Status:** 🚧 Executed (2026-12-03): a finding. The port draws the animation; the self-test line is fork PR [barefootbetters/scummvm#73](https://github.com/barefootbetters/scummvm/pull/73), open. Jeff's live re-check passed (2026-12-03); waiting on his merge of #73. See [§Result](#result).
 **Phase:** 5 (polish)
 **Depends on:** WP-078 ✅ (the room), WP-100 ✅ (the room, played)
 **Found by:** [WP-087](WP-087-phantom-closeout.md)'s live run, 2026-12-02, EC-010 beat 18
@@ -67,9 +67,11 @@ Make `OBJ_P21_MERMAID_HOTSPOT2`'s animation visible when it's clicked in
    rows 0–149, each state's rest differing from the frame before its click
    (fork PR #73). With HOTSPOT2 hidden on a scratch build, the same line reads
    1 distinct frame and `the rest 0` in every state.
-2. [ ] Jeff, or a watched session, sees the animation play when clicking it.
-   **live — session**: the shots `tip_*`, `ruby_*` and `fix_*` show the window
-   lit, the bat crossing and the window dark. Jeff's re-check is pending.
+2. [x] Jeff, or a watched session, sees the animation play when clicking it.
+   **live — Jeff** (2026-12-03): *"the window lit and the bat flew, all three
+   showed"*, with the three `clickable OBJ_P21_MERMAID_HOTSPOT2 clicked` lines
+   in `live1.log` (18:40:55, :56, :58). **live — session**: the shots `tip_*`,
+   `ruby_*` and `fix_*`.
 3. [x] The rest of the self-test matches its baseline but for the random keys
    and any line the fix changes on purpose. **self-test**, seeded: every other
    check line matches; the rest of the diff is the noise floor two baselines
@@ -161,9 +163,23 @@ check hits`: `seeded-baseline-168ae21c7d.log`, `…-run2.log` and
 
 ### Jeff's live check
 
-Pending. In the cavern, click the window at the top right three times, a few
-seconds apart: it lights (A), a bat flies out across the top of the cavern (B),
-it goes dark (C). Launch:
+**live — Jeff**, 2026-12-03, on `f0f4ad0e76`: *"the window lit and the bat
+flew, all three showed"*. `live1.log`:
+
+```
+18:40:55 click at 555,89 on 9 OBJ_P21_MERMAID_HOTSPOT2
+18:40:55 clickable OBJ_P21_MERMAID_HOTSPOT2 clicked at tick 507: anim ANIM_P21_MERMAID_HOTSPOT2A steps 6 sound SFX_P21_MERMAID_HOTSPOT2A next ANIM_P21_MERMAID_HOTSPOT2B
+18:40:56 clickable OBJ_P21_MERMAID_HOTSPOT2 clicked at tick 553: anim ANIM_P21_MERMAID_HOTSPOT2B steps 18 sound SFX_P21_MERMAID_HOTSPOT2B next ANIM_P21_MERMAID_HOTSPOT2C
+18:40:58 clickable OBJ_P21_MERMAID_HOTSPOT2 clicked at tick 625: anim ANIM_P21_MERMAID_HOTSPOT2C steps 6 sound SFX_P21_MERMAID_HOTSPOT2C next ANIM_P21_MERMAID_HOTSPOT2A
+```
+
+He then clicked the shell wall above Fred six times (18:41:21–18:43:10, e.g.
+`click at 206,253 on 10 OBJ_P21_MERMAID_HOTSPOT3`) and asked whether it is
+*"just audio effects, no animations"*. It is: HOTSPOT3's object has no cel on
+the disc, so each click plays its sound and draws nothing (§The states and
+steps).
+
+The launch line he ran:
 
 ```powershell
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"; & 'C:\claude-worktrees\scummvm-wp-142-cavern-hotspot-animation\build-tg\scummvm.exe' --config='C:\pcloud\scooby-engine\verification\wp-142-2026-12-03\wp142-live.ini' --debugflags=script,input,graphics --debuglevel=1 --logfile='C:\pcloud\scooby-engine\verification\wp-142-2026-12-03\live1.log' phantomknight
@@ -171,7 +187,5 @@ $env:Path = "C:\msys64\ucrt64\bin;$env:Path"; & 'C:\claude-worktrees\scummvm-wp-
 
 ### What's left
 
-- Jeff's live re-check (criterion 2); his words go here as **live — Jeff**,
-  with the `clickable … clicked` lines from `live1.log`.
-- Jeff's merge of fork PR #73.
+- Jeff's merge of fork PR #73; WP-142 flips to ✅ then.
 
