@@ -123,8 +123,8 @@ log's clicks on clickables before it are HOTSPOT3's two, at 20:37:26 and
 shows the window dark, as HOTSPOT2 rests before a click. *"only this cavern, the
 one that should animate"* (20:40:33) came after the three HOTSPOT2 clicks. It
 doesn't say whether he saw the window or the bat. My reading: the report came
-from HOTSPOT3, which shows nothing by the disc's data. Whether Jeff saw HOTSPOT2
-play is the open live check.
+from HOTSPOT3, which shows nothing by the disc's data. Jeff's live re-check
+then saw HOTSPOT2 play in all three states (below).
 
 ### The fix
 
