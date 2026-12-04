@@ -632,7 +632,11 @@ merge are right, and nothing in play changes. Fixed in the second commit:
 - **A possible crash, not this packet's:** `MazeMapRoom::click()`
   (`maze_rooms.cpp:407-409`) reads `getObjectName(sprite)` before checking
   `sprite < 0`. A click on empty space in the maze map passes −1. Found by
-  reading, not run.
+  reading, not run. **Fixed 2026-12-04** in fork PR
+  [barefootbetters/scummvm#76](https://github.com/barefootbetters/scummvm/pull/76)
+  (merged as `323e89d12f`): the check now comes first. The crash was latent:
+  a 20 px hover sweep of the map never reads −1. The seeded self-test is
+  unchanged on both titles.
 
 **Jeff's decisions:**
 1. **The character clicks** (the audit's D rows). **Decided 2026-12-02:
