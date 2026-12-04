@@ -5,7 +5,7 @@ title: "WP-143: a \"your turn\" cue and forgiving timing in the Wizard's Rule Ro
 
 # WP-143: a "your turn" cue and forgiving timing in the Wizard's Rule Room (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-03). Fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) is open, stacked on #69, and the self-test passes. Jeff's live check 2 passed on D5's build (8 of 12 turns clean); the fork PR waits on Jeff's merge. D1, D3 and D4 decided by Jeff (2026-12-03): the wizard turns to watch, a short light and click for a lost click, always on. D2's early window failed Jeff's first live check and is replaced by D5, the turn judged by order (Jeff's call, 2026-12-03). D6, a click just before the turn held for it, followed live check 2 (Jeff's call, 2026-12-03).
+**Status:** ✅ Done (2026-12-03): fork PR [barefootbetters/scummvm#70](https://github.com/barefootbetters/scummvm/pull/70) merged into `scooby-engine` (`38ec347633`). The wizard turns to watch on the player's turn (D1); the turn is judged by order, not by beat (D5, which replaced D2's early window after live check 1); a click just before the turn is held for it (D6); a lost click lights its bottle with a click (D3); always on (D4). Jeff's live check 2 passed: 8 of 12 turns clean.
 **Pre-flight (done):** [pre-flight-WP-143-2026-12-03](../reference/pre-flight-WP-143-2026-12-03.md), verdict **READY**.
 **Phase:** 5 (polish)
 **Depends on:** WP-094 ✅ (the rhythm game), WP-133 ✅ (the bottles played through the event path), WP-141 ✅ (the finding; docs PR [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374)), fork PR [barefootbetters/scummvm#69](https://github.com/barefootbetters/scummvm/pull/69) (the `wfr: a click on …` line the live check reads), merged first
@@ -205,7 +205,7 @@ and in WP-094.
    lights its bottle and plays a click. The changed text was named in the
    pre-flight first. What each line says about the rules is the baseline's:
    which beat counts, the miss, the life, the snacks.
-3. [ ] **Live — Jeff.** With the real mouse, Jeff plays a clean phrase
+3. [x] **Live — Jeff.** With the real mouse, Jeff plays a clean phrase
    (`wfr: a phrase played clean` in his `--debuglevel=2` log), and says in
    his own words whether the cue and the lost-click answer read. Carried
    over from WP-141's exit criterion 2. *Live check 1 failed (Jeff: "Still
@@ -215,16 +215,16 @@ and in WP-094.
    has 8 turns played out and `wfr: a phrase played clean` 8 times
    ([§Live check 2](#live-check-2)). He didn't say separately whether the
    cue or the lost-click answer reads.
-4. [ ] **Process.** The fork PR against `scooby-engine` is opened from its
+4. [x] **Process.** The fork PR against `scooby-engine` is opened from its
    own worktree (`tools/New-ForkWorktree.ps1`); Jeff merges. Opened:
    [#70](https://github.com/barefootbetters/scummvm/pull/70), from
    `C:\claude-worktrees\scummvm-wp-143-wfr-turn-cue-timing`, stacked on #69.
-   Not yet merged.
+   Merged by Jeff, 2026-12-03 (`38ec347633`).
 
 ## Result
 
 Every claim is Gen 1, *Phantom*. Evidence labels: **source**, **self-test**.
-The live label waits for Jeff.
+**Live** is Jeff's play, read from his logs (§Live check 1, §Live check 2).
 
 **The change (source).** Fork `5fc9c15e0f`, `wfr_rooms.{h,cpp}`. Each change
 is marked in a comment as not the original's, with this packet's number.
