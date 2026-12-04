@@ -5,7 +5,7 @@ title: "WP-142: the Mermaid's Cavern hotspot's animation doesn't show"
 
 # WP-142: the Mermaid's Cavern hotspot's animation doesn't show (Gen 1)
 
-**Status:** 🚧 Executed (2026-12-03): a finding. The port draws the animation; the self-test line is fork PR [barefootbetters/scummvm#73](https://github.com/barefootbetters/scummvm/pull/73), open. Jeff's live re-check passed (2026-12-03); waiting on his merge of #73. See [§Result](#result).
+**Status:** ✅ Done (2026-12-03): a finding. The port draws the animation; the self-test line is fork PR [barefootbetters/scummvm#73](https://github.com/barefootbetters/scummvm/pull/73), merged by Jeff on 2026-12-03 (`128127cf37`). Jeff's live re-check passed. See [§Result](#result).
 **Phase:** 5 (polish)
 **Depends on:** WP-078 ✅ (the room), WP-100 ✅ (the room, played)
 **Found by:** [WP-087](WP-087-phantom-closeout.md)'s live run, 2026-12-02, EC-010 beat 18
@@ -82,7 +82,7 @@ Make `OBJ_P21_MERMAID_HOTSPOT2`'s animation visible when it's clicked in
 **2026-12-03. A finding: the port draws HOTSPOT2's animation.** No engine
 behaviour changes. Fork PR
 [barefootbetters/scummvm#73](https://github.com/barefootbetters/scummvm/pull/73)
-(`f0f4ad0e76`, open) adds the self-test line. The diagnosis, lead by lead, is in
+(`f0f4ad0e76`, merged by Jeff on 2026-12-03 as `128127cf37`) adds the self-test line. The diagnosis, lead by lead, is in
 [pre-flight-WP-142-2026-12-03](../reference/pre-flight-WP-142-2026-12-03.md#diagnosis).
 Logs, configs and shots are in
 `C:\pcloud\scooby-engine\verification\wp-142-2026-12-03\`.
@@ -187,5 +187,5 @@ $env:Path = "C:\msys64\ucrt64\bin;$env:Path"; & 'C:\claude-worktrees\scummvm-wp-
 
 ### What's left
 
-- Jeff's merge of fork PR #73; WP-142 flips to ✅ then.
+Nothing. Fork PR #73 merged on 2026-12-03 (`128127cf37`).
 
