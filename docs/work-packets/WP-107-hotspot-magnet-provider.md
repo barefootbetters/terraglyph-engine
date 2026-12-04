@@ -5,7 +5,10 @@ title: "WP-107: Hotspot Magnet TerraGlyph provider"
 
 # WP-107: Hotspot Magnet TerraGlyph provider — targets, points and the per-room check (Gen 1)
 
-**Status:** 📝 Drafted (2026-11-28).
+**Status:** ✅ Done (2026-12-04). The provider is in the fork (#62,
+`dcf2630b21`), and so are the character targets of Jeff's H25 (#66,
+`37b75bf77e`). Every check passes. Jeff accepted the covered targets and
+empty rooms as listed ([§Result](#result)).
 **Phase:** 5 (polish and accessibility).
 **Depends on:**
 - [WP-106](WP-106-hotspot-magnet-core.md) ✅: the core's `navigate()`,
@@ -352,3 +355,291 @@ Points the pre-flight must settle, from the cold review of this draft:
 - **Fork safety.** Work in a fork worktree, and never switch branches in the
   shared `C:\dev\scummvm` checkout. `New-ForkWorktree.ps1` still prints
   `--enable-engine=scooby`; use `terraglyph` (the fix is in open PR #211).
+
+## Result
+
+Pre-flight: [pre-flight-WP-107-2026-12-01](../reference/pre-flight-WP-107-2026-12-01.md),
+at fork `837ca576da`. Run sheet: [EC-017](../execution-checklists/EC-017-hotspot-magnet-provider.md).
+
+**Jeff's decisions** are at the end of this section. He decided the first
+on 2026-12-02: the 15 classes that answer a click on a character add those
+characters as targets (H25), done in a second fork PR. He decided the
+second on 2026-12-04: the covered targets and the empty rooms (exit
+criterion 6) stand as listed.
+
+**In the fork** ([barefootbetters/scummvm#62](https://github.com/barefootbetters/scummvm/pull/62),
+two commits, `a8badf89d9` and `fbcbe7aedd`, merged as `dcf2630b21`), all in
+`engines/terraglyph/`:
+- **`magnet_provider.cpp`**:
+  - `listTargets()` (the filter, the point search and cache, and H22's
+    merges and collisions);
+  - the `getHotspotPositions()` and `hotspotDirty()` overrides;
+  - `targetAt()` (the hover lookup);
+  - `magnetCurrent()` (§5.5).
+- **`Room::getHitBox()`, `Room::getDrawOrder()` and
+  `Inventory::getToolbarIndex()`.**
+- **The three target hooks on `RoomClass`**, implemented by:
+  - `ButtonRoom` (the main menu, level select, quit, Sign In and the clue
+    book);
+  - the drawbridge's four flags;
+  - Wizard's Rule's six bottles.
+- **`magnet_room_check.cpp`**: `checkMagnetRooms()`, called last among the
+  script checks. It holds the listing hook, the `current` cases, the
+  show-all asserts and the per-room reachability check.
+
+**The character targets** ([barefootbetters/scummvm#66](https://github.com/barefootbetters/scummvm/pull/66),
+one commit, `e6154a9f8b`, merged as `37b75bf77e`), from Jeff's H25:
+- **`RoomClass`** gains `NavTarget::cursor` (an item's cursor a target also
+  answers) and three static helpers: `addCharacterTarget()`,
+  `getTargetCharacterSprite()` and `characterAt()`.
+- **The 15 classes of the audit's D rows** implement the three hooks. Each
+  character is valid under the cursor and story state that its `click()`
+  and tick answer:
+  - Brad with the shield, Jane with the duster, Shaggy with the nickel;
+  - Gummy with the arrow, or the dentures once his puzzle is solved;
+  - the Sheriff with the arrow, or the sign while he waits for it;
+  - Maria with the arrow, until her game is won;
+  - the arrow alone for Artie, the donkey, ICDouble, Ewan, Jenny, the
+    Princess, the wizard and the Jester. The Jester's four rooms share
+    `JesterControl::isTarget()`.
+- **The check gains three things:**
+  - **Item-held states.** Each item's cursor that a class target answers is
+    held in a state of its own, before the toolbar opens. Arena 2 leaves
+    for Brad's game while the van drives in.
+  - **A story pass.** A new game doesn't place the Sheriff, Gummy and the
+    donkey, Jenny, or the Jester. Their seven rooms are entered a second
+    time with what places them, and the dentures and the sign get their
+    flags while held. The story pass skips the toolbar state, which the
+    first pass covers.
+  - **A room that asks for itself on entry is followed once.** The throne
+    room's first visit plays Jane's movie and comes back. Until now the
+    check took that for a redirect, so the throne room never got its
+    toolbar state.
+
+**The self-test,** on both titles, debug build, `--debuglevel=11`, at
+`37b75bf77e` (logs kept local):
+
+```
+Showdown:
+magnet room check current: 2520 checks, 0 failed, 60 on class targets
+magnet room check dirty: 57 rooms, 0 failed
+magnet room check fallback in 0:
+magnet room check: 69 rooms, 3 story passes, 100 states (23 with the toolbar open,
+  5 with an item held), 0 failures, 11 unpointed, the slowest list 4 ms
+  (ROOM_P06_Stage_Trapdoor), 3428 ms in all
+Phantom:
+magnet room check current: 2985 checks, 0 failed, 75 on class targets
+magnet room check dirty: 55 rooms, 0 failed
+magnet room check fallback in 0:
+magnet room check: 53 rooms, 4 story passes, 88 states (29 with the toolbar open,
+  2 with an item held), 0 failures, 7 unpointed, the slowest list 2 ms
+  (ROOM_P10_Throne_Room), 2684 ms in all
+```
+
+At `dcf2630b21`, before the character targets, the check had 147 listed
+states, 5,090 `current` cases and 15 unpointed targets, all passing.
+
+- **Reachability:** 162 listed states pass, 79 in *Showdown* and 83 in
+  *Phantom*: as started, with an item held, with the toolbar open, and in
+  the story passes. The largest has 40 targets (Sign In). **No room needs
+  the reading-order fallback.**
+- **The class targets:** the menus list their buttons, and Sign In lists 40.
+  The clue book in a new game shows only its exit: in *Phantom* that's an
+  exit with a destination, so it merges into the room's target (H22).
+  Wizard's Rule lists its six bottles, and the drawbridge its four flags.
+- **The characters (H25):** all 18 character targets of the 15 classes are
+  listed in at least one state. 17 have a point:
+  - as started: Artie, ICDouble, Maria, Ewan, the Princess, the wizard;
+  - with an item held: Shaggy (the nickel), Jane (the duster), Gummy (the
+    dentures, in the story pass), the Sheriff (the sign, in the story
+    pass);
+  - in the story pass: the Sheriff, Gummy and the donkey, Jenny, and the
+    Jester in all four rooms.
+
+  Brad, with the shield, has no point at a new game's frame. His 18×8 box
+  is behind the armour pile, and a mouse click there hits the pile too.
+  The point search tries again at each of his steps.
+- **Toolbar targets, one per click index:** the open toolbar gives the van,
+  Scrappy, quit, the glass, the snack box and the four slots, and never two
+  on one index.
+
+**The 15 unpointed targets.** An unpointed target is eligible, with a box on
+screen, but every point of its box hits something else:
+
+| Room | Target | What a click there hits |
+|---|---|---|
+| Sheriff's office | `OBJ_P02_TO_P07` | the closed door, `OBJ_P02_DOOR` |
+| Bank | `OBJ_P13_TO_P16` | the closed door, `OBJ_P13_DOOR` |
+| Bank vault | `OBJ_P16_TO_P19` | the closed door, `OBJ_P16_DOOR` |
+| Hotel hall | `OBJ_P17_TO_P20` | the closed door, `OBJ_P17_HOTEL_HALL_DOOR` |
+| Jail | `OBJ_P07_JAIL_HOTSPOT2` | Scooby, standing in front |
+| Throne room (*Phantom*) | `OBJ_P10_TO_P19` | the throne |
+| Kitchen storage (*Phantom*) | `OBJ_P17_TO_P13` | the closed door |
+| Secret passage 2 (*Phantom*) | `OBJ_P19_TO_P16` | Scooby, standing in front |
+
+Each is listed in both states where it has one, which makes 15 at
+`dcf2630b21`. With the character targets the count is 18:
+- **Brad**, with the shield (above);
+- **the throne room's exit**, now also with the toolbar open, since the
+  throne room gets that state;
+- **the stage's first slot in the story pass.** Entering with Jenny's clue
+  given leaves the toolbar moving, and the moving hit blocker covers the
+  slot. That state exists only in the check's story pass.
+
+§3.5's rule leaves them out: a fully covered sprite isn't a target. A mouse
+click there hits the same door, character or blocker. The doors are targets
+themselves.
+
+**The rooms with an empty list as they start** (§5.8 has the summary):
+
+| Why | Rooms |
+|---|---|
+| Cursor-mode room (§6.8) | Pie Noon |
+| Input held, and the room leaves by itself | The chases B1, B4 and C1–C4; the strong boxes SB1–5; Artie's close-up |
+| Input held to the cap (400 ticks), a set piece | Chases C5 and C6 |
+| Input held, and a skip leaves | The title, Big Head, the credits, the ghost spot (both titles) |
+| Nothing eligible | The open safe (a cut scene: it takes every click with the cursor hidden); the cheat room |
+
+Arena 2 with the toolbar open isn't checked: the room leaves for Brad's game
+while the van drives in. It passes as started.
+
+**The click audit** (exit criterion 4). At the pin, `bool click(int sprite)
+override` appears 32 times in 28 headers. Each has one of item 6's verdicts:
+- **A, eligible kinds only:** nothing to add.
+- **B, hook added.**
+- **C, a §6.8 cursor-mode room.**
+- **D, Jeff decides.** All 15 became B with Jeff's H25.
+
+The kinds come from the class's claim (`kSprite` builds a plain sprite) or
+from the default path, which makes the names in `kCharacters` characters
+(`room.cpp:84-90`).
+
+| # | Override | Room(s) | Acts on | Kind | Verdict |
+|---|---|---|---|---|---|
+| 1 | `Arena2Room` (`arena_rooms.h:65`) | Arena 2 | Brad, with the shield | character | **B** (H25; progress) |
+| 2 | `BelowBalconyRoom` (`below_balcony_rooms.h:59`) | Below the balcony | The vines, with the shears | requires | A |
+| 3 | `BelowBalconyDoorRoom` (`below_balcony_rooms.h:114`) | Below the balcony's door | The Jester | character | **B** (H25; lines only) |
+| 4 | `BradGameRoom` (`brad_rooms.h:68`) | Brad's three games | The armour, pressed and dragged | plain | C (row exists) |
+| 5 | `CloseupRoom` (`chase_rooms.h:106`) | Chase B2's close-up | ICDouble | character | **B** (H25; progress) |
+| 6 | `ArtifactRoom` (`chase_rooms.h:152`) | The nine jigsaws | Any click; pieces follow the pointer | plain | C (row exists) |
+| 7 | `DiningRoomRoom` (`dining_rooms.h:44`) | Dining room | Maria | character | **B** (H25; progress) |
+| 8 | `RoomOfDoorsRoom` (`doors_rooms.h:88`) | Room of doors | The Jester (the meeting) | character | **B** (H25; progress) |
+| 9 | `DrawbridgeRoom` (`drawbridge_rooms.h:42`) | Drawbridge | The four flags | plain | **B, hook added** |
+| 10 | `EwanRoom` (`ewan_rooms.h:49`) | Ewan | The four answers | requires | A |
+| 11 | `RoyalGalleryRoom` (`gallery_rooms.h:48`) | Royal gallery | The Jester | character | **B** (H25; lines only) |
+| 12 | `GardenPlaqueRoom` (`garden_rooms.h:84`) | Garden plaque | The four buttons | requires | A |
+| 13 | `KitchenRoom` (`kitchen_rooms.h:45`) | Kitchen | Ewan | character | **B** (H25; progress) |
+| 14 | `MariaGameRoom` (`maria_rooms.h:64`) | Maria's game | Items carried and thrown | engine | C (row exists) |
+| 15 | `WellInMazeRoom` (`maze_interior_rooms.h:176`) | Well in the maze | The Jester | character | **B** (H25; lines only) |
+| 16 | `HedgeMazeRoom` (`maze_rooms.h:57`) | Hedge maze | The four direction buttons | exit | A (listed: they have destinations) |
+| 17 | `MazeMapRoom` (`maze_rooms.h:134`) | Maze map | The four markers | clickable | A |
+| 18 | `OptionsRoom` (`options_rooms.h:43`) | Options | The knobs, dragged | engine | C (row exists) |
+| 19 | `TreasuryRoom` (`passage_rooms.h:107`) | Treasury | The Princess (the final clue) | character | **B** (H25; progress) |
+| 20 | `PostOfficeRoom` (`post_rooms.h:45`) | Post office | The hole, with the lantern | exit | A |
+| 21 | `ButtonRoom` (`room_class.h:108`) | Main menu, level select, quit, the clue book, Sign In | The buttons | engine or plain | **B, hook added** (H13) |
+| 22 | `SaloonRoom` (`saloon_rooms.h:48`) | Saloon | Artie; Shaggy, with the nickel | character | **B** (H25; progress) |
+| 23 | `SheriffRoom` (`sheriff_rooms.h:48`) | Sheriff | The four answers | requires | A |
+| 24 | `SignInRoom` (`signin_room.h:44`) | Sign In | Its buttons; the rows by the pointer | buttons; rows drawn | B (through 21); rows C, see below |
+| 25 | `StageRoom` (`stage_rooms.h:43`) | Stage | Jenny | character | **B** (H25; lines only) |
+| 26 | `RailroadStationRoom` (`station_rooms.h:45`) | Railroad station | Gummy (arrow, dentures); the donkey | character | **B** (H25; progress) |
+| 27 | `Street1Room` (`story_rooms.h:81`) | Street 1 | The Sheriff (arrow, the sign) | character | **B** (H25; progress) |
+| 28 | `ThroneRoomRoom` (`throne_rooms.h:42`) | Throne room | Jane, with the duster | character | **B** (H25; progress) |
+| 29 | `OpenSafeRoom` (`vault_rooms.h:87`) | The open safe | Every click, taken | — | A (a cut scene; nothing listed) |
+| 30 | `VaultClockRoom` (`vault_rooms.h:158`) | The vault's clock | The hands, dragged | plain | C (row exists) |
+| 31 | `WizardsRuleRoom` (`wfr_rooms.h:63`) | Wizard's Rule | The six bottles | plain | **B, hook added** (E45) |
+| 32 | `WizardsBedroomRoom` (`wizards_bedroom_rooms.h:56`) | Wizard's bedroom | The wizard (to Wizard's Rule) | character | **B** (H25; progress) |
+
+Totals: A 8, B 18 (3 at first and 15 from H25; Sign In's buttons ride on row 21), C 6 (Sign In's rows among them), D 0.
+
+**Sign In's rows.** They're drawn sprites the class reads by the pointer, so
+they aren't targets. But the up and down buttons move the selection a row
+at a time, and Play plays the selected player (`signin_room.cpp:433-450`,
+`:489-490`). So with the buttons as targets, Sign In plays in Magnet mode.
+§6.8's row now says so.
+
+**The D rows, now B (H25).** H7 leaves characters out until their click
+behavior is verified. These 15 overrides are classes that give a character
+click a meaning. In 11 of them that meaning is progress:
+- the Sheriff's introduction and the sign;
+- Artie;
+- Gummy, the dentures and the donkey;
+- ICDouble's close-up;
+- Brad and the shield;
+- Maria;
+- Ewan;
+- the Jester's meeting;
+- Jane and the duster;
+- the wizard;
+- the Princess, who gives the final clue.
+
+Without those clicks, neither title can be finished in Magnet mode. The
+other four (the Jester's lines, three times, and Jenny's) are flavour.
+
+§4.6 rule 2 says "a class that catches clicks on sprites of other kinds must
+add them", which reads as "add them". H7 says characters come later. The
+packet raised that conflict, and Jeff settled it with H25: all 15 classes
+add their characters.
+
+| # | Exit criterion | Met | Evidence |
+|---|---|---|---|
+| 1 | Pre-flight | ✅ | The pre-flight above, verdict READY, with each "For the pre-flight" point settled |
+| 2 | Geometry and the filter | ✅ | `getHitBox()`, the ring search and its cache, and §4.6's rules 1–5, in `magnet_provider.cpp`. The listing finds no point that misses its target, and none off screen |
+| 3 | The hooks | ✅ | The three hooks on `RoomClass`, and no other. The listing shows the menus' buttons and the six bottles; the check fails a menu with nothing listed, and Wizard's Rule with other than six |
+| 4 | The click audit | ✅ | The table above: all 32 overrides, each with a verdict and each "hook added" with its hook. The 15 "Jeff decides" rows became hooks with H25 (#66) |
+| 5 | One target per interaction | ✅ | No shared point, failed hit test or off-screen point in any room, and at most one toolbar target per index |
+| 6 | Unpointed sprites and empty lists | ✅ | Each is listed above with its reason. Jeff accepted them as listed (2026-12-04) |
+| 7 | `current` and the overrides | ✅ | 5,505 `current` cases pass (5,090 before the character targets). The show-all list equals `listTargets()` in every state, the `hotspotDirty()` cases pass in 112 rooms, and the room-entry case passes on each title |
+| 8 | The per-room check | ✅ | 162 listed states pass (147 before the character targets). No room needs the fallback. Every failing or empty room is named |
+| 9 | Self-test on both titles | ✅ | For each fork PR, every check line matches the baseline at its pin (`837ca576da`, then `c1f2825762`; *Showdown* 2,220 lines, *Phantom* 2,004), except lines that differ between any two runs. Those are timings and random draws: *Phantom*'s clips, positions, and the drawbridge's, Ewan's and Maria's draws; in #66's run, also one of *Showdown*'s bank clock times, missing from its 80 draws. All of them are logged before the new check runs. Warnings: none new in the build; logs *Showdown* 0, *Phantom* 18, as at the baseline |
+| 10 | No change in play | ✅ | Only the check calls the provider. `getHotspotPositions()` is called by `Engine::drawHotspots()` alone, which TerraGlyph never calls. `showRoom()` only resets the point cache and counts entries |
+| 11 | The fork PR | ✅ | #62 merged as `dcf2630b21`, and #66 as `37b75bf77e`. `tools/Check-ScummvmStyle.ps1` isn't on main yet (open PR #209), so it wasn't run |
+| 12 | Records | ✅ | Plan §4.5, §5.8, §6.8, §11, §14.3, Appendix B and the revision history; this section; EC-017; WORK_INDEX; `dashboard.json`. The strict wiki build passes |
+
+**The review.** A cold review read the commit against the plan. The provider
+held: the filter matches `handleMouse()`'s gate, the ring search and toolbar
+merge are right, and nothing in play changes. Fixed in the second commit:
+- **`hotspotDirty()` consumed its own answer.** Each read stored the new
+  state, so a second caller would take a change away from the show-all
+  display. It's now a pure comparison with what `getHotspotPositions()`
+  last listed.
+- **A class target on an exit or a clickable vanished with an item in hand.**
+  The class takes the click before the kind checks, with any cursor. It now
+  stays listable.
+- **The check changed the sprite it tested.** The test restored a step with
+  `setPlayer()`, which also reset the sprite's speed. It now restores the
+  step alone.
+- **The check could pass silently.** A toolbar that wasn't parked, a room
+  that left while the van drove in, and a room that never settled were not
+  reported. They are now.
+- **Some cases couldn't fail.** The "over nothing" cases are now worked out
+  independently of `targetAt()`. Every valid class target must be listed. The
+  room-entry count is tested on its own.
+
+**Recorded, not changed:**
+- **A moved point stays.** A point moved by a collision or by something in
+  front stays cached while it still hits its sprite (§4.5 allows it; now said
+  there).
+- **`hotspotDirty()` watches every sprite.** That's every sprite's step and
+  place, so with the show-all display on it's true on most animation steps.
+  A list costs at most 3–5 ms in a debug build. Packet 6 decides whether to
+  narrow it.
+- **The 2 px is per axis**, as Appendix B now says.
+
+**For the next packets:**
+- **Packet 6** calls `drawHotspots()` and uses `magnetCurrent()`, then
+  `navigate()`.
+- **Packet 7** stores the selection as a `MagnetTarget`.
+- **A possible crash, not this packet's:** `MazeMapRoom::click()`
+  (`maze_rooms.cpp:407-409`) reads `getObjectName(sprite)` before checking
+  `sprite < 0`. A click on empty space in the maze map passes −1. Found by
+  reading, not run.
+
+**Jeff's decisions:**
+1. **The character clicks** (the audit's D rows). **Decided 2026-12-02:
+   yes, all 15** (H25 in the plan's §10.4). Each class adds its characters
+   through its hook, as §4.6 rule 2 reads. Characters that no class answers
+   stay out, as H7 has it. Done in #66.
+2. **The unpointed targets and the empty rooms** above. **Decided
+   2026-12-04: accepted as listed.** Each matches what a mouse click there
+   does, since it hits the door, character or blocker in front, or the room
+   holds input or leaves by itself.

@@ -665,7 +665,9 @@ visible buttons (H13). A class that does none of this behaves as today.
   one `hitTest()` at every rebuild**; one that fails is searched again.
   Sprites move by offset as well as by step (the jigsaw's pieces, a carried
   item), and characters walk in front of targets, so the step alone isn't
-  enough to trust a cache.
+  enough to trust a cache. A point moved by a collision (H22) or by
+  something in front stays cached while it still hits its sprite, so a list
+  can depend on what came before it (WP-107's review).
 
 #### 4.6 Eligibility
 
@@ -691,7 +693,8 @@ engine-specific scripting out of the shared navigation core.
    the hook, a `RoomClass` virtual, is how the provider reaches it. A
    class that catches clicks on sprites of other kinds must add them the same
    way, or those sprites aren't targets: Wizard's Rule's bottles are plain
-   sprites (E45).
+   sprites (E45), and so are the characters the 15 classes of WP-107's
+   audit answer (H25).
 3. With an item in hand (the cursor isn't the default arrow), exits and
    clickables are left out: they answer only the arrow (E34). Requires
    objects, inventory objects and the toolbar stay.
@@ -700,7 +703,8 @@ engine-specific scripting out of the shared navigation core.
    is empty, and OK only skips (6.1).
 5. It has an interaction point on screen (4.5).
 
-Characters, simple sprites, layers and the ghost are left out (H7).
+Characters, simple sprites, layers and the ghost are left out (H7), except
+the characters a room class adds through its hook (H25).
 
 ### 5. Directional navigation algorithm
 
@@ -832,7 +836,8 @@ Designed in WP-089 (Gen 1); the rules are in
 
 - **Moving and animated objects.** A target's point is recomputed when its
   step changes (4.5), each cached point is re-checked at every rebuild,
-  and the selected target's state is checked each tick (4.4). Characters aren't targets yet (H7).
+  and the selected target's state is checked each tick (4.4). The only characters that are
+  targets are those a room class answers (H25); they move, and their points move with them.
 - **Objects that appear and disappear.** A hidden or detached target leaves
   the list at the next rebuild; if it was selected, the selection is dropped
   at once.
@@ -1011,6 +1016,24 @@ between two presses may never be selected. Those cases are the live tests'
 - **Not covered.** States reached by play (a clickable moved, an object
   revealed, an item in hand), and graphs that change between presses. Those
   are 12.2's live tests.
+
+**The result** (WP-107, 2026-12-01, fork pin `837ca576da`):
+- **Every listed state passes**, with no failure: 71 of *Showdown*'s and 76
+  of *Phantom*'s, as started and with the toolbar open.
+- **No room needs the reading-order fallback.** Real rooms' layouts are
+  geometric enough, as the scratch numbers above suggested.
+- **The rooms with an empty list as they start**, and why:
+  - **Cursor-mode rooms** (§6.8): Pie Noon.
+  - **Set pieces and close-ups that hold input and leave by themselves:** the
+    chases (B1, B4, C1–C6), the strong boxes SB1–5, and Artie's close-up.
+  - **Rooms that hold input until a skip, which leaves them:** the title,
+    Big Head, the credits and the ghost spot.
+  - **Nothing eligible:** the open safe, a cut scene that takes every click
+    with the cursor hidden; and the cheat room.
+
+  Each is in the WP's §Result.
+- **Arena 2 with the toolbar open** isn't checked. While the van drives in,
+  the room leaves for Brad's game.
 
 **Where the core's own tests run** (H23).
 - **Phase 1: the engine's self-test.** The Appendix C cases run there as a
@@ -1254,7 +1277,7 @@ isn't practical (an inference about the remote's layout).
 | Room (Gen 1) | What it reads | With the remote, before assists |
 |---|---|---|
 | Main menu, level select, quit, the clue book (`ButtonRoom`) | Hover, then a click | Magnet mode, once room-class buttons are targets (H13) |
-| Sign In's player list | A click inside a row; a second click within 1 s plays | Cursor mode, or a room-class hook adding the rows as targets |
+| Sign In's player list | A click inside a row; a second click within 1 s plays | Magnet mode through its buttons (WP-107): up and down move the selection a row at a time, and Play plays the selected player. The rows themselves aren't targets |
 | The artifact jigsaw (*Showdown*) | Click a piece, move it near its place (no button held), it snaps | Cursor mode, or a hook adding the target places |
 | Maria's game (*Phantom*) | Click an item, carry it, click to throw | Cursor mode, or a hook adding the pans |
 | Pie Noon (*Showdown*) | Scooby follows the pointer's x; a press throws | Cursor mode |
@@ -1263,7 +1286,8 @@ isn't practical (an inference about the remote's layout).
 | Brad's game (*Phantom*) | Press on a piece, drag it its way more than 60 px, release | **Not playable** on the remote |
 | The vault's clock (*Showdown*) | Press on a hand, circle the pointer while held, release | **Not playable** on the remote |
 | Knights of the Snack Table (*Phantom*) | Shaggy follows the pointer's y to the nearest of three benches; a press at his bench fills a mug, and the release slides it (E46) | Cursor mode, like Pie Noon, which the room starts in (H10). A short OK serves, if the tick that moves Shaggy sees H9's press while he's at the bench (packet 6) |
-| Wizard's Rule (*Phantom*) | A click on one of six bottles, on the song's beat (E45) | Magnet mode, once its class adds the bottles as targets: they're plain sprites, which H7 leaves out (4.6). Until then, cursor mode |
+| Wizard's Rule (*Phantom*) | A click on one of six bottles, on the song's beat (E45) | Magnet mode: its class adds the six bottles as targets (WP-107) |
+| The drawbridge (*Phantom*) | A click on one of four flags, plain sprites the flags' own update reads (WP-107's audit) | Magnet mode: its class adds the flags as targets while they answer the arrow (WP-107) |
 
 **H11:** room-class hooks (4.3), with one assist per room in its
 own later packet: the hook adds the room's own targets, and a directional
@@ -1493,7 +1517,8 @@ A living decision register. The recommendations are WP-086's proposals. Jeff
 decided H1–H5, H7 and H8 on 2026-11-26, and H6 on 2026-11-27 after the
 remote capture ([3.2](#32-android-tv-and-gamepad-input)). H9–H16 are WP-089's proposals; Jeff
 decided them on 2026-11-27. H17–H24 are WP-091's proposals; Jeff decided them
-on 2026-11-28, all approved, three with clarifications.
+on 2026-11-28, all approved, three with clarifications. H25 came out of
+WP-107's click audit; Jeff decided it on 2026-12-02.
 Status is Jeff's word for each, and what's still provisional is said in its
 resolution.
 
@@ -1528,6 +1553,7 @@ standard TV remote, with no subset of targets the player can't leave
 | H22 | Equal points (5.3) | (a) The provider guarantees distinct points: a room-class target on a room sprite is that sprite's target, merged; toolbar sprites that click the same index (an item over its slot, the snack box's digits) are one target; for any other coincidence, the later target's point moves to its next grid point (4.5). (b) The core handles equal points by list index | **(a)**: two targets at one point lie in no direction from each other, so a points-only core would strand one, and a tie by index depends on list order | E49 | **Approved with clarification** (2026-11-28) | (a). Targets that are one logical interaction merge into one target. Two genuinely different interactions stay separately reachable even when their points or sprites overlap. Any remaining collision resolves deterministically: the moved point still hit-tests to its own target, stays inside the valid navigation area, and creates no new collision. Moving a point never changes which interaction is activated (7.6) |
 | H23 | Where the core's tests run (5.8) | (a) The self-test in Phase 1, and CxxTest when the core moves to `engines/` (packet 15). (b) CxxTest under `test/engines/terraglyph/` now, with a TerraGlyph block in the shared `test/module.mk`. (c) Both | **(a)**: it changes no shared file (7.1) for a pure function the self-test exercises just as well. Upstream's CxxTest comes with the move upstream | E47 | **Approved** (2026-11-28) | (a). Phase 1's unit tests run through the engine's self-test, and move to ScummVM's CxxTest with the core during packet 15 |
 | H24 | The directions a room leaves to the core (5.8; H11) | (a) Phase 1's `navigate()` unchanged, since every room leaves all four. Packet 16 adds a directions parameter when a room class first takes one, and the cycle then uses the first of right, down, left, up that's still left. (b) Add the parameter now | **(a)**: no room takes a direction before packet 16, and a parameter added now would go untested. For packet 16: a class may take a direction only while a given target is selected (a knob), so the parameter may need to be per target, and 5.8's proof then needs the cycle's direction left to the core at every target. With only one of a pair left, it steps forward | — | **Approved** (2026-11-28) | (a). `navigate()` stays unchanged in Phase 1; packet 16 introduces direction availability when the room assists need it. The reachability guarantee must hold when a room reserves directions: a control that consumes them (a selected knob turning with left and right) must leave a reliable way out, with every other target still reachable. That is one of packet 16's acceptance criteria (§11) |
+| H25 | Characters a room class answers (4.6; WP-107's audit) | (a) Each class that gives a character click a meaning adds that character through its hook, as 4.6 rule 2 reads: 11 classes for the clicks that move the story on, 15 with those that only give a line. (b) Keep H7: no characters. Phase 1 then can't finish either title in Magnet mode. (c) Revisit H7 for every character | **(a)**, all 15: without the 11, neither title can be finished with the remote alone. Characters no class answers stay out, as H7 has it | E18–E20; WP-107's audit | **Approved** (2026-12-02) | (a), all 15. Each class lists its characters while the cursor it answers is up, and the per-room check holds each item's cursor such a target answers |
 
 ### 11. Development work packets
 
@@ -1542,7 +1568,7 @@ in the packets. Numbers are assigned when each packet is drafted.
 | 2 | Hotspot Magnet interface design | [WP-089](../work-packets/WP-089-hotspot-magnet-interface-design.md) ✅ |
 | 3 | Directional algorithm design and test cases (including the reachability check) | [WP-091](../work-packets/WP-091-hotspot-magnet-algorithm.md) ✅ |
 | 4 | Directional selection implementation (hand-written) | [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) ✅ |
-| 5 | TerraGlyph hotspot provider, with the listing hook and the per-room check | [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) 📝 |
+| 5 | TerraGlyph hotspot provider, with the listing hook and the per-room check | [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) ✅ |
 | 6 | TerraGlyph input integration | — |
 | 7 | Dynamic hotspot handling | — |
 | 8 | Configuration and fallback | — |
@@ -1755,7 +1781,17 @@ Requirements adopted on 2026-11-26 from the review:
 14. ~~Run WP-106~~ ✅ 2026-12-01: the core is in the fork
     ([barefootbetters/scummvm#61](https://github.com/barefootbetters/scummvm/pull/61),
     `837ca576da`), with its self-test passing on both titles.
-15. Run WP-107, the provider and the per-room check.
+15. ~~Run WP-107~~ ✅ 2026-12-01: the provider is in the fork
+    ([barefootbetters/scummvm#62](https://github.com/barefootbetters/scummvm/pull/62),
+    `dcf2630b21`), and its per-room check passes on both titles with no
+    room needing the fallback. 2026-12-02: the character targets of H25
+    are in too ([barefootbetters/scummvm#66](https://github.com/barefootbetters/scummvm/pull/66),
+    `37b75bf77e`), and the check, now with item-held states and a story
+    pass, passes in 162 listed states.
+16. ~~Jeff decides WP-107's two open questions~~ ✅. The classes that give a
+    character click a meaning: 2026-12-02, all 15 (H25). The covered
+    targets and empty rooms: 2026-12-04, accepted as listed
+    ([WP-107 §Result](../work-packets/WP-107-hotspot-magnet-provider.md#result)).
 
 ### 15. Appendices
 
@@ -1898,6 +1934,22 @@ struct MagnetTarget {           // a target's identity (4.3, 4.4)
 	enum Source { kRoom, kRoomClass } source;
 	int index;                  // a sprite, or the class's own target number
 };
+
+// Added in WP-107. The hover lookup (5.5): the target under p, or -1. And
+// 5.5's `current` as one function: the selection (null for none) holds while
+// it's listed, its point is still warp (where the cursor was last put) and
+// the cursor is within 2 px of warp on each axis (kMagnetPointSlack);
+// otherwise the hover; otherwise -1. dropped tells packet 7 to drop it.
+//   int targetAt(const Common::Array<MagnetTarget> &ids, const Common::Point &p);
+//   int magnetCurrent(const Common::Array<Graphics::HotspotInfo> &targets,
+//                     const Common::Array<MagnetTarget> &ids,
+//                     const MagnetTarget *selection, const Common::Point &cursor,
+//                     const Common::Point &warp, bool &dropped);
+// hotspotDirty() compares with what getHotspotPositions() last listed, so a
+// read changes nothing. Room::getHitBox() takes a uint and isn't const (a
+// cel hit decodes its cels on first use); Room::getDrawOrder() and
+// Inventory::getToolbarIndex() are added for the provider. A NavTarget's
+// point (-1, -1) asks the provider to search its sprite (4.5).
 
 class TerraglyphEngine {
 	// A. Every current target (4.6), for Magnet and the show-all display.
@@ -2223,7 +2275,7 @@ it stays unresolved.
 | 2026-11-26 | WP-086's research: Section 3 verified except 3.6, with the evidence register (E1–E24), the decision register's proposals (H1–H8) and Appendix A. The TCL remote's button capture is still a gap. |
 | 2026-11-26 | Jeff's decisions on H1–H8 (10.4): H1, H3, H5, H7 and H8 approved, H2 approved for the prototype, H4 provisional, H6 pending remote testing, each with his conditions. Reachability, never activating a vanished hotspot, and no activation on a long OK press added to the acceptance criteria (7.6, 8.6) and navigation tests (12.2). A second remote capture recorded short presses of the D-pad, OK and BACK (3.2, E25); held presses are still a gap. |
 | 2026-11-27 | Third remote capture (3.2, E26): D-pad up's code, and held OK, left and right send one press and one release; Android repeats held keys (400 ms, then every 50 ms), and ScummVM turns each repeat into a new press. Repeating D-pad presses added to the remote limitations (6.3). Jeff approved H6, hold OK (10.4). |
-| 2026-11-27 | Packet 2 drafted as [WP-089](../work-packets/WP-089-hotspot-magnet-interface-design.md) (11, 14.3). |
+| 2026-11-27 | Packet 2 drafted as [WP-089](../work-packets/WP-089-hotspot-magnet-interface-design.md) (11, 14.3). |
 | 2026-11-27 | WP-089 run: Part II designed for the Phase 1 TerraGlyph prototype (4.2–4.6, 5.6, 6.1–6.6, the new 6.8 and 12.7, 7.4, Appendices B and D), evidence E27–E44 at fork `0d5a69c7694f`, proposals H9–H16. Corrected 3.2: ScummVM's default game keymap, which TerraGlyph has today, binds the D-pad to keypad keys (E27). A cold review of the design then corrected it before close: activation owns its press (H9), the click gate and an item in hand are in the filter (4.6), repeats are the adapter's own, and off the TV the D-pad doesn't reach the Virtual Mouse (6.1, E44). E3, E8 and E9 cite `android.cpp`'s new line numbers. |
 | 2026-11-27 | Packet 3 drafted as [WP-091](../work-packets/WP-091-hotspot-magnet-algorithm.md) (§11, §14.3). |
 | 2026-11-27 | Jeff's decisions on H9–H16 (10.4): H9 and H11–H14 approved, H10 approved with provisional timing, H16 approved subject to input testing, H15 conditional, each with his conditions. Reachability with the standard remote, menu buttons and room targets included, carried forward (7.6). Packet 16, the room assists, added to §11; §14.3 updated. |
@@ -2231,3 +2283,6 @@ it stays unresolved.
 | 2026-11-28 | Jeff's decisions on H17–H24 (10.4): all approved; H17, H20 and H22 with clarifications, H21's 80 ms provisional. Reachability and one-target-per-interaction added to the Phase 1 acceptance criteria (7.6); H24's direction-consumption requirement added to packet 16 (§11); the 80 ms named constant (6.3). |
 | 2026-11-28 | Packets 4 and 5 drafted as [WP-106](../work-packets/WP-106-hotspot-magnet-core.md) (the core) and [WP-107](../work-packets/WP-107-hotspot-magnet-provider.md) (the provider) (§11, §14.3). |
 | 2026-12-01 | WP-106 run: the navigation core is in the fork (`837ca576da`), with its self-test (Appendix C's 802 checks, the connectivity and targeted cases, and a fixed-seed property test) passing on both titles. §5.7's cost is measured; Appendix B gains `geometricChoice()` and `readingOrder()`. |
+| 2026-12-01 | WP-107 run: the provider is in the fork (`dcf2630b21`), with its per-room check passing in all 147 listed states of both titles and no room needing the fallback (§5.8). §4.5 notes a moved point stays cached; §6.8 gains the drawbridge and updates Sign In and Wizard's Rule; Appendix B records `targetAt()`, `magnetCurrent()` and the departures. Two decisions await Jeff (§14.3). |
+| 2026-12-02 | Jeff decides H25 (10.4): the 15 room classes that answer a click on a character add those characters as targets. 4.6's filter and the moving-objects note say so. WP-107's second fork PR (`37b75bf77e`) adds the hooks, and its check, with item-held states and a story pass, passes in 162 listed states (§14.3). |
+| 2026-12-04 | Jeff accepts WP-107's covered targets and empty rooms as listed (§14.3). WP-107 is done, and packet 5 with it (§11). |
