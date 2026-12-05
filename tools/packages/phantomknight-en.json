@@ -2,6 +2,8 @@
   "format": 1,
   "id": "phantomknight-en",
   "title": "Scooby-Doo! Phantom of the Knight (English)",
+  "engineid": "terraglyph",
+  "gameid": "phantomknight",
   "generation": 1,
   "root": "scooby",
   "rule": "docs/reference/iso-free-execution-feasibility-2026-11-28.md#d-resource-dependency-findings-gen-1",

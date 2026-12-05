@@ -5,8 +5,9 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 
 # WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classics
 
-**Status:** 🚧 In Progress. Phase A (cleanup) ran 2026-12-05; its exit isn't
-met yet, and what's left is listed in [§Phase A](#phase-a--cleanup-before-the-split).
+**Status:** 🚧 In Progress. Phase A (cleanup) ran 2026-12-05. WP-145 landed
+on `scooby-engine` the same day; #209 and #211 are what's left, listed in
+[§Phase A](#phase-a--cleanup-before-the-split).
 Phases B–E open after a pre-flight.
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
@@ -95,6 +96,7 @@ recorded the timing of #12.
 | Repo | PR | Base | What | State and the call it needs |
 |---|---|---|---|---|
 | fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | `master` | Mony's engine-layout refactor | **Carries across, by decision.** Agreed with Mony (2026-12-05): it stays open through Phase C, and he rebases it onto the engine-only `scooby-engine` and repoints it there once he hears the split is in ([Phase C step 5](#phase-c--split-the-forks-branches)). |
+| fork | [#79](https://github.com/barefootbetters/scummvm/pull/79) | `carmen` | `MOHAWK: CSTIME`: handle the remove-character scene event (the Carmen Sandiego WP-014), opened 2026-12-05 after the first run | Carmen work; it targets `carmen`, so it doesn't hold up the split. |
 | fork | [#77](https://github.com/barefootbetters/scummvm/pull/77) | `carmen` | `MOHAWK: CSTIME`: click to pick up and drop items (the Carmen Sandiego WP-007) | **Needs work.** Waiting on Jeff's live check of scene 3, and on one launch of The New Kid on the Block to confirm Living Books shows no new option once that game is on disk. Then Jeff merges it, and carmen-sandiego#21 follows. It targets `carmen`, so it doesn't hold up the split. |
 | this repo | [#211](https://github.com/barefootbetters/terraglyph-engine/pull/211) | `main` | The fork scripts build `terraglyph`, not `scooby` | **Ready to merge.** Still needed: `main`'s `Make-Release.ps1` still runs `configure --enable-engine=scooby`, which configure rejects, so the release script hasn't run since the engine rename. Mergeable. Land it before Phase C step 8, which edits `New-ForkWorktree.ps1` again. |
 | this repo | [#209](https://github.com/barefootbetters/terraglyph-engine/pull/209) | `main` | ScummVM style checker and Copilot review guide | **Ready to merge as tooling.** Mergeable; its own tests pass (28 of 28). Run against the fork's `scooby-engine` at `323e89d12f`, the checker reports one real finding: `engines/terraglyph/story_check.cpp` has no final newline. The guide's setup step, two `.github/` Copilot instruction files committed to `scooby-engine`, was never done: the files sit uncommitted in the `copilot-review-config` fork worktree. Committing them now would add fork-only files to the branch Phase C is cleaning, so the open call is when they go in: after Phase C, in a commit of their own, or not at all. |
@@ -124,7 +126,7 @@ deleted too.
 | `scummvm-scooby-adgf-testing` | Clean, pushed, #7 merged | Removed, local branch deleted |
 | `scummvm-wp-082-upstream-prep` | One uncommitted edit, Showdown's flag `ADGF_UNSTABLE` to `ADGF_TESTING` in `engines/scooby/detection_tables.h`; no remote branch | **Left.** The edit is superseded (#7, and `8cb9617318` under `engines/terraglyph/`), so it's safe to discard on Jeff's say. |
 | `scummvm-copilot-review-config` | Two untracked files, `.github/copilot-instructions.md` and `.github/instructions/scummvm-engine.instructions.md`; no remote branch | **Left**, until the #209 call |
-| `scummvm-wp-145-tv-get-tiles` | WP-145's fork work: 14 modified and 2 new files (the Android `advanced/` package code, `jni-android.cpp`, the grid), +373/−25, all uncommitted, no remote branch, 2 commits behind `scooby-engine` | **Left.** Its session ended partway through the TV check. |
+| `scummvm-wp-145-tv-get-tiles` | WP-145's fork work: 14 modified and 2 new files (the Android `advanced/` package code, `jni-android.cpp`, the grid), +373/−25, all uncommitted, no remote branch, 2 commits behind `scooby-engine` | **Left.** Its session ended partway through the TV check. It then finished: fork [#80](https://github.com/barefootbetters/scummvm/pull/80) merged 2026-12-05 (`1dfbfb7375`), and the worktree and branch are gone. |
 | `scummvm-carmen-wp-007`, `scummvm-carmen-wp-014`, `scummvm-carmen-verify` | Carmen Sandiego (CSTIME) work on `carmen`; clean and pushed | Left to the Carmen sessions |
 
 **This repo's worktrees** outside the app's session folders:
@@ -138,13 +140,14 @@ app sessions and are left to them; WP-145's docs branch there,
 `docs/wp-145-tv-get-tiles`, is pushed with no PR yet.
 
 **`C:\dev\scummvm`:** clean on `scooby-engine`, 44 commits behind `origin`;
-fast-forwarded to `323e89d12f`. Clean.
+fast-forwarded to `323e89d12f`, and again to `1dfbfb7375` once #80 merged.
+Clean.
 
 **Sessions working this repo or the fork** (2026-12-05):
 
 | Session | Works on | What's left |
 |---|---|---|
-| Execute WP-145 | Fork worktree `wp-145-tv-get-tiles`; docs branch `docs/wp-145-tv-get-tiles` | Ended partway through the TV check, with the fork changes above uncommitted. Finishes before the split (Jeff, 2026-12-05): TV check, commit, fork PR against `scooby-engine`. |
+| Execute WP-145 | Fork worktree `wp-145-tv-get-tiles`; docs branch `docs/wp-145-tv-get-tiles` | Ended partway through the TV check, with the fork changes above uncommitted. Done (WP-145 ✅, 2026-12-05): fork [#80](https://github.com/barefootbetters/scummvm/pull/80) merged into `scooby-engine`, the split's call met. |
 | Session WP-088 | This repo; builds the Play release from the fork at `323e89d12f` | Waiting on Jeff to run build 1 and say whether the Play organization account is verified; then the ledger row, a local `android-26041100` tag and the TCL launch check. It reads the fork, it doesn't change it. |
 | Carmen Sandiego WP-014 | carmen-sandiego; fork branch `carmen-wp-014` | Working (reading `TIME32.EXE`). |
 | Session WP-007 (Carmen) | Fork #77, carmen-sandiego#21 | Waiting on Jeff's live check, then his merge of #77. |
@@ -156,8 +159,9 @@ fast-forwarded to `323e89d12f`. Clean.
 
 1. **No open fork PR against `scooby-engine` except agreed carries: met.**
    The only open fork PRs are #12 (agreed) and #77 (against `carmen`).
-2. **No session working the fork: not met.** WP-145's fork work is
-   uncommitted in its worktree. The Carmen sessions work the fork's `carmen`
+2. **No session working the fork: met for `scooby-engine`.** WP-145's fork
+   work, uncommitted at the first run, merged as fork #80 the same day. The
+   Carmen sessions work the fork's `carmen`
    branches, which Phase C doesn't touch; whether they count here is Jeff's
    call (they don't, on this reading of the exit, since the split moves only
    `scooby-engine` and `classics`).
@@ -165,14 +169,15 @@ fast-forwarded to `323e89d12f`. Clean.
 
 **Left before Phase C:**
 
-1. WP-145's fork work. **Decided (Jeff, 2026-12-05): it finishes before the
-   split.** The WP-145 session completes the TV check, commits and opens a
-   fork PR against `scooby-engine`; Phase C step 1 waits for that PR to
-   merge, and `classics` then gets the work at step 2.
+1. ~~WP-145's fork work.~~ **Decided (Jeff, 2026-12-05): it finishes before
+   the split. Done:** fork [#80](https://github.com/barefootbetters/scummvm/pull/80)
+   merged into `scooby-engine` (`1dfbfb7375`), so `classics` gets it at
+   Phase C step 2.
 2. Merge #211.
 3. Merge #209, and decide when the Copilot instruction files go into the
    fork.
-4. #77: Jeff's live check, then his merge. It doesn't block the split.
+4. #77 and #79 (Carmen, against `carmen`): Jeff's checks and merges. They
+   don't block the split.
 5. Discard the superseded edit in `scummvm-wp-082-upstream-prep` and remove
    that worktree; remove `terraglyph-engine-fix-ewiki-comments`.
 6. Archive the finished sessions.

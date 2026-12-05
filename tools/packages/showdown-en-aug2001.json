@@ -2,6 +2,8 @@
   "format": 1,
   "id": "showdown-en-aug2001",
   "title": "Scooby-Doo! Showdown in Ghost Town (English, Aug 2001)",
+  "engineid": "terraglyph",
+  "gameid": "showdown",
   "generation": 1,
   "root": "scooby",
   "rule": "docs/reference/iso-free-execution-feasibility-2026-11-28.md#d-resource-dependency-findings-gen-1",
