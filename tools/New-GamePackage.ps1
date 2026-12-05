@@ -25,7 +25,9 @@
        SHA-256 against the list again.
     5. Prints the manifest entry: id, title, version, size, sha256, url
        (a placeholder unless -Url is given) and installedSize (the sum of the
-       zip's uncompressed file sizes; the zip holds no directory entries).
+       zip's uncompressed file sizes; the zip holds no directory entries),
+       plus engineid and gameid when the list has them (WP-145: they place a
+       package that isn't installed in the test build's library).
 
     Game data never goes in git: the script refuses an -OutDir inside a git
     work tree. It uploads nothing.
@@ -80,6 +82,11 @@ $spec = Get-Content -LiteralPath $List -Raw | ConvertFrom-Json
 if ($spec.format -ne 1) { throw "Unknown list format '$($spec.format)' in $List" }
 if ($spec.id -notmatch '^[a-z0-9][a-z0-9._-]{0,63}$') { throw "Bad package id '$($spec.id)' in $List" }
 if ($spec.root -notmatch '^[A-Za-z0-9._-]+$') { throw "Bad root '$($spec.root)' in $List" }
+# Optional (WP-145): the ScummVM engine and game ids the package detects as.
+$engineId = if ($spec.PSObject.Properties['engineid']) { [string]$spec.engineid } else { $null }
+$gameId = if ($spec.PSObject.Properties['gameid']) { [string]$spec.gameid } else { $null }
+if ([bool]$engineId -ne [bool]$gameId) { throw "$List has only one of engineid and gameid; give both or neither" }
+if ($engineId -and ($engineId -notmatch '^[a-z0-9_]+$' -or $gameId -notmatch '^[a-z0-9_-]+$')) { throw "Bad engineid/gameid '$engineId'/'$gameId' in $List" }
 $files = @($spec.files)
 if (-not $files.Count) { throw "No files in $List" }
 $seen = @{}
@@ -181,6 +188,10 @@ $entry = [ordered]@{
     sha256        = $zipSha
     url           = if ($Url) { $Url } else { "https://<host>/packages/$($spec.id)/$Version/$zipName" }
     installedSize = $installed
+}
+if ($engineId) {
+    $entry.engineid = $engineId
+    $entry.gameid = $gameId
 }
 if ($ManifestFile) {
     $m = [ordered]@{ format = 1; packages = @($entry) }

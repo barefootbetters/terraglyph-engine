@@ -5,7 +5,7 @@ title: "WP-145: Beta games appear in the TV library: Get and Update tiles"
 
 # WP-145: Beta games appear in the TV library: Get and Update tiles
 
-**Status:** 📝 Drafted (2026-12-03). Not started. Drafted as WP-143 ([#376](https://github.com/barefootbetters/terraglyph-engine/pull/376)); renumbered because [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375) claimed WP-143 first.
+**Status:** 🚧 In review (2026-12-05). All ten exit criteria met on the TCL; the fork PR ([barefootbetters/scummvm#80](https://github.com/barefootbetters/scummvm/pull/80)) and the private PR ([barefootbetters/scooby-engine-private#109](https://github.com/barefootbetters/scooby-engine-private/pull/109)) wait on Jeff's merge. Drafted as WP-143 ([#376](https://github.com/barefootbetters/terraglyph-engine/pull/376)); renumbered because [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375) claimed WP-143 first.
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-085](WP-085-tv-app-pipeline.md) ✅ and [WP-096](WP-096-tv-package-reliability.md) ✅: the package store, its resume and the manifest, in test builds.
@@ -180,31 +180,31 @@ matches the TV's build 26041074 by file hash.
 
 On the TCL 65Q77K, test build with the beta manifest URL stored:
 
-1. **Release build:** `strings | grep -c TVPKG_MANIFEST_URL` is 0, no fetch
+1. [x] **Release build:** `strings | grep -c TVPKG_MANIFEST_URL` is 0, no fetch
    happens, and the library is unchanged.
-2. **A Get tile appears.** With *Phantom* removed (keep saves), starting the
+2. [x] **A Get tile appears.** With *Phantom* removed (keep saves), starting the
    app shows a *Phantom* tile with its cover, its series group and a **Get**
    band, without opening advanced mode. It appears within a few seconds,
    even if the fetch finishes after the library is drawn.
-3. **The tile installs.** Choosing it opens the install screen with a moving
+3. [x] **The tile installs.** Choosing it opens the install screen with a moving
    progress bar. When it finishes, the library returns with *Phantom*
    playable, and its Guest Book save is still there.
-4. **Cancel and resume.** Cancelling mid-download returns to the library with
+4. [x] **Cancel and resume.** Cancelling mid-download returns to the library with
    the Get tile. Choosing it again resumes from the kept part (store log:
    `Resuming`).
-5. **Update.** A newer *BASS* version in the manifest (published for the
+5. [x] **Update.** A newer *BASS* version in the manifest (published for the
    test) shows **Update** on *BASS*'s tile. The tray's Update installs it, the
    saves are kept, and the band goes back to **Play**. The installed 1.2.1
    against the manifest's older 1.2 shows no Update today.
-6. **Revoked key.** Revoking the tester and restarting removes the Get tiles.
+6. [x] **Revoked key.** Revoking the tester and restarting removes the Get tiles.
    Installed games still play.
-7. **Offline.** With the network off, the library starts normally with the
+7. [x] **Offline.** With the network off, the library starts normally with the
    last known Get tiles, and choosing one fails with a plain message.
-8. **No key anywhere.** Logcat, the shared diagnostic log and
+8. [x] **No key anywhere.** Logcat, the shared diagnostic log and
    `available.json` hold no key (WP-139 criterion 7).
-9. **Other builds unchanged:** the Windows build and a desktop run without
+9. [x] **Other builds unchanged:** the Windows build and a desktop run without
    `available.json`.
-10. **The `neg-wrong-hash` entry** gets no tile.
+10. [x] **The `neg-wrong-hash` entry** gets no tile.
 
 ## Deliverables
 
@@ -215,6 +215,96 @@ On the TCL 65Q77K, test build with the beta manifest URL stored:
 - Private: `Publish-BetaGame.ps1` writes `engineid` and `gameid`; *BASS*'s
   manifest entry.
 - Pre-flight doc.
+
+## Result
+
+Pre-flighted on 2026-12-04 and run on the TCL on 2026-12-04 and 2026-12-05
+([pre-flight-WP-145-2026-12-04](../reference/pre-flight-WP-145-2026-12-04.md)).
+D2 kept: Jeff's answer, "Keep D2 (Recommended)"; the install runs on a
+full-screen Java view, with no progress inside the tile. WP-144's split
+hadn't landed, so the fork work targets `scooby-engine` (Jeff, 2026-12-05:
+"Finish before split").
+
+- **Fork:** [barefootbetters/scummvm#80](https://github.com/barefootbetters/scummvm/pull/80)
+  on `scooby-engine`, three commits, one per layer: the Java store side
+  (`AvailableList`, `InstallActivity`, the store's cancellable progress),
+  the JNI `installPackage(id)`, and the grid and launcher. Open; Jeff merges.
+- **Private:** [barefootbetters/scooby-engine-private#109](https://github.com/barefootbetters/scooby-engine-private/pull/109):
+  `engineid` and `gameid` in `beta-data/manifest/beta.json`, byte-identical
+  to the live copy. Open; Jeff merges.
+- **This repo:** the two fields in `tv-package-manifest.md`, the Gen 1 file
+  lists and `New-GamePackage.ps1`, and this §Result.
+- **The TV** runs versionCode 26041078 (`2026.4.1-wp145.8`, debug), built in
+  WSL from the fork PR's head and installed with `adb install -r` over
+  26041074 (WP-138). All three games are installed, *BASS* at the test
+  1.2.2; every save hashes as before.
+- **The live host:** the beta manifest was republished with the two fields.
+  A test *BASS* 1.2.2 was published for criterion 5, then the manifest went
+  back to 1.2 (the same bytes as before); the 1.2.2 zip stays in R2. The
+  tester was revoked for criterion 6 and restored to active in the same
+  step, checked through the Worker afterwards.
+
+### Engineering calls
+
+The ten calls are in the pre-flight's §Engineering calls. Two more came out
+of the TV run:
+
+- **A band over tall covers.** WP-137 draws the play band only when the cover
+  leaves room under it, and the TerraGlyph covers fill their slot, so a Get
+  tile looked installed. A Get or Update tile now draws its band over the
+  cover's foot; installed tiles are as before.
+- **Back on Android 14.** The app opts in to predictive back, so Back never
+  reaches `onKeyDown` and the system closed the install screen while the
+  download ran on. The screen registers an `OnBackInvokedCallback` that
+  acts as Cancel, and leaving it any other way before the download is
+  verified cancels too.
+- **The install screen's title** comes from `available.json` before its own
+  manifest load, so offline it shows the game's name, not its package id.
+
+### Checked
+
+Evidence: *capture* is a TV or window screenshot, *log* is logcat, the
+store's diagnostic log or a command's output. The raw files stay outside the
+repo.
+
+1. **Release build** (log). `strings | grep -c TVPKG_MANIFEST_URL` is 0 in
+   the release `.so` and `classes.dex`, before the change and after; the
+   release dex is byte-identical across every build of the run.
+2. **A Get tile appears** (capture + log). With *Phantom* removed (saves
+   kept), the library shows its cover under *Scooby-Doo* with a **Get**
+   band, without advanced mode. Written under a library already drawn, the
+   tile appears within 2 s. Menu on a Get tile does nothing; a long press
+   opens the install screen.
+3. **The tile installs** (capture + log). The install screen shows a moving
+   bar in MB; the library returns with *Phantom* playable;
+   `phantomknight-win.001` hashes as before. Run again on the final build.
+4. **Cancel and resume** (capture + log). Back mid-download returns to the
+   library with the Get tile (`CANCELLED`, 116,920,549 bytes kept); choosing
+   it again logs `Resuming` and appends with HTTP 206.
+5. **Update** (capture + log). The test 1.2.2 shows **Update** on *BASS*;
+   the tray's Update installs it, the `SKY-VM.*` saves hash as before, and
+   the band goes back to **Play**. Before the test, 1.2.1 against the
+   manifest's 1.2 showed no Update.
+6. **Revoked key** (capture + log). Revoked, then restarted: the 404
+   deletes `available.json`, the Get tile goes, and *Showdown* starts.
+7. **Offline** (capture + log). With the TV's DNS pointed at a name that
+   doesn't resolve, the library keeps the last Get tile; choosing it says
+   "Can't reach the game server…" with a button back to the library. DNS
+   restored.
+8. **No key anywhere** (log). 0 matches for the key, its prefix (with and
+   without its dash), `key=`, `/m/` and `/p/` in logcat, the store log and
+   `available.json`; the same grep finds the key in a positive control.
+9. **Other builds unchanged** (capture + log). The Windows UCRT64 build
+   (`--disable-all-engines --enable-engine=terraglyph`) has no warnings in
+   `gui/`; its grid looks as before and its log never mentions packages.
+10. **`neg-wrong-hash`** (log). No tile; each fetch logs "1 other entry (no
+    engineid/gameid) left out".
+
+**Not checked:** *Phantom* wasn't launched after the reinstall (*Showdown*
+was, in criterion 6); the logcat for 06:26–06:29 was cleared before it was
+saved, and the store log covers that fetch. Removing *Phantom* cleared its
+`title_movies_seen`, so its intro movies play again once; that is the
+store's existing remove, not this WP.
 
 ## Notes
 

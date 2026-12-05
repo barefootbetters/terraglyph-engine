@@ -24,6 +24,12 @@ the disc root (`INSTALL\`, `AOL\`, `messagemate\`, the `*.cd` marker).
 It stops on any file in `scooby\` the rule doesn't name, and the same disc
 always gives the same bytes.
 
+Each list also names the ScummVM `engineid` and `gameid` the package detects
+as (`terraglyph` and `showdown` or `phantomknight`). They go into the
+manifest entry, where the test build uses them to show a game that isn't
+installed in its library ([WP-145](../../docs/work-packets/WP-145-tv-get-tiles.md)).
+`New-RuntimeFileList.ps1` doesn't write them; add them to a new list by hand.
+
 **Build a package** from a list and a source folder (a mounted disc, its
 `scooby\` folder, or an extracted copy):
 
