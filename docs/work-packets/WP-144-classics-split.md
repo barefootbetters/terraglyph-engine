@@ -7,15 +7,17 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 
 **Status:** 🚧 In Progress. Phase A (cleanup) is done: its exit was met
 2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). Phase B
-(classification) is done: Jeff signed it off 2026-12-05 ([§Result](#result)).
-**Phase C is next**; it needs its EC and its own pre-flight first, and starts
-only once Phase B's docs are merged. Phase B's
+(classification) is done: Jeff signed it off 2026-12-05 ([§Result](#result)),
+and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). **Phase C is next.** Its EC,
+[EC-020](../execution-checklists/EC-020-classics-branch-split.md), is
+drafted, and its [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
+is NOT READY only until Decisions 2, 5 and 6 are answered. Phase B's
 [pre-flight](../reference/pre-flight-WP-144-2026-12-05.md) was READY.
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
 landing or closing. No engine WP depends on this one.
-**Companion EC:** none yet. Write one before Phase C, the branch split, since
-that's the step that can lose work.
+**Companion EC:** [EC-020](../execution-checklists/EC-020-classics-branch-split.md),
+for Phase C, the step that can lose work.
 **Targets:** the fork `barefootbetters/scummvm`, this repo, the private repo
 `barefootbetters/scooby-engine-private`, and a new private Classics repo.
 **Estimated effort:** Phase A a few days of normal work; Phases B–E one to two
@@ -213,10 +215,12 @@ bucket, with Jeff's sign-off on the upstream candidates. **Met 2026-12-05**
 1. Tag the current tip (`pre-classics-split-2026-12`) so nothing is lost.
 2. Create `classics` from that tip. It starts with everything, so the TV app
    keeps building exactly as today.
-3. On a new branch from `scooby-engine`, revert or rewrite out the Classics
-   and upstream-candidate commits, keeping the engine hooks. Build with the
+3. On a new branch from `scooby-engine`, take out the Classics and
+   upstream-candidate commits, keeping the engine hooks (Phase B found none).
+   As signed off with Phase B, this is one commit that restores the 61
+   non-engine files to the base `2982fe324b`, not 35 reverts. Build with the
    engine enabled and disabled, and run the Gen 1 self-tests. The branch should
-   differ from upstream only in `engines/terraglyph/` and the hooks.
+   differ from its merge base with upstream only in `engines/terraglyph/`.
 4. Merge that into `scooby-engine` through a fork PR that Jeff reviews.
 5. Tell Mony the split is in, so he rebases [#12](https://github.com/barefootbetters/scummvm/pull/12)
    onto the new `scooby-engine` and repoints it there. Until #12 merges, hold
@@ -224,13 +228,19 @@ bucket, with Jeff's sign-off on the upstream candidates. **Met 2026-12-05**
    engine's files, and anything landing during the rebase conflicts with it.
 6. Merge `scooby-engine` into `classics` and confirm the TV build is unchanged:
    same APK contents apart from the version, and the same results on the TCL.
+   The merge of step 4's restore commit uses the `ours` strategy: a plain
+   merge would carry the restore into `classics` and delete the TV app
+   ([pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
+   finding 1). `classics`' tree must still equal the old tip's afterwards.
+   Later engine commits merge normally.
 7. Cut a branch per upstream candidate from upstream's `master` and leave each
-   ready to offer.
+   ready to offer. Whether this stays in Phase C is Decision 6.
 8. Update `tools/New-ForkWorktree.ps1` and the fork scripts so TV work cuts
    from `classics` and engine work from `scooby-engine`.
 
 **Exit:** `scooby-engine` touches only the engine and its hooks; `classics`
-builds the same APK as before the split; both build in CI.
+builds the same APK as before the split; both build in CI. How "in CI" reads
+is Decision 5.
 
 ## Phase D — Create the Classics repo and move the governance
 
@@ -270,7 +280,8 @@ stubs.
    `C:\www\barefootbettersclassics-com`) after the site's own domain,
    `barefootbettersclassics.com`. `classics.barefootbetters.com` redirects
    there once the new domain is live.
-2. **The fork branch name.** `classics` is proposed.
+2. **The fork branch name.** `classics` is proposed. Phase C step 2 creates
+   it, so it's needed before Phase C starts.
 3. **Finished TV WPs.** Recommended: they stay here as history, and only open
    or future TV work moves.
 4. **Upstream candidates.** Which of Phase B's candidates to offer upstream,
@@ -279,6 +290,30 @@ stubs.
    time, with upstream's AI-authorship requirement settled before any is
    sent, and U6 only on the conditions in [§Result](#result). Upstream
    acceptance doesn't hold up the split.
+5. **What "build in CI" means in Phase C's exit.** The fork has never run CI:
+   no workflow is registered and there have been no runs, since a fork's
+   workflows stay off until turned on in its Actions tab. Upstream's
+   `ci.yml` also builds default engines only, and the engine's
+   `configure.engine` sets its build-by-default to `no`, so even with Actions
+   on, CI would build both branches' non-engine trees but never the engine
+   ([pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
+   finding 2). Options:
+   - (a) **Recommended:** the exit reads as the builds EC-020 records: on
+     Windows, the engine on, off and with the release line, plus the Gen 1
+     self-tests; and `classics`' APK on the TCL. Actions wait until an
+     upstream offer is near.
+   - (b) Jeff turns on Actions for the fork now. Every push to any fork
+     branch, the Carmen ones included, then runs upstream's four-platform
+     matrix. Phase C's exit also needs those runs green on both branches.
+6. **Phase C step 7, the upstream-candidate branches.** Under Decision 4 no
+   unit is offered until Phase D is done. Branches cut onto today's
+   `upstream/master` would go stale through Phase D (it's 793 commits past
+   the base already, and two of those touch U2's files). The tag and
+   `classics` already keep every candidate commit reachable. Options:
+   - (a) **Recommended:** move step 7 out of Phase C, to when each unit is
+     weighed after Phase D.
+   - (b) Keep it in Phase C. EC-020 step 7 then cuts the clean units and
+     records the ones that conflict.
 
 ## Acceptance criteria
 
@@ -299,6 +334,9 @@ stubs.
 
 - **A commit split wrong** leaves the engine needing a TV file, or the app
   missing a change. The per-commit table and building both branches catch it.
+- **Merging the engine-only `scooby-engine` into `classics`** would delete the
+  TV app from `classics`. Phase C step 6 merges the restore commit with the
+  `ours` strategy and checks the tree.
 - **Long-lived open branches** cut from the old tip need rebasing onto the
   right branch. Phase A keeps that list short.
 - **Mony's refactor (#12)** touches engine layout broadly. Landing it across
