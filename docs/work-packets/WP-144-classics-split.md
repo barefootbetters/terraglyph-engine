@@ -144,7 +144,7 @@ fast-forwarded to `323e89d12f`. Clean.
 
 | Session | Works on | What's left |
 |---|---|---|
-| Execute WP-145 | Fork worktree `wp-145-tv-get-tiles`; docs branch `docs/wp-145-tv-get-tiles` | Ended partway through the TV check, with the fork changes above uncommitted. Needs finishing (TV check, commit, fork PR) or parking. |
+| Execute WP-145 | Fork worktree `wp-145-tv-get-tiles`; docs branch `docs/wp-145-tv-get-tiles` | Ended partway through the TV check, with the fork changes above uncommitted. Finishes before the split (Jeff, 2026-12-05): TV check, commit, fork PR against `scooby-engine`. |
 | Session WP-088 | This repo; builds the Play release from the fork at `323e89d12f` | Waiting on Jeff to run build 1 and say whether the Play organization account is verified; then the ledger row, a local `android-26041100` tag and the TCL launch check. It reads the fork, it doesn't change it. |
 | Carmen Sandiego WP-014 | carmen-sandiego; fork branch `carmen-wp-014` | Working (reading `TIME32.EXE`). |
 | Session WP-007 (Carmen) | Fork #77, carmen-sandiego#21 | Waiting on Jeff's live check, then his merge of #77. |
@@ -165,9 +165,10 @@ fast-forwarded to `323e89d12f`. Clean.
 
 **Left before Phase C:**
 
-1. WP-145's fork work: finish it and merge it to `scooby-engine` before the
-   split (then `classics` gets it at Phase C step 2), or park it and land it
-   on `classics` after the split.
+1. WP-145's fork work. **Decided (Jeff, 2026-12-05): it finishes before the
+   split.** The WP-145 session completes the TV check, commits and opens a
+   fork PR against `scooby-engine`; Phase C step 1 waits for that PR to
+   merge, and `classics` then gets the work at step 2.
 2. Merge #211.
 3. Merge #209, and decide when the Copilot instruction files go into the
    fork.
