@@ -118,7 +118,7 @@
       "title": "D-pad with fine cursor movement",
       "status": "next",
       "doneWhen": "With only the TV remote, the pointer moves finely enough to click a button or object.",
-      "note": "Related: Hotspot Magnet, D-pad jumps between hotspots, is a different route to the same TV-remote gap. Its research WP-086, interface design WP-089 and algorithm design WP-091 are done (2026-11-26 to 28); the core (WP-106) is in the fork (2026-12-01); the provider (WP-107) is next."
+      "note": "Related: Hotspot Magnet, D-pad jumps between hotspots, is a different route to the same TV-remote gap. Its research WP-086, interface design WP-089 and algorithm design WP-091 are done (2026-11-26 to 28); the core (WP-106) and the provider (WP-107) are in the fork (2026-12-01), with the characters a room class answers as targets (H25, 2026-12-02); WP-107 is done (2026-12-04)."
     },
     {
       "id": "play-testing",

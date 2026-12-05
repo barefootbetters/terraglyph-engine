@@ -70,7 +70,7 @@ taken 2026-12-03; re-run the inventory before starting Phase C.
 | Repo | PR | What |
 |---|---|---|
 | fork | [#69](https://github.com/barefootbetters/scummvm/pull/69) | WP-141, the Wizard's Rule Room bottles |
-| fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | Mony's engine-layout refactor. Its timing with Phase C needs agreeing with Mony: it should land on the engine-only branch, before or after the split, not across it. |
+| fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | Mony's engine-layout refactor. **Lands after the split** (agreed with Mony, 2026-12-05): it stays open through Phase C, and he rebases it onto the engine-only `scooby-engine` once he hears the split is in ([Phase C step 5](#phase-c--split-the-forks-branches)). It targets `master` today, so it's repointed at `scooby-engine` in the same rebase. |
 | this repo | [#373](https://github.com/barefootbetters/terraglyph-engine/pull/373), [#374](https://github.com/barefootbetters/terraglyph-engine/pull/374) | WP-141 docs |
 | this repo | [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375), [#376](https://github.com/barefootbetters/terraglyph-engine/pull/376) | Two drafts both numbered WP-143. #375 keeps WP-143; the TV one (Get and Update tiles) landed as drafted and was renumbered [WP-145](WP-145-tv-get-tiles.md). It is Classics work, and Phase D moves it. |
 | this repo | [#360](https://github.com/barefootbetters/terraglyph-engine/pull/360) | WP-107, Hotspot Magnet provider (one decision open) |
@@ -120,11 +120,15 @@ bucket, with Jeff's sign-off on the upstream candidates.
    engine enabled and disabled, and run the Gen 1 self-tests. The branch should
    differ from upstream only in `engines/terraglyph/` and the hooks.
 4. Merge that into `scooby-engine` through a fork PR that Jeff reviews.
-5. Merge `scooby-engine` into `classics` and confirm the TV build is unchanged:
+5. Tell Mony the split is in, so he rebases [#12](https://github.com/barefootbetters/scummvm/pull/12)
+   onto the new `scooby-engine` and repoints it there. Until #12 merges, hold
+   other changes under `engines/terraglyph/`: his move renames most of the
+   engine's files, and anything landing during the rebase conflicts with it.
+6. Merge `scooby-engine` into `classics` and confirm the TV build is unchanged:
    same APK contents apart from the version, and the same results on the TCL.
-6. Cut a branch per upstream candidate from upstream's `master` and leave each
+7. Cut a branch per upstream candidate from upstream's `master` and leave each
    ready to offer.
-7. Update `tools/New-ForkWorktree.ps1` and the fork scripts so TV work cuts
+8. Update `tools/New-ForkWorktree.ps1` and the fork scripts so TV work cuts
    from `classics` and engine work from `scooby-engine`.
 
 **Exit:** `scooby-engine` touches only the engine and its hooks; `classics`
@@ -196,7 +200,9 @@ stubs.
 - **Long-lived open branches** cut from the old tip need rebasing onto the
   right branch. Phase A keeps that list short.
 - **Mony's refactor (#12)** touches engine layout broadly. Landing it across
-  the split doubles the conflict work.
+  the split doubles the conflict work. Agreed with Mony (2026-12-05): it
+  lands after the split, rebased once onto the engine-only branch (Phase C
+  step 5).
 
 ## Result
 
