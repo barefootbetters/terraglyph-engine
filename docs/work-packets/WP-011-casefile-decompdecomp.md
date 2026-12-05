@@ -648,6 +648,32 @@ means his **#8 can close**; the refactor is a fresh PR.
 >
 > Thanks — this is the right shape for all of it.
 
+### Progress update; the refactor lands after the split (2026-12-05)
+
+Jeff sent Mony a progress update covering the work since 11-24: Phantom's
+closeout (GO, 2026-12-02, [WP-087](WP-087-phantom-closeout.md)), the
+parents-and-depths fidelity work, the debug tools and ImGui panel, the save
+fix, Hotspot Magnet, and the engine/app split
+([WP-144](WP-144-classics-split.md)). It also answered the timing for his
+refactor, fork PR [#12](https://github.com/barefootbetters/scummvm/pull/12):
+the room-by-room wave has settled, and the refactor should land on the
+engine-only branch either just before or just after the split, not partway
+through.
+
+Mony's reply (**Reported**): "after the split is better". He'll start the
+rebase when told.
+
+- **Decided: #12 lands after the split.** It stays open through
+  [WP-144 Phase C](WP-144-classics-split.md#phase-c--split-the-forks-branches).
+  Phase C step 5 is to tell Mony the split is in, so he rebases #12 once onto
+  the new `scooby-engine` and repoints it from `master`. Other changes under
+  `engines/terraglyph/` wait until #12 merges.
+- **Still open from the same email**, unanswered so far: whether the comment
+  trim is inside #12 or a separate pass; current decomp match rates (his
+  branches show no pushes after 2026-11-22 here); a boot test of the Norwegian
+  Showdown disc on a current build; and whether it's time to sound out the
+  ScummVM team, with him leading that conversation.
+
 ### First look at the repository (2026-11-11)
 
 Read from a fresh clone of the collaborator's private repository (its first commit, `1114c89`), outside this checkout. Nothing was built yet. The evidence column uses the [§Evidence model](#evidence-model).
@@ -982,6 +1008,7 @@ Plus a **trial metrics** table: attempted, matched, near miss, failed, cost, wal
 | 2026-11-23 | Collaborator thread follow-ons (**Reported**). (1) **Norwegian Showdown detection PR** — Mony opened fork PR [#8](https://github.com/barefootbetters/scummvm/pull/8) adding detection for the Norwegian retail Showdown (the localization flagged 2026-11-20 as absent from the abandonware sites; his disc is the only hash source). In scope (Showdown is the primary Gen-1 target); **next action: review/merge PR #8** (Jeff's call). (2) **Upstream-submission timing** — his counsel to hold the ScummVM-upstream pitch until the Gen-1 games run end-to-end and the code is cleaned up (one flat folder now); **agreed** — engine first, pitch parked. His AI-assisted-engine precedent survey is groundwork for that case. Reply finalized — see [§Reply](#reply-rename-to-terraglyph-decode-review-landed-2026-11-22). |
 | 2026-11-23 | Norwegian detection **ported** + later collaborator note answered. (1) **Fork PR [#11](https://github.com/barefootbetters/scummvm/pull/11)** re-applies Mony's Norwegian Showdown entry onto `engines/terraglyph` (PR #8 was against the pre-rename `engines/scooby` path and couldn't merge); entry reviewed (`showdown` id, valid `Common::NB_NOR`, fields mirror English), Mony kept as commit author, builds clean. **Next: Jeff merges #11, #8 closed in favor of it** — or Mony re-pushes #8 and #11 drops (offered). Hashes Reported (his disc only), corroborated by detect-and-run (first-5000-byte MD5). (2) **Replies drafted-but-not-sent** — Mony's fair catch that the repo carried unsent reply drafts; corrected by actually sending the consolidated reply, not parking another draft. (3) **Cleanup/refactor PR offer accepted** — folder/ScummVM-style alignment welcome anytime; terraglyph-global vs per-game split's timing to be coordinated (engine work in flight). Reply consolidated and sent — see [§Reply](#reply-rename-to-terraglyph-decode-review-landed-2026-11-22). |
 | 2026-11-24 | Consolidated reply **sent** by Jeff; collaborator **refactor plan** returned (**Reported**). Mony's plan: folder split now (`format/` `audio/` `graphics/` at root, `rooms/{game_name}` for single-game screens / shared in `rooms/`), **deeper splitting + dehardcoding deferred for discussion**; he keeps his (forthcoming refactor) PR synced to `scooby-engine` and awaits Jeff's merge-go; `detection_tables.h` reorg (boilerplate → `#define`s) after that; light comment trim now (many redundant / hex-narration / "clearly for the LLM"), full pass later. **Position: hold the reorg for a deliberate pause** — the fork has open PR [#9](https://github.com/barefootbetters/scummvm/pull/9) (WP-083) and an active room-by-room cadence, so a tree-wide `rooms/` move collides mid-wave; land it first on a quiet branch and rebase in-flight WPs onto it. Comments: **green-light** trimming hex/LLM-oriented ones as he goes. #8 can **close** (superseded by merged #11). Reply drafted — see [§Reply: refactor plan and merge timing](#reply-refactor-plan-and-merge-timing-2026-11-24). |
+| 2026-12-05 | Progress update **sent** by Jeff, with the refactor timing. Mony (**Reported**): the refactor lands **after** the WP-144 split; he rebases [#12](https://github.com/barefootbetters/scummvm/pull/12) onto the engine-only `scooby-engine` when told (WP-144 Phase C step 5). The comment trim, match rates, a Norwegian boot test and upstream timing are asked and still unanswered. See [§Progress update](#progress-update-the-refactor-lands-after-the-split-2026-12-05). |
 
 **Decision (Proposed, 2026-11-11): Evaluate decompdecomp as a complementary executable-analysis workflow for the Case File games, while keeping focused Ghidra analysis and the existing format-first research strategy.**
 
