@@ -17,8 +17,9 @@ The method is the one Jeff signed off with Phase B: the engine-only
 restoring the 61 non-engine files to `2982fe324b` in one commit, not by 35
 reverts ([§Result](../work-packets/WP-144-classics-split.md#result), the
 [classification](../work-packets/WP-144-phase-b-classification.md#notes-for-phase-c)).
-The names below assume WP-144 Decision 2's `classics`; use whatever the
-decision settles.
+The app's branch is `classics` (WP-144 Decision 2). Phase C's exit is met by
+the builds this sheet records, not fork CI (Decision 5), and the
+upstream-candidate branches are cut after Phase D, not here (Decision 6).
 
 **Fixed values** (from Phase B, re-checked at the
 [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)):
@@ -34,9 +35,8 @@ decision settles.
 
 ## Pre-flight
 
-- [ ] Decisions 2, 5 and 6 in WP-144 are answered, and the
-      [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md) verdict is
-      READY.
+- [ ] The [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
+      verdict is READY and this sheet is on `main`.
 - [ ] Re-run Phase A's inventory (Phase A, "Left before Phase C" item 7):
   - `gh pr list -R barefootbetters/scummvm --state open`: nothing against
     `scooby-engine` except Mony's #12, which carries across;
@@ -183,21 +183,10 @@ classics`.
 
 **Outcome:**
 
-## Step 7 — Upstream-candidate branches (time-box: 1:30)
+## Step 7 — Upstream-candidate branches
 
-Only if WP-144 Decision 6 keeps this step in Phase C. Otherwise record
-"deferred, Decision 6" as the outcome and go on.
-
-- [ ] For each unit U1–U6 (the classification's table), in a fork worktree
-      cut with `-Base master` from a fresh `upstream/master`: cherry-pick the
-      unit's commits in their listed order onto a branch
-      `upstream-u<n>-<slug>`.
-- [ ] A unit that cherry-picks clean is built with `--disable-all-engines`
-      and pushed. A unit that conflicts is aborted, recorded with the
-      conflicting files, and left for the time it's weighed (Decision 4).
-- [ ] No PR is opened against upstream (Decision 4).
-
-**Outcome:**
+Not in Phase C (WP-144 Decision 6): each unit's branch is cut from upstream's
+`master` when that unit is weighed, after Phase D. Nothing to do here.
 
 ## Step 8 — Point the scripts at the right branch (time-box: 1:00)
 
@@ -220,7 +209,7 @@ In this repo, on its own branch and PR.
 
 - [ ] WP-144 §Result gets a "Phase C" subsection: the tag, `classics` at
       `T`, `R`, step 6's merge, the PR links, the build and self-test
-      results, step 7's state, and the Phase C exit check.
+      results, and the Phase C exit check.
 - [ ] WP-144's status and WORK_INDEX row move to Phase D.
 - [ ] Remove this phase's fork worktrees once their PRs report `MERGED`
       (`gh pr view -R barefootbetters/scummvm`), and delete merged branches
@@ -235,9 +224,9 @@ In this repo, on its own branch and PR.
 
 ## Definition of done
 
-- Every step's outcome is recorded above, step 7's as "deferred" if
-  Decision 6 says so.
-- WP-144's Phase C exit is met, as Decision 5 settles its CI clause.
+- Every step's outcome is recorded above (step 7 has none).
+- WP-144's Phase C exit is met: the builds and self-tests of step 3 on
+  `scooby-engine`, and step 6's APK on the TCL for `classics` (Decision 5).
 - No pre-split commit is lost: the tag is on the fork at `T`, and `T` is an
   ancestor of both `scooby-engine` and `classics`.
 - WP-144's status and WORK_INDEX row are updated.

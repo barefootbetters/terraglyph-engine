@@ -36,9 +36,9 @@ title: "Pre-Flight — WP-144 Phase C — 2026-12-05"
 | WP-144 Phase A | Exit met 2026-12-05 | [§Phase A](../work-packets/WP-144-classics-split.md#exit-check-2026-12-05) |
 | WP-144 Phase B | Done and signed off 2026-12-05; docs merged | [#395](https://github.com/barefootbetters/terraglyph-engine/pull/395) (`29c69e9`). Jeff's rule: Phase C starts only once these docs are merged. Met. |
 | EC for Phase C | Drafted in this PR | [EC-020](../execution-checklists/EC-020-classics-branch-split.md) |
-| WP-144 Decision 2 (branch name) | **Open** | `classics` is proposed, not decided. Step 2 creates it. |
-| WP-144 Decision 5 (CI in the exit) | **Open**, new | See finding 2. |
-| WP-144 Decision 6 (step 7's timing) | **Open**, new | See finding 3. |
+| WP-144 Decision 2 (branch name) | Decided (Jeff, 2026-12-05) | `classics`. |
+| WP-144 Decision 5 (CI in the exit) | Decided (Jeff, 2026-12-05) | The exit reads as EC-020's builds, self-tests and TCL run; fork CI waits until an upstream offer is near. See finding 2. |
+| WP-144 Decision 6 (step 7's timing) | Decided (Jeff, 2026-12-05) | Step 7 moves out of Phase C, to when each unit is weighed after Phase D. See finding 3. |
 
 ## Repo + fork state
 
@@ -89,8 +89,8 @@ workflows stay off until someone turns them on in its Actions tab. And
 `.github/workflows/ci.yml` builds with default engines, while
 `engines/terraglyph/configure.engine` sets the engine's build-by-default to
 `no`. So turning Actions on would show that both branches' non-engine trees
-build on upstream's matrix, not that the engine does. Decision 5 asks which
-way the exit reads.
+build on upstream's matrix, not that the engine does. Decision 5 settles
+it: the exit reads as EC-020's local builds and the TCL run.
 
 **3. Step 7's branches would go stale before any offer.** Decision 4 holds
 every upstream offer until Phase C and Phase D validate the split. Branches
@@ -98,7 +98,7 @@ cherry-picked onto today's `upstream/master` would sit through Phase D while
 upstream moves on (793 commits since the base already, two of which touch U2's
 files). They'd need redoing at offer time. The tag and `classics` already
 keep every candidate commit reachable (acceptance criterion 5). Decision 6
-asks whether step 7 stays in Phase C.
+moves step 7 out of Phase C.
 
 ## Scope lock (for the executing session)
 
@@ -106,10 +106,9 @@ asks whether step 7 stays in Phase C.
 never in `C:\dev\scummvm`:
 
 - the tag `pre-classics-split-2026-12` on `1dfbfb7375`;
-- the branch `classics` (or Decision 2's name) at `1dfbfb7375`;
+- the branch `classics` at `1dfbfb7375`;
 - the work branches `wp-144-engine-only` and `wp-144-classics-merge`, and
   their fork PRs into `scooby-engine` and `classics`, which Jeff merges;
-- `upstream-u<n>-*` branches, only if Decision 6 keeps step 7;
 - `git pull --ff-only` in `C:\dev\scummvm` after step 4.
 
 **This repo:** the scripts in EC-020 step 8 under `tools/`, and
@@ -119,7 +118,8 @@ and `docs/execution-checklists/EC-020-classics-branch-split.md` for outcomes.
 **Forbidden:**
 
 - Force-pushing or deleting `scooby-engine`, `classics` or the tag.
-- Any PR to upstream `scummvm/scummvm` (Decision 4).
+- Any PR to upstream `scummvm/scummvm` (Decision 4), and any
+  upstream-candidate branch (Decision 6).
 - Mony's #12 (only step 5's message, on Jeff's yes), the Carmen branches and
   their worktrees.
 - Changes under `engines/terraglyph/`.
@@ -143,12 +143,13 @@ the lists above. Stage explicit paths; never `git add -A`.
 
 ## Verdict
 
-- [ ] **READY TO EXECUTE**
-- [x] **NOT READY** — only Decisions 2, 5 and 6 block it. Everything else
-  above is checked: Phase B's docs are merged, the fork tip hasn't moved, the
-  claim is clean and no session is on `scooby-engine`. Jeff's answers land in
-  this PR, which then sets the verdict to READY; no new pre-flight is needed
-  unless the fork's tip moves first.
+- [x] **READY TO EXECUTE** — Phase B's docs are merged, the fork tip hasn't
+  moved since Phase B (`1dfbfb7375`), the claim is clean, no session is on
+  `scooby-engine`, and Decisions 2, 5 and 6 are answered (Jeff, 2026-12-05).
+  The draft of this artifact was NOT READY on those three decisions alone;
+  Jeff's answers landed in the same PR. If the fork's tip moves before step 1,
+  EC-020's pre-flight stops and this verdict is re-run.
+- [ ] **NOT READY**
 
 Reviewer: Claude (Phase C drafting session), for Jeff
 Date: 2026-12-05

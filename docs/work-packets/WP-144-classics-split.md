@@ -11,7 +11,7 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). **Phase C is next.** Its EC,
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md), is
 drafted, and its [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
-is NOT READY only until Decisions 2, 5 and 6 are answered. Phase B's
+is READY, with Decisions 2, 5 and 6 answered 2026-12-05. Phase B's
 [pre-flight](../reference/pre-flight-WP-144-2026-12-05.md) was READY.
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
@@ -233,14 +233,16 @@ bucket, with Jeff's sign-off on the upstream candidates. **Met 2026-12-05**
    ([pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
    finding 1). `classics`' tree must still equal the old tip's afterwards.
    Later engine commits merge normally.
-7. Cut a branch per upstream candidate from upstream's `master` and leave each
-   ready to offer. Whether this stays in Phase C is Decision 6.
+7. *Moved out of Phase C (Decision 6).* A branch per upstream candidate is
+   cut from upstream's `master` when that unit is weighed, after Phase D.
 8. Update `tools/New-ForkWorktree.ps1` and the fork scripts so TV work cuts
    from `classics` and engine work from `scooby-engine`.
 
 **Exit:** `scooby-engine` touches only the engine and its hooks; `classics`
-builds the same APK as before the split; both build in CI. How "in CI" reads
-is Decision 5.
+builds the same APK as before the split; both build. Per Decision 5 the
+builds are the ones EC-020 records: `scooby-engine` on Windows with the engine
+on, off and with the release line, passing the Gen 1 self-tests; `classics`'
+APK running on the TCL. CI on the fork waits until an upstream offer is near.
 
 ## Phase D — Create the Classics repo and move the governance
 
@@ -280,8 +282,7 @@ stubs.
    `C:\www\barefootbettersclassics-com`) after the site's own domain,
    `barefootbettersclassics.com`. `classics.barefootbetters.com` redirects
    there once the new domain is live.
-2. **The fork branch name.** `classics` is proposed. Phase C step 2 creates
-   it, so it's needed before Phase C starts.
+2. **The fork branch name.** **Decided (Jeff, 2026-12-05):** `classics`.
 3. **Finished TV WPs.** Recommended: they stay here as history, and only open
    or future TV work moves.
 4. **Upstream candidates.** Which of Phase B's candidates to offer upstream,
@@ -297,23 +298,17 @@ stubs.
    `configure.engine` sets its build-by-default to `no`, so even with Actions
    on, CI would build both branches' non-engine trees but never the engine
    ([pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
-   finding 2). Options:
-   - (a) **Recommended:** the exit reads as the builds EC-020 records: on
-     Windows, the engine on, off and with the release line, plus the Gen 1
-     self-tests; and `classics`' APK on the TCL. Actions wait until an
-     upstream offer is near.
-   - (b) Jeff turns on Actions for the fork now. Every push to any fork
-     branch, the Carmen ones included, then runs upstream's four-platform
-     matrix. Phase C's exit also needs those runs green on both branches.
+   finding 2). **Decided (Jeff, 2026-12-05):** the exit reads as the builds
+   EC-020 records: on Windows, the engine on, off and with the release line,
+   plus the Gen 1 self-tests; and `classics`' APK on the TCL. Turning on
+   Actions for the fork waits until an upstream offer is near.
 6. **Phase C step 7, the upstream-candidate branches.** Under Decision 4 no
    unit is offered until Phase D is done. Branches cut onto today's
    `upstream/master` would go stale through Phase D (it's 793 commits past
    the base already, and two of those touch U2's files). The tag and
-   `classics` already keep every candidate commit reachable. Options:
-   - (a) **Recommended:** move step 7 out of Phase C, to when each unit is
-     weighed after Phase D.
-   - (b) Keep it in Phase C. EC-020 step 7 then cuts the clean units and
-     records the ones that conflict.
+   `classics` already keep every candidate commit reachable. **Decided
+   (Jeff, 2026-12-05):** step 7 moves out of Phase C; each unit's branch is
+   cut when that unit is weighed, after Phase D.
 
 ## Acceptance criteria
 
