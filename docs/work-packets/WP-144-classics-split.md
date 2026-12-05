@@ -6,8 +6,11 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 # WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classics
 
 **Status:** 🚧 In Progress. Phase A (cleanup) is done: its exit was met
-2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). Phase B is next.
-Phases B–E open after a pre-flight.
+2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). **Phase B in
+progress, awaiting Jeff's sign-off** on the classification
+([§Result](#result)). Phase B's
+[pre-flight](../reference/pre-flight-WP-144-2026-12-05.md) was READY
+2026-12-05; Phases C–E each open after their own.
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
 landing or closing. No engine WP depends on this one.
@@ -300,4 +303,32 @@ stubs.
 
 ## Result
 
-*Filled in at close.*
+### Phase B, 2026-12-05 (awaiting Jeff's sign-off)
+
+Full table: [WP-144 Phase B classification](WP-144-phase-b-classification.md).
+Fork tip `1dfbfb7375`, base `2982fe324b` (its merge-base with upstream
+`master` at `bc684bf6cb`).
+
+- **35 non-merge commits** of 174 touch a file outside the engine, across
+  61 files. The first pass's 118 counted the engine's commits from before
+  the `engines/scooby/` rename; counted as engine, they drop out.
+- **Classics: 21** (WP-085, WP-096, five of WP-104's seven, WP-135, WP-136,
+  WP-137, WP-145).
+- **Upstream candidates: 13**, in six offering units: U1 backend defaults
+  (two WP-104 commits), U2 arrow-key focus in dialogs, U3 the grid's arrow
+  keys, U4 the Android D-pad (WP-118), U5 the Control tab (WP-123), U6 icon
+  packs from `SearchMan` (WP-132).
+- **Already upstream: 1**, `516b27b7d3`, a cherry-pick of `fa8126a019`.
+- **Engine hooks: none.** The engine includes nothing the fork changed and
+  uses no symbol or setting the 35 commits add.
+- **Mixed commits: none.** Six files carry commits from two buckets; the
+  appendix lists them in order for Phase C.
+- **First-pass corrections:** `gui/themes/**` is the Control tab (U5), not
+  Classics; `gui/widgets/grid.*`, `gui/ThemeEngine.*`, `android.cpp` and
+  `engines/dialogs.cpp` split by commit.
+
+**Open for Jeff:** sign-off on the candidate list, the two borderline calls
+(the grid theme hooks as Classics; U6 as a candidate), and
+[Decision 4](#decisions-for-jeff).
+
+*Phases C–E: filled in at close.*
