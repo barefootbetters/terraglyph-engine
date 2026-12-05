@@ -5,7 +5,7 @@ title: "WP-145: Beta games appear in the TV library: Get and Update tiles"
 
 # WP-145: Beta games appear in the TV library: Get and Update tiles
 
-**Status:** 🚧 In review (2026-12-05). All ten exit criteria met on the TCL; the fork PR ([barefootbetters/scummvm#80](https://github.com/barefootbetters/scummvm/pull/80)) and the private PR ([barefootbetters/scooby-engine-private#109](https://github.com/barefootbetters/scooby-engine-private/pull/109)) wait on Jeff's merge. Drafted as WP-143 ([#376](https://github.com/barefootbetters/terraglyph-engine/pull/376)); renumbered because [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375) claimed WP-143 first.
+**Status:** ✅ Done (2026-12-05), every exit criterion met. Fork PR [barefootbetters/scummvm#80](https://github.com/barefootbetters/scummvm/pull/80) merged (`1dfbfb7375`), private PR [barefootbetters/scooby-engine-private#109](https://github.com/barefootbetters/scooby-engine-private/pull/109) merged (`67c256a`), docs [#391](https://github.com/barefootbetters/terraglyph-engine/pull/391). Drafted as WP-143 ([#376](https://github.com/barefootbetters/terraglyph-engine/pull/376)); renumbered because [#375](https://github.com/barefootbetters/terraglyph-engine/pull/375) claimed WP-143 first.
 **Phase:** 5 (polish & distribution).
 **Depends on:**
 - [WP-085](WP-085-tv-app-pipeline.md) ✅ and [WP-096](WP-096-tv-package-reliability.md) ✅: the package store, its resume and the manifest, in test builds.
@@ -228,10 +228,10 @@ hadn't landed, so the fork work targets `scooby-engine` (Jeff, 2026-12-05:
 - **Fork:** [barefootbetters/scummvm#80](https://github.com/barefootbetters/scummvm/pull/80)
   on `scooby-engine`, three commits, one per layer: the Java store side
   (`AvailableList`, `InstallActivity`, the store's cancellable progress),
-  the JNI `installPackage(id)`, and the grid and launcher. Open; Jeff merges.
+  the JNI `installPackage(id)`, and the grid and launcher. Merged on 2026-12-05 as `1dfbfb7375`.
 - **Private:** [barefootbetters/scooby-engine-private#109](https://github.com/barefootbetters/scooby-engine-private/pull/109):
   `engineid` and `gameid` in `beta-data/manifest/beta.json`, byte-identical
-  to the live copy. Open; Jeff merges.
+  to the live copy. Merged on 2026-12-05 as `67c256a`.
 - **This repo:** the two fields in `tv-package-manifest.md`, the Gen 1 file
   lists and `New-GamePackage.ps1`, and this §Result.
 - **The TV** runs versionCode 26041078 (`2026.4.1-wp145.8`, debug), built in
