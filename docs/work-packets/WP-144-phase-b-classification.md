@@ -8,7 +8,8 @@ title: "WP-144 Phase B: the fork's non-engine changes, classified"
 > Appendix to [WP-144](WP-144-classics-split.md) §Result. Run 2026-12-05
 > under [pre-flight-WP-144-2026-12-05](../reference/pre-flight-WP-144-2026-12-05.md).
 > Phase C reverts on this table, so every call below cites the diff it was
-> read from. **Status: awaiting Jeff's sign-off.**
+> read from. **Status: signed off by Jeff, 2026-12-05** (the answers are
+> [below](#open-questions-for-jeff), the full sign-off in WP-144 §Result).
 
 ## Base and counts
 
@@ -253,11 +254,16 @@ not from `classics`.
    theme uses, and the play band is the TV library's design. WP-135 wrote
    them so they *could* go upstream. Keep them Classics, or move them to
    the candidate list for a later offer with a theme that uses them?
+   **Answered (Jeff, 2026-12-05):** they stay Classics. Revisit if another
+   theme needs them or a general use appears.
 2. **U6** (`4bb4c523a2`) changes where every port looks for icon and shader
    packs: anything matching `gui-icons*.dat` that `SearchMan` holds now
    loads. Brand-free and written upstream-ready, but it's the one candidate
    that changes behaviour on platforms other than Android. Keep it on the
-   list?
+   list? **Answered (Jeff, 2026-12-05):** it stays a candidate, on
+   conditions: a cross-platform regression test, proof that existing
+   icon-pack loading is unchanged, a plain account of the general benefit,
+   and upstream's contribution and AI-authorship rules met.
 3. **Decision 4** ([WP-144 §Decisions](WP-144-classics-split.md#decisions-for-jeff)):
    which units to offer and when. Already decided for part of it: WP-118 D6
    was (a), offer the focus work upstream after it ships here (U2, U3, U4).
@@ -267,3 +273,7 @@ not from `classics`.
    upstream's `AI-GUIDELINES.md` says code "MUST NOT be authored by an AI
    agent", and these commits came from AI sessions (nine of the thirteen
    carry no `Co-Authored-By` trailer, but were written the same way).
+   **Answered (Jeff, 2026-12-05):** no submission until the split is
+   validated (Phase C, then Phase D). Then each unit is weighed on its own,
+   and the AI-authorship requirement is settled before any is sent. The
+   commit already upstream is left out of every offer.

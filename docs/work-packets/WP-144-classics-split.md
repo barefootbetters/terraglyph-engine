@@ -6,11 +6,11 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 # WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classics
 
 **Status:** 🚧 In Progress. Phase A (cleanup) is done: its exit was met
-2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). **Phase B in
-progress, awaiting Jeff's sign-off** on the classification
-([§Result](#result)). Phase B's
-[pre-flight](../reference/pre-flight-WP-144-2026-12-05.md) was READY
-2026-12-05; Phases C–E each open after their own.
+2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). Phase B
+(classification) is done: Jeff signed it off 2026-12-05 ([§Result](#result)).
+**Phase C is next**; it needs its EC and its own pre-flight first, and starts
+only once Phase B's docs are merged. Phase B's
+[pre-flight](../reference/pre-flight-WP-144-2026-12-05.md) was READY.
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
 landing or closing. No engine WP depends on this one.
@@ -205,7 +205,8 @@ and commit in one bucket. A first pass by path:
 A commit that mixes buckets gets split before Phase C, not carried across.
 
 **Exit:** a table in this WP's §Result naming every non-engine commit and its
-bucket, with Jeff's sign-off on the upstream candidates.
+bucket, with Jeff's sign-off on the upstream candidates. **Met 2026-12-05**
+([§Result](#result)).
 
 ## Phase C — Split the fork's branches
 
@@ -273,7 +274,11 @@ stubs.
 3. **Finished TV WPs.** Recommended: they stay here as history, and only open
    or future TV work moves.
 4. **Upstream candidates.** Which of Phase B's candidates to offer upstream,
-   and when.
+   and when. **Decided (Jeff, 2026-12-05):** none is offered until the split
+   is validated (Phase C, then Phase D); then U1–U6 are weighed one at a
+   time, with upstream's AI-authorship requirement settled before any is
+   sent, and U6 only on the conditions in [§Result](#result). Upstream
+   acceptance doesn't hold up the split.
 
 ## Acceptance criteria
 
@@ -303,7 +308,7 @@ stubs.
 
 ## Result
 
-### Phase B, 2026-12-05 (awaiting Jeff's sign-off)
+### Phase B, 2026-12-05
 
 Full table: [WP-144 Phase B classification](WP-144-phase-b-classification.md).
 Fork tip `1dfbfb7375`, base `2982fe324b` (its merge-base with upstream
@@ -327,8 +332,30 @@ Fork tip `1dfbfb7375`, base `2982fe324b` (its merge-base with upstream
   Classics; `gui/widgets/grid.*`, `gui/ThemeEngine.*`, `android.cpp` and
   `engines/dialogs.cpp` split by commit.
 
-**Open for Jeff:** sign-off on the candidate list, the two borderline calls
-(the grid theme hooks as Classics; U6 as a candidate), and
-[Decision 4](#decisions-for-jeff).
+**Signed off (Jeff, 2026-12-05).** Phase B is approved:
+
+- **The classification and the six upstream-candidate units** (U1–U6). The
+  13 commits are candidates, not automatic submissions. The commit already
+  upstream (`516b27b7d3`) is left out of any future offer.
+- **The grid theme hooks** (WP-135, WP-136, WP-137) stay Classics. Revisit
+  an upstream offer if another theme needs them or a general use for them
+  appears.
+- **U6** (icon packs from `SearchMan`) stays a candidate, on conditions: a
+  cross-platform regression test, proof that existing icon-pack loading is
+  unchanged, a plain account of what it gives ScummVM generally, and
+  upstream's contribution and AI-authorship rules met.
+- **Decision 4: no upstream submission until the split is validated.** The
+  order is Phase C (validate the engine-only branch), then Phase D (validate
+  Classics on its own), then weigh U1–U6 one at a time, and settle upstream's
+  AI-authorship requirement before any is sent. Upstream acceptance is not a
+  dependency of the split.
+- **The engine-only approach for Phase C:** start from the base, keep
+  `engines/terraglyph/`, and restore the 61 non-engine files to the base's
+  state, instead of 35 reverts, as long as the result passes Phase C's builds
+  and checks. Phase C still needs its EC and pre-flight first.
+
+The sign-off rests on the reported findings; Jeff didn't audit the
+repository separately. Jeff's priority: get TerraGlyph cleanly separated from
+Classics first; upstream contributions mustn't delay that.
 
 *Phases C–E: filled in at close.*
