@@ -147,7 +147,7 @@ Clean.
 | Session | Works on | What's left |
 |---|---|---|
 | Execute WP-145 | Fork worktree `wp-145-tv-get-tiles`; docs branch `docs/wp-145-tv-get-tiles` | Ended partway through the TV check, with the fork changes above uncommitted. Done (WP-145 ✅, 2026-12-05): fork [#80](https://github.com/barefootbetters/scummvm/pull/80) merged into `scooby-engine`, the split's call met. |
-| Session WP-088 | This repo; builds the Play release from the fork at `323e89d12f` | Waiting on Jeff to run build 1 and say whether the Play organization account is verified; then the ledger row, a local `android-26041100` tag and the TCL launch check. It reads the fork, it doesn't change it. |
+| Session WP-088 | This repo; builds the Play release from the fork at `323e89d12f` | ⏸ On hold until this split (Jeff, 2026-12-05: "Yes, check and hold"). Build 1 not made, no tag, no ledger; the TCL release-build launch check ran from a dry-run bundle on `1dfbfb7375` and passed. Resumes after Phase C with a fresh pre-flight against the app's branch. It reads the fork, it doesn't change it; nothing of it blocks Phase C. |
 | Carmen Sandiego WP-014 | carmen-sandiego; fork branch `carmen-wp-014` | Working (reading `TIME32.EXE`). |
 | Session WP-007 (Carmen) | Fork #77, carmen-sandiego#21 | Waiting on Jeff's live check, then his merge of #77. |
 | Carmen WP-004, WP-003 setup, Living Books | carmen-sandiego #26, #24, #22 | Open docs PRs in carmen-sandiego; nothing on the fork. |
