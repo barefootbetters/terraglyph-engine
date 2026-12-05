@@ -10,8 +10,12 @@ title: "EC-011: Google Play internal testing run sheet"
 through Google Play's internal testing track, then deliver a second build the
 same way, with evidence at every step. Procedures are in the
 [runbook](../reference/play-internal-testing.md); this sheet records results.
-**Status:** pre-flight READY (2026-12-01); Step 1 can run, Step 2 waits for
-the organization account. Execution prompt:
+**Status:** pre-flight READY (2026-12-01). ⏸ **On hold since 2026-12-05,
+until [WP-144](../work-packets/WP-144-classics-split.md)'s branch split**
+(Jeff: "Yes, check and hold"). Step 1's dry run and the TCL release-build
+launch check are done; build 1 waits, so the build that goes to Play comes
+from the app's branch after the split. Step 2 waits for the organization
+account too. Execution prompt:
 [session-WP-088-2026-12-01](../sessions/session-WP-088-2026-12-01.md).
 
 **Evidence rule:** every checked box cites a script output, a Play Console
@@ -47,24 +51,71 @@ a gap in one is logged and the other goes ahead.
 
 ## Step 1 — Build ready (time-box: 1:00)
 
+**Pre-execution checks, 2026-12-04** (execution session): `main` @
+`15acabb`, no change since `09edd36` to WP-088, EC-011, the runbook, the
+script or WP-084 (`git diff --stat`: empty); no other open PR names WP-088;
+no `ledger.csv`, so Step 1 had not run; bundletool SHA-256 `A099CFA1…D91028E29`
+from Windows and from WSL; the upload keystore present, SHA-256 prefix
+`AFDDBCF2` (as at the pre-flight), readable from WSL.
+
 **Static**
-- [ ] `Get-Help tools/Build-AndroidRelease.ps1 -Full` shows the help and
-      examples.
+- [x] `Get-Help tools/Build-AndroidRelease.ps1 -Full` shows the help and
+      examples (2026-12-04: synopsis, the dry-run and release examples).
 
 **Local**
-- [ ] Dry run: `pwsh tools/Build-AndroidRelease.ps1 -DryRun` passes on the
-      current fork; output captured.
+- [x] Dry run: `pwsh tools/Build-AndroidRelease.ps1 -DryRun` passes on the
+      current fork; output captured. Twice, with no `-BundletoolPath`:
+
+      | Date | Fork commit | Exit, time | Bundle | SHA-256 |
+      |---|---|---|---|---|
+      | 2026-12-04 21:24 | `323e89d12f` | 0, 140 s | 101,014,554 B | `83b62579…a4269bcd8e` |
+      | 2026-12-05 08:41 | `1dfbfb7375` | 0, 133 s | 101,027,611 B | `f1f9ce38…0d5b8e56ae` |
+
+      Both: armeabi-v7a and arm64-v8a with sky,terraglyph, libpng, FreeType,
+      no cloud; package `<package-id>`, `26041000` / `2026.4.1`; both ABIs
+      present, native libraries 16 KB aligned; signed with a throwaway key;
+      worktree removed.
 - [ ] Build 1 with the upload key: the script passes with `-VersionCode
       26041100 -VersionName 2026.4.1-play.1` (or the next code the scheme
       gives); the certificate check passes; ledger row written; artifact
-      SHA-256 recorded.
-- [ ] Optional: the bundle's universal APK installs on the TCL and launches
+      SHA-256 recorded. ⏸ **Held (2026-12-05).** Not built: the fork's TV
+      work moves to its own branch in WP-144's split, and the account is
+      about two weeks out, so a build made now would never be the one
+      uploaded and would use up 26041100. It's built after the split, from
+      the app's branch, close to the account's arrival.
+- [x] Optional: the bundle's universal APK installs on the TCL and launches
       (a local check only; uninstall it afterwards). Run it only if `adb`
       reaches the TCL and no package with the exact release id is installed
       there; otherwise record why it was skipped
       ([pre-flight call 4](../reference/pre-flight-WP-088-2026-12-01.md#engineering-calls)).
+      **Done early, 2026-12-05, from the 2026-12-05 dry-run bundle**
+      (`1dfbfb7375`), not from build 1, so the release-only (R8) check doesn't
+      wait for the hold. The script builds a dry run the same way (the same
+      release build type, so R8 and resource shrinking run); it differs in
+      the signing key, the default version and the checks after signing.
+      - TCL 65Q77K over Windows `adb`: Android 14, `ro.product.cpu.abilist`
+        `armeabi-v7a,armeabi`. Before: only the `.debug` packages
+        (`<package-id>.debug` 26041078, `org.scummvm.scummvm.debug`
+        26041010); no package with the exact release id.
+      - `bundletool build-apks --mode=universal`, signed with a throwaway
+        PKCS12 key made for the check in WSL `/tmp` and deleted afterwards;
+        `universal.apk` 91,550,116 B. `adb install`: `Success` in 7 s;
+        `pm` read back `26041000`, `primaryCpuAbi=armeabi-v7a`, `targetSdk=37`.
+      - `am start -W` on the launcher activity: `Status: ok`, cold start
+        1,956 ms, `ScummVMActivity` resumed. Screen capture: ScummVM's
+        first-run file-access notice in the app's theme; after OK, the grid
+        launcher with the app's own name and banner, empty (no games), the
+        version line `powered by ScummVM 2026.4.1git`. The process stayed up;
+        the crash buffer was empty; its `logcat` had no `FATAL` or exception.
+        Captures kept privately (they show the name) in the release folder's
+        `captures\`.
+      - `adb uninstall`: `Success`. After: the same two `.debug` packages.
+        The `org.scummvm.scummvm.debug` app that was in front before the
+        launch was paused by it and was in front again afterwards.
 
-**Outcome:** build ready / gap.
+**Outcome:** ⏸ held before build 1 (2026-12-05). Toolchain, dry run and the
+release build's launch on a TV pass; build 1 with the upload key is not made
+yet.
 
 ## Step 2 — Acceptance A: pipeline (time-box: 1:30, plus account wall-clock)
 

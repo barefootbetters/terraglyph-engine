@@ -5,8 +5,13 @@ title: "WP-088: Google Play internal testing pipeline"
 
 # WP-088: Google Play internal testing pipeline: build, sign, upload, install on a family TV
 
-**Status:** 📝 Drafted · the local part can start now; the Play part is
-⏸ blocked on the organization developer account
+**Status:** ⏸ **On hold (2026-12-05) until
+[WP-144](WP-144-classics-split.md)'s branch split** (Jeff: "Yes, check and
+hold"). Step 1's dry run and the TCL release-build launch check passed; build
+1 waits so the one uploaded comes from the app's branch after the split
+([§Result](#result)). Resuming needs a fresh pre-flight, since the split
+moves the TV build to its own branch and this script to the Classics repo.
+The Play part is also ⏸ blocked on the organization developer account
 ([WP-084 D3](WP-084-google-tv-first-release.md#decisions-for-jeff), which waits
 for the corrected D&B record to reach Google, expected by about 2026-12-21).
 Approved 2026-11-26 (Jeff: "Approve as proposed") and reworked onto WP-084's
@@ -321,3 +326,37 @@ three pass. It isn't done because the script runs or an AAB exists: criteria
 - **Reuse.** The script pattern and track process aren't TerraGlyph-specific;
   another studio Android app needs only its own parameters (package id,
   engines, release folder). No multi-project build system is built here.
+
+## Result
+
+**⏸ On hold, 2026-12-05.** Execution opened on 2026-12-04
+([execution prompt](../sessions/session-WP-088-2026-12-01.md)); the details
+and captures are in [EC-011 Step 1](../execution-checklists/EC-011-play-internal-testing.md#step-1--build-ready-time-box-100).
+
+**Build ready: held before build 1.**
+- Pre-execution checks passed: no change to the governing files since
+  `09edd36`, no other session on WP-088, no ledger yet, bundletool's
+  SHA-256 right from Windows and WSL, the upload keystore present and
+  unchanged.
+- Dry runs passed on the fork at `323e89d12f` (2026-12-04) and `1dfbfb7375`
+  (2026-12-05): both ABIs, sky and terraglyph, libpng, FreeType, no cloud,
+  16 KB aligned.
+- The release build launches on a TV (pre-flight call 4, run early): a
+  universal APK cut from the 2026-12-05 dry-run bundle and signed with a
+  throwaway key installed on the TCL, launched cold in 1.96 s into the grid
+  launcher with the app's own name, banner and theme, with no crash, and was
+  uninstalled. R8 and resource shrinking break nothing the launcher reaches.
+- Build 1 with the upload key wasn't made. Jeff asked whether it was still
+  needed; the answer was not yet. The account is expected around
+  2026-12-21, and WP-144's Phase C moves the TV app's fork work to its own
+  branch first, so a build made now would never be the one uploaded and
+  would use up 26041100. Jeff: "Yes, check and hold."
+- Criterion 2 stays open.
+
+**A, B, C:** not started (the account, and the hold).
+
+**To resume:** after WP-144 Phase C (and Phase D, if the script has moved
+by then), re-run the pre-flight against the app's branch and the script's
+new home, then EC-011 Step 1's build 1, close to the account's verification.
+Not yet seen with the real upload key: the script's no-echo password prompt,
+its certificate check passing, and the release folder and ledger being written.

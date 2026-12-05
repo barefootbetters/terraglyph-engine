@@ -29,11 +29,12 @@ needs an account, a device or a decision. Google's pages were read on
 
 | Stage | State |
 |---|---|
-| A. Source validation (script) | Observed 2026-12-01, see [Dry-run record](#dry-run-record) |
+| A. Source validation (script) | Observed 2026-12-01 to 05, see [Dry-run record](#dry-run-record) |
 | B. Build (script) | Observed: dry runs with the app's identity, art and theme, both ABIs with libpng and FreeType, no cloud |
 | C. Versioning (script) | Observed: the code and name passed as Gradle properties reached the bundle's manifest |
 | D. Signing (script) | Observed with a throwaway key; a wrong key is refused at the certificate check. The upload key itself is untried with the script |
 | E. Release artifact (script) | Observed for the dry run (temp folder, checksum file); writing the release folder and ledger is untested |
+| Local install of a release build | Observed 2026-12-05: a dry-run bundle's universal APK installed and launched on the TCL ([Dry-run record](#dry-run-record)) |
 | F. Google Play | Blocked: the organization account ([WP-084 D3](../work-packets/WP-084-google-tv-first-release.md#decisions-for-jeff); waits for the corrected D&B record to reach Google) |
 | G. Acceptance A: install from Play and launch on the Bravia | Blocked on F |
 | H. Acceptances B (game reaches play) and C (update installs) | Blocked on F; tracked separately ([EC-011](../execution-checklists/EC-011-play-internal-testing.md)) |
@@ -248,7 +249,11 @@ git -C C:\dev\scummvm push origin android-<versionCode>
    holding `universal.apk` (both ABIs and the install-time asset pack in one
    APK). Unzip it and install from Windows `adb`, since WSL's `adb` can't reach
    the TV ([smart-TV guide](scummvm-smart-tv.md#connect-adb-over-the-network)):
-   `adb install universal.apk` (Unverified with this bundle).
+   `adb install universal.apk` (Observed 2026-12-05 with a dry-run bundle:
+   it installs and launches on the TCL). To check a release build before
+   build 1 exists, cut the APKs from a dry-run bundle instead and sign them
+   with a throwaway key made for it (`keytool -genkeypair … -storetype
+   PKCS12`, passed as `--ks`); no password of ours is involved.
 4. **GPL first:** tag and push the built commit and complete the
    [GPL checklist](#gpl-checklist) before the build can reach a tester.
 5. **Upload** (Play Console, Jeff; menu names as of 2026-11-26, and Google
@@ -446,6 +451,8 @@ theme set on the build machine. The private package id is left out here.
 | `-DryRun -VersionCode 26041100 -VersionName 2026.4.1-play.0` | Passed; the manifest read back `26041100` / `2026.4.1-play.0` |
 | Real path with a test PKCS12 key (not the upload key) | Built and signed, then stopped as designed: `signed with a certificate that isn't the upload key`. No artifact, no ledger row; worktree kept, then removed by hand |
 | `-DryRun -BundletoolPath <%USERPROFILE%\tools copy>` (WP-088 pre-flight) | Passed in 1 min 48 s on the same fork commit: both ABIs with the two engines, libpng, FreeType, no cloud; 16 KB aligned; bundle 100,746,554 bytes, SHA-256 `cae2531f…0933ffd`. See the [pre-flight](pre-flight-WP-088-2026-12-01.md#dry-run) |
+| `-DryRun`, no `-BundletoolPath` (WP-088 execution, 2026-12-04) | Passed in 140 s on `323e89d12f`: both ABIs with the two engines, libpng, FreeType, no cloud; 16 KB aligned; bundle 101,014,554 bytes |
+| `-DryRun` (2026-12-05), then its universal APK on the TCL | Passed in 133 s on `1dfbfb7375`; bundle 101,027,611 bytes. Its universal APK (bundletool `--mode=universal`, throwaway key), 91,550,116 bytes, installed on the TCL (Android 14, armeabi-v7a) in 7 s and launched cold in 1.96 s, to the first-run notice and then the grid launcher in the app's theme, with no crash; uninstalled afterwards. See [EC-011 Step 1](../execution-checklists/EC-011-play-internal-testing.md#step-1--build-ready-time-box-100) |
 
 An earlier dry run on 2026-11-26 (`ff490ad9449f`, before WP-085's identity
 and WP-104's art) also passed, and the refusals before the build were checked
@@ -453,9 +460,8 @@ then: an upstream `org.scummvm.*` id, a code not ending in 0, a code at or
 below the ledger's highest, a missing keystore, a missing `-VersionCode`. Each
 exits 1 with its message.
 
-Not yet run: the no-echo password prompt (needs an interactive session), a
-real build with the upload key to the release folder and ledger, and the
-bundletool local install on the TCL.
+Not yet run: the no-echo password prompt (needs an interactive session) and
+a real build with the upload key to the release folder and ledger.
 
 ## Tester register template
 
