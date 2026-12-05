@@ -5,9 +5,8 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 
 # WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classics
 
-**Status:** 🚧 In Progress. Phase A (cleanup) ran 2026-12-05. WP-145 landed
-on `scooby-engine` the same day; #209 and #211 are what's left, listed in
-[§Phase A](#phase-a--cleanup-before-the-split).
+**Status:** 🚧 In Progress. Phase A (cleanup) is done: its exit was met
+2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). Phase B is next.
 Phases B–E open after a pre-flight.
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
@@ -98,8 +97,8 @@ recorded the timing of #12.
 | fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | `master` | Mony's engine-layout refactor | **Carries across, by decision.** Agreed with Mony (2026-12-05): it stays open through Phase C, and he rebases it onto the engine-only `scooby-engine` and repoints it there once he hears the split is in ([Phase C step 5](#phase-c--split-the-forks-branches)). |
 | fork | [#79](https://github.com/barefootbetters/scummvm/pull/79) | `carmen` | `MOHAWK: CSTIME`: handle the remove-character scene event (the Carmen Sandiego WP-014), opened 2026-12-05 after the first run | Carmen work; it targets `carmen`, so it doesn't hold up the split. |
 | fork | [#77](https://github.com/barefootbetters/scummvm/pull/77) | `carmen` | `MOHAWK: CSTIME`: click to pick up and drop items (the Carmen Sandiego WP-007) | **Needs work.** Waiting on Jeff's live check of scene 3, and on one launch of The New Kid on the Block to confirm Living Books shows no new option once that game is on disk. Then Jeff merges it, and carmen-sandiego#21 follows. It targets `carmen`, so it doesn't hold up the split. |
-| this repo | [#211](https://github.com/barefootbetters/terraglyph-engine/pull/211) | `main` | The fork scripts build `terraglyph`, not `scooby` | **Ready to merge.** Still needed: `main`'s `Make-Release.ps1` still runs `configure --enable-engine=scooby`, which configure rejects, so the release script hasn't run since the engine rename. Mergeable. Land it before Phase C step 8, which edits `New-ForkWorktree.ps1` again. |
-| this repo | [#209](https://github.com/barefootbetters/terraglyph-engine/pull/209) | `main` | ScummVM style checker and Copilot review guide | **Ready to merge as tooling.** Mergeable; its own tests pass (28 of 28). Run against the fork's `scooby-engine` at `323e89d12f`, the checker reports one real finding: `engines/terraglyph/story_check.cpp` has no final newline. The guide's setup step, two `.github/` Copilot instruction files committed to `scooby-engine`, was never done: the files sit uncommitted in the `copilot-review-config` fork worktree. Committing them now would add fork-only files to the branch Phase C is cleaning, so the open call is when they go in: after Phase C, in a commit of their own, or not at all. |
+| this repo | [#211](https://github.com/barefootbetters/terraglyph-engine/pull/211) | `main` | The fork scripts build `terraglyph`, not `scooby` | **Merged** 2026-12-05 (`0601f48`), on Jeff's yes. At the run it was ready to merge: Still needed: `main`'s `Make-Release.ps1` still runs `configure --enable-engine=scooby`, which configure rejects, so the release script hasn't run since the engine rename. Mergeable. Land it before Phase C step 8, which edits `New-ForkWorktree.ps1` again. |
+| this repo | [#209](https://github.com/barefootbetters/terraglyph-engine/pull/209) | `main` | ScummVM style checker and Copilot review guide | **Merged** 2026-12-05 (`bda09c2`), on Jeff's yes. At the run it was ready to merge as tooling: Mergeable; its own tests pass (28 of 28). Run against the fork's `scooby-engine` at `323e89d12f`, the checker reports one real finding: `engines/terraglyph/story_check.cpp` has no final newline. The guide's setup step, two `.github/` Copilot instruction files committed to `scooby-engine`, was never done: the files sit uncommitted in the `copilot-review-config` fork worktree. Committing them now would add fork-only files to the branch Phase C is cleaning, so the open call is when they go in: after Phase C, in a commit of their own, or not at all. |
 
 **Fork branches.** `origin` had 50 branches. 45 were deleted, each only
 after `gh pr view` reported its PR `MERGED` with the same head commit as the
@@ -158,14 +157,17 @@ Clean.
 ### Exit check, 2026-12-05
 
 1. **No open fork PR against `scooby-engine` except agreed carries: met.**
-   The only open fork PRs are #12 (agreed) and #77 (against `carmen`).
+   The only open fork PRs are #12 (agreed), and #77 and #79 (against `carmen`).
 2. **No session working the fork: met for `scooby-engine`.** WP-145's fork
    work, uncommitted at the first run, merged as fork #80 the same day. The
    Carmen sessions work the fork's `carmen`
    branches, which Phase C doesn't touch; whether they count here is Jeff's
    call (they don't, on this reading of the exit, since the split moves only
    `scooby-engine` and `classics`).
-3. **`C:\dev\scummvm` clean on `scooby-engine`: met** (`323e89d12f`).
+3. **`C:\dev\scummvm` clean on `scooby-engine`: met** (`1dfbfb7375`).
+
+**Phase A's exit is met.** #209 and #211 merged the same day, and their
+worktrees and branches are gone.
 
 **Left before Phase C:**
 
@@ -173,9 +175,10 @@ Clean.
    the split. Done:** fork [#80](https://github.com/barefootbetters/scummvm/pull/80)
    merged into `scooby-engine` (`1dfbfb7375`), so `classics` gets it at
    Phase C step 2.
-2. Merge #211.
-3. Merge #209, and decide when the Copilot instruction files go into the
-   fork.
+2. ~~Merge #211.~~ Merged (`0601f48`).
+3. ~~Merge #209.~~ Merged (`bda09c2`). Its two Copilot instruction files stay
+   in the `copilot-review-config` fork worktree for now; adding them to the
+   fork waits until after Phase C, in a commit of their own.
 4. #77 and #79 (Carmen, against `carmen`): Jeff's checks and merges. They
    don't block the split.
 5. Discard the superseded edit in `scummvm-wp-082-upstream-prep` and remove
