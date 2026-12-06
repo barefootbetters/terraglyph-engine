@@ -268,4 +268,25 @@ own unless it locks a new fact.
 
 ## After execution — lessons learned
 
-*Filled in at Phase D's close.*
+**Lesson: a shortcode can name a page too.** The link rewriter handled
+Markdown links, but `commercial-strategy.md` pulls a section of
+`tlc-catalog-history` in with `include-section page=`. That isn't a link,
+so it kept the old sibling path. The strict build caught it. When moving
+pages, search for `page=` and other shortcode parameters as well as links.
+
+**Lesson: look for code that reads another repo's file by path.**
+`Publish-BetaGame.ps1` built packages from `git show
+origin/main:tools/New-GamePackage.ps1` in the engine repo, so moving that
+script would have broken publishing with no error until the next run. Before
+moving a file, grep every repo for its path in `git show` and `Join-Path`
+calls as well as in links.
+
+**Lesson: count links by parsing them.** The survey's count of 30 links into
+`private/tv-app-identity/` was path mentions in text and code spans, not
+links. A grep for a path overcounts; parse the Markdown links when sizing the
+stubs.
+
+**Lesson: compare blobs after a copy.** 253 of the 260 moved non-page files
+match their source blobs exactly; the other 7 are the files edited on
+purpose. It's a cheap proof that the export and line-ending normalization
+changed nothing.

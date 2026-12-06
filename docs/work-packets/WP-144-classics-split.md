@@ -14,11 +14,11 @@ fork's branches) is done: its exit was met 2026-12-05
 and the TV app is on `classics`. Mony has been asked to rebase
 [#12](https://github.com/barefootbetters/scummvm/pull/12) onto the new
 `scooby-engine`, and changes under `engines/terraglyph/` are held until it
-merges. **Phase D is next.** Its
-[pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md) is
-READY once #398 and classics#1 are merged: Jeff answered Decisions 3 and
-7–11 on 2026-12-06, all as recommended. Step 1 (the repo and its ewiki) was
-done early. Phase C ran by
+merges. **Phase D ran 2026-12-06** from its READY
+[pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md): the
+governance is copied into `barefootbetters/classics`, with stubs at every
+old path, in three PRs that merge in order
+([§Result](#phase-d-2026-12-06)). Phase E (repoint) follows. Phase C ran by
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
 READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
@@ -492,4 +492,46 @@ asks Mony to rebase it onto `scooby-engine` at `R` and change its base
 - **The hold for #12 is on from 2026-12-05.** Changes under
   `engines/terraglyph/` wait until #12 merges.
 
-*Phases D–E: filled in at close.*
+### Phase D, 2026-12-06
+
+Run from the READY [pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md)
+on Jeff's go. Decisions 3 and 7–11 as recommended. Step 1 (the repo and its
+ewiki) was done early, on 2026-12-05.
+
+**Three PRs, merged in this order**, so no stub points at a page that isn't
+there yet:
+
+1. [barefootbetters/classics#3](https://github.com/barefootbetters/classics/pull/3):
+   the new home. It copies from `scooby-engine-private` at `67c256a` and
+   from this repo at `16b6867`:
+   - from the private repo: the vision (whole), the business, app, catalog,
+     delivery and licensing pages, `app-identity/` and `beta-data/`;
+   - from this repo: WP-084, 085, 088 and 104, EC-007, 008, 011 and 015, the
+     Play runbook and the package manifest format, and the four TV scripts;
+   - step 4: an index by licensor, one rights matrix (the 85 catalog titles
+     and 9 candidates) and one outreach log, built from the moved pages.
+2. [barefootbetters/scooby-engine-private#110](https://github.com/barefootbetters/scooby-engine-private/pull/110):
+   18 stub pages, a README in each of five moved folders, and the 257 moved
+   non-page files removed. `private/README.md` lists what stayed.
+3. This repo's stubs PR: 10 stub pages, four stub scripts that exit with a
+   pointer, and the four moved WPs' WORK_INDEX rows.
+
+**Links.** Links between moved pages became relative. Links to pages that
+stayed now point at the engine wiki (40 distinct, each 200 with the service
+token). `Publish-BetaGame.ps1` now builds with Classics' own
+`New-GamePackage.ps1` and opens its publish PRs in Classics.
+
+**Checks before merge**
+
+- The Classics ewiki's gates pass: strict build, 57 pages, determinism,
+  Pagefind, no JavaScript.
+- This repo's ewiki, built with the private stubs mounted, passes its gates
+  at 386 pages, 26 of them private.
+- The beta-data Worker builds from its new path (`wrangler deploy
+  --dry-run`, with its D1 and R2 bindings). Nothing was deployed.
+
+**Exit check:** met at merge only if the Classics ewiki is live with every
+moved page, and both engine-side wikis deploy with the stubs; checked live
+after the merges.
+
+*Phase E: filled in at close.*
