@@ -444,7 +444,10 @@ function Stop-TgRecording {
 	param([Parameter(Mandatory)]$Run, [Parameter(Mandatory)]$Recording)
 	# Video first, then audio, so the audio covers every video frame. FFmpeg
 	# can take a few seconds to drain after 'q'.
-	$Recording.VideoProc.StandardInput.Write('q'); $Recording.VideoProc.StandardInput.Flush()
+	# FFmpeg ends by itself if the window closes first (a crash, say).
+	if (-not $Recording.VideoProc.HasExited) {
+		try { $Recording.VideoProc.StandardInput.Write('q'); $Recording.VideoProc.StandardInput.Flush() } catch { }
+	}
 	if (-not $Recording.VideoProc.WaitForExit(30000)) { $Recording.VideoProc.Kill() }
 	New-Item -ItemType File -Force $Recording.StopFile | Out-Null
 	$Recording.VideoProc.StandardError.ReadToEnd() | Set-Content -LiteralPath $Recording.VideoErr
