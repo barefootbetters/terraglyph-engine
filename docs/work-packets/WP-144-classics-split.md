@@ -513,7 +513,7 @@ there yet:
 2. [barefootbetters/scooby-engine-private#110](https://github.com/barefootbetters/scooby-engine-private/pull/110):
    18 stub pages, a README in each of five moved folders, and the 257 moved
    non-page files removed. `private/README.md` lists what stayed.
-3. This repo's stubs PR: 10 stub pages, four stub scripts that exit with a
+3. [#402](https://github.com/barefootbetters/terraglyph-engine/pull/402): 10 stub pages, four stub scripts that exit with a
    pointer, and the four moved WPs' WORK_INDEX rows.
 
 **Links.** Links between moved pages became relative. Links to pages that
