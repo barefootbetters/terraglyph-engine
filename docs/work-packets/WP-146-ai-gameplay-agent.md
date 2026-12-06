@@ -11,8 +11,13 @@ title: "WP-146: An AI agent that plays Showdown, and records it"
 (proof of concept) ran on 2026-12-05 with the file backend, labelled assisted:
 launch, capture, four validated actions, engine-log verification and a
 107.7 s MP4 with game audio, checked with ffprobe. D1–D5
-[decided](#decisions) 2026-12-05. **M1 waits on an API credential on this
-machine.**
+[decided](#decisions) 2026-12-05. **M1 done 2026-12-05**
+([result](../reference/ai-gameplay-agent.md#m1-run)): 5.7 minutes of
+autonomous play on Opus 5.5, $3.91 an hour, sound 47 ms after picture. It
+stalled in Town Center because the game directs the player by voice and the
+agent can't hear; the game data has no subtitle text. **Next: Stage 4, starting
+with how the agent gets the spoken lines (a speech-to-text dependency, Jeff's
+call).**
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -25,8 +30,7 @@ logged); demo footage of the engine.
 change). Required before M2.
 **Targets generation(s):** Gen 1, *Showdown* only. The generic half is written to
 take other TerraGlyph games later; no other game is supported yet.
-**Estimated effort:** M1 a day once the credential exists; M2 several sessions,
-most of it run time.
+**Estimated effort:** M2 several sessions, most of it run time, after Stage 4.
 
 ---
 
@@ -55,7 +59,9 @@ what is verified and what is assumed.
 1. Stage 1 and 2 write-up ([done](../reference/ai-gameplay-agent.md)).
 2. Stage 3 proof of concept in `tools/agent/` (done, assisted run).
 3. **The agent proper:** an event-driven verifier (done 2026-12-05: it waits
-   for the engine log to go quiet with no movie playing), playthrough memory (rooms seen, items, what was tried where),
+   for the engine log to go quiet with no movie playing), the spoken lines as
+   text (M1 showed the game can't be played without them; the data has no
+   subtitles), a refused exit reported as such, playthrough memory (rooms seen, items, what was tried where),
    stuck detection (no room change, no new hit, the same frame for N steps) and
    recovery (other targets, then the last checkpoint), checkpoints from the
    engine's own autosave (copy `<target>.NNN` after each `player … saved` line;
@@ -91,8 +97,8 @@ what is verified and what is assumed.
 | 1. Investigation | [Report §Stage 1](../reference/ai-gameplay-agent.md#stage-1-whats-there) | ✅ |
 | 2. Recommendation | [Report §Stage 2](../reference/ai-gameplay-agent.md#stage-2-recommendation): Option C, Opus 5.5, FFmpeg plus the audio helper | ✅ approved 2026-12-05 |
 | 3. Proof of concept | `tools/agent/`, run `20261205-165453-showdown-poc` ([result](../reference/ai-gameplay-agent.md#poc-run)) | ✅ assisted run; API backend unrun |
-| 4. Agent proper | verifier, memory, stuck detection, checkpoints, modes | ☐ |
-| 5. M1 | five minutes autonomous, measured cost | ☐ |
+| 4. Agent proper | verifier ✅, spoken lines, memory, stuck detection, checkpoints, modes | ☐ |
+| 5. M1 | run `20261205-172513-showdown-m1` ([result](../reference/ai-gameplay-agent.md#m1-run)); A/V test `20261205-174241-avsync-test` ([result](../reference/ai-gameplay-agent.md#av-sync)) | ✅ autonomous, 5.7 min, $3.91/h, 47 ms |
 | 6. Recording at length | segments, the edited copy | ☐ |
 | 7. M2 | full run attempt and report | ☐ |
 | 8. Clean copy | the named MP4 | ☐ |
@@ -115,8 +121,9 @@ Jeff approved all five on 2026-12-05 ([decision log](../ai/DECISIONS.md)):
 3. ✅ A PoC run produces an MP4 with a video and an audio stream, checked with
    ffprobe, plus a JSONL log whose every line carries the run mode.
 4. ✅ D1–D5 decided and recorded in [DECISIONS](../ai/DECISIONS.md) (2026-12-05).
-5. ☐ M1: an autonomous run of at least five minutes of play, A/V offset measured
-   on a known sound-and-picture event, cost per hour measured from `usage`.
+5. ✅ M1: an autonomous run of at least five minutes of play (5.67 min, 0
+   interventions), A/V offset measured on a known sound-and-picture event (47 ms,
+   sound after picture), cost per hour measured from `usage` ($3.91).
 6. ☐ M2: a full-run attempt with its test report; the report says plainly where
    it stopped and why, and labels the mode.
 7. ☐ The clean MP4, checked for no overlay and no paths.

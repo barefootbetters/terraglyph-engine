@@ -35,15 +35,20 @@ source, with how) or **assumed** (inferred, not yet tested).
   the game window; a 270-line helper built with the engine's own toolchain
   records the game process's audio through Windows' process loopback. No OBS,
   no virtual audio cable.
-- **Model: Claude Opus 5.5 at low effort**, roughly **$5–12 per hour of play**
-  (estimate; [costs](#cost-per-hour-of-play)). No API credential is set up on
-  this machine yet, so the model call through the API is built but not yet
-  run.
+- **Model: Claude Opus 5.5 at low effort.** M1 measured **$3.91 per hour of
+  play** from the API's own token counts ([costs](#cost-per-hour-of-play)),
+  under the $5–12 estimate.
 - **The proof of concept ran** the whole loop: launch, capture, decision as
   validated JSON, action, result capture, engine-log verification and a
   recorded MP4 with game audio, checked with ffprobe. Its decisions came
   through the file backend (an operator, not the API), so that run is
   labelled **assisted** ([result](#stage-3-proof-of-concept)).
+- **M1 ran autonomous:** 5.7 minutes of play on the API, no interventions, a
+  6-minute MP4 with game audio, sound 47 ms behind picture
+  ([M1](#m1-run)). It got the game started on its own and then wandered in
+  Town Center: **the game gives its directions by voice, and the agent can't
+  hear.** The game data has no subtitle text. That is the first thing Stage 4
+  has to solve.
 
 ## Stage 1: what's there
 
@@ -153,7 +158,8 @@ edited copy, and the full-run report ([WP-146](../work-packets/WP-146-ai-gamepla
 **Dependencies:** the fork build and the UCRT64 runtime; the game data (an
 extracted copy or the mounted ISO); FFmpeg/ffprobe 8.1 or later (installed via
 WinGet); MSYS2 UCRT64 `g++` to build the helper (already used for the engine);
-PowerShell 7; an Anthropic API credential (not set up yet).
+PowerShell 7; an Anthropic API credential (an `ANTHROPIC_API_KEY` User
+environment variable on this machine since 2026-12-05).
 
 **Risks:**
 
@@ -163,8 +169,9 @@ PowerShell 7; an Anthropic API credential (not set up yet).
   some spots may still need an assisted step, which the run report would show.
 - **Run length and cost**: a full playthrough could take several hours of agent
   time.
-- **A/V sync drift on long runs** is untested; the PoC's anchors line the two
-  masters up at the start.
+- **A/V sync drift on long runs**: under a millisecond a minute over five
+  minutes, within that test's noise; up to 130–220 ms over four hours if real,
+  which segmented recording bounds ([A/V sync](#av-sync)).
 - **The build used is the shared base clone's exe.** Another session rebuilding
   `C:\dev\scummvm` mid-run would replace it under the agent. A long run should
   copy the build to the run folder first.
@@ -213,7 +220,19 @@ window, validated before it's sent.
 
 ### Cost per hour of play
 
-**Estimate, not measured** (no API call has run yet). Per step:
+**Measured in M1** (run `20261205-172513-showdown-m1`, Opus 5.5, effort `low`):
+31 steps in 5.67 minutes of play, **$0.37, or $3.91 per hour** at 328 steps
+an hour. Per step: about 930 input tokens (the screenshot and the history),
+1,313 cached tokens of standing instructions, 148 output tokens on average
+(238 at most), and 2.6 s for the call. Cache reads are priced at the full
+input rate in that figure, so it is an upper bound. The history grows with each
+step, so a long run's input per step will climb unless the history is trimmed
+to a summary (Stage 4's memory).
+
+At that rate a full playthrough of 3–6 hours of agent time would cost about
+**$12–25**.
+
+The estimate made before any call ran, kept for comparison. Per step:
 
 - Input: the standing instructions (~1,000 tokens, cached after the first
   call), one 640×480 screenshot (about 400 tokens by Anthropic's
@@ -263,7 +282,13 @@ sessions' games were running during this work).
   narrower loop (a cheaper model, or a short action burst) or an assisted step.
 - Video is variable frame rate in the master (frames arrive when the window
   changes) and constant 30 fps in the MP4.
-- A/V alignment rests on the two clocks; long-run drift hasn't been measured.
+- A/V alignment rests on the two clocks: 47–51 ms sound after picture, under a
+  millisecond a minute of drift over five minutes ([A/V sync](#av-sync)).
+- **The agent can't hear.** *Showdown* gives its directions in speech, and the
+  model sees only the picture ([M1](#m1-run)).
+- FFmpeg's window capture only delivers a frame when the window changes, and
+  FFmpeg reads its stop key between frames. A recording stopped on a frozen
+  game screen may not stop cleanly; the recorder kills FFmpeg after 30 s.
 
 ## Stage 3: proof of concept
 
@@ -274,8 +299,9 @@ sessions' games were running during this work).
 | `TerraGlyphAgent.psm1` | The generic half: runs and their JSONL log, launch, frame capture, the action validator and input, the engine-log reader and verification, the decision backends, recording and muxing, ffprobe checks |
 | `games/showdown.psd1` | The *Showdown* half: target, size, ready room, finish event, standing instructions (controls and interface, no walkthrough) |
 | `action.schema.json` | The action contract: `observation`, `objective`, `action` (click, drag, key, wait), `target`, `expected_result`, `confidence` |
-| `Invoke-AgentPoc.ps1` | The PoC run |
-| `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper and its build |
+| `Invoke-AgentPoc.ps1` | The PoC run, and M1 (`-MaxMinutes`, a cost summary in `report.json`) |
+| `Test-AvSync.ps1`, `native/av-sync-source.c` | The A/V offset test: an SDL2 window that flashes and beeps in the same frame, recorded and measured |
+| `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper, and the build of both native helpers |
 
 **Decision backends:** `api` calls the Messages API with the screenshot and the
 schema as a structured output (`ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`);
@@ -288,6 +314,8 @@ and every such step is in the log.
 ```powershell
 pwsh tools/agent/Build-AppAudioCapture.ps1
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 3
+pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 200 -MaxMinutes 5.5 -Label m1
+pwsh tools/agent/Test-AvSync.ps1
 ```
 
 ### PoC run
@@ -297,7 +325,7 @@ labelled assisted, with 4 interventions logged** (one per decision). The
 decisions came from Claude Opus 5.5 in the Claude Code session that built the
 PoC, reading each captured frame and writing the action JSON; no walkthrough was
 used, but this is not the agent's own model loop. The API backend is built and
-unrun until a credential exists.
+first ran on 2026-12-05 in [M1](#m1-run).
 
 | Step | Frame showed | Action (game coords) | Engine log | Verification |
 |---|---|---|---|---|
@@ -340,12 +368,106 @@ step, the four request and decision files, the engine log and `report.json`.
 - **FFmpeg's window capture takes about 3 s to start** and up to a few seconds
   to drain after `q`. The recorder starts before the game is ready and stops
   video before audio, so the audio always covers the video.
-- **A/V sync is anchored, not measured.** The two masters are lined up by their
-  wall-clock origins; the residual offset hasn't been measured against a known
-  sound-and-picture event. That check belongs with M1.
+- **A/V sync was anchored, not measured,** in the PoC. M1 measured it
+  ([A/V sync](#av-sync)).
 - **The engine's console output must not go to the agent's stdout**: it
   interleaves with the agent's output and breaks PowerShell jobs. The engine's
   `--logfile` already has it.
+
+### M1 run
+
+Run `20261205-172513-showdown-m1`, 2026-12-05, **autonomous: API backend,
+Claude Opus 5.5 at effort `low`, no interventions** (every `run.jsonl` line
+says `autonomous`). No walkthrough; the model saw only the screenshot, the
+standing instructions, and a one-line history per earlier step.
+
+- **5.67 minutes of play** from the Sign In board (capped at 5.5 minutes; the
+  step under way finished), **31 steps**.
+- **`poc.mp4`: 370.5 s**, H.264 960×720 30 fps and AAC 48 kHz stereo, mean
+  level −19.9 dB. All seven checks passed.
+- **Every action valid** (0 rejected); 30 of 31 clicks registered (the other
+  step was a `wait`); 24 hit something; 4 room changes; no settle timeouts.
+- **Cost: $0.37**, $3.91 an hour ([costs](#cost-per-hour-of-play)).
+
+**What it did.** It typed a name ("SAM"), pressed Play, picked Spooky (easy),
+sat through the opening movie, and reached Town Center, where the game
+autosaved. In Town Center it tried the road into town (three times), the
+buildings, each of the gang, the hint icon, the map, the suspect board and
+back, with its confidence falling to 0.3–0.4. At step 18 it chose to wait
+because a character was talking. It never left Town Center.
+
+**Why it stalled.** The engine log shows the road was refused five times:
+`exit OBJ_P01_TO_P03: the room's class keeps the gang here`, followed each time
+by one of the gang saying what to do first. *Showdown* gives its directions,
+hints (Scrappy) and story by voice, and the agent sees only the picture. From
+the screenshot a refused exit looks like a click that did nothing.
+
+**Subtitles: none in the game data** (checked 2026-12-05). `Scooby.eng` holds
+only the program's error messages. `Voice.dat` holds the voice clips and their
+names (`Town_Center.100A3_1_SHAGGY`), and `Scooby.exe` holds the scene names,
+with no line text anywhere. A text search of every data file for dialogue words
+("Zoinks", "Jinkies", "Scooby Snack") found nothing. The search read the files
+as 8-bit text; a compressed or UTF-16 store would not show up that way, but the
+engine, which plays every clip, has no line text either: it logs only the clip
+name.
+
+**What Stage 4 needs from this:**
+
+1. **The words.** The only source is the audio itself. Two ways: transcribe
+   each clip the engine logs as it plays (from the recorded game audio, or once
+   for all of `Voice.dat`, giving a clip-name-to-text table), or send the audio
+   to a model that takes it. The `claude-api` reference documents image,
+   document and text input to the Messages API and no audio input, so either
+   way it means a speech-to-text step: a new dependency, for Jeff to decide.
+2. **A refused exit in the verification summary.** The player sees the gang
+   stay put and hears the objection, so "the exit was refused" is fair to tell
+   the model; it isn't hidden state.
+3. **Memory.** The one-line history per step doesn't say what has been tried
+   where; the model repeated the road three times.
+
+### A/V sync
+
+**Measured with a controlled source on the engine's own audio path.**
+`Test-AvSync.ps1` runs `av-sync-source.exe`, an SDL2 window that once a second
+turns white and starts a 1 kHz tone in the same frame through SDL2 audio,
+opened the way the engine opens it (44.1 kHz, a 1,024-sample buffer, WASAPI),
+and logs that moment. The agent's own recorder records it, the MP4 is muxed the
+same way, and the script finds each white edge and tone onset in the MP4.
+
+Run `20261205-174241-avsync-test`, 12 flashes, all paired:
+
+| | Mean | Range |
+|---|---|---|
+| Sound after picture in the MP4 | **47 ms** | 35–74 ms |
+| Picture after the flash | 37 ms | 8–42 ms (about one frame at 30 fps) |
+| Sound after the flash | 84 ms | 75–96 ms |
+
+The sound's lag is mostly SDL's and WASAPI's own output buffering: the helper
+places each audio packet at the audio engine's own timestamp, so the recording
+has the sound where the engine's mixer had it, as the live game does. 47 ms
+of sound after picture is well under what viewers notice.
+
+**Drift over five minutes** (run `20261205-174323-avsync-test`, 300 flashes,
+all paired): sound after picture averaged 51 ms, and the sound's lag behind
+the flash held at 79–80 ms minute by minute. A straight-line fit gives
+0.5 ms a minute for the sound's lag and 0.9 ms a minute for sound after
+picture. That is inside the noise of a five-minute test, but if it is real it
+would add 130–220 ms over a four-hour run.
+Segmented recording (Stage 6) bounds it, since each segment's pair is anchored
+afresh; a 20-minute segment would carry under 20 ms. The video had one hiccup:
+8 of the 300 flashes, all in the first 70 s, reached the file 65–239 ms late,
+so the capture can stall briefly under load; the next frames were on time.
+
+Two things learned on the way:
+
+- A first test source that played its tone through .NET's `SoundPlayer` (the
+  old waveOut path) put the tone 170 ms late once warm and 495 ms late on the
+  first play. That is the player API's latency, not the recorder's, so the test
+  uses SDL like the engine.
+- **Click sounds in the game can't stand in for the test:** Sign In's music
+  plays under the click, and the click's onset was found in only some of the
+  windows checked. The pressed letter does show one frame (27–33 ms) after the
+  posted click.
 
 ## Decisions
 
