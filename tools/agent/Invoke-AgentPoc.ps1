@@ -33,7 +33,7 @@ param(
 	[string]$Model = 'claude-opus-5-5',
 	[ValidateSet('low', 'medium', 'high')][string]$Effort = 'low',
 	[int]$Steps = 1,
-	[int]$SettleMs = 2000,
+	[int]$MaxSettleMs = 90000,
 	[int]$TailSeconds = 6,
 	[string]$AudioHelper = (Join-Path $PSScriptRoot 'bin\app-audio-capture.exe')
 )
@@ -72,9 +72,8 @@ try {
 		$roomBefore = $tg.Room
 		Invoke-TgAction -Game $tg -Action $d.Action
 		Write-TgEvent $run 'action' @{ step = $step; action = $d.Action.action; target = $d.Action.target }
-		Start-Sleep -Milliseconds $SettleMs
+		$last = Get-TgVerification -Game $tg -RoomBefore $roomBefore -MaxMs $MaxSettleMs
 		$after = Save-TgFrame -Game $tg -Path (Join-Path $run.Dir ('frames\step-{0:d3}-after.png' -f $step))
-		$last = Get-TgVerification -Game $tg -RoomBefore $roomBefore
 		Write-TgEvent $run 'result' @{ step = $step; verification = $last; frame_after = $after }
 		$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = @(); verification = $last; frame_before = $before; frame_after = $after })
 	}

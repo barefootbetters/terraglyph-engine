@@ -89,7 +89,7 @@ function Add-TgIntervention {
 function Start-TgGame {
 	<#
 	Launches the engine on one target with a config of its own (never the
-	user's scummvm.ini) and the input and script debug channels logged. The
+	user's scummvm.ini) and the input, script and audio debug channels logged. The
 	log is the agent's read-only view of the engine: where clicks landed,
 	which exits were taken, which room is up.
 	#>
@@ -120,7 +120,7 @@ path=$GamePath
 savepath=$saves
 "@ | Set-Content -LiteralPath $ini -Encoding utf8
 
-	$argv = @("--config=$ini", '--debugflags=input,script', '--debuglevel=1', "--logfile=$log")
+	$argv = @("--config=$ini", '--debugflags=input,script,audio', '--debuglevel=1', "--logfile=$log")
 	if ($SaveSlot -ge 0) { $argv += "--save-slot=$SaveSlot" }
 	$argv += $GameProfile.Target
 	$psi = [Diagnostics.ProcessStartInfo]::new($ScummvmExe)
@@ -166,6 +166,9 @@ $script:LogPatterns = [ordered]@{
 	exit     = '\] exit (?<label>.+) clicked: going to (?<room>\S+)'
 	room     = '\] room (?<room>ROOM_\S+): opening'
 	movie    = '\] Playing movie \((?<movie>\d+)\)'
+	movieEnd = '\] movie \((?<movie>\d+)\) ended'
+	sound    = '\] play (?<clip>\S+) from '
+	soundEnd = '\] sound (?<clip>\S+) ended'
 	saved    = '\] player (?<player>.+) saved in slot (?<slot>\d+): (?<result>.+)$'
 	finished = '\] credits: the game is over for (?<player>.+)$'
 }
@@ -279,26 +282,60 @@ function Invoke-TgAction {
 	}
 }
 
+function Wait-TgSettled {
+	<#
+	Waits until the game has finished reacting to the last action: no new
+	engine log line for -QuietMs and no movie still playing, but at least
+	-MinMs and at most -MaxMs. A spoken line keeps the log busy (the audio
+	channel logs once a second while a clip plays), so a room change that
+	comes after a character's line is still caught.
+	#>
+	param([Parameter(Mandatory)]$Game, [int]$MinMs = 500, [int]$QuietMs = 1500, [int]$MaxMs = 90000)
+	$watch = [Diagnostics.Stopwatch]::StartNew()
+	$events = [Collections.Generic.List[object]]::new()
+	$lastLine = 0; $moviesOpen = 0
+	while ($true) {
+		$read = Read-TgEngineLog $Game
+		if ($read.Lines.Count) { $lastLine = $watch.ElapsedMilliseconds }
+		foreach ($e in $read.Events) {
+			$events.Add($e)
+			if ($e.kind -eq 'movie') { $moviesOpen++ }
+			elseif ($e.kind -eq 'movieEnd' -and $moviesOpen -gt 0) { $moviesOpen-- }
+		}
+		$now = $watch.ElapsedMilliseconds
+		if ($now -ge $MaxMs) { break }
+		if ($now -ge $MinMs -and $moviesOpen -eq 0 -and $now - $lastLine -ge $QuietMs) { break }
+		Start-Sleep -Milliseconds 200
+	}
+	[pscustomobject]@{ Events = $events; Ms = [int]$watch.ElapsedMilliseconds; TimedOut = $watch.ElapsedMilliseconds -ge $MaxMs }
+}
+
 function Get-TgVerification {
 	<#
-	What the engine log says the last action did. This is the part of the
-	engine's data the model may see in normal play: whether a click registered,
-	whether it hit something, and whether the room changed. Object names stay
-	out unless -Diagnostics.
+	What the engine log says the last action did, read once the game has
+	settled (Wait-TgSettled). This is the part of the engine's data the model
+	may see in normal play: whether a click registered, whether it hit
+	something, whether the room changed, whether a movie played. Object names
+	stay out unless -Diagnostics.
 	#>
-	param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$RoomBefore, [switch]$Diagnostics)
-	$read = Read-TgEngineLog $Game
-	$clicks = @($read.Events | Where-Object kind -eq 'click')
+	param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][AllowEmptyString()][string]$RoomBefore, [switch]$Diagnostics,
+		[int]$MinMs = 500, [int]$QuietMs = 1500, [int]$MaxMs = 90000)
+	$settled = Wait-TgSettled -Game $Game -MinMs $MinMs -QuietMs $QuietMs -MaxMs $MaxMs
+	$ev = $settled.Events
+	$clicks = @($ev | Where-Object kind -eq 'click')
 	$v = [ordered]@{
 		click_registered = $clicks.Count -gt 0
 		hit_something    = [bool]($clicks | Where-Object { $_.hit -notmatch '^(-|layer \d+)$' })
 		room_before      = $RoomBefore
 		room_after       = $Game.Room
 		room_changed     = $Game.Room -ne $RoomBefore
-		movie_played     = [bool]($read.Events | Where-Object kind -eq 'movie')
-		game_finished    = [bool]($read.Events | Where-Object kind -eq 'finished')
+		movie_played     = [bool]($ev | Where-Object kind -eq 'movie')
+		speech_played    = [bool]($ev | Where-Object kind -eq 'sound')
+		game_finished    = [bool]($ev | Where-Object kind -eq 'finished')
+		settled_ms       = $settled.Ms
+		settle_timed_out = $settled.TimedOut
 	}
-	if ($Diagnostics) { $v.engine_events = $read.Events }
+	if ($Diagnostics) { $v.engine_events = $ev }
 	[pscustomobject]$v
 }
 
@@ -457,5 +494,5 @@ function Test-TgMedia {
 }
 
 Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Read-TgEngineLog,
-	Wait-TgEngineEvent, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
+	Wait-TgEngineEvent, Wait-TgSettled, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
 	Start-TgRecording, Stop-TgRecording, Join-TgRecording, Test-TgMedia
