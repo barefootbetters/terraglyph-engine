@@ -30,15 +30,12 @@
     ]
   },
   "focus": {
-    "label": "Current work",
-    "milestone": "tv-pipeline",
-    "headline": "Google TV app pipeline (WP-085): library, game import, test packages and updates",
-    "doneWhen": "On the TV: the app installs with its own identity, imports a legally obtained game, installs a hash-verified test package, and keeps games and saves through updates.",
-    "updated": "2026-11-26"
+    "label": "Where it stands",
+    "headline": "Generation 1 is done: Showdown in Ghost Town and Phantom of the Knight play through in ScummVM. The Google TV app moved to its own product, Barefoot Betters Classics (WP-144).",
+    "updated": "2026-12-06"
   },
   "workstreams": [
-    { "id": "engine", "label": "Engine" },
-    { "id": "tv", "label": "Google TV" }
+    { "id": "engine", "label": "Engine" }
   ],
   "milestones": [
     {
@@ -94,50 +91,6 @@
       "done": "2026-12-02"
     },
     {
-      "id": "tv-pipeline",
-      "phase": 5,
-      "workstream": "tv",
-      "title": "Google TV app pipeline (WP-085)",
-      "status": "active",
-      "doneWhen": "All four milestones are verified on the TV, and the app downloads no executable code.",
-      "note": "Pre-flight ready and claimed 2026-11-26; built first (decided 2026-11-26)."
-    },
-    {
-      "id": "tv-package-reliability",
-      "phase": 5,
-      "workstream": "tv",
-      "title": "Package storage and download reliability (WP-096)",
-      "status": "done",
-      "doneWhen": "On the TV, a package that won't fit is refused before anything is written, an interrupted download resumes, Verify catches a changed file, and a power cut mid-extract leaves the old version and saves intact.",
-      "note": "Done 2026-11-28 on the TCL (EC-014; fork PR barefootbetters/scummvm#23 merged). Every check passed, including a real out-of-space extract and one physical power cut; the measured overshoot was under 30 KB, so the 64 MiB headroom stays."
-    },
-    {
-      "id": "tv-dpad",
-      "phase": 5,
-      "workstream": "tv",
-      "title": "D-pad with fine cursor movement",
-      "status": "next",
-      "doneWhen": "With only the TV remote, the pointer moves finely enough to click a button or object.",
-      "note": "Related: Hotspot Magnet, D-pad jumps between hotspots, is a different route to the same TV-remote gap. Its research WP-086, interface design WP-089 and algorithm design WP-091 are done (2026-11-26 to 28); the core (WP-106) and the provider (WP-107) are in the fork (2026-12-01), with the characters a room class answers as targets (H25, 2026-12-02); WP-107 is done (2026-12-04)."
-    },
-    {
-      "id": "play-testing",
-      "phase": 5,
-      "workstream": "tv",
-      "title": "Google Play developer account and beta testing (WP-088)",
-      "status": "blocked",
-      "doneWhen": "A test build installs on the TV from a Google Play testing track.",
-      "note": "Organization account for Barefoot Betters (WP-084 D3, decided 2026-11-30), so the personal-account 12-tester, 14-day closed test doesn't apply. The account waits for the D-U-N-S name correction: up to 2 weeks at D&B, then up to 5 business days to reach Google (about 2026-12-21). barefootbetters.com is already a domain property in Search Console (seen 2026-11-30). The privacy policy is live (studio.barefootbetters.com/tv-app-privacy/). Both signing keystores (upload, and our own app signing key, WP-084 D4) are made, on strong passwords, and saved in 1Password, on SharePoint and on pCloud (2026-11-30). WP-088 (drafted, reworked 2026-12-01; pre-flight READY 2026-12-01) runs the internal test: tools/Build-AndroidRelease.ps1 builds both ABIs and signs with the upload key (dry runs passed 2026-12-01); a family member installs from Play on a Sony Bravia, plays a game, and takes an update. On hold since 2026-12-05 until WP-144's branch split: dry runs passed (fork 323e89d12f and 1dfbfb7375) and the release build installed and launched on the TCL from a dry-run bundle; build 1 waits so the one uploaded comes from the app's own branch, close to the account's arrival, after a fresh pre-flight. The Play steps wait for the account (still pending at D&B on 2026-12-01)."
-    },
-    {
-      "id": "tv-release",
-      "phase": 5,
-      "workstream": "tv",
-      "title": "Free Google Play release (WP-084)",
-      "status": "blocked",
-      "note": "Waits on WP-085 and on Gate 0 for the bundled freeware game."
-    },
-    {
       "id": "jinx",
       "phase": 5,
       "workstream": "engine",
@@ -154,16 +107,6 @@
     }
   ],
   "parkingLot": [
-    {
-      "item": "Shared runtime with separate game-data apps",
-      "why": "An architecture investigation; it would build on the TV app.",
-      "unlocksAt": "tv-pipeline"
-    },
-    {
-      "item": "Paid distribution",
-      "why": "The free app ships first (decided 2026-11-26).",
-      "unlocksAt": "tv-release"
-    },
     {
       "item": "Activity Challenge support",
       "why": "It runs the second-generation engine; its mini-games join a tier only by decision.",

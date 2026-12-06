@@ -481,7 +481,9 @@ authorize redistribution. Nothing was uploaded or published in this study.
    only from those files and refuses on any hash mismatch.
    Done in [WP-134](../work-packets/WP-134-gen1-runtime-packages.md) for both
    games: the lists are in `tools/packages/`, the builder is
-   `tools/New-GamePackage.ps1`.
+   `tools/New-GamePackage.ps1` (in the Barefoot Betters Classics repo's
+   `scripts/` since [WP-144](../work-packets/WP-144-classics-split.md); the
+   lists stay here).
 3. Add the free-space check and Range-resume to the WP-085 installer, test
    builds only, with a TCL re-verification. Drafted as
    [WP-096](../work-packets/WP-096-tv-package-reliability.md).

@@ -675,7 +675,8 @@ linked for 4 KB pages only.
 The alignment is done. A Play release also needs an App Bundle carrying both
 ABIs, a signing key and a store listing. The
 [Play internal testing runbook](play-internal-testing.md) covers the bundle:
-`tools/Build-AndroidRelease.ps1` builds both ABIs (with libpng and FreeType for
+`scripts/Build-AndroidRelease.ps1`, in the private Barefoot Betters Classics repo
+since [WP-144](../work-packets/WP-144-classics-split.md), builds both ABIs (with libpng and FreeType for
 each), signs with the upload key and checks the result, 16 KB alignment
 included. The keys and the store listing are
 [WP-084](../work-packets/WP-084-google-tv-first-release.md)'s.
