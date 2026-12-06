@@ -25,8 +25,12 @@ gave Shaggy the Scooby Snack and reached the street and the Post Office
 memory marked stale after a new scene (the agent retried the refused road
 after feeding Shaggy and left Town Center at step 16, not 22), stuck levels,
 checkpoints at every autosave with `-ResumeFrom` (verified), and a labelled
-`-Diagnostics` flag. **Next:** segmented recording with crash recovery inside
-a run, then M2.
+`-Diagnostics` flag. **Stage 6 built 2026-12-05**
+([result](../reference/ai-gameplay-agent.md#stage-6-recording-at-length-crash-recovery-the-edited-copy)):
+recording in segments, a restart from the last checkpoint when the game stops
+(tested by killing the engine mid-run), the segments joined into
+`gameplay.mp4`, and an edited copy that shortens only the model's thinking
+pauses. **Next: M2**, the full-run attempt.
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -108,7 +112,7 @@ what is verified and what is assumed.
 | 3. Proof of concept | `tools/agent/`, run `20261205-165453-showdown-poc` ([result](../reference/ai-gameplay-agent.md#poc-run)) | ✅ assisted run; API backend unrun |
 | 4. Agent proper | verifier ✅, spoken lines ✅ (D6), refused exits ✅, scene memory marked stale after a new scene ✅, stuck detection (tell, raise effort, stop) ✅, checkpoints and resume ✅, run modes and diagnostics labels ✅; crash recovery inside a run moves to stage 6 (it needs segments) | ✅ |
 | 5. M1 | run `20261205-172513-showdown-m1` ([result](../reference/ai-gameplay-agent.md#m1-run)); A/V test `20261205-174241-avsync-test` ([result](../reference/ai-gameplay-agent.md#av-sync)) | ✅ autonomous, 5.7 min, $3.91/h, 47 ms |
-| 6. Recording at length | segments, crash recovery from the last checkpoint, the edited copy | ☐ |
+| 6. Recording at length | segments ✅, crash recovery from the last checkpoint ✅ (two kill tests), joined `gameplay.mp4` ✅, the edited copy ✅, API retries ✅ ([result](../reference/ai-gameplay-agent.md#stage-6-recording-at-length-crash-recovery-the-edited-copy)) | ✅ |
 | 7. M2 | full run attempt and report | ☐ |
 | 8. Clean copy | the named MP4 | ☐ |
 

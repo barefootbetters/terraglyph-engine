@@ -110,10 +110,13 @@ function Start-TgGame {
 		# A checkpoint's saves folder (Save-TgCheckpoint) to start from: copied
 		# into this run's own saves folder, so the checkpoint itself never changes.
 		[string]$SavesFrom,
+		# The game session in this run (a restart after a crash is the next one);
+		# each has its own engine log, engine.log then engine-2.log and so on.
+		[int]$Session = 1,
 		[int]$TimeoutSeconds = 30
 	)
 	$ini = Join-Path $Run.Dir 'scummvm.ini'
-	$log = Join-Path $Run.Dir 'engine.log'
+	$log = Join-Path $Run.Dir $(if ($Session -le 1) { 'engine.log' } else { "engine-$Session.log" })
 	$saves = Join-Path $Run.Dir 'saves'
 	if ($SavesFrom) {
 		New-Item -ItemType Directory -Force -Path $saves | Out-Null
@@ -158,19 +161,27 @@ savepath=$saves
 
 	$game = [pscustomobject]@{
 		Process = $proc; Pid = $proc.Id; Hwnd = [IntPtr]$proc.MainWindowHandle; Log = $log
-		Width = $GameProfile.Width; Height = $GameProfile.Height; LogLine = 0; Room = $null
+		Width = $GameProfile.Width; Height = $GameProfile.Height; LogLine = 0; Room = $null; Session = $Session
 	}
-	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom }
+	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; session = $Session; log = $log; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom }
 	$game
 }
 
 function Stop-TgGame {
 	param([Parameter(Mandatory)]$Run, [Parameter(Mandatory)]$Game)
-	if (-not $Game.Process.HasExited) {
+	$crashed = $Game.Process.HasExited
+	if (-not $crashed) {
 		$Game.Process.CloseMainWindow() | Out-Null
 		if (-not $Game.Process.WaitForExit(5000)) { $Game.Process.Kill() }
 	}
-	Write-TgEvent $Run 'game_stop' @{ pid = $Game.Pid }
+	Write-TgEvent $Run 'game_stop' @{ pid = $Game.Pid; session = $Game.Session; already_exited = $crashed }
+}
+
+function Test-TgGameAlive {
+	<# False once the engine process has exited or its window is gone. #>
+	param([Parameter(Mandatory)]$Game)
+	$Game.Process.Refresh()
+	-not $Game.Process.HasExited -and [TgAgent.Native]::IsWindow($Game.Hwnd)
 }
 
 # The engine's debug lines the agent reads. Input and room facts only; never
@@ -429,7 +440,8 @@ function Invoke-TgDecision {
 		[Parameter(Mandatory)][int]$Step, [Parameter(Mandatory)][string]$Frame, [Parameter(Mandatory)][string]$Context,
 		[ValidateSet('api', 'file')][string]$Backend = 'api',
 		[string]$Model = 'claude-opus-5-5', [ValidateSet('low', 'medium', 'high')][string]$Effort = 'low',
-		[int]$FileTimeoutSeconds = 900
+		[int]$FileTimeoutSeconds = 900,
+		[int]$Retries = 6
 	)
 	$stem = Join-Path $Run.Dir ('decisions\step-{0:d3}' -f $Step)
 	if ($Backend -eq 'file') {
@@ -466,7 +478,21 @@ function Invoke-TgDecision {
 	}
 	$json = $body | ConvertTo-Json -Depth 30 -Compress
 	$watch = [Diagnostics.Stopwatch]::StartNew()
-	$resp = Invoke-RestMethod -Method Post -Uri 'https://api.anthropic.com/v1/messages' -Headers $headers -ContentType 'application/json' -Body $json -TimeoutSec 180
+	# Overload, rate limits, server errors and dropped connections are retried
+	# with a growing wait (or the server's retry-after); anything else throws.
+	for ($try = 1; ; $try++) {
+		try {
+			$resp = Invoke-RestMethod -Method Post -Uri 'https://api.anthropic.com/v1/messages' -Headers $headers -ContentType 'application/json' -Body $json -TimeoutSec 180
+			break
+		} catch {
+			$code = if ($_.Exception.PSObject.Properties['Response'] -and $_.Exception.Response) { [int]$_.Exception.Response.StatusCode } else { 0 }
+			if ($try -ge $Retries -or ($code -and $code -notin 408, 409, 429, 500, 502, 503, 504, 529)) { throw }
+			$wait = 5 * [math]::Pow(2, $try - 1)
+			if ($code -and $_.Exception.Response.Headers.RetryAfter -and $_.Exception.Response.Headers.RetryAfter.Delta) { $wait = [math]::Max($wait, $_.Exception.Response.Headers.RetryAfter.Delta.TotalSeconds) }
+			Write-TgEvent $Run 'api_retry' @{ step = $Step; try = $try; status = $code; error = "$($_.Exception.Message)"; wait_s = $wait }
+			Start-Sleep -Seconds ([math]::Min($wait, 120))
+		}
+	}
 	$watch.Stop()
 	$resp | ConvertTo-Json -Depth 30 | Set-Content -LiteralPath "$stem.response.json" -Encoding utf8
 	if ($resp.stop_reason -eq 'refusal') { throw "the model declined step $Step ($($resp.stop_details.category))" }
@@ -488,11 +514,14 @@ function Start-TgRecording {
 	time they pass through FFmpeg, the WAV's sidecar holds its first sample's
 	time, and Join-TgRecording lines them up from those.
 	#>
-	param([Parameter(Mandatory)]$Run, [Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$AudioHelper, [int]$Fps = 30)
-	$dir = Join-Path $Run.Dir 'recording'
+	param([Parameter(Mandatory)]$Run, [Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$AudioHelper, [int]$Fps = 30,
+		# Segment number: its masters go in recording\seg-NNN\ (0: recording\ itself).
+		[int]$Segment = 0)
+	$dir = if ($Segment -gt 0) { Join-Path $Run.Dir ('recording\seg-{0:d3}' -f $Segment) } else { Join-Path $Run.Dir 'recording' }
+	New-Item -ItemType Directory -Force -Path $dir | Out-Null
 	$t0 = [int64](Get-TgUnixMicros)
 	$rec = [pscustomobject]@{
-		Dir = $dir; T0 = $t0; Video = (Join-Path $dir 'master-video.mkv'); Audio = (Join-Path $dir 'master-audio.wav')
+		Segment = $Segment; Session = $Game.Session; Dir = $dir; T0 = $t0; Video = (Join-Path $dir 'master-video.mkv'); Audio = (Join-Path $dir 'master-audio.wav')
 		StopFile = (Join-Path $dir 'stop'); VideoProc = $null; AudioProc = $null; VideoErr = (Join-Path $dir 'ffmpeg-video.log')
 	}
 	$ap = [Diagnostics.ProcessStartInfo]::new($AudioHelper)
@@ -506,7 +535,7 @@ function Start-TgRecording {
 		'-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', '-f', 'matroska', $rec.Video) { $vp.ArgumentList.Add($a) }
 	$vp.UseShellExecute = $false; $vp.RedirectStandardInput = $true; $vp.RedirectStandardError = $true; $vp.CreateNoWindow = $true
 	$rec.VideoProc = [Diagnostics.Process]::Start($vp)
-	Write-TgEvent $Run 'recording_start' @{ t0_unix_us = $t0; video = $rec.Video; audio = $rec.Audio }
+	Write-TgEvent $Run 'recording_start' @{ segment = $Segment; session = $Game.Session; t0_unix_us = $t0; video = $rec.Video; audio = $rec.Audio }
 	$rec
 }
 
@@ -523,7 +552,7 @@ function Stop-TgRecording {
 	$Recording.VideoProc.StandardError.ReadToEnd() | Set-Content -LiteralPath $Recording.VideoErr
 	if (-not $Recording.AudioProc.WaitForExit(30000)) { $Recording.AudioProc.Kill() }
 	$Recording.AudioProc.StandardError.ReadToEnd() | Set-Content -LiteralPath (Join-Path $Recording.Dir 'audio-capture.log')
-	Write-TgEvent $Run 'recording_stop' @{ video_exit = $Recording.VideoProc.ExitCode; audio_exit = $Recording.AudioProc.ExitCode }
+	Write-TgEvent $Run 'recording_stop' @{ segment = $Recording.Segment; video_exit = $Recording.VideoProc.ExitCode; audio_exit = $Recording.AudioProc.ExitCode }
 }
 
 function Join-TgRecording {
@@ -539,12 +568,51 @@ function Join-TgRecording {
 	$s = [math]::Max($vStart, $aStart); $e = [math]::Min($vEnd, $aEnd)
 	if ($e - $s -lt 1) { throw "the video ($vStart-$vEnd s) and audio ($aStart-$aEnd s) barely overlap" }
 	$inv = [Globalization.CultureInfo]::InvariantCulture
-	$S = $s.ToString('0.000', $inv); $E = $e.ToString('0.000', $inv); $off = $aStart.ToString('0.000000', $inv)
-	$graph = "[0:v]trim=start=${S}:end=${E},setpts=PTS-STARTPTS,fps=$Fps,format=yuv420p[v];[1:a]atrim=start=${S}:end=${E},asetpts=PTS-STARTPTS[a]"
+	# (PowerShell names are case-insensitive: $S would overwrite $s.)
+	$sTxt = $s.ToString('0.000', $inv); $eTxt = $e.ToString('0.000', $inv); $off = $aStart.ToString('0.000000', $inv)
+	$graph = "[0:v]trim=start=${sTxt}:end=${eTxt},setpts=PTS-STARTPTS,fps=$Fps,format=yuv420p[v];[1:a]atrim=start=${sTxt}:end=${eTxt},asetpts=PTS-STARTPTS[a]"
 	& ffmpeg -hide_banner -loglevel error -y -copyts -i $Recording.Video -itsoffset $off -i $Recording.Audio -filter_complex $graph `
 		-map '[v]' -map '[a]' -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart $OutFile
 	if ($LASTEXITCODE -ne 0) { throw "mux failed ($LASTEXITCODE)" }
 	[pscustomobject]@{ File = $OutFile; VideoSpan = @($vStart, $vEnd); AudioSpan = @($aStart, $aEnd); Cut = @($s, $e) }
+}
+
+function Join-TgSegments {
+	<#
+	Joins segment MP4s (Join-TgRecording results, in order) into one. Where a
+	segment overlaps the next (a planned rotation records both for a moment),
+	the earlier one is cut where the next begins, by wall clock, so nothing
+	plays twice. Where there is a gap (a crash and restart) the two simply
+	follow each other; the run log says what happened in between. Returns the
+	file and, per segment, its wall-clock span and its offset in the output.
+	#>
+	param([Parameter(Mandatory)][object[]]$Parts, [Parameter(Mandatory)][string]$OutFile)
+	$inv = [Globalization.CultureInfo]::InvariantCulture
+	$spans = foreach ($p in $Parts) {
+		$startUs = $p.T0 + [int64]($p.Mp4.Cut[0] * 1e6); $endUs = $p.T0 + [int64]($p.Mp4.Cut[1] * 1e6)
+		[pscustomobject]@{ File = $p.Mp4.File; Segment = $p.Segment; StartUs = $startUs; EndUs = $endUs; KeepS = ($endUs - $startUs) / 1e6; OffsetS = 0.0 }
+	}
+	$spans = @($spans)
+	for ($i = 0; $i -lt $spans.Count - 1; $i++) {
+		if ($spans[$i + 1].StartUs -lt $spans[$i].EndUs) { $spans[$i].KeepS = [math]::Max(0.1, ($spans[$i + 1].StartUs - $spans[$i].StartUs) / 1e6) }
+	}
+	$off = 0.0
+	foreach ($sp in $spans) { $sp.OffsetS = $off; $off += $sp.KeepS }
+	if ($spans.Count -eq 1) {
+		Copy-Item -LiteralPath $spans[0].File -Destination $OutFile -Force
+		return [pscustomobject]@{ File = $OutFile; Segments = $spans }
+	}
+	$argv = @('-hide_banner', '-loglevel', 'error', '-y')
+	foreach ($sp in $spans) { $argv += '-i', $sp.File }
+	$graph = (0..($spans.Count - 1) | ForEach-Object {
+			$k = $spans[$_].KeepS.ToString('0.000', $inv)
+			"[${_}:v]trim=end=$k,setpts=PTS-STARTPTS[v$_];[${_}:a]atrim=end=$k,asetpts=PTS-STARTPTS[a$_]"
+		}) -join ';'
+	$graph += ';' + ((0..($spans.Count - 1) | ForEach-Object { "[v$_][a$_]" }) -join '') + "concat=n=$($spans.Count):v=1:a=1[v][a]"
+	$argv += '-filter_complex', $graph, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', $OutFile
+	& ffmpeg @argv
+	if ($LASTEXITCODE -ne 0) { throw "joining segments failed ($LASTEXITCODE)" }
+	[pscustomobject]@{ File = $OutFile; Segments = $spans }
 }
 
 function Test-TgMedia {
@@ -566,6 +634,6 @@ function Test-TgMedia {
 	}
 }
 
-Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Read-TgEngineLog, Save-TgCheckpoint,
+Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Test-TgGameAlive, Read-TgEngineLog, Save-TgCheckpoint, Join-TgSegments,
 	Wait-TgEngineEvent, Wait-TgSettled, Get-TgVoiceLines, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
 	Start-TgRecording, Stop-TgRecording, Join-TgRecording, Test-TgMedia

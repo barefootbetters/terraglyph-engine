@@ -14,7 +14,8 @@ One short run of the agent loop on a game profile:
   5. stops recording, muxes an MP4 and checks it with ffprobe.
 Everything lands in a run folder under -OutputRoot: run.jsonl (every line
 labelled with the run mode), frames, decisions, the engine log, the master
-video and audio, poc.mp4 and report.json.
+video and audio per segment, gameplay.mp4 (and gameplay-edited.mp4) and
+report.json.
 
 With -Backend file the decisions come from outside the agent's own model
 loop, so the run is labelled assisted and each step is logged as an
@@ -32,6 +33,14 @@ Stuck: once -StuckSteps steps go by with nothing new (no new scene, line,
 room or movie), the model is told so and given the profile's StuckHint; at
 twice that, its effort goes up to medium; at -StuckAbortSteps (0: never) the
 run stops rather than spend more.
+
+Recording comes in segments (recording\seg-NNN\, masters kept as recorded):
+a new one starts every -SegmentMinutes (overlapping the last by a moment, so
+nothing is missed) and after a restart. If the game stops (a crash, the
+window gone), the run starts it again from the last checkpoint, up to
+-MaxRestarts times, and tells the model what was undone. The segments are
+joined into gameplay.mp4; New-EditedCopy.ps1 then makes gameplay-edited.mp4
+with the model's thinking pauses shortened (-NoEditedCopy to skip).
 
 -Diagnostics also shows the model what a player doesn't see: the engine's
 names for what each click hit and for the scenes that played. Every log line
@@ -66,6 +75,9 @@ param(
 	[string]$ResumeFrom,
 	[int]$StuckSteps = 8,
 	[int]$StuckAbortSteps = 40,
+	[double]$SegmentMinutes = 30,
+	[int]$MaxRestarts = 3,
+	[switch]$NoEditedCopy,
 	[switch]$Diagnostics
 )
 $ErrorActionPreference = 'Stop'
@@ -138,30 +150,59 @@ function Get-Tried([string]$room) {
 	$out -join "`n"
 }
 function Get-Target($a) {
+	if (-not $a) { return '(no action yet)' }
 	if ($a.action -eq 'wait') { return "wait $($a.target.ms) ms" }
 	if ($a.action -eq 'key') { return "key $($a.target.key)" }
 	"$($a.action) '$($a.target.label)' at $($a.target.x),$($a.target.y)"
 }
 $tg = $null; $rec = $null; $playMinutes = 0
 $results = [Collections.Generic.List[object]]::new()
-try {
-	if ($resume) {
-		$tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe -SaveSlot $resume.slot -SavesFrom (Join-Path $ResumeFrom 'saves')
-		$readyRoom = $resume.room
+$segments = [Collections.Generic.List[object]]::new()      # every recording, in order
+$session = 0; $restarts = 0; $restartNote = ''; $step = 1
+function Start-Session([string]$Why) {
+	# One engine process with its own recording segment: from the last
+	# checkpoint if there is one (a -ResumeFrom checkpoint counts), else new.
+	$script:session++
+	$cp = $script:checkpoint
+	if ($cp) {
+		$script:tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe -Session $session -SaveSlot $cp.slot -SavesFrom (Join-Path $cp.dir 'saves')
+		$readyRoom = $cp.room
 	} else {
-		$tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe
+		$script:tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe -Session $session
 		$readyRoom = $profileData.ReadyRoom
 	}
-	$rec = Start-TgRecording -Run $run -Game $tg -AudioHelper $AudioHelper
+	$script:rec = Start-TgRecording -Run $run -Game $tg -AudioHelper $AudioHelper -Segment ($segments.Count + 1)
+	$segments.Add($rec)
+	$script:segmentClock = [Diagnostics.Stopwatch]::StartNew()
 	$ready = Wait-TgEngineEvent -Game $tg -Kind room -Field room -Match "^$readyRoom$" -TimeoutSeconds 90
 	if (-not $ready) { throw "$readyRoom never came up" }
-	Write-TgEvent $run 'ready' @{ room = $tg.Room }
+	Write-TgEvent $run 'ready' @{ room = $tg.Room; session = $session; why = $Why; checkpoint = if ($cp) { $cp.dir } else { $null } }
 	# The room's opening lines (a loaded save starts with them too) hold input
 	# until they end; what was said is the first thing the model hears.
 	$opening = Wait-TgSettled -Game $tg -MinMs 3000 -QuietMs 2000 -MaxMs 60000
-	Use-Events $opening.Events 1 | Out-Null
+	Use-Events $opening.Events $step | Out-Null
 	if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
-	$seen.room[$tg.Room] = 1
+	$seen.room[$tg.Room] = $step
+}
+function Restart-Game([string]$Reason) {
+	# The game stopped: close out its segment and start it again from the last
+	# checkpoint. Returns $false once -MaxRestarts is used up.
+	$code = try { $tg.Process.ExitCode } catch { $null }
+	Write-TgEvent $run 'game_stopped' @{ step = $step; session = $session; exit_code = $code; error = $Reason; checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null } }
+	Stop-TgRecording -Run $run -Recording $rec
+	Stop-TgGame -Run $run -Game $tg
+	if ($restarts -ge $MaxRestarts) { Write-TgEvent $run 'restart_limit' @{ step = $step; restarts = $restarts }; return $false }
+	$script:restarts++
+	Start-Session "restart $restarts after the game stopped at step $step"
+	$script:restartNote = if ($checkpoint) {
+		"`nThe game stopped at step $step and was started again from its save at the start of $($checkpoint.room) (step $($checkpoint.step)). Anything done after that is undone."
+	} else { "`nThe game stopped at step $step and was started again from the beginning." }
+	$script:lastNewScene = $step          # what was tried before is marked as possibly changed
+	$script:lastProgress = $step
+	$true
+}
+try {
+	Start-Session 'start'
 
 	$playClock = [Diagnostics.Stopwatch]::StartNew()
 	$last = $null
@@ -170,6 +211,21 @@ try {
 			Write-TgEvent $run 'time_cap' @{ minutes = $MaxMinutes; steps_done = $step - 1 }
 			break
 		}
+		if (-not (Test-TgGameAlive $tg)) {
+			if (Restart-Game 'the game was not running at the start of the step') { $step--; continue } else { break }
+		}
+		# A new segment every -SegmentMinutes: the next starts before the last
+		# stops, so the two overlap and Join-TgSegments cuts the seam.
+		if ($SegmentMinutes -gt 0 -and $segmentClock.Elapsed.TotalMinutes -ge $SegmentMinutes) {
+			$old = $rec
+			$rec = Start-TgRecording -Run $run -Game $tg -AudioHelper $AudioHelper -Segment ($segments.Count + 1)
+			$segments.Add($rec); $segmentClock = [Diagnostics.Stopwatch]::StartNew()
+			Start-Sleep -Seconds 2
+			Stop-TgRecording -Run $run -Recording $old
+			Write-TgEvent $run 'segment_rotate' @{ step = $step; from = $old.Segment; to = $rec.Segment }
+		}
+		try {
+		$acted = $false; $d = $null
 		Use-Events (Read-TgEngineLog $tg).Events $step | Out-Null
 		if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
 		$before = Save-TgFrame -Game $tg -Run $run -Path (Join-Path $run.Dir ('frames\step-{0:d3}-before.png' -f $step))
@@ -206,9 +262,10 @@ $heardText
 Tried in this scene so far:
 $(Get-Tried "$($tg.Room)")
 Last steps:
-$(if ($recent) { $recent } else { '(none)' })$diagText$stuckText
+$(if ($recent) { $recent } else { '(none)' })$restartNote$diagText$stuckText
 Choose the next action.
 "@
+		$restartNote = ''
 		Write-TgEvent $run 'context' @{ step = $step; scene = $tg.Room; heard = $lines; stuck_level = $level; effort = $stepEffort; text = $context }
 		$d = Invoke-TgDecision -Run $run -GameProfile $profileData -Step $step -Frame $before -Context $context -Backend $Backend -Model $Model -Effort $stepEffort
 		$problems = @(Test-TgAction $d.Action -Width $tg.Width -Height $tg.Height)
@@ -218,9 +275,11 @@ Choose the next action.
 			$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = $problems; verification = $null; outcome = (Get-Outcome $null $null) })
 			continue
 		}
+		$acted = $false
 		Use-Events (Read-TgEngineLog $tg).Events $step | Out-Null        # while the model was deciding
 		$roomBefore = $tg.Room
 		Invoke-TgAction -Game $tg -Action $d.Action
+		$acted = $true
 		Write-TgEvent $run 'action' @{ step = $step; action = $d.Action.action; target = $d.Action.target }
 		$last = Get-TgVerification -Game $tg -RoomBefore $roomBefore -MaxMs $MaxSettleMs -Diagnostics
 		$new = Use-Events $last.engine_events $step
@@ -233,17 +292,33 @@ Choose the next action.
 		$after = Save-TgFrame -Game $tg -Run $run -Path (Join-Path $run.Dir ('frames\step-{0:d3}-after.png' -f $step))
 		Write-TgEvent $run 'result' @{ step = $step; verification = $last; new = $new; outcome = $outcome; frame_after = $after }
 		$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = @(); verification = $last; new = $new; outcome = $outcome; effort = $stepEffort; frame_before = $before; frame_after = $after; usage = $d.Usage; decide_seconds = $d.Seconds })
+		} catch {
+			# Only a stopped game is handled here; anything else ends the run.
+			if (Test-TgGameAlive $tg) { throw }
+			$err = "$($_.Exception.Message)"
+			$results.Add([pscustomobject]@{ step = $step; action = if ($d) { $d.Action } else { $null }; rejected = @(); verification = $null; outcome = 'the game stopped'; acted = $acted; error = $err
+				usage = if ($d) { $d.Usage } else { $null } })
+			if (-not (Restart-Game $err)) { break }
+		}
+		$d = $null
 	}
 	$playMinutes = $playClock.Elapsed.TotalMinutes
 	Start-Sleep -Seconds $TailSeconds
 }
 finally {
-	if ($rec) { Stop-TgRecording -Run $run -Recording $rec }
+	if ($rec -and -not $rec.VideoProc.HasExited) { Stop-TgRecording -Run $run -Recording $rec }
+	elseif ($rec -and -not (Test-Path -LiteralPath $rec.StopFile)) { Stop-TgRecording -Run $run -Recording $rec }
 	if ($tg) { Stop-TgGame -Run $run -Game $tg }
 }
 
-$mp4 = Join-TgRecording -Recording $rec -OutFile (Join-Path $run.Dir 'poc.mp4')
-$media = Test-TgMedia $mp4.File
+# Each segment muxed on its own (kept), joined into gameplay.mp4, and the
+# edited copy made (Join-RunRecording.ps1 can do this again later).
+$joined = & (Join-Path $PSScriptRoot 'Join-RunRecording.ps1') -RunDir $run.Dir -NoEditedCopy:$NoEditedCopy
+foreach ($u in $joined.Unusable) { Write-TgEvent $run 'segment_unusable' @{ segment = $u.segment; error = $u.error } }
+if ($joined.EditedError) { Write-TgEvent $run 'edited_copy_failed' @{ error = $joined.EditedError } }
+$mp4 = [pscustomobject]@{ File = $joined.File; Segments = $joined.Segments }
+$media = $joined.Media
+$edited = $joined.Edited
 $checks = [ordered]@{
 	mp4_exists         = Test-Path $mp4.File
 	has_video          = $media.HasVideo
@@ -280,6 +355,7 @@ if ($Backend -eq 'api' -and $rates.ContainsKey($Model)) {
 $report = [ordered]@{
 	run = $run.Id; mode = $run.Mode; diagnostics = [bool]$Diagnostics; interventions = $run.Interventions; backend = $Backend; model = if ($Backend -eq 'api') { $Model } else { $null }
 	play_minutes = [math]::Round($playMinutes, 2); cost = $cost
+	sessions = $session; restarts = $restarts; segments = $segments.Count; edited_copy = $edited
 	resumed_from = $ResumeFrom; last_checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null }
 	rooms = $rooms; new_scenes = $seen.scene.Count; lines_heard = $seen.clip.Count
 	steps = $results; recording = $mp4; media = $media; checks = $checks; passed = -not ($checks.Values -contains $false)

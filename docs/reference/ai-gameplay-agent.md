@@ -59,6 +59,10 @@ source, with how) or **assumed** (inferred, not yet tested).
   (step 22 before); it is told when it is stuck, and it keeps a checkpoint at
   every autosave that a new run can start from
   ([Stage 4](#stage-4-memory-that-goes-stale-stuck-checkpoints)).
+- **Long runs are covered.** Recording comes in segments; if the game stops,
+  the agent starts it again from the last checkpoint and tells the model what
+  was undone; the segments join into one MP4, and an edited copy shortens only
+  the model's thinking pauses ([Stage 6](#stage-6-recording-at-length-crash-recovery-the-edited-copy)).
 
 ## Stage 1: what's there
 
@@ -149,9 +153,10 @@ not verified by a logged run.*
   confidence, and missing or extra fields).
 
 **Missing (later stages; memory, stuck detection, checkpoints and the
-diagnostics flag have since been built, see [Stage 4](#stage-4-memory-that-goes-stale-stuck-checkpoints)):**
-crash recovery within a run, segmented recording, the edited copy, and the
-full-run report ([WP-146](../work-packets/WP-146-ai-gameplay-agent.md)).
+diagnostics flag have since been built, see [Stage 4](#stage-4-memory-that-goes-stale-stuck-checkpoints),
+and segmented recording, crash recovery and the edited copy, see
+[Stage 6](#stage-6-recording-at-length-crash-recovery-the-edited-copy)):**
+the full-run report ([WP-146](../work-packets/WP-146-ai-gameplay-agent.md)).
 
 **Constraints:**
 
@@ -277,6 +282,8 @@ measured token counts (the API backend logs `usage` for every step).
   video frames with `RTCTIME` as they pass through it; the WAV's sidecar holds
   its first sample's time. `Join-TgRecording` lines them up, cuts to the span
   both cover, and writes a 30 fps H.264/AAC MP4. The masters are kept.
+- **Segments:** a long run records in segments, joined into one MP4 at the end
+  ([Stage 6](#stage-6-recording-at-length-crash-recovery-the-edited-copy)).
 
 **Why not OBS:** it isn't installed; it does have per-application audio capture,
 but driving it unattended means a scene collection, a profile and the WebSocket
@@ -311,7 +318,8 @@ sessions' games were running during this work).
 | `TerraGlyphAgent.psm1` | The generic half: runs and their JSONL log, launch, frame capture, the action validator and input, the engine-log reader and verification, the decision backends, recording and muxing, ffprobe checks |
 | `games/showdown.psd1` | The *Showdown* half: target, size, ready room, finish event, standing instructions (controls and interface, no walkthrough) |
 | `action.schema.json` | The action contract: `observation`, `objective`, `action` (click, drag, key, wait), `target`, `expected_result`, `confidence` |
-| `Invoke-AgentPoc.ps1` | The agent run: M1's time cap and cost summary, the spoken lines, per-scene memory marked stale after a new scene, stuck levels, checkpoints and `-ResumeFrom`, `-Diagnostics` |
+| `Invoke-AgentPoc.ps1` | The agent run: M1's time cap and cost summary, the spoken lines, per-scene memory marked stale after a new scene, stuck levels, checkpoints and `-ResumeFrom`, `-Diagnostics`, recording segments and restarts after a crash |
+| `Join-RunRecording.ps1`, `New-EditedCopy.ps1` | A run's segments joined into `gameplay.mp4` (again on demand), and the edited copy with the thinking pauses shortened |
 | `Install-Whisper.ps1`, `Export-VoiceText.ps1` | The local speech-to-text (D6) and the clip-name-to-text table of a game's voice clips |
 | `Test-AvSync.ps1`, `native/av-sync-source.c` | The A/V offset test: an SDL2 window that flashes and beeps in the same frame, recorded and measured |
 | `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper, and the build of both native helpers |
@@ -329,6 +337,7 @@ pwsh tools/agent/Build-AppAudioCapture.ps1
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 3
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 200 -MaxMinutes 5.5 -Label m1
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Steps 200 -MaxMinutes 5 -ResumeFrom <run>\checkpoints\<NNN-room>
+pwsh tools/agent/Join-RunRecording.ps1 -RunDir <run>
 pwsh tools/agent/Test-AvSync.ps1
 ```
 
@@ -552,8 +561,66 @@ heard Shaggy and Velma's opening lines ("I like it here. The moaning's
 quieter." / "That means we're on the wrong track."), and both of its clicks
 registered.
 
-**Still to come:** recovery from a crash (restart from the last checkpoint
-inside the same run) needs segmented recording, so it goes with that stage.
+Recovery from a crash inside a run came with segmented recording
+([Stage 6](#stage-6-recording-at-length-crash-recovery-the-edited-copy)).
+
+### Stage 6: recording at length, crash recovery, the edited copy
+
+- **Segments.** Each recording (a master video and a master audio file) is a
+  segment in `recording\seg-NNN\`. A new one starts every `-SegmentMinutes`
+  (30 by default) and after a restart. On a planned rotation the next segment
+  starts two seconds before the last one stops, so nothing is missed; a crash
+  costs at most the segment under way.
+- **Crash recovery.** If the game stops (the process exits, the window goes),
+  the step that noticed it is logged as "the game stopped", the segment is
+  closed, and the engine starts again from the last checkpoint as a new session
+  with its own log (`engine-2.log`, …), up to `-MaxRestarts` (3). The model is
+  told: "The game stopped at step N and was started again from its save at the
+  start of ROOM (step M). Anything done after that is undone." What it had
+  tried before is marked as possibly changed, as after a new scene. The restart
+  is the agent's own; the run stays autonomous, and the report counts sessions
+  and restarts.
+- **Joining.** `Join-RunRecording.ps1` finds the segments in `run.jsonl`, muxes
+  each into its own `segment.mp4` (kept), and joins them into `gameplay.mp4`.
+  Where two segments overlap, the earlier one is cut where the next begins, by
+  wall clock; across a crash the two simply follow each other (the gap is in
+  the run log). `gameplay.json` holds each segment's wall-clock span and its
+  place in the file. It can be run again on a finished run; the masters are
+  never changed.
+- **The edited copy.** `New-EditedCopy.ps1` makes `gameplay-edited.mp4`. It
+  shortens only the time the game sat waiting for the model: from a step's
+  result to the next decision, keeping 0.75 s at each end, and never while a
+  voice line, a scene or a movie plays (from the engine logs, widened a second
+  each side). It checks that no action falls in a cut and refuses otherwise,
+  and lists every cut in `edited.json`. `gameplay.mp4` is the full record.
+- **API retries.** Overload, rate limits, server errors and dropped
+  connections are retried up to six times with a growing wait (`api_retry`
+  events), so a long run doesn't end on one bad response.
+- **A fix:** `Join-TgRecording` had written its cut times as text (`$S` and
+  `$s` are the same variable in PowerShell), which the joiner tripped over.
+  Earlier reports' `Cut` values are strings for that reason; the files were
+  right.
+
+**Tests** (both autonomous, with a test fault: a separate script killed
+`scummvm.exe` once step N had its result):
+
+| | `20261205-213822-showdown-crashtest` | `20261205-214649-showdown-crashtest` |
+|---|---|---|
+| Segments | 1 minute each: 5 (3 rotations, 1 restart) | 1 minute each: 3 |
+| Killed after | step 9, while it was in Town Center | step 7 |
+| Recovery | step 10 found it ("frame capture failed"), restarted from `005-P01_Town_Center`, played on to step 15 | the same, from `004-P01_Town_Center`, at the time cap |
+| `gameplay.mp4` | 249.4 s; seams cut at the overlaps; the 6.4 s crash gap left out | 186.7 s, all checks passed |
+| Edited copy | 6 cuts, 13.8 s shorter | 2 cuts, 8.4 s shorter |
+
+The first test's video was rebuilt with `Join-RunRecording.ps1` after the
+`Cut` fix; the second ran the whole path inside the runner. After the restart
+the model heard the room's opening lines again, got the restart note, and at
+step 12 retried the road "now that the sign has been clicked".
+
+On the Stage 4 run (`20261205-204024-showdown-stage4`) the edited copy takes
+21 s out of 333 s (13 cuts). Pauses are short at low effort (about 3 s a step,
+the frame capture included), and in the first three minutes the characters
+talk through most of them, so they stay.
 
 ### A/V sync
 
