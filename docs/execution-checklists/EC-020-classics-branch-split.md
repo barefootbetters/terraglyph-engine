@@ -10,8 +10,7 @@ only.
 **Purpose:** Run Phase C in a fixed order, recording each step's outcome as
 it's done. This is the step that can lose work, so every step that writes to
 the fork has a check that reads it back.
-**Status:** done 2026-12-05 (started the same day). Step 5's note waits for
-Jeff.
+**Status:** done 2026-12-05 (started the same day).
 
 The method is the one Jeff signed off with Phase B: the engine-only
 `scooby-engine` is the base's tree plus `engines/terraglyph/`, reached by
@@ -170,9 +169,11 @@ The only `check` line that differs is the last one's elapsed `ms`, between the t
 - [ ] Record the date the hold on `engines/terraglyph/` changes starts
       (WP-144 Phase C step 5). It lasts until #12 merges.
 
-**Outcome:** Open. The note is drafted for Jeff's yes, and he may send it
-himself. It asks Mony to rebase #12 onto `scooby-engine` at `4dcf7db2a1` and
-change its base. The hold starts the day it goes out.
+**Outcome:** Posted on Jeff's yes, 2026-12-05
+([comment on #12](https://github.com/barefootbetters/scummvm/pull/12#issuecomment-7452342910)).
+It asks Mony to rebase #12 onto `scooby-engine` at `4dcf7db2a1` and change
+its base. **The hold on `engines/terraglyph/` changes starts 2026-12-05** and
+lasts until #12 merges.
 
 ## Step 6 — `classics` records the split without taking it (time-box: 1:30)
 
@@ -302,7 +303,7 @@ In this repo, on its own branch and PR.
 - The fork's branches are now `master`, `scooby-engine`, `classics`, `carmen`
   and `carmen-wp-015`.
 - The hand-offs are in §Result.
-- The hold for #12 starts with step 5's note.
+- The hold for #12 started 2026-12-05 with step 5's note.
 
 ---
 

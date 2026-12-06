@@ -11,9 +11,10 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). Phase C (split the
 fork's branches) is done: its exit was met 2026-12-05
 ([§Result](#phase-c-2026-12-05)). `scooby-engine` holds the engine alone,
-and the TV app is on `classics`. The one item still open is step 5, the note to
-Mony about [#12](https://github.com/barefootbetters/scummvm/pull/12), which
-waits for Jeff. **Phase D is next**, after its own pre-flight. Phase C ran by
+and the TV app is on `classics`. Mony has been asked to rebase
+[#12](https://github.com/barefootbetters/scummvm/pull/12) onto the new
+`scooby-engine`, and changes under `engines/terraglyph/` are held until it
+merges. **Phase D is next**, after its own pre-flight. Phase C ran by
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
 READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
@@ -449,9 +450,10 @@ engine scripts stay on `scooby-engine`.
   branches.
 - Step 7 moved out of Phase C (Decision 6).
 
-**Open:** step 5. The note asking Mony to rebase #12 onto `scooby-engine` at
-`R` waits for Jeff's yes, or Jeff sends it himself. The hold on
-`engines/terraglyph/` changes starts when it goes out.
+**Step 5.** On Jeff's yes, a
+[comment on #12](https://github.com/barefootbetters/scummvm/pull/12#issuecomment-7452342910)
+asks Mony to rebase it onto `scooby-engine` at `R` and change its base
+(2026-12-05).
 
 **Hand-offs**
 
@@ -460,7 +462,7 @@ engine scripts stay on `scooby-engine`.
 - #209's two Copilot instruction files can go to `scooby-engine` in a commit
   of their own. Their worktree, `scummvm-copilot-review-config`, is still on
   the fork.
-- The hold for #12 starts when step 5's note goes out and lasts until #12
-  merges.
+- **The hold for #12 is on from 2026-12-05.** Changes under
+  `engines/terraglyph/` wait until #12 merges.
 
 *Phases D–E: filled in at close.*
