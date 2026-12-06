@@ -577,7 +577,7 @@ Each repo got its own PR:
   3. created the Access app;
   4. set `DEPLOY_CLASSICS` to true.
   Merge classics#5 before #77, so the instance has a `dashboard.json` to read.
-- **This repo**, this PR:
+- **This repo**, [#404](https://github.com/barefootbetters/terraglyph-engine/pull/404):
   - The README says Classics is its own product, and where its code and
     planning live.
   - The smart-TV page and the ISO-free study point at the scripts' new home in
