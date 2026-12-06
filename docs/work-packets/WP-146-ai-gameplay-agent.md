@@ -30,7 +30,11 @@ checkpoints at every autosave with `-ResumeFrom` (verified), and a labelled
 recording in segments, a restart from the last checkpoint when the game stops
 (tested by killing the engine mid-run), the segments joined into
 `gameplay.mp4`, and an edited copy that shortens only the model's thinking
-pauses. **Next: M2**, the full-run attempt.
+pauses. **M2 attempted 2026-12-06**
+([report](../reference/ai-gameplay-agent.md#m2-run)): autonomous, 36 minutes,
+257 actions, 13 rooms, $6.94 an hour, no crash; it stopped stuck in the
+Saloon, whose three keys are hidden hotspots, and did not reach the credits.
+**Next:** a room search for hidden hotspots, then M2 again.
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -113,7 +117,7 @@ what is verified and what is assumed.
 | 4. Agent proper | verifier ✅, spoken lines ✅ (D6), refused exits ✅, scene memory marked stale after a new scene ✅, stuck detection (tell, raise effort, stop) ✅, checkpoints and resume ✅, run modes and diagnostics labels ✅; crash recovery inside a run moves to stage 6 (it needs segments) | ✅ |
 | 5. M1 | run `20261205-172513-showdown-m1` ([result](../reference/ai-gameplay-agent.md#m1-run)); A/V test `20261205-174241-avsync-test` ([result](../reference/ai-gameplay-agent.md#av-sync)) | ✅ autonomous, 5.7 min, $3.91/h, 47 ms |
 | 6. Recording at length | segments ✅, crash recovery from the last checkpoint ✅ (two kill tests), joined `gameplay.mp4` ✅, the edited copy ✅, API retries ✅ ([result](../reference/ai-gameplay-agent.md#stage-6-recording-at-length-crash-recovery-the-edited-copy)) | ✅ |
-| 7. M2 | full run attempt and report | ☐ |
+| 7. M2 | run `20261206-085012-showdown-m2` ([report](../reference/ai-gameplay-agent.md#m2-run)): stopped stuck in the Saloon at 36 min, not the credits | ✅ attempt and report; a full run still open |
 | 8. Clean copy | the named MP4 | ☐ |
 
 ## Decisions
@@ -140,6 +144,7 @@ Jeff approved D1–D5 on 2026-12-05, and D6 the same day after M1
 5. ✅ M1: an autonomous run of at least five minutes of play (5.67 min, 0
    interventions), A/V offset measured on a known sound-and-picture event (47 ms,
    sound after picture), cost per hour measured from `usage` ($3.91).
-6. ☐ M2: a full-run attempt with its test report; the report says plainly where
-   it stopped and why, and labels the mode.
+6. ✅ M2: a full-run attempt with its test report; the report says plainly where
+   it stopped and why, and labels the mode (2026-12-06: autonomous, stopped
+   stuck in the Saloon at 36 minutes).
 7. ☐ The clean MP4, checked for no overlay and no paths.

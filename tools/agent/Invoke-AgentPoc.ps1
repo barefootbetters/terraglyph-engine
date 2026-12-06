@@ -125,7 +125,11 @@ function Use-Events($events, [int]$at) {
 			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++ } }
 			'room' {
 				$room = $e.room; if (-not $seen.room[$e.room]) { $seen.room[$e.room] = $at; $new.rooms++ }
-				$transitions.Add([pscustomobject]@{ step = $at; room = $e.room; t = (Get-Date).ToString('o'); session = $session })
+				# The engine can log the same room twice on one entry (after the opening movie).
+				$last = if ($transitions.Count) { $transitions[$transitions.Count - 1] } else { $null }
+				if (-not ($last -and $last.room -eq $e.room -and $last.step -eq $at -and $last.session -eq $session)) {
+					$transitions.Add([pscustomobject]@{ step = $at; room = $e.room; t = (Get-Date).ToString('o'); session = $session })
+				}
 			}
 			'finished' { $script:finishedAt = $at }
 			'movie' { $new.movies++ }

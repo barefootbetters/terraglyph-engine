@@ -63,6 +63,11 @@ source, with how) or **assumed** (inferred, not yet tested).
   the agent starts it again from the last checkpoint and tells the model what
   was undone; the segments join into one MP4, and an edited copy shortens only
   the model's thinking pauses ([Stage 6](#stage-6-recording-at-length-crash-recovery-the-edited-copy)).
+- **M2 ran autonomous for 36 minutes and stopped in the Saloon.** It reached
+  13 rooms in 257 actions at $6.94 an hour with no crash or retry, then spent
+  its last 40 steps looking for three keys that are hidden hotspots: nothing
+  on screen marks them, and every exit is refused until they are found. It
+  did not reach the credits ([M2](#m2-run)).
 
 ## Stage 1: what's there
 
@@ -319,7 +324,7 @@ sessions' games were running during this work).
 | `games/showdown.psd1` | The *Showdown* half: target, size, ready room, finish event, standing instructions (controls and interface, no walkthrough) |
 | `action.schema.json` | The action contract: `observation`, `objective`, `action` (click, drag, key, wait), `target`, `expected_result`, `confidence` |
 | `Invoke-AgentPoc.ps1` | The agent run: M1's time cap and cost summary, the spoken lines, per-scene memory marked stale after a new scene, stuck levels, checkpoints and `-ResumeFrom`, `-Diagnostics`, recording segments and restarts after a crash |
-| `Join-RunRecording.ps1`, `New-EditedCopy.ps1` | A run's segments joined into `gameplay.mp4` (again on demand), and the edited copy with the thinking pauses shortened |
+| `Join-RunRecording.ps1`, `New-EditedCopy.ps1` | A run's segments joined into `gameplay.mp4` (again on demand), and the edited copy with the thinking pauses shortened (encoded in chunks of 30 kept ranges) |
 | `Install-Whisper.ps1`, `Export-VoiceText.ps1` | The local speech-to-text (D6) and the clip-name-to-text table of a game's voice clips |
 | `Test-AvSync.ps1`, `native/av-sync-source.c` | The A/V offset test: an SDL2 window that flashes and beeps in the same frame, recorded and measured |
 | `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper, and the build of both native helpers |
@@ -621,6 +626,76 @@ On the Stage 4 run (`20261205-204024-showdown-stage4`) the edited copy takes
 21 s out of 333 s (13 cuts). Pauses are short at low effort (about 3 s a step,
 the frame capture included), and in the first three minutes the characters
 talk through most of them, so they stay.
+
+### M2 run
+
+Run `20261206-085012-showdown-m2`, 2026-12-06, on the pinned engine
+([pre-flight](pre-flight-WP-146-m2-2026-12-06.md)). **Mode: autonomous**, 0
+interventions, diagnostics off, Opus 5.5 at low effort (medium while stuck), a
+new game from Sign In. **It did not reach the credits.** It stopped in the
+Saloon after 36 minutes of play, on the stuck limit: nothing new for 40 steps.
+
+| | |
+|---|---|
+| Play time | 35.97 min (08:50:40 to 09:26:38) |
+| Steps, actions | 257, 257 (428.7 an hour) |
+| Cost | $4.16, **$6.94 an hour** (cache reads priced as input, an upper bound) |
+| Rooms reached | 13: Sign In, Difficulty, Town Center, the suspect board, Street 1–3, the Railroad Station, the Bank, the Post Office, the front of the General Store, the Saloon, Artie |
+| Room changes | 64 |
+| New scenes, lines heard | 37, 80 |
+| Recoveries | 0 restarts (1 session), 0 API retries, 0 window restores |
+| Checkpoints | 34, the last at the start of the Saloon (step 232) |
+| Recording | 2 segments (one rotation at step 214), `gameplay.mp4` 2,191.9 s, all checks passed |
+| Edited copy | 123 cuts, 246.5 s shorter: 1,945.6 s, video and audio within 0.07 s |
+| Stop reason | `stuck: nothing new for 40 steps` at step 258 |
+
+**How far it got, by step and minute:** Town Center at step 5 (1.7 min), the
+suspect board at 18, Street 2 at 62 (9.9 min), the Railroad Station at 64,
+Street 3 at 90, the Bank at 92, Street 1 at 101, the Post Office at 103, the
+General Store's front at 119 (16.6 min), the Saloon at 167 (22.8 min), Artie's
+close-up at 217. It picked up the Pop sign in Town Center. Of its 257 actions, 117 hit something, 39 hit
+nothing, 26 landed where the game wasn't taking clicks, 20 were refused exits,
+and 17 started something new.
+
+**Where it stopped and why.** In the Saloon Artie is chained up, and the gang
+is told the three keys are "somewhere in this room". The keys are hidden
+hotspots: nothing on screen marks them (in the room's placement they are
+clickables at depth −1, `OBJ_SALOON_KEY_HOTSPOT3`…`8`). The mechanical bull
+wants a nickel. Every way out of the Saloon is refused until Artie is free, the
+road back to Street 3 included (`P12_TO_P11` ×4, `P12_TO_P05` ×4,
+`P12_TO_P17` ×3). The agent found one key-like spot by chance at step 217
+("Jinkies! It's one of the keys!"), went back to the doors, the curtain, the
+balcony, the piano, the chandelier and the characters, tried the bull five
+times, and asked Scrappy about the exits, not the room. The last new thing was
+at step 218; at step 258 the stuck limit ended the run. This is the risk the
+pre-flight named: **hidden hotspots are invisible to a player that only looks.**
+
+**What M2 showed about the agent:**
+
+- The stuck counter counts steps with nothing new, and a new line or a room
+  re-entered resets it. Before the Saloon it reached 8 seven times and 16
+  twice and was reset each time; it worked as meant, but a resetting novelty
+  isn't always progress.
+- Scrappy's hints were aimed at exits and at characters it hadn't met as
+  suspects, which say little. He is the game's own answer to hidden things.
+- The toolbar's van and Scrappy at the bottom left often fell on "no click":
+  most likely while a line was playing, when the game holds input.
+- Nothing failed in the plumbing: one session, no crash, no retry, a rotation
+  without a gap, checkpoints at every room.
+
+**A fix found by the run:** the in-run edited copy failed; ffmpeg's expression
+parser can't take one `select` of about 120 ranges ("Cannot allocate memory").
+`New-EditedCopy.ps1` now cuts the kept ranges in chunks of 30, each from its
+own window of `gameplay.mp4`, and joins the chunks. The copy above was made
+after the run with it (7.9 minutes on the i9); `report.json`'s `edited_copy`
+records that.
+
+**What would take it further** (not built): when a room refuses every exit and
+nothing new comes for a while, sweep the room in a grid (by hover, if the cursor
+changes over a hidden hotspot as it does over the others: still to check) and send the
+model what changed; and point Scrappy at the room's objects. Either is a
+change to the agent, not the engine, and a hover sweep reads the cursor from
+the screen, as a player would.
 
 ### A/V sync
 
