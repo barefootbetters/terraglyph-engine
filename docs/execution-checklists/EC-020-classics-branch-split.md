@@ -10,7 +10,8 @@ only.
 **Purpose:** Run Phase C in a fixed order, recording each step's outcome as
 it's done. This is the step that can lose work, so every step that writes to
 the fork has a check that reads it back.
-**Status:** in progress (started 2026-12-05).
+**Status:** done 2026-12-05 (started the same day). Step 5's note waits for
+Jeff.
 
 The method is the one Jeff signed off with Phase B: the engine-only
 `scooby-engine` is the base's tree plus `engines/terraglyph/`, reached by
@@ -169,7 +170,9 @@ The only `check` line that differs is the last one's elapsed `ms`, between the t
 - [ ] Record the date the hold on `engines/terraglyph/` changes starts
       (WP-144 Phase C step 5). It lasts until #12 merges.
 
-**Outcome:**
+**Outcome:** Open. The note is drafted for Jeff's yes, and he may send it
+himself. It asks Mony to rebase #12 onto `scooby-engine` at `4dcf7db2a1` and
+change its base. The hold starts the day it goes out.
 
 ## Step 6 — `classics` records the split without taking it (time-box: 1:30)
 
@@ -286,7 +289,20 @@ In this repo, on its own branch and PR.
       pre-flight against `classics`; #209's two Copilot instruction files can
       go to `scooby-engine` in a commit of their own; the hold for #12 is on.
 
-**Outcome:**
+**Outcome:** 2026-12-05.
+
+- WP-144 §Result has its Phase C subsection, and the status and WORK_INDEX
+  row move to Phase D.
+- #84 and #85 report `MERGED`. Their worktrees (`scummvm-wp-144-engine-only`,
+  `scummvm-wp-144-classics-merge`, and the detached
+  `scummvm-wp-144-tip-baseline`) and the WSL build tree `/opt/build/wt/wp144c`
+  are removed.
+- The branches `wp-144-engine-only` and `wp-144-classics-merge` are deleted
+  locally and on the fork.
+- The fork's branches are now `master`, `scooby-engine`, `classics`, `carmen`
+  and `carmen-wp-015`.
+- The hand-offs are in §Result.
+- The hold for #12 starts with step 5's note.
 
 ---
 
