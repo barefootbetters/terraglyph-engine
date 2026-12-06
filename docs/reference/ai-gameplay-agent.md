@@ -53,6 +53,12 @@ source, with how) or **assumed** (inferred, not yet tested).
   minutes the rerun understood "Not even for a Scooby Snack?", gave Shaggy the
   snack, and reached the street and the Post Office
   ([rerun](#spoken-lines-d6-and-the-rerun)).
+- **Stage 4's agent notices change and keeps checkpoints.** Once a new scene
+  plays, what it tried before is marked as possibly out of date, so after
+  feeding Shaggy it retried the refused road and left Town Center at step 16
+  (step 22 before); it is told when it is stuck, and it keeps a checkpoint at
+  every autosave that a new run can start from
+  ([Stage 4](#stage-4-memory-that-goes-stale-stuck-checkpoints)).
 
 ## Stage 1: what's there
 
@@ -142,14 +148,16 @@ not verified by a logged run.*
   refuses out-of-frame clicks, unknown verbs, unlisted keys, out-of-range
   confidence, and missing or extra fields).
 
-**Missing (later stages):** playthrough memory, stuck detection and recovery,
-checkpoints, the three run modes in every report, segmented recording, the
-edited copy, and the full-run report ([WP-146](../work-packets/WP-146-ai-gameplay-agent.md)).
+**Missing (later stages; memory, stuck detection, checkpoints and the
+diagnostics flag have since been built, see [Stage 4](#stage-4-memory-that-goes-stale-stuck-checkpoints)):**
+crash recovery within a run, segmented recording, the edited copy, and the
+full-run report ([WP-146](../work-packets/WP-146-ai-gameplay-agent.md)).
 
 **Constraints:**
 
 - The game window must stay restored (not minimized): capture of a minimized
-  window returns no frames. It may be covered by other windows. *(Assumed for
+  window returns no frames, so the agent restores it (without the focus)
+  before each capture. It may be covered by other windows. *(Assumed for
   the covered case; WGC captures the window's own surface.)*
 - One click is one press and release with no hover in between, so the agent
   never sees the rollover cursor that a player sees before clicking. The model
@@ -303,7 +311,7 @@ sessions' games were running during this work).
 | `TerraGlyphAgent.psm1` | The generic half: runs and their JSONL log, launch, frame capture, the action validator and input, the engine-log reader and verification, the decision backends, recording and muxing, ffprobe checks |
 | `games/showdown.psd1` | The *Showdown* half: target, size, ready room, finish event, standing instructions (controls and interface, no walkthrough) |
 | `action.schema.json` | The action contract: `observation`, `objective`, `action` (click, drag, key, wait), `target`, `expected_result`, `confidence` |
-| `Invoke-AgentPoc.ps1` | The PoC run, and M1 (`-MaxMinutes`, a cost summary in `report.json`) |
+| `Invoke-AgentPoc.ps1` | The agent run: M1's time cap and cost summary, the spoken lines, per-scene memory marked stale after a new scene, stuck levels, checkpoints and `-ResumeFrom`, `-Diagnostics` |
 | `Install-Whisper.ps1`, `Export-VoiceText.ps1` | The local speech-to-text (D6) and the clip-name-to-text table of a game's voice clips |
 | `Test-AvSync.ps1`, `native/av-sync-source.c` | The A/V offset test: an SDL2 window that flashes and beeps in the same frame, recorded and measured |
 | `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper, and the build of both native helpers |
@@ -320,6 +328,7 @@ and every such step is in the log.
 pwsh tools/agent/Build-AppAudioCapture.ps1
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 3
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 200 -MaxMinutes 5.5 -Label m1
+pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Steps 200 -MaxMinutes 5 -ResumeFrom <run>\checkpoints\<NNN-room>
 pwsh tools/agent/Test-AvSync.ps1
 ```
 
@@ -427,7 +436,8 @@ name.
 2. **A refused exit in the verification summary** (done). The player sees the gang
    stay put and hears the objection, so "the exit was refused" is fair to tell
    the model; it isn't hidden state.
-3. **Memory** (a first version done: what was tried in each scene). The
+3. **Memory** (done: what was tried in each scene, marked stale after a new
+   scene; [Stage 4](#stage-4-memory-that-goes-stale-stuck-checkpoints)). The
    one-line history per step didn't say what had been tried where; the model
    repeated the road three times.
 
@@ -477,9 +487,73 @@ quieter in here … We must be on the wrong track", and went back out.
 **What it still gets wrong:** it didn't see that the snack had worked. The
 click's outcome read "hit something; the scene stayed", and its scene memory
 still said the road was refused, so it found the exit by exploring (the same
-exit, clicked at its left edge) instead of retrying the road. Next for Stage 4:
-when a scene event happens (an item used, a scene played), mark what was tried
-before it as possibly out of date.
+exit, clicked at its left edge) instead of retrying the road. Stage 4 fixed
+this ([below](#stage-4-memory-that-goes-stale-stuck-checkpoints)).
+
+### Stage 4: memory that goes stale, stuck, checkpoints
+
+- **Memory that notices a change.** The engine logs `scene NAME starts` for
+  every scene. When one plays for the first time in a run (characters reacting
+  to something new: an item used, a first conversation), the runner says
+  "something new happened (see what was said)" for that step, and in the
+  per-scene memory everything tried before it is grouped under "Before step N,
+  when something new happened (these may work differently now)". A scene that
+  plays again (the same refusal) changes nothing.
+- **Stuck.** Progress is anything new: a scene, a voice line, a room or a movie
+  not seen before in this run. After `-StuckSteps` (8) steps with none, the
+  model is told how long it has been and given the profile's `StuckHint`
+  (*Showdown*: how to ask Scrappy for a hint, as the manual describes it).
+  After twice that, its effort goes from low to medium. At `-StuckAbortSteps`
+  (40) the run stops, naming the last checkpoint, rather than spend more.
+  Every change of level is a `stuck` event in `run.jsonl`.
+- **Checkpoints.** The engine writes the player's save in their slot as each
+  game room starts and logs `player NAME saved in slot N`. On that line the
+  runner copies the run's `saves\` folder to
+  `checkpoints\NNN-<room>\` with a `checkpoint.json` (run, step, room, slot).
+  `-ResumeFrom <checkpoint folder>` copies it into a new run and starts the
+  engine with `--save-slot`; the game loads into that room. These are the
+  game's own saves, made the way the game makes them; nothing is edited.
+- **Diagnostics** (`-Diagnostics`) shows the model the engine's names for what
+  each click hit and for the scenes that played. Every `run.jsonl` line and
+  the report carry `"diagnostics": true`. Not used in any run so far.
+- **Two fixes the runs turned up.** Step 1 now waits for the ready room's
+  opening lines to end (input is held while they play; a resumed run's first
+  click was lost to them), and the model hears those lines first. And a
+  minimized game window is restored without taking the focus, with a
+  `window_restored` event, instead of ending the run (it ended one resume test).
+
+**The run** (`20261205-204024-showdown-stage4`, autonomous, 0 interventions,
+5.02 minutes, 33 steps, $0.45, **$5.32 an hour**; `poc.mp4` 333.2 s, all checks
+passed):
+
+| | M1 | Rerun (words) | Stage 4 run |
+|---|---|---|---|
+| Left Town Center | never | step 22 | **step 16** |
+| Game scenes reached | Town Center | Town Center, Street 1, Post Office | Town Center, Street 2, Front of the General Store |
+| Refused exits | 5 | 2 | 2 |
+| Checkpoints kept | — | — | 5 |
+| Cost an hour | $3.91 | $3.86 | $5.32 |
+
+After its second refusal it heard Shaggy ask for a Scooby Snack, fed him (step
+15, "something new happened"), and its next objective read "now that Shaggy
+has spoken and Fred urges moving, try leaving toward the town street again":
+the road, which worked. Earlier, at step 13, after a new line from the
+population sign, its objective was "try the road again now that something new
+happened". On Street 2 it went nine steps without anything new; the stuck
+notice came at step 30, and two steps later it left by an exit it hadn't tried.
+
+The cost per hour went up because steps came faster (395 an hour against
+about 300) and each context is longer (the marked memory and the eight-step
+history repeat some lines); input stayed under 1,000 uncached tokens a step.
+
+**Resume:** `20261205-204847-showdown-resume` started from the run's
+`018-P10_Front_Of_General_Store` checkpoint, loaded straight into that room,
+heard Shaggy and Velma's opening lines ("I like it here. The moaning's
+quieter." / "That means we're on the wrong track."), and both of its clicks
+registered.
+
+**Still to come:** recovery from a crash (restart from the last checkpoint
+inside the same run) needs segmented recording, so it goes with that stage.
 
 ### A/V sync
 

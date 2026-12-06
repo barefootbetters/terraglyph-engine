@@ -21,6 +21,7 @@ if (-not ('TgAgent.Native' -as [type])) {
 [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
 [DllImport("user32.dll")] public static extern bool IsWindow(IntPtr h);
 [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h);
+[DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int cmd);
 [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
 static IntPtr Lp(int x, int y) { return (IntPtr)((y << 16) | (x & 0xFFFF)); }
 public static int[] ClientSize(IntPtr h) { RECT r; GetClientRect(h, out r); return new int[] { r.R - r.L, r.B - r.T }; }
@@ -50,19 +51,24 @@ public static void Key(IntPtr h, int vk) {
 $script:RunModes = 'autonomous', 'assisted', 'guided'
 
 function New-TgRun {
-	<# A run folder with run.jsonl; every line carries the run mode. #>
+	<#
+	A run folder with run.jsonl; every line carries the run mode, and
+	"diagnostics": true when the model is shown engine detail a player
+	doesn't see (object and scene names).
+	#>
 	param(
 		[Parameter(Mandatory)][string]$OutputRoot,
 		[Parameter(Mandatory)][ValidateSet('autonomous', 'assisted', 'guided')][string]$Mode,
 		[Parameter(Mandatory)][string]$GameId,
-		[string]$Label = 'run'
+		[string]$Label = 'run',
+		[switch]$Diagnostics
 	)
 	$id = '{0}-{1}-{2}' -f (Get-Date -Format 'yyyyMMdd-HHmmss'), $GameId, $Label
 	$dir = Join-Path $OutputRoot $id
 	foreach ($sub in '', 'frames', 'decisions', 'saves', 'recording') {
 		New-Item -ItemType Directory -Force (Join-Path $dir $sub) | Out-Null
 	}
-	$run = [pscustomobject]@{ Id = $id; Dir = $dir; Mode = $Mode; GameId = $GameId; Log = (Join-Path $dir 'run.jsonl'); Interventions = 0 }
+	$run = [pscustomobject]@{ Id = $id; Dir = $dir; Mode = $Mode; Diagnostics = [bool]$Diagnostics; GameId = $GameId; Log = (Join-Path $dir 'run.jsonl'); Interventions = 0 }
 	Write-TgEvent $run 'run_start' @{ mode = $Mode; game = $GameId; label = $Label }
 	$run
 }
@@ -70,6 +76,7 @@ function New-TgRun {
 function Write-TgEvent {
 	param([Parameter(Mandatory)]$Run, [Parameter(Mandatory)][string]$Type, [hashtable]$Data = @{})
 	$line = [ordered]@{ t = (Get-Date).ToString('o'); run = $Run.Id; mode = $Run.Mode; type = $Type }
+	if ($Run.PSObject.Properties['Diagnostics'] -and $Run.Diagnostics) { $line.diagnostics = $true }
 	foreach ($k in $Data.Keys) { $line[$k] = $Data[$k] }
 	Add-Content -LiteralPath $Run.Log -Value ($line | ConvertTo-Json -Compress -Depth 12) -Encoding utf8
 }
@@ -100,11 +107,18 @@ function Start-TgGame {
 		[Parameter(Mandatory)][string]$ScummvmExe,
 		[string]$RuntimePath = 'C:\msys64\ucrt64\bin',
 		[int]$SaveSlot = -1,
+		# A checkpoint's saves folder (Save-TgCheckpoint) to start from: copied
+		# into this run's own saves folder, so the checkpoint itself never changes.
+		[string]$SavesFrom,
 		[int]$TimeoutSeconds = 30
 	)
 	$ini = Join-Path $Run.Dir 'scummvm.ini'
 	$log = Join-Path $Run.Dir 'engine.log'
 	$saves = Join-Path $Run.Dir 'saves'
+	if ($SavesFrom) {
+		New-Item -ItemType Directory -Force -Path $saves | Out-Null
+		Copy-Item -Path (Join-Path $SavesFrom '*') -Destination $saves -Force
+	}
 	@"
 [scummvm]
 enable_unsupported_game_warning=false
@@ -146,7 +160,7 @@ savepath=$saves
 		Process = $proc; Pid = $proc.Id; Hwnd = [IntPtr]$proc.MainWindowHandle; Log = $log
 		Width = $GameProfile.Width; Height = $GameProfile.Height; LogLine = 0; Room = $null
 	}
-	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot }
+	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom }
 	$game
 }
 
@@ -166,6 +180,7 @@ $script:LogPatterns = [ordered]@{
 	exit     = '\] exit (?<label>.+) clicked: going to (?<room>\S+)'
 	refused  = '\] exit (?<object>\S+): the room''s class keeps the gang here'
 	room     = '\] room (?<room>ROOM_\S+): opening'
+	scene    = '\] scene (?<scene>\S+) starts'
 	movie    = '\] Playing movie \((?<movie>\d+)\)'
 	movieEnd = '\] movie \((?<movie>\d+)\) ended'
 	sound    = '\] play (?<clip>\S+) from (?<archive>[^:]+):'
@@ -213,9 +228,18 @@ function Wait-TgEngineEvent {
 # --- Seeing and acting -------------------------------------------------------
 
 function Save-TgFrame {
-	<# One frame of the game window's client area, scaled to the game's own size. #>
-	param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$Path)
-	if ([TgAgent.Native]::IsIconic($Game.Hwnd)) { throw 'the game window is minimized; it has to stay restored to be captured' }
+	<#
+	One frame of the game window's client area, scaled to the game's own size.
+	A minimized window can't be captured: it is restored first, without taking
+	the focus (SW_SHOWNOACTIVATE), and -Run gets a window_restored event.
+	#>
+	param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$Path, $Run)
+	if ([TgAgent.Native]::IsIconic($Game.Hwnd)) {
+		[TgAgent.Native]::ShowWindow($Game.Hwnd, 4) | Out-Null
+		Start-Sleep -Milliseconds 500
+		if ($Run) { Write-TgEvent $Run 'window_restored' @{ frame = $Path } }
+		if ([TgAgent.Native]::IsIconic($Game.Hwnd)) { throw 'the game window is minimized and did not restore; it has to stay restored to be captured' }
+	}
 	$graph = "gfxcapture=hwnd=$([int64]$Game.Hwnd):capture_cursor=false,hwdownload,format=bgra,scale=$($Game.Width):$($Game.Height):flags=bicubic"
 	& ffmpeg -hide_banner -loglevel error -y -filter_complex $graph -frames:v 1 $Path
 	if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $Path)) { throw "frame capture failed ($LASTEXITCODE)" }
@@ -352,6 +376,7 @@ function Get-TgVerification {
 		movie_played     = [bool]($ev | Where-Object kind -eq 'movie')
 		speech_played    = [bool]($ev | Where-Object kind -eq 'sound')
 		exit_refused     = [bool]($ev | Where-Object kind -eq 'refused')
+		scenes           = @($ev | Where-Object kind -eq 'scene' | ForEach-Object scene)
 		voice_clips      = @($ev | Where-Object { $_.kind -eq 'sound' -and $_.archive -eq 'Voice.dat' } | ForEach-Object clip)
 		game_finished    = [bool]($ev | Where-Object kind -eq 'finished')
 		settled_ms       = $settled.Ms
@@ -359,6 +384,29 @@ function Get-TgVerification {
 	}
 	if ($Diagnostics) { $v.engine_events = $ev }
 	[pscustomobject]$v
+}
+
+# --- Checkpoints -------------------------------------------------------------
+
+function Save-TgCheckpoint {
+	<#
+	Keeps a copy of the run's saves folder right after the game has written the
+	player's save (the engine writes it in the player's slot as each game room
+	starts; the log says "player NAME saved in slot N"). Start-TgGame -SavesFrom
+	<checkpoint>\saves -SaveSlot N starts a new run from it. These are the
+	game's own saves, made the way the game makes them; nothing is edited.
+	#>
+	param([Parameter(Mandatory)]$Run, [Parameter(Mandatory)][int]$Slot, [Parameter(Mandatory)][int]$Step, [string]$Room)
+	$src = Join-Path $Run.Dir 'saves'
+	if (-not (Test-Path -LiteralPath $src)) { return $null }
+	$name = '{0:d3}-{1}' -f $Step, ($Room -replace '^ROOM_', '' -replace '[^\w-]', '_')
+	$dir = Join-Path $Run.Dir "checkpoints\$name"
+	New-Item -ItemType Directory -Force -Path (Join-Path $dir 'saves') | Out-Null
+	Copy-Item -Path (Join-Path $src '*') -Destination (Join-Path $dir 'saves') -Force
+	$cp = [ordered]@{ run = $Run.Id; game = $Run.GameId; step = $Step; room = $Room; slot = $Slot; time = (Get-Date).ToString('o'); dir = $dir }
+	$cp | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir 'checkpoint.json') -Encoding utf8
+	Write-TgEvent $Run 'checkpoint' $cp
+	[pscustomobject]$cp
 }
 
 # --- Deciding ----------------------------------------------------------------
@@ -518,6 +566,6 @@ function Test-TgMedia {
 	}
 }
 
-Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Read-TgEngineLog,
+Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Read-TgEngineLog, Save-TgCheckpoint,
 	Wait-TgEngineEvent, Wait-TgSettled, Get-TgVoiceLines, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
 	Start-TgRecording, Stop-TgRecording, Join-TgRecording, Test-TgMedia

@@ -20,8 +20,13 @@ local Whisper table** of all 821 voice clips now gives the model the words;
 with them, refusals and a scene memory, a second five-minute autonomous run
 gave Shaggy the Scooby Snack and reached the street and the Post Office
 ([rerun](../reference/ai-gameplay-agent.md#spoken-lines-d6-and-the-rerun)).
-**Next in Stage 4:** memory that notices when a scene event makes earlier
-outcomes stale, stuck detection and recovery, checkpoints.
+**Stage 4 agent built 2026-12-05**
+([result](../reference/ai-gameplay-agent.md#stage-4-memory-that-goes-stale-stuck-checkpoints)):
+memory marked stale after a new scene (the agent retried the refused road
+after feeding Shaggy and left Town Center at step 16, not 22), stuck levels,
+checkpoints at every autosave with `-ResumeFrom` (verified), and a labelled
+`-Diagnostics` flag. **Next:** segmented recording with crash recovery inside
+a run, then M2.
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -101,9 +106,9 @@ what is verified and what is assumed.
 | 1. Investigation | [Report §Stage 1](../reference/ai-gameplay-agent.md#stage-1-whats-there) | ✅ |
 | 2. Recommendation | [Report §Stage 2](../reference/ai-gameplay-agent.md#stage-2-recommendation): Option C, Opus 5.5, FFmpeg plus the audio helper | ✅ approved 2026-12-05 |
 | 3. Proof of concept | `tools/agent/`, run `20261205-165453-showdown-poc` ([result](../reference/ai-gameplay-agent.md#poc-run)) | ✅ assisted run; API backend unrun |
-| 4. Agent proper | verifier ✅, spoken lines ✅ (D6), refused exits ✅, scene memory (first version), stuck detection, checkpoints, modes | 🚧 |
+| 4. Agent proper | verifier ✅, spoken lines ✅ (D6), refused exits ✅, scene memory marked stale after a new scene ✅, stuck detection (tell, raise effort, stop) ✅, checkpoints and resume ✅, run modes and diagnostics labels ✅; crash recovery inside a run moves to stage 6 (it needs segments) | ✅ |
 | 5. M1 | run `20261205-172513-showdown-m1` ([result](../reference/ai-gameplay-agent.md#m1-run)); A/V test `20261205-174241-avsync-test` ([result](../reference/ai-gameplay-agent.md#av-sync)) | ✅ autonomous, 5.7 min, $3.91/h, 47 ms |
-| 6. Recording at length | segments, the edited copy | ☐ |
+| 6. Recording at length | segments, crash recovery from the last checkpoint, the edited copy | ☐ |
 | 7. M2 | full run attempt and report | ☐ |
 | 8. Clean copy | the named MP4 | ☐ |
 

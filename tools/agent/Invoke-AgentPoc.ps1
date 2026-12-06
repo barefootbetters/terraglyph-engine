@@ -24,11 +24,27 @@ intervention.
 once that much play time has passed since the ready room (the step under way
 finishes). report.json adds up the API's usage and prices it.
 
+Each time the game writes the player's save (as every game room starts), the
+run keeps a checkpoint of it under checkpoints\. -ResumeFrom <checkpoint
+folder> starts a new run from one.
+
+Stuck: once -StuckSteps steps go by with nothing new (no new scene, line,
+room or movie), the model is told so and given the profile's StuckHint; at
+twice that, its effort goes up to medium; at -StuckAbortSteps (0: never) the
+run stops rather than spend more.
+
+-Diagnostics also shows the model what a player doesn't see: the engine's
+names for what each click hit and for the scenes that played. Every log line
+and the report say so ("diagnostics": true); such a run is not plain play.
+
 .EXAMPLE
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath D:\scooby -Backend api -Steps 3
 
 .EXAMPLE
 pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath D:\scooby -Backend api -Steps 200 -MaxMinutes 5 -Label m1
+
+.EXAMPLE
+pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath D:\scooby -Steps 200 -MaxMinutes 5 -ResumeFrom C:\pcloud\scooby-engine\agent-runs\<run>\checkpoints\012-P03_Street1
 #>
 [CmdletBinding()]
 param(
@@ -46,7 +62,11 @@ param(
 	[int]$TailSeconds = 6,
 	[string]$AudioHelper = (Join-Path $PSScriptRoot 'bin\app-audio-capture.exe'),
 	[string]$VoiceText,
-	[int]$HistorySteps = 8
+	[int]$HistorySteps = 8,
+	[string]$ResumeFrom,
+	[int]$StuckSteps = 8,
+	[int]$StuckAbortSteps = 40,
+	[switch]$Diagnostics
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'TerraGlyphAgent.psm1') -Force
@@ -57,24 +77,65 @@ if (-not $VoiceText) { $VoiceText = "C:\pcloud\scooby-engine\agent-data\$Game-vo
 $voiceTable = if (Test-Path -LiteralPath $VoiceText) { (Get-Content -Raw -LiteralPath $VoiceText | ConvertFrom-Json).clips } else { $null }
 
 $mode = if ($Backend -eq 'file') { 'assisted' } else { 'autonomous' }
-$run = New-TgRun -OutputRoot $OutputRoot -Mode $mode -GameId $profileData.Id -Label $Label
+$run = New-TgRun -OutputRoot $OutputRoot -Mode $mode -GameId $profileData.Id -Label $Label -Diagnostics:$Diagnostics
 Write-Host "run $($run.Id) ($mode) in $($run.Dir)"
 Write-TgEvent $run 'voice_text' @{ path = $VoiceText; clips = if ($voiceTable) { @($voiceTable.PSObject.Properties).Count } else { 0 } }
 if (-not $voiceTable) { Write-Warning "no voice text at $VoiceText; the model will know someone spoke, not what they said (Export-VoiceText.ps1)" }
+$resume = $null
+if ($ResumeFrom) {
+	$resume = Get-Content -Raw -LiteralPath (Join-Path $ResumeFrom 'checkpoint.json') | ConvertFrom-Json
+	Write-TgEvent $run 'resume' @{ from = $ResumeFrom; run = $resume.run; step = $resume.step; room = $resume.room; slot = $resume.slot }
+}
 
-# What the model is told besides the screenshot (generic; nothing here reads game state).
+# What the model is told besides the screenshot (generic; nothing here reads
+# game state beyond the engine log's input, room, scene and sound lines).
 $heard = [Collections.Generic.List[string]]::new()          # voice clips since the last screenshot
-$tried = @{}                                                 # scene -> what was tried there and what came of it
+$tried = @{}                                                 # scene -> what was tried there (step, text)
 $rooms = [Collections.Generic.List[string]]::new()
-function Add-Heard($events) { foreach ($e in $events) { if ($e.kind -eq 'sound' -and $e.archive -eq 'Voice.dat') { $heard.Add($e.clip) } } }
-function Get-Outcome($v) {
+$seen = @{ scene = @{}; clip = @{}; room = @{} }             # what has happened at least once this run
+$lastNewScene = 0                                            # the step at which a scene played for the first time
+$lastProgress = 0                                            # the last step at which anything new happened
+$checkpoint = $resume
+$stuckLevel = 0
+function Use-Events($events, [int]$at) {
+	# Returns what was new in these events; keeps checkpoints as the game saves.
+	$new = [ordered]@{ scenes = 0; lines = 0; rooms = 0; movies = 0 }
+	$room = $tg.Room
+	foreach ($e in $events) {
+		switch ($e.kind) {
+			'sound' { if ($e.archive -eq 'Voice.dat') { $heard.Add($e.clip); if (-not $seen.clip[$e.clip]) { $seen.clip[$e.clip] = $at; $new.lines++ } } }
+			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++ } }
+			'room' { $room = $e.room; if (-not $seen.room[$e.room]) { $seen.room[$e.room] = $at; $new.rooms++ } }
+			'movie' { $new.movies++ }
+			'saved' { if ($e.result -eq 'No error') { $script:checkpoint = Save-TgCheckpoint -Run $run -Slot ([int]$e.slot) -Step $at -Room $room } }
+		}
+	}
+	if ($new.scenes) { $script:lastNewScene = $at }
+	if ($new.scenes -or $new.lines -or $new.rooms -or $new.movies) { $script:lastProgress = $at }
+	[pscustomobject]$new
+}
+function Get-Outcome($v, $new) {
 	if (-not $v) { return 'rejected before it was sent' }
 	if ($v.room_changed) { return "the scene changed to $($v.room_after)" }
 	if ($v.exit_refused) { return 'the gang refused to leave' }
 	if ($v.movie_played) { return 'a movie played' }
+	if ($new -and $new.scenes) { return 'something new happened (see what was said)' }
 	if ($v.hit_something) { return 'hit something; the scene stayed' }
 	if ($v.click_registered) { return 'nothing there' }
 	'no click'
+}
+function Get-Tried([string]$room) {
+	# What was tried in this scene; what came before the last new event is
+	# marked, since that event may have changed it (an item used, a line said).
+	if (-not $tried.ContainsKey($room)) { return '(nothing yet)' }
+	$all = @($tried[$room] | Select-Object -Last 20)
+	$old = @($all | Where-Object { $_.step -lt $lastNewScene })
+	$now = @($all | Where-Object { $_.step -ge $lastNewScene })
+	$out = @()
+	if ($old.Count) { $out += "Before step $($lastNewScene), when something new happened (these may work differently now):"; $out += $old.text }
+	if ($old.Count -and $now.Count) { $out += 'Since then:' }
+	if ($now.Count) { $out += $now.text }
+	$out -join "`n"
 }
 function Get-Target($a) {
 	if ($a.action -eq 'wait') { return "wait $($a.target.ms) ms" }
@@ -84,12 +145,23 @@ function Get-Target($a) {
 $tg = $null; $rec = $null; $playMinutes = 0
 $results = [Collections.Generic.List[object]]::new()
 try {
-	$tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe
+	if ($resume) {
+		$tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe -SaveSlot $resume.slot -SavesFrom (Join-Path $ResumeFrom 'saves')
+		$readyRoom = $resume.room
+	} else {
+		$tg = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe
+		$readyRoom = $profileData.ReadyRoom
+	}
 	$rec = Start-TgRecording -Run $run -Game $tg -AudioHelper $AudioHelper
-	$ready = Wait-TgEngineEvent -Game $tg -Kind room -Field room -Match "^$($profileData.ReadyRoom)$" -TimeoutSeconds 90
-	if (-not $ready) { throw "$($profileData.ReadyRoom) never came up" }
+	$ready = Wait-TgEngineEvent -Game $tg -Kind room -Field room -Match "^$readyRoom$" -TimeoutSeconds 90
+	if (-not $ready) { throw "$readyRoom never came up" }
 	Write-TgEvent $run 'ready' @{ room = $tg.Room }
-	Start-Sleep -Seconds 3
+	# The room's opening lines (a loaded save starts with them too) hold input
+	# until they end; what was said is the first thing the model hears.
+	$opening = Wait-TgSettled -Game $tg -MinMs 3000 -QuietMs 2000 -MaxMs 60000
+	Use-Events $opening.Events 1 | Out-Null
+	if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
+	$seen.room[$tg.Room] = 1
 
 	$playClock = [Diagnostics.Stopwatch]::StartNew()
 	$last = $null
@@ -98,47 +170,69 @@ try {
 			Write-TgEvent $run 'time_cap' @{ minutes = $MaxMinutes; steps_done = $step - 1 }
 			break
 		}
-		Add-Heard (Read-TgEngineLog $tg).Events
+		Use-Events (Read-TgEngineLog $tg).Events $step | Out-Null
 		if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
-		$before = Save-TgFrame -Game $tg -Path (Join-Path $run.Dir ('frames\step-{0:d3}-before.png' -f $step))
+		$before = Save-TgFrame -Game $tg -Run $run -Path (Join-Path $run.Dir ('frames\step-{0:d3}-before.png' -f $step))
 
 		$lines = @(Get-TgVoiceLines -Clips $heard.ToArray() -VoiceText $voiceTable)
 		$heard.Clear()
 		$heardText = if ($lines.Count) { ($lines | ForEach-Object { if ($_.text) { "$($_.speaker): `"$($_.text)`"" } else { "$($_.speaker) spoke (no transcript)" } }) -join "`n" } else { '(nothing)' }
-		$recent = @($results | Select-Object -Last $HistorySteps | ForEach-Object { "step $($_.step): $(Get-Target $_.action) -> $(Get-Outcome $_.verification)" }) -join "`n"
-		$here = if ($tried.ContainsKey("$($tg.Room)")) { ($tried["$($tg.Room)"] | Select-Object -Last 20) -join "`n" } else { '(nothing yet)' }
+		$recent = @($results | Select-Object -Last $HistorySteps | ForEach-Object { "step $($_.step): $(Get-Target $_.action) -> $($_.outcome)" }) -join "`n"
+
+		# Stuck: nothing new for a while. Level 1 tells the model; 2 also raises
+		# its effort; at -StuckAbortSteps the run stops.
+		$idle = $step - 1 - $lastProgress
+		$level = if ($StuckSteps -le 0) { 0 } elseif ($idle -ge 2 * $StuckSteps) { 2 } elseif ($idle -ge $StuckSteps) { 1 } else { 0 }
+		if ($level -ne $stuckLevel) { Write-TgEvent $run 'stuck' @{ step = $step; level = $level; steps_without_progress = $idle }; $stuckLevel = $level }
+		if ($StuckAbortSteps -gt 0 -and $idle -ge $StuckAbortSteps) {
+			Write-TgEvent $run 'stuck_abort' @{ step = $step; steps_without_progress = $idle; checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null } }
+			break
+		}
+		$stuckText = if ($level) {
+			"`nNothing new has happened for $idle steps (no new scene, line or place). What you have been doing isn't working: try something you haven't tried, somewhere you haven't tried it.$(if ($profileData.StuckHint) { ' ' + $profileData.StuckHint })"
+		} else { '' }
+		$stepEffort = if ($level -ge 2 -and $Effort -eq 'low') { 'medium' } else { $Effort }
+		$diagText = ''
+		if ($Diagnostics -and $last -and $last.PSObject.Properties['engine_events']) {
+			$hits = @($last.engine_events | Where-Object kind -eq 'click' | ForEach-Object hit)
+			$scn = @($last.engine_events | Where-Object kind -eq 'scene' | ForEach-Object scene)
+			$diagText = "`nEngine detail (diagnostics run): your last click hit $(if ($hits.Count) { $hits -join ', ' } else { 'nothing' }); scenes that played: $(if ($scn.Count) { $scn -join ', ' } else { 'none' })."
+		}
+
 		$context = @"
 Step $step. Scene: $($tg.Room). Scenes visited: $($rooms -join ', ').
 Heard since your last screenshot:
 $heardText
 Tried in this scene so far:
-$here
+$(Get-Tried "$($tg.Room)")
 Last steps:
-$(if ($recent) { $recent } else { '(none)' })
+$(if ($recent) { $recent } else { '(none)' })$diagText$stuckText
 Choose the next action.
 "@
-		Write-TgEvent $run 'context' @{ step = $step; scene = $tg.Room; heard = $lines }
-		$d = Invoke-TgDecision -Run $run -GameProfile $profileData -Step $step -Frame $before -Context $context -Backend $Backend -Model $Model -Effort $Effort
+		Write-TgEvent $run 'context' @{ step = $step; scene = $tg.Room; heard = $lines; stuck_level = $level; effort = $stepEffort; text = $context }
+		$d = Invoke-TgDecision -Run $run -GameProfile $profileData -Step $step -Frame $before -Context $context -Backend $Backend -Model $Model -Effort $stepEffort
 		$problems = @(Test-TgAction $d.Action -Width $tg.Width -Height $tg.Height)
 		Write-TgEvent $run 'decision' @{ step = $step; backend = $d.Backend; seconds = $d.Seconds; usage = $d.Usage; action = $d.Action; problems = $problems }
 		if ($problems.Count) {
 			Write-TgEvent $run 'action_rejected' @{ step = $step; problems = $problems }
-			$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = $problems; verification = $null })
+			$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = $problems; verification = $null; outcome = (Get-Outcome $null $null) })
 			continue
 		}
-		Add-Heard (Read-TgEngineLog $tg).Events        # spoken while the model was deciding
+		Use-Events (Read-TgEngineLog $tg).Events $step | Out-Null        # while the model was deciding
 		$roomBefore = $tg.Room
 		Invoke-TgAction -Game $tg -Action $d.Action
 		Write-TgEvent $run 'action' @{ step = $step; action = $d.Action.action; target = $d.Action.target }
-		$last = Get-TgVerification -Game $tg -RoomBefore $roomBefore -MaxMs $MaxSettleMs
-		foreach ($c in $last.voice_clips) { $heard.Add($c) }
+		$last = Get-TgVerification -Game $tg -RoomBefore $roomBefore -MaxMs $MaxSettleMs -Diagnostics
+		$new = Use-Events $last.engine_events $step
+		if (-not $Diagnostics) { $last.PSObject.Properties.Remove('engine_events') }
+		$outcome = Get-Outcome $last $new
 		if ($d.Action.action -ne 'wait') {
-			if (-not $tried.ContainsKey("$roomBefore")) { $tried["$roomBefore"] = [Collections.Generic.List[string]]::new() }
-			$tried["$roomBefore"].Add("$(Get-Target $d.Action) -> $(Get-Outcome $last)")
+			if (-not $tried.ContainsKey("$roomBefore")) { $tried["$roomBefore"] = [Collections.Generic.List[object]]::new() }
+			$tried["$roomBefore"].Add([pscustomobject]@{ step = $step; text = "step ${step}: $(Get-Target $d.Action) -> $outcome" })
 		}
-		$after = Save-TgFrame -Game $tg -Path (Join-Path $run.Dir ('frames\step-{0:d3}-after.png' -f $step))
-		Write-TgEvent $run 'result' @{ step = $step; verification = $last; frame_after = $after }
-		$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = @(); verification = $last; frame_before = $before; frame_after = $after; usage = $d.Usage; decide_seconds = $d.Seconds })
+		$after = Save-TgFrame -Game $tg -Run $run -Path (Join-Path $run.Dir ('frames\step-{0:d3}-after.png' -f $step))
+		Write-TgEvent $run 'result' @{ step = $step; verification = $last; new = $new; outcome = $outcome; frame_after = $after }
+		$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = @(); verification = $last; new = $new; outcome = $outcome; effort = $stepEffort; frame_before = $before; frame_after = $after; usage = $d.Usage; decide_seconds = $d.Seconds })
 	}
 	$playMinutes = $playClock.Elapsed.TotalMinutes
 	Start-Sleep -Seconds $TailSeconds
@@ -184,8 +278,10 @@ if ($Backend -eq 'api' -and $rates.ContainsKey($Model)) {
 	}
 }
 $report = [ordered]@{
-	run = $run.Id; mode = $run.Mode; interventions = $run.Interventions; backend = $Backend; model = if ($Backend -eq 'api') { $Model } else { $null }
+	run = $run.Id; mode = $run.Mode; diagnostics = [bool]$Diagnostics; interventions = $run.Interventions; backend = $Backend; model = if ($Backend -eq 'api') { $Model } else { $null }
 	play_minutes = [math]::Round($playMinutes, 2); cost = $cost
+	resumed_from = $ResumeFrom; last_checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null }
+	rooms = $rooms; new_scenes = $seen.scene.Count; lines_heard = $seen.clip.Count
 	steps = $results; recording = $mp4; media = $media; checks = $checks; passed = -not ($checks.Values -contains $false)
 }
 $report | ConvertTo-Json -Depth 12 | Set-Content (Join-Path $run.Dir 'report.json') -Encoding utf8
