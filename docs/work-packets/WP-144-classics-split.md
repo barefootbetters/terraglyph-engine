@@ -5,7 +5,7 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 
 # WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classics
 
-**Status:** 🚧 In Progress. Phase A (cleanup) is done: its exit was met
+**Status:** ✅ Done (2026-12-06): all five phases ran. Phase A (cleanup) is done: its exit was met
 2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). Phase B
 (classification) is done: Jeff signed it off 2026-12-05 ([§Result](#result)),
 and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). Phase C (split the
@@ -18,7 +18,10 @@ merges. **Phase D ran 2026-12-06** from its READY
 [pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md): the
 governance moved to `barefootbetters/classics`, with stubs at every old
 path, and its exit was met live the same day
-([§Result](#phase-d-2026-12-06)). **Phase E (repoint) is next.** Phase C ran by
+([§Result](#phase-d-2026-12-06)). **Phase E (repoint) ran 2026-12-06**:
+the portfolio, the studio dashboard, this repo's README and dashboard, and
+both repos' decision logs now point at Classics
+([§Result](#phase-e-2026-12-06)). Phase C ran by
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
 READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
@@ -547,4 +550,47 @@ token). `Publish-BetaGame.ps1` now builds with Classics' own
 - The pages that stayed (`private/README.md`, Mony's page and the Carmen
   stub) and WP-144 return 200.
 
-*Phase E: filled in at close.*
+### Phase E, 2026-12-06
+
+Each repo got its own PR:
+
+- **Classics**, [barefootbetters/classics#5](https://github.com/barefootbetters/classics/pull/5):
+  - its own `dashboard.json`. The TV milestones and the two TV parking-lot
+    items moved there from this repo's dashboard, with WP-088's Play testing
+    as its focus.
+  - its first decision, "The app gets its own fork branch", in its
+    `docs/ai/DECISIONS.md`. Decision 10 put new Classics decisions there, not
+    on the vision page as this phase first said.
+  - `STATUS.md` records WP-144 as done.
+- **The second brain's portfolio**,
+  [barefootbetters/jefferyjjensen-corporate-memory#132](https://github.com/barefootbetters/jefferyjjensen-corporate-memory/pull/132):
+  the Classics section names the repo, the `classics` branch for the app's
+  code and the repo as where its memory lives; its row in the repo table is
+  updated to match.
+- **The studio dashboard**,
+  [barefootbetters/bb-studio-dashboard#77](https://github.com/barefootbetters/bb-studio-dashboard/pull/77)
+  (its WP-018): a sixth instance, `classics`, at
+  `dashboard.barefootbettersclassics.com`, built from the Classics repo's
+  `dashboard.json`. It deploys once Jeff has done four things:
+  1. created a read token for the Classics repo (`CLASSICS_READ_TOKEN`);
+  2. added the `barefootbettersclassics.com` zone to the deploy token;
+  3. created the Access app;
+  4. set `DEPLOY_CLASSICS` to true.
+  Merge classics#5 before #77, so the instance has a `dashboard.json` to read.
+- **This repo**, [#404](https://github.com/barefootbetters/terraglyph-engine/pull/404):
+  - The README says Classics is its own product, and where its code and
+    planning live.
+  - The smart-TV page and the ISO-free study point at the scripts' new home in
+    Classics.
+  - `dashboard.json` drops the TV workstream and the two TV parking-lot items;
+    its focus is now Generation 1 done and the TV app moved to Classics.
+  - [DECISIONS.md](../ai/DECISIONS.md) logs the engine side of the split.
+  - This WP and WORK_INDEX close.
+
+This repo has no `CLAUDE.md` to update. The session memory that told a session
+to fetch the fork's `scooby-engine` branch before a WP now names `classics`
+for TV app WPs.
+
+**Exit check: met (2026-12-06).** The portfolio, the dashboard and this repo
+point at Classics for the TV app, and both decision logs record the split. The
+dashboard instance goes live on Jeff's four steps above.

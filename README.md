@@ -162,7 +162,14 @@ sources:
 
 This repo holds the **research, docs and tooling**. The **engine code** lives in
 the ScummVM fork at [barefootbetters/scummvm](https://github.com/barefootbetters/scummvm)
-under `engines/terraglyph/` (branch `scooby-engine`).
+under `engines/terraglyph/` (branch `scooby-engine`, which carries the engine
+alone).
+
+The Google TV app built on the engine, **Barefoot Betters Classics**, is its own
+product: its code is on the fork's `classics` branch, and its planning and
+work packets are in a separate private repo. This repo keeps the engine and the
+TV app's finished work packets as history
+([WP-144](docs/work-packets/WP-144-classics-split.md)).
 
 ```
 docs/               Research, specs, and the work-packet governance
