@@ -82,7 +82,9 @@
     including the app signing key. Not checked in a dry run.
 
 .PARAMETER Branch
-    The fork branch the commit must be on (default: scooby-engine).
+    The fork branch the commit must be on (default: classics). Since WP-144
+    Phase C the TV app lives on classics; scooby-engine holds the engine alone
+    and doesn't build the app.
 
 .PARAMETER Ref
     The fork ref to build (default: origin/<Branch>).
@@ -128,7 +130,7 @@
 .EXAMPLE
     pwsh tools/Build-AndroidRelease.ps1 -DryRun
 
-    Builds origin/scooby-engine with a throwaway key, to check the toolchain.
+    Builds origin/classics with a throwaway key, to check the toolchain.
 
 .EXAMPLE
     $env:BB_UPLOAD_STORE_PASS = op read "op://Private/Play upload key/password"
@@ -153,7 +155,7 @@ param(
     [string]$KeystorePath,
     [string]$KeyAlias = 'upload',
     [string]$ExpectedUploadCertSha256 = '61:50:00:95:B9:CD:7C:07:EC:3A:1B:D3:0A:8A:69:05:C0:AC:FF:4D:D6:C4:AE:4F:5B:E8:0A:A3:63:AB:16:09',
-    [string]$Branch = 'scooby-engine',
+    [string]$Branch = 'classics',
     [string]$Ref,
     [string]$Engines = 'sky,terraglyph',
     [string]$ReleaseDir = 'C:\pcloud\scooby-engine\releases\android',
