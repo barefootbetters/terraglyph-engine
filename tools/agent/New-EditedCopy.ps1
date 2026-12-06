@@ -23,7 +23,8 @@ pwsh tools/agent/New-EditedCopy.ps1 -RunDir C:\pcloud\scooby-engine\agent-runs\<
 param(
 	[Parameter(Mandatory)][string]$RunDir,
 	[double]$KeepSeconds = 0.75,
-	[double]$MinCutSeconds = 1.0
+	[double]$MinCutSeconds = 1.0,
+	[int]$ChunkRanges = 30
 )
 $ErrorActionPreference = 'Stop'
 $inv = [Globalization.CultureInfo]::InvariantCulture
@@ -109,12 +110,38 @@ $keep = [Collections.Generic.List[object]]::new()
 $at = 0.0
 foreach ($c in $videoCuts) { if ($c.video_start -gt $at) { $keep.Add(@($at, $c.video_start)) }; $at = [math]::Max($at, $c.video_end) }
 if ($at -lt $duration) { $keep.Add(@($at, $duration)) }
-$expr = ($keep | ForEach-Object { 'between(t,{0},{1})' -f $_[0].ToString('0.000', $inv), $_[1].ToString('0.000', $inv) }) -join '+'
-$script = Join-Path $RunDir 'edited.filter.txt'
-"[0:v]select='$expr',setpts=N/FRAME_RATE/TB[v];[0:a]aselect='$expr',asetpts=N/SR/TB[a]" | Set-Content -LiteralPath $script -Encoding ascii -NoNewline
+# ffmpeg's expression parser can't take hundreds of ranges in one select,
+# so the kept ranges go through in chunks of -ChunkRanges: each chunk is cut
+# from its own window of gameplay.mp4, and the chunks are joined (decoded and
+# encoded once more, so their audio joins without gaps).
 $out = Join-Path $RunDir 'gameplay-edited.mp4'
-& ffmpeg -hide_banner -loglevel error -y -i $full -/filter_complex $script -map '[v]' -map '[a]' -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart $out
-if ($LASTEXITCODE -ne 0) { throw "the edited copy failed ($LASTEXITCODE)" }
+$tmp = Join-Path $RunDir 'edited-chunks'
+Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+$chunks = [Collections.Generic.List[string]]::new()
+for ($c = 0; $c -lt $keep.Count; $c += $ChunkRanges) {
+	$group = @($keep[$c..([math]::Min($c + $ChunkRanges, $keep.Count) - 1)])
+	$w0 = $group[0][0]; $w1 = $group[-1][1]
+	$expr = ($group | ForEach-Object { 'between(t,{0},{1})' -f ($_[0] - $w0).ToString('0.000', $inv), ($_[1] - $w0).ToString('0.000', $inv) }) -join '+'
+	$fs = Join-Path $tmp ('chunk-{0:d3}.filter.txt' -f $chunks.Count)
+	"[0:v]select='$expr',setpts=N/FRAME_RATE/TB[v];[0:a]aselect='$expr',asetpts=N/SR/TB[a]" | Set-Content -LiteralPath $fs -Encoding ascii -NoNewline
+	$part = Join-Path $tmp ('chunk-{0:d3}.mkv' -f $chunks.Count)
+	& ffmpeg -hide_banner -loglevel error -y -ss $w0.ToString('0.000', $inv) -to $w1.ToString('0.000', $inv) -i $full -/filter_complex $fs `
+		-map '[v]' -map '[a]' -c:v libx264 -preset veryfast -crf 12 -c:a pcm_s16le $part
+	if ($LASTEXITCODE -ne 0) { throw "the edited copy failed on chunk $($chunks.Count) ($LASTEXITCODE)" }
+	$chunks.Add($part)
+}
+if ($chunks.Count -eq 1) {
+	& ffmpeg -hide_banner -loglevel error -y -i $chunks[0] -c:v libx264 -preset medium -crf 18 -c:a aac -b:a 192k -movflags +faststart $out
+} else {
+	$argv = @('-hide_banner', '-loglevel', 'error', '-y')
+	foreach ($p in $chunks) { $argv += '-i', $p }
+	$graph = ((0..($chunks.Count - 1) | ForEach-Object { "[${_}:v][${_}:a]" }) -join '') + "concat=n=$($chunks.Count):v=1:a=1[v][a]"
+	$argv += '-filter_complex', $graph, '-map', '[v]', '-map', '[a]', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', $out
+	& ffmpeg @argv
+}
+if ($LASTEXITCODE -ne 0) { throw "the edited copy failed joining its chunks ($LASTEXITCODE)" }
+Remove-Item -LiteralPath $tmp -Recurse -Force
 
 $edited = [double](& ffprobe -v error -show_entries format=duration -of csv=p=0 $out)
 $removed = ($videoCuts | Measure-Object -Sum { $_.video_end - $_.video_start }).Sum
