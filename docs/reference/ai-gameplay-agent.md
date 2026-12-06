@@ -74,7 +74,7 @@ source, with how) or **assumed** (inferred, not yet tested).
 ### What the engine exposes
 
 The engine has no IPC, socket or API for an outside program. What an outside
-program can read is the debug log (`--debugflags=input,script --debuglevel=1
+program can read is the debug log (`--debugflags=input,script,audio --debuglevel=1
 --logfile=<path>`), which is written as play happens and can be read while the
 game runs.
 
@@ -330,9 +330,13 @@ step, the four request and decision files, the engine log and `report.json`.
   Fixed after the run and re-checked live: targets 48,370, 377,370, 1,1 and
   639,479 now log at exactly those points.
 - **Room changes can come seconds after the click.** Sign In plays a leaving
-  line before it changes room, so a fixed 2-second settle saw no change. The
-  verifier needs to wait on the engine log (a room, movie or exit event, or a
-  quiet period) instead of a fixed delay. Next stage.
+  line before it changes room, so the run's fixed 2-second settle saw no
+  change. Fixed after the run: the verifier now also logs the `audio` channel
+  and waits until the engine log has been quiet for 1.5 s with no movie still
+  playing (at most 90 s). Re-checked live the same day: the Play click read
+  `ROOM_Sign_In -> ROOM_Difficulty` after 7.2 s, and the difficulty pick
+  waited through the 56-second opening movie to `ROOM_P01_Town_Center`
+  (60.5 s).
 - **FFmpeg's window capture takes about 3 s to start** and up to a few seconds
   to drain after `q`. The recorder starts before the game is ready and stops
   video before audio, so the audio always covers the video.
@@ -343,20 +347,16 @@ step, the four request and decision files, the engine log and `report.json`.
   interleaves with the agent's output and breaks PowerShell jobs. The engine's
   `--logfile` already has it.
 
-## Decisions for Jeff
+## Decisions
 
-The PoC is built on the recommended choices; these are the ones to confirm
-before WP-146 goes further.
+Jeff approved all five on 2026-12-05 ([decision log](../ai/DECISIONS.md)):
 
 1. **Architecture C** as built: an outside PowerShell program, posted input,
    the debug log for verification only, hidden state only in diagnostics mode.
-2. **Model and credential:** Opus 5.5 at effort `low` as the default. The API
-   needs a credential on this machine: `ant auth login` (a Claude Console
-   sign-in the SDKs and the agent can use), or an `ANTHROPIC_API_KEY` User
-   environment variable. Nothing goes in git.
-3. **Recording stack:** FFmpeg plus the self-built audio helper, rather than OBS.
-4. **Where the agent lives:** `tools/agent/` in this repo (it plays TerraGlyph
-   games), or the Classics repo that [WP-144](../work-packets/WP-144-classics-split.md)
-   is creating (it makes Classics demo footage).
-5. **Where runs go:** `C:\pcloud\scooby-engine\agent-runs\` (default
+2. **Model:** Opus 5.5 at effort `low` by default. The credential lives on the
+   machine (`ant auth login`, or an `ANTHROPIC_API_KEY` User environment
+   variable), never in git.
+3. **Recording stack:** FFmpeg plus the self-built audio helper, not OBS.
+4. **Where the agent lives:** `tools/agent/` in this repo.
+5. **Where runs go:** `C:\pcloud\scooby-engine\agent-runs\` (the default
    `-OutputRoot`), one folder per run.

@@ -11,6 +11,30 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-05 — WP-146 decisions (an AI agent that plays Showdown)
+
+**Context.** WP-146's [investigation and recommendation](../reference/ai-gameplay-agent.md)
+proposed how an agent should see, decide, act and record, and a proof of
+concept was built on those proposals
+([WP-146](../work-packets/WP-146-ai-gameplay-agent.md) §Decisions).
+
+**Decision (Jeff, 2026-12-05: "Approve D1–D5").**
+
+- **D1, the architecture:** Option C, the hybrid, as built. The agent is a
+  separate PowerShell program: screenshots in, posted mouse messages out. The
+  engine's debug log is used only to check input, room changes and stalls.
+  Hidden state reaches the model only in a labelled diagnostics mode. No
+  engine change.
+- **D2, the model:** Claude Opus 5.5 (`claude-opus-5-5`) at effort `low` by
+  default. The credential lives on the machine (`ant auth login` or an
+  `ANTHROPIC_API_KEY` User variable), never in git.
+- **D3, the recorder:** FFmpeg `gfxcapture` for the window and the self-built
+  `app-audio-capture.exe` (process loopback) for the game's audio. Not OBS.
+- **D4, where it lives:** `tools/agent/` in this repo.
+- **D5, where runs go:** `C:\pcloud\scooby-engine\agent-runs\`, one folder per run.
+
+---
+
 ## 2026-12-02 — WP-137 decision (a play band under square covers)
 
 **Context.** WP-136 gave the TV grid 5:7 slots with each cover bottom-centred.

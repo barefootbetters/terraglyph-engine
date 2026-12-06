@@ -10,8 +10,9 @@ title: "WP-146: An AI agent that plays Showdown, and records it"
 [An AI agent that plays *Showdown*](../reference/ai-gameplay-agent.md). Stage 3
 (proof of concept) ran on 2026-12-05 with the file backend, labelled assisted:
 launch, capture, four validated actions, engine-log verification and a
-107.7 s MP4 with game audio, checked with ffprobe. **Waiting on Jeff's
-[decisions](#decisions) and an API credential** before M1.
+107.7 s MP4 with game audio, checked with ffprobe. D1–D5
+[decided](#decisions) 2026-12-05. **M1 waits on an API credential on this
+machine.**
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -53,8 +54,8 @@ what is verified and what is assumed.
 
 1. Stage 1 and 2 write-up ([done](../reference/ai-gameplay-agent.md)).
 2. Stage 3 proof of concept in `tools/agent/` (done, assisted run).
-3. **The agent proper:** an event-driven verifier (wait on the engine log, not a
-   fixed delay), playthrough memory (rooms seen, items, what was tried where),
+3. **The agent proper:** an event-driven verifier (done 2026-12-05: it waits
+   for the engine log to go quiet with no movie playing), playthrough memory (rooms seen, items, what was tried where),
    stuck detection (no room change, no new hit, the same frame for N steps) and
    recovery (other targets, then the last checkpoint), checkpoints from the
    engine's own autosave (copy `<target>.NNN` after each `player … saved` line;
@@ -88,7 +89,7 @@ what is verified and what is assumed.
 | Stage | Output | Status |
 |---|---|---|
 | 1. Investigation | [Report §Stage 1](../reference/ai-gameplay-agent.md#stage-1-whats-there) | ✅ |
-| 2. Recommendation | [Report §Stage 2](../reference/ai-gameplay-agent.md#stage-2-recommendation): Option C, Opus 5.5, FFmpeg plus the audio helper | ✅ written, ⏳ Jeff's decisions |
+| 2. Recommendation | [Report §Stage 2](../reference/ai-gameplay-agent.md#stage-2-recommendation): Option C, Opus 5.5, FFmpeg plus the audio helper | ✅ approved 2026-12-05 |
 | 3. Proof of concept | `tools/agent/`, run `20261205-165453-showdown-poc` ([result](../reference/ai-gameplay-agent.md#poc-run)) | ✅ assisted run; API backend unrun |
 | 4. Agent proper | verifier, memory, stuck detection, checkpoints, modes | ☐ |
 | 5. M1 | five minutes autonomous, measured cost | ☐ |
@@ -98,15 +99,14 @@ what is verified and what is assumed.
 
 ## Decisions
 
-Open, for Jeff (detail in the [report](../reference/ai-gameplay-agent.md#decisions-for-jeff)):
+Jeff approved all five on 2026-12-05 ([decision log](../ai/DECISIONS.md)):
 
 - **D1** Architecture C as built.
-- **D2** Model (Opus 5.5 at effort `low` proposed) and the credential on this
-  machine (`ant auth login`, or an `ANTHROPIC_API_KEY` User variable).
-- **D3** FFmpeg plus the self-built audio helper, rather than OBS.
-- **D4** Where the agent lives: here (`tools/agent/`) or the Classics repo
-  ([WP-144](WP-144-classics-split.md)).
-- **D5** Where runs go (`C:\pcloud\scooby-engine\agent-runs\` proposed).
+- **D2** Opus 5.5 at effort `low` by default; the credential on the machine,
+  never in git.
+- **D3** FFmpeg plus the self-built audio helper, not OBS.
+- **D4** The agent lives in `tools/agent/` in this repo.
+- **D5** Runs go to `C:\pcloud\scooby-engine\agent-runs\`.
 
 ## Exit criteria
 
@@ -114,7 +114,7 @@ Open, for Jeff (detail in the [report](../reference/ai-gameplay-agent.md#decisio
 2. ✅ Stage 2 recommendation with models, cost per hour, the recorder and limitations.
 3. ✅ A PoC run produces an MP4 with a video and an audio stream, checked with
    ffprobe, plus a JSONL log whose every line carries the run mode.
-4. ☐ D1–D5 decided and recorded in [DECISIONS](../ai/DECISIONS.md).
+4. ✅ D1–D5 decided and recorded in [DECISIONS](../ai/DECISIONS.md) (2026-12-05).
 5. ☐ M1: an autonomous run of at least five minutes of play, A/V offset measured
    on a known sound-and-picture event, cost per hour measured from `usage`.
 6. ☐ M2: a full-run attempt with its test report; the report says plainly where
