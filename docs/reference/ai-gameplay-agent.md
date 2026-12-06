@@ -1,0 +1,362 @@
+---
+layout: default
+title: "An AI agent that plays Showdown: investigation and recommendation"
+---
+
+# An AI agent that plays *Showdown*: investigation and recommendation
+
+> **Work packet:** [WP-146: An AI gameplay agent and recorder](../work-packets/WP-146-ai-gameplay-agent.md).
+> This page is its Stage 1 report (what the engine and the machine offer), its
+> Stage 2 recommendation (how the agent should see, decide, act and record),
+> and the Stage 3 proof of concept's result.
+
+The goal is an agent that plays *Scooby-Doo! Showdown in Ghost Town* on the
+TerraGlyph engine the way a player does: it looks at the screen, decides,
+acts, and checks what happened. A recorder captures the session as video with
+the game's own audio. Two milestones: **M1**, about five minutes of
+agent-controlled play with synced audio and video; **M2**, a complete
+start-to-credits recording.
+
+Every finding below is marked **verified** (checked on this machine or in the
+source, with how) or **assumed** (inferred, not yet tested).
+
+## Summary
+
+- **The engine already gives an outside program what it needs, with no engine
+  change.** It launches from the command line with its own config, logs every
+  click, hit, exit and room change to a file, autosaves at each room, and
+  takes posted mouse messages in a background window.
+- **Recommendation: Option C, the hybrid.** The agent sees screenshots and acts
+  with mouse messages, as a player would; the engine's debug log is used only
+  to confirm that input landed, that the room changed, and that play hasn't
+  stalled. Hidden state (`[Game]` values, clues, the villain) stays out of the
+  model's view outside a diagnostics mode.
+- **Recording: FFmpeg plus a small helper.** FFmpeg 8.1's `gfxcapture` records
+  the game window; a 270-line helper built with the engine's own toolchain
+  records the game process's audio through Windows' process loopback. No OBS,
+  no virtual audio cable.
+- **Model: Claude Opus 5.5 at low effort**, roughly **$5–12 per hour of play**
+  (estimate; [costs](#cost-per-hour-of-play)). No API credential is set up on
+  this machine yet, so the model call through the API is built but not yet
+  run.
+- **The proof of concept ran** the whole loop: launch, capture, decision as
+  validated JSON, action, result capture, engine-log verification and a
+  recorded MP4 with game audio, checked with ffprobe. Its decisions came
+  through the file backend (an operator, not the API), so that run is
+  labelled **assisted** ([result](#stage-3-proof-of-concept)).
+
+## Stage 1: what's there
+
+### How *Showdown* launches and runs on Windows 11
+
+| Finding | Status |
+|---|---|
+| The engine is ScummVM with the `terraglyph` engine, built in the fork at `C:\dev\scummvm` (branch `scooby-engine`). The build used here is `scummvm.exe` of 2026-11-30. | Verified: file on disk, ran it. |
+| It needs the MSYS2 UCRT64 runtime DLLs on `PATH` (`C:\msys64\ucrt64\bin`), or it exits with 0xC0000135. Release bundles collect them (`Make-Release.ps1`). | Verified: the agent sets `PATH` for the child process only. |
+| `scummvm.exe --detect --path=<game dir>` identifies `terraglyph:showdown`. The agent uses an extracted copy of the disc (`Scooby.exe` MD5 `a7a84eb0…`, `TGIFILE.ART` 144,592,896 bytes, `object.ini` `42db419b…`, as the engine logs at start). A mounted ISO works the same way. | Verified: detect output and the engine log. |
+| A config file of the agent's own (`--config=`) holds one target, `showdown`, with `enable_unsupported_game_warning=false`. Without that key the `ADGF_TESTING` warning dialog blocks an unattended start. Saves go to the run folder (`savepath`), so the agent never touches the user's `scummvm.ini` or saves. | Verified: launched this way four times. |
+| The window opens at 960×720 for the 640×480 game (1.5×, no letterbox). | Verified: client rect 960×720, engine log `Setting 960 x 720`. |
+| From launch, the title sequence plays two movies (BK 27, BK 28) and the title, then the Sign In board takes input about 30 s in. | Verified: engine log, `room ROOM_Sign_In` at +30 s. |
+| Other ScummVM processes can be running at the same time (another session had two Carmen builds open during this work); the agent tracks its own by PID and window handle and touches nothing else. | Verified. |
+
+### How input is handled
+
+| Finding | Status |
+|---|---|
+| The game is mouse-only in play. The engine turns ScummVM mouse events into `handleMouse()` / `handleRelease()`; a click hit-tests the room and dispatches to the room class, the toolbar, an exit or a clickable (`terraglyph.cpp` ~380–435). Keys are used on the Sign In board (typing a name) and by the debug console. | Verified: source. |
+| **Posted window messages work in a background window.** `WM_MOUSEMOVE`, `WM_LBUTTONDOWN` and `WM_LBUTTONUP` posted to the SDL window land exactly: three posted clicks at client (632,572) logged `click at 421,381 on 19 OBJ_SIGN_IN_CHARACTERS` and typed "JJJ" on the board. The real cursor never moves and the window needn't be in front. | Verified: engine log and a frame. |
+| The three messages have to be queued together. Posted one at a time, SDL sees the move as an enter, then (because the real cursor is elsewhere) a leave that snaps its pointer to the window edge before the press arrives: the click logged at `639,0`. Queued back to back, the press is handled first. After each click the game's pointer still snaps to the edge. | Verified. |
+| Drags (the bone jigsaw, the clock hands, Brad's armour) post a press, a run of moves and a release. Whether SDL's mouse capture holds through a posted drag in a background window is **not tested**. | Assumed. |
+| Posted key messages (`WM_KEYDOWN`/`WM_KEYUP`) for Enter, Escape, letters: **not tested**; SDL may need keyboard focus. Clicking the board's letters covers the Sign In without keys. | Assumed. |
+| `SendInput` (moving the real cursor) would also work, but takes over the machine's mouse and needs the window in front. Not used. | Assumed. |
+| The engine's own `test_script` key plays `move`, `click`, `down`, `up`, `type`, `key`, `wait`, `shot`, `save`, `load` steps inside the engine, but it is read once from the config at start. It suits scripted regression runs, not a live agent. | Verified: `runTestScript()`, `terraglyph.cpp` ~436–515. |
+
+### What the engine exposes
+
+The engine has no IPC, socket or API for an outside program. What an outside
+program can read is the debug log (`--debugflags=input,script --debuglevel=1
+--logfile=<path>`), which is written as play happens and can be read while the
+game runs.
+
+| Fact | Where it shows | Status |
+|---|---|---|
+| Where each click landed, and what it hit | `click at X,Y on <sprite> <OBJ_NAME>` | Verified |
+| What the pointer is over, and the cursor shown | `hover <sprite> <OBJ_NAME>, cursor <ANIM_…>` | Verified |
+| An exit taken, and where it goes | `exit <label> clicked: going to <ROOM_…>` | Verified: source line `terraglyph.cpp:574` |
+| The room that has come up | `room <ROOM_…>: opening '…'` | Verified |
+| Movies | `Playing movie (N)`, `movie (N) ended after …` | Verified |
+| The autosave at each game room | `player <NAME> saved in slot N: No error` | Verified: source `terraglyph.cpp` ~1677–1688 |
+| The end of the game | `credits: the game is over for <NAME>` | Verified: source `options_rooms.cpp:357` |
+| Room-class events (Sign In, the board, mini-games) | per class, for example `sign in: Shaggy asks for a name` | Verified |
+| The cursor's position | On screen only after a hover; the screenshots are taken without the OS cursor. | Verified |
+| Hotspots and objects | The `hits at X Y` console command and the hit overlay show what `hitTest()` reaches; the overlay is drawn into the frame. | Verified: [debug tools](debug-tools.md) |
+| Dialogue | Lines are logged by clip name (`Sign_In.SHAGGY.Type_Name_Idle`), not as text. The text strings are in `Scooby.eng`. | Verified |
+| Inventory, clues, `[Game]` progress values, the villain | Through the console (`inv`, `clues`, `game`, `profile`) and the ImGui panel; not in the play log. | Verified |
+| Save and load | The profile saves to `<target>.NNN` in the save path as each game room starts; `--save-slot=N` loads a slot at launch; the Sign In board loads a saved player by name. | Verified: source; slot restore log-captured 2026-11-23 ([WP-079](../work-packets/WP-079-showdown-closeout.md)) |
+
+### Debug, screenshot, test and automation hooks
+
+| Hook | Use for the agent | Status |
+|---|---|---|
+| Debug log (`--logfile`, channels `input`, `script`) | Verification and stall detection, read-only | Verified |
+| `test_script` config key | Scripted setup and regression runs; not live control | Verified |
+| Debug console (Ctrl+Alt+D) | Hand checks; typed in the window, so not driven by the agent | Verified |
+| ImGui panel (`--debugflags=imgui`) | Hand checks; it reads SDL's events, so `test_script` can't click it ([the panel](debug-tools.md#the-imgui-panel)) | Verified |
+| Alt+S screenshot | Writes a BMP at the window's size to `Pictures\ScummVM Screenshots`; the agent captures the window itself instead | Verified |
+| `--debuglevel=11` self-test | Checks every room, exit and movie; slow (decodes every movie) and not play | Verified |
+| ScummVM's event recorder | Not in this build (`config.h` has `#undef ENABLE_EVENTRECORDER`). It records and replays input events; it isn't a video recorder. | Verified |
+
+### Can the current build reach the ending?
+
+**Yes, by Jeff's firsthand play; no logged start-to-credits run exists.** Every
+game class in *Showdown*'s audit is ported (WP-056), the suspect-board soft-lock
+was fixed (WP-080), and Jeff live-verified a run to the end credits on the fixed
+build (2026-11-22, [EC-006](../execution-checklists/EC-006-showdown-playthrough.md)).
+The beat-by-beat table there stays unticked because no continuous run was logged.
+A full agent run (M2) would be that log.
+
+*Status: verified that the code paths exist and that Jeff reached the credits;
+not verified by a logged run.*
+
+### Missing capabilities, constraints, dependencies, risks
+
+**Missing (and built here):**
+
+- A way to capture the game window without moving it to the front: FFmpeg
+  `gfxcapture` by window handle (verified: a clean 960×720 client-area frame,
+  about 1.1 s per single-frame capture including FFmpeg's start-up).
+- Game-only audio. FFmpeg has no per-application audio capture on Windows. The
+  helper `app-audio-capture.exe` does it with Windows' process-loopback API
+  (verified: an 8-second capture of the running game held 777 audio packets at a
+  mean of −19.5 dB, the Sign In music).
+- A structured action interface and its validator (verified: the validator
+  refuses out-of-frame clicks, unknown verbs, unlisted keys, out-of-range
+  confidence, and missing or extra fields).
+
+**Missing (later stages):** playthrough memory, stuck detection and recovery,
+checkpoints, the three run modes in every report, segmented recording, the
+edited copy, and the full-run report ([WP-146](../work-packets/WP-146-ai-gameplay-agent.md)).
+
+**Constraints:**
+
+- The game window must stay restored (not minimized): capture of a minimized
+  window returns no frames. It may be covered by other windows. *(Assumed for
+  the covered case; WGC captures the window's own surface.)*
+- One click is one press and release with no hover in between, so the agent
+  never sees the rollover cursor that a player sees before clicking. The model
+  has to judge targets from the picture.
+- The debug log has one-second timestamps.
+- Showdown's villain and clue draws are random per new game. Two runs won't
+  play the same unless `random_seed` is set in the config (the self-test uses
+  this).
+
+**Dependencies:** the fork build and the UCRT64 runtime; the game data (an
+extracted copy or the mounted ISO); FFmpeg/ffprobe 8.1 or later (installed via
+WinGet); MSYS2 UCRT64 `g++` to build the helper (already used for the engine);
+PowerShell 7; an Anthropic API credential (not set up yet).
+
+**Risks:**
+
+- **Vision play may stall in places a screenshot doesn't explain**: hidden
+  hotspots, timing mini-games (the whistle bells, the horseshoes, Pie Noon), and
+  drags. Stuck detection and recovery from the last checkpoint is the answer;
+  some spots may still need an assisted step, which the run report would show.
+- **Run length and cost**: a full playthrough could take several hours of agent
+  time.
+- **A/V sync drift on long runs** is untested; the PoC's anchors line the two
+  masters up at the start.
+- **The build used is the shared base clone's exe.** Another session rebuilding
+  `C:\dev\scummvm` mid-run would replace it under the agent. A long run should
+  copy the build to the run folder first.
+
+## Stage 2: recommendation
+
+### The three options
+
+| | A: vision only | B: engine-assisted | C: hybrid |
+|---|---|---|---|
+| Sees | Screenshots | Engine state (room, objects, flags) | Screenshots |
+| Acts | OS mouse/keys | Engine commands (`room`, `give`, script verbs) | Posted mouse messages |
+| Checks results | Next screenshot only | Engine state | Screenshot, plus the debug log for input, room changes and stalls |
+| Engine change needed | None | A live command channel into the engine (none exists) | None |
+| Honest as "the AI played it" | Yes | No: it can read the answers and set state | Yes, as long as hidden state stays out of the model's view |
+| Robustness | Can't tell a missed click from a click that did nothing | High | Knows when a click missed, when a room changed, when nothing has happened for a while |
+
+**Pick C.** The engine supports it as it stands: posted input works and the
+debug log carries exactly the verification facts C needs, while B would need a
+new live channel in the engine and makes the footage a demo of a script, not of
+play. A is C without the log, and gives up the cheap reliability.
+
+What the model sees in normal play is the screenshot plus a verification
+summary: whether the click registered, whether it hit something, the room
+before and after, whether a movie played. Object names, `[Game]` values, clues
+and the villain stay out unless the run is started in **diagnostics** mode,
+which every log and report labels.
+
+### Models
+
+Prices are Anthropic's first-party rates per million tokens (from the
+`claude-api` reference, cached 2026-11-03).
+
+| Model | ID | Input | Output | Fit |
+|---|---|---|---|---|
+| Claude Opus 5.5 | `claude-opus-5-5` | $4 | $20 | **Default.** Strongest vision and planning at a mid price; effort `low` or `medium` per step. |
+| Claude Sonnet 5.5 | `claude-sonnet-5-5` | $2 | $10 | Half the cost; worth a measured comparison on the same scenes. |
+| Claude Haiku 5.5 | `claude-haiku-5-5` | $0.10 | $0.50 | Very cheap; likely too weak to plan a whole adventure, maybe fine for "is anything still moving?" checks. |
+| Claude Fable 5.2 | `claude-fable-5-2` | $8 | $40 | Most capable; for the hard stretches only, if Opus stalls. |
+
+The agent asks for one action per call with structured outputs (the action
+JSON schema), sends a 640×480 PNG and a short text history, and caches the
+standing instructions. Anthropic's computer-use tool is not needed: it is
+built for full desktops, while here the action set is four verbs inside one
+window, validated before it's sent.
+
+### Cost per hour of play
+
+**Estimate, not measured** (no API call has run yet). Per step:
+
+- Input: the standing instructions (~1,000 tokens, cached after the first
+  call), one 640×480 screenshot (about 400 tokens by Anthropic's
+  width×height/750 rule of thumb) and the step history (~500–1,000 tokens).
+- Output: thinking plus the JSON, about 500–1,500 tokens at effort `low`.
+- Pace: about one step every 10–15 s (capture ~1 s, the model call, the action
+  and a settle wait), so **240–360 steps an hour**.
+
+| Model | Per step | Per hour |
+|---|---|---|
+| Opus 5.5 | $0.015–0.035 | **$5–12** |
+| Sonnet 5.5 | $0.008–0.018 | $2.50–6 |
+| Haiku 5.5 | under $0.002 | under $0.50 |
+
+A full playthrough at an assumed 3–6 hours of agent time would cost about
+**$15–70 on Opus 5.5**. The first M1 run will replace these estimates with
+measured token counts (the API backend logs `usage` for every step).
+
+### Recording
+
+**FFmpeg plus `app-audio-capture.exe`.**
+
+- **Video:** FFmpeg's `gfxcapture` source (Windows Graphics Capture) records the
+  game window by handle, at up to 30 fps, without the OS cursor or the title bar.
+- **Audio:** `app-audio-capture.exe` records only the game process (and its
+  children) through Windows' process loopback, at 48 kHz 16-bit stereo, and
+  fills any gap with silence by the packets' clock, so the file follows the wall
+  clock.
+- **Sync:** both masters are anchored to one wall-clock origin. FFmpeg stamps
+  video frames with `RTCTIME` as they pass through it; the WAV's sidecar holds
+  its first sample's time. `Join-TgRecording` lines them up, cuts to the span
+  both cover, and writes a 30 fps H.264/AAC MP4. The masters are kept.
+
+**Why not OBS:** it isn't installed; it does have per-application audio capture,
+but driving it unattended means a scene collection, a profile and the WebSocket
+interface to set up and keep in step. FFmpeg is already on the machine, and the
+helper is one source file built with the toolchain the engine already uses.
+
+**Why not a system loopback:** it records every application's sound (other
+sessions' games were running during this work).
+
+### Limitations of this approach
+
+- The model never sees the hover cursor. Rollover changes are the game's main
+  hint of what is clickable; the agent depends on the picture instead.
+- Timing mini-games may beat a 10–15 s decision loop. They may need a faster,
+  narrower loop (a cheaper model, or a short action burst) or an assisted step.
+- Video is variable frame rate in the master (frames arrive when the window
+  changes) and constant 30 fps in the MP4.
+- A/V alignment rests on the two clocks; long-run drift hasn't been measured.
+
+## Stage 3: proof of concept
+
+**Built** in `tools/agent/`:
+
+| File | What it is |
+|---|---|
+| `TerraGlyphAgent.psm1` | The generic half: runs and their JSONL log, launch, frame capture, the action validator and input, the engine-log reader and verification, the decision backends, recording and muxing, ffprobe checks |
+| `games/showdown.psd1` | The *Showdown* half: target, size, ready room, finish event, standing instructions (controls and interface, no walkthrough) |
+| `action.schema.json` | The action contract: `observation`, `objective`, `action` (click, drag, key, wait), `target`, `expected_result`, `confidence` |
+| `Invoke-AgentPoc.ps1` | The PoC run |
+| `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper and its build |
+
+**Decision backends:** `api` calls the Messages API with the screenshot and the
+schema as a structured output (`ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`);
+`file` writes a request and waits for an operator's decision file. A `file`
+decision counts as an intervention, so a run that uses it is labelled assisted
+and every such step is in the log.
+
+**Running it:**
+
+```powershell
+pwsh tools/agent/Build-AppAudioCapture.ps1
+pwsh tools/agent/Invoke-AgentPoc.ps1 -GamePath <game dir> -Backend api -Steps 3
+```
+
+### PoC run
+
+Run `20261205-165453-showdown-poc`, 2026-12-05, four steps, **file backend, so
+labelled assisted, with 4 interventions logged** (one per decision). The
+decisions came from Claude Opus 5.5 in the Claude Code session that built the
+PoC, reading each captured frame and writing the action JSON; no walkthrough was
+used, but this is not the agent's own model loop. The API backend is built and
+unrun until a credential exists.
+
+| Step | Frame showed | Action (game coords) | Engine log | Verification |
+|---|---|---|---|---|
+| 1 | Sign In, empty name | click 48,370 "letter A" | `click at 49,371 on 10 OBJ_SIGN_IN_CHARACTERS`; "A" in the name field | registered, hit |
+| 2 | Name "A" | click 377,370 "letter I" | `click at 377,371 on 18 OBJ_SIGN_IN_CHARACTERS`; name reads "AI" | registered, hit |
+| 3 | Name "AI" | click 540,322 "Play barrel" | `click at 541,323 on 43 OBJ_SIGN_IN_PLAY`, `sign in: play as AI`, `signed in as AI, slot 1`, then `room ROOM_Difficulty` 6 s later | registered, hit; **room change missed** (see below) |
+| 4 | Difficulty choice | click 106,405 "Spooky EASY" | `click at 107,405 on 3 OBJ_DIFFICULTY_SPOOKY`, `Playing movie (1)`, then Town Center and `player AI saved in slot 1: No error` | registered, hit, movie played |
+
+**The recording, checked with ffprobe** (`poc.mp4`, 13.3 MB):
+
+- duration **107.676 s**;
+- stream 0: **H.264**, 960×720, 30 fps;
+- stream 1: **AAC**, 48 kHz, stereo; mean level **−22.9 dB**, and
+  `silencedetect` (−45 dB, 1 s) finds silence only in the first 2.8 s, while
+  the engine starts;
+- frames from the file show the TerraGlyph logo movie, the Sign In board with
+  "AI" typed by the agent's clicks, and the opening movie after the difficulty
+  pick.
+
+The masters are kept beside it: `master-video.mkv` (variable frame rate, video
+from 3.37 s after the origin) and `master-audio.wav` (110.1 s, 10,963 packets
+from the game process, 0.48 s of silence filled). The run folder also holds
+`run.jsonl` (every line labelled `assisted`), the frames before and after each
+step, the four request and decision files, the engine log and `report.json`.
+
+**What the PoC found:**
+
+- **Clicks landed within one game pixel of the target** (`49,371` for 48,370):
+  the window-to-game mapping rounded the 1.5× scale where it should floor.
+  Fixed after the run and re-checked live: targets 48,370, 377,370, 1,1 and
+  639,479 now log at exactly those points.
+- **Room changes can come seconds after the click.** Sign In plays a leaving
+  line before it changes room, so a fixed 2-second settle saw no change. The
+  verifier needs to wait on the engine log (a room, movie or exit event, or a
+  quiet period) instead of a fixed delay. Next stage.
+- **FFmpeg's window capture takes about 3 s to start** and up to a few seconds
+  to drain after `q`. The recorder starts before the game is ready and stops
+  video before audio, so the audio always covers the video.
+- **A/V sync is anchored, not measured.** The two masters are lined up by their
+  wall-clock origins; the residual offset hasn't been measured against a known
+  sound-and-picture event. That check belongs with M1.
+- **The engine's console output must not go to the agent's stdout**: it
+  interleaves with the agent's output and breaks PowerShell jobs. The engine's
+  `--logfile` already has it.
+
+## Decisions for Jeff
+
+The PoC is built on the recommended choices; these are the ones to confirm
+before WP-146 goes further.
+
+1. **Architecture C** as built: an outside PowerShell program, posted input,
+   the debug log for verification only, hidden state only in diagnostics mode.
+2. **Model and credential:** Opus 5.5 at effort `low` as the default. The API
+   needs a credential on this machine: `ant auth login` (a Claude Console
+   sign-in the SDKs and the agent can use), or an `ANTHROPIC_API_KEY` User
+   environment variable. Nothing goes in git.
+3. **Recording stack:** FFmpeg plus the self-built audio helper, rather than OBS.
+4. **Where the agent lives:** `tools/agent/` in this repo (it plays TerraGlyph
+   games), or the Classics repo that [WP-144](../work-packets/WP-144-classics-split.md)
+   is creating (it makes Classics demo footage).
+5. **Where runs go:** `C:\pcloud\scooby-engine\agent-runs\` (default
+   `-OutputRoot`), one folder per run.
