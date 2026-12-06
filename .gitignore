@@ -119,3 +119,7 @@ desktop.ini
 *.swo
 *~
 *.bak
+
+# WP-146 agent: built helpers and local run output
+tools/agent/bin/
+
