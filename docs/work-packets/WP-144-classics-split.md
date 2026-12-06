@@ -16,9 +16,9 @@ and the TV app is on `classics`. Mony has been asked to rebase
 `scooby-engine`, and changes under `engines/terraglyph/` are held until it
 merges. **Phase D ran 2026-12-06** from its READY
 [pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md): the
-governance is copied into `barefootbetters/classics`, with stubs at every
-old path, in three PRs that merge in order
-([§Result](#phase-d-2026-12-06)). Phase E (repoint) follows. Phase C ran by
+governance moved to `barefootbetters/classics`, with stubs at every old
+path, and its exit was met live the same day
+([§Result](#phase-d-2026-12-06)). **Phase E (repoint) is next.** Phase C ran by
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
 READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
@@ -530,8 +530,21 @@ token). `Publish-BetaGame.ps1` now builds with Classics' own
 - The beta-data Worker builds from its new path (`wrangler deploy
   --dry-run`, with its D1 and R2 bindings). Nothing was deployed.
 
-**Exit check:** met at merge only if the Classics ewiki is live with every
-moved page, and both engine-side wikis deploy with the stubs; checked live
-after the merges.
+**Merged 2026-12-06 on Jeff's yes, in order:**
+- classics#3 as `9a68e83`;
+- scooby-engine-private#110 as `1bb0761`;
+- #402 as `0677e7b`.
+
+**Exit check: met (2026-12-06, live, with the `Claude verify` token).**
+- **The Classics ewiki deployed from `9a68e83`.** All 41 pages return 200
+  with the token and 302 without it.
+- **This repo's ewiki deployed from `0677e7b`**, with the private stubs
+  mounted. The stubs are live on both sides:
+  - the moved private pages: vision, commercial strategy, licensing audit,
+    and the `tv-app-identity` and `game-thumbnails` folder READMEs;
+  - the moved public pages: WP-088, EC-011, the manifest format.
+  Each links its new home.
+- The pages that stayed (`private/README.md`, Mony's page and the Carmen
+  stub) and WP-144 return 200.
 
 *Phase E: filled in at close.*
