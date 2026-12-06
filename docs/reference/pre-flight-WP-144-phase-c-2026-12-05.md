@@ -159,4 +159,18 @@ pre-flight.
 
 ## After execution — lessons learned
 
-*Filled in at Phase C's close.*
+**Lesson: when the merge base is the old tip, merging a removal needs `-s
+ours`.** Finding 1 held. The plain merge would have deleted the TV app, and
+the tree-equality check after `-s ours` is cheap proof that it didn't. Use it
+for any later "split by restore" on a branch that something else forked from.
+
+**Lesson: a TV check that needs real data runs on the `.debug` package.** The
+release dry-run bundle is signed with a throwaway key, and its package has no
+games on the TV. EC-020's TCL criteria (covers, a game launch, Get and Update
+tiles) need the installed `.debug` app, updated with `-r`. A future EC should
+say which package its device check installs over.
+
+**Lesson: keep the last dry-run bundle.** WP-088's dry-run bundle of `T` was
+still in `%TEMP%`, so step 6 compared against it instead of building the tag
+again. That saved a build, but only by luck. Copy a reference bundle into the
+verification folder when a later comparison will need it.
