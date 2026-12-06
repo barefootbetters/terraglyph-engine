@@ -158,7 +158,7 @@ The only `check` line that differs is the last one's elapsed `ms`, between the t
 - [ ] Fast-forward `C:\dev\scummvm` (`git pull --ff-only`; it stays on
       `scooby-engine`).
 
-**Outcome:** Fork [#84](https://github.com/barefootbetters/scummvm/pull/84) opened 2026-12-05 from `wp-144-engine-only` into `scooby-engine`: one commit, 61 files, mergeable. Waiting on Jeff's review and merge; `R` and the post-merge checks are recorded when it merges.
+**Outcome:** Fork [#84](https://github.com/barefootbetters/scummvm/pull/84) opened 2026-12-05 from `wp-144-engine-only` into `scooby-engine`: one commit, 61 files, mergeable. Merged 2026-12-05 on Jeff's yes, with a merge commit as fork PRs are: **`R` = `4dcf7db2a1`** (parents `1dfbfb7375` and the restore commit `36af2db6d7`). After the merge: nothing outside `engines/terraglyph/` differs from the merge base `2982fe324b`; `engines/terraglyph/` is unchanged from `T`; `T` is an ancestor of `scooby-engine`; the tag and `classics` still peel to `T`. `C:\dev\scummvm` fast-forwarded to `R` and is clean on `scooby-engine`.
 
 ## Step 5 — Mony and #12 (time-box: 0:10)
 
@@ -197,7 +197,41 @@ classics`.
       the app starts, the grid shows its covers, one TerraGlyph game
       launches, and the Get and Update tiles show as before.
 
-**Outcome:**
+**Outcome:** 2026-12-05.
+
+- **Merge.** Worktree `scummvm-wp-144-classics-merge` from `classics` at `T`.
+  `git merge -s ours --no-ff R` gave `7274e094f4` (parents `T` and `R`). Its
+  tree is `f23ce46356`, the same as `T`'s. `scooby-engine` has no commits
+  after `R`. Fork [#85](https://github.com/barefootbetters/scummvm/pull/85)
+  into `classics`: 0 files changed, mergeable. It waits for Jeff's merge.
+- **APK.** `Build-AndroidRelease.ps1 -DryRun -Branch wp-144-classics-merge`
+  passed on `7274e09`: both ABIs, libpng, FreeType, no cloud, 16 KB aligned,
+  `com.barefootbetters.classics` 26041000, 101,028,544 bytes. The comparison
+  is against WP-088's dry-run bundle of `T` (2026-12-05 08:41, 101,027,611
+  bytes), which is still in `%TEMP%`. Both bundles have the same 210 entries.
+  Five entries differ: the three throwaway-key signature files
+  (`MANIFEST.MF`, `UPLOAD.SF`, `UPLOAD.RSA`), and the arm64 `libscummvm.so`
+  and its symbols, which are the same size with different bytes. Everything
+  else is identical, including the version.
+- **TCL** (Windows `adb`). The bundle has a throwaway key and the release
+  package isn't on the TV with any data. So the run used a `.debug` build of
+  the same tree, made the way WP-145's 26041078 was (v7a, the private
+  identity): 26041079 `2026.4.1-wp144.1`, 84,237,633 bytes, 0 TerraGlyph
+  warnings.
+  - `adb install -r`: Success in 7 s. The first install time is still
+    2026-11-26, so the data is kept.
+  - Cold start: `am start -W` reported `Status: ok`, 1,247 ms.
+  - The grid shows its covers in the app's theme: *Beneath a Steel Sky*,
+    *Phantom* and *Showdown*.
+  - The beta manifest loaded with 4 packages. `available.json` was
+    "unchanged: 3 game(s) with a tile, 0 to get, 0 to update", so the tile
+    list matches the one 26041078 wrote. No Get or Update tile shows,
+    because every game in the manifest is installed and current.
+  - *Showdown* launched from its tile and ran to the Sign In screen with the
+    saved `STEST` profile. No crash in logcat.
+  - Captures and logs are in the verification folder: `tcl-grid.png`,
+    `tcl-focus.png`, `tcl-showdown.png`, `apk-dryrun-classics-merge.log` and
+    `tv-debug-build.log`.
 
 ## Step 7 — Upstream-candidate branches
 
@@ -219,7 +253,25 @@ In this repo, on its own branch and PR.
 - [ ] Each changed script runs once (`-WhatIf` or a dry run where it has
       one) against the branch it now names.
 
-**Outcome:**
+**Outcome:** 2026-12-05, on branch `claude/wp-144-phase-c-scripts`.
+
+- **Build-AndroidRelease.ps1** builds the TV app. Its `-Branch` default is now
+  `classics`, and its help says why.
+- **New-ForkWorktree.ps1** keeps `scooby-engine` as its default `-Base`. Its
+  help now has a `-Base classics` example for TV work.
+- **Unchanged, because they build, sync or check the engine:**
+  `Make-Release.ps1` (the Windows engine preview), `Update-Fork.ps1` (the
+  engine's upstream sync) and `Check-ScummvmStyle.ps1`.
+- **Unchanged, because they don't name a branch:** `New-GamePackage.ps1` and
+  `New-RuntimeFileList.ps1` name only the pCloud folder.
+- **Runs.**
+  - `Build-AndroidRelease.ps1 -DryRun` with no `-Branch` resolved
+    `origin/classics` (`T`, before #85's merge) and passed:
+    101,027,326 bytes.
+  - `New-ForkWorktree.ps1 -Base classics` made step 6's worktree. Only its
+    help changed after that.
+  - Both scripts parse, and `Get-Help` shows the new default and the new
+    example.
 
 ## Step 9 — Close (time-box: 0:45)
 
