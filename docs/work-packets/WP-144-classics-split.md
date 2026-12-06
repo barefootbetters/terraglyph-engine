@@ -249,9 +249,9 @@ APK running on the TCL. CI on the fork waits until an upstream offer is near.
 1. Create the private repo and its Access-gated ewiki on the shared theme,
    with the `Claude verify` Service Auth policy.
    **Started early, 2026-12-05 (Jeff's ask):** the private
-   `barefootbetters/classics` repo exists, and its ewiki (theme v1.5.1) builds
-   strict in CI. It goes live at `ewiki.barefootbettersclassics.com` once its
-   Access app is in place. New Classics pages (the reskin log, the walkthrough
+   `barefootbetters/classics` repo exists, and its ewiki (theme v1.5.1) is live
+   at `ewiki.barefootbettersclassics.com` behind Access, with `Claude verify`.
+   New Classics pages (the reskin log, the walkthrough
    player) start there; the moves in steps 2–5 still wait for Phase C.
 2. Move from this repo: the TV build and preview scripts
    (`tools/Build-AndroidRelease.ps1`, `tools/Start-TvAppPreview.ps1`,
