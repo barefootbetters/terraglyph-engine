@@ -8,11 +8,15 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 **Status:** 🚧 In Progress. Phase A (cleanup) is done: its exit was met
 2026-12-05 ([§Phase A](#phase-a--cleanup-before-the-split)). Phase B
 (classification) is done: Jeff signed it off 2026-12-05 ([§Result](#result)),
-and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). **Phase C is next.** Its EC,
-[EC-020](../execution-checklists/EC-020-classics-branch-split.md), is
-drafted, and its [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md)
-is READY, with Decisions 2, 5 and 6 answered 2026-12-05. Phase B's
-[pre-flight](../reference/pre-flight-WP-144-2026-12-05.md) was READY.
+and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). Phase C (split the
+fork's branches) is done: its exit was met 2026-12-05
+([§Result](#phase-c-2026-12-05)). `scooby-engine` holds the engine alone,
+and the TV app is on `classics`. Mony has been asked to rebase
+[#12](https://github.com/barefootbetters/scummvm/pull/12) onto the new
+`scooby-engine`, and changes under `engines/terraglyph/` are held until it
+merges. **Phase D is next**, after its own pre-flight. Phase C ran by
+[EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
+READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
 **Depends on:** the in-flight work in [§Phase A](#phase-a--cleanup-before-the-split)
 landing or closing. No engine WP depends on this one.
@@ -391,4 +395,74 @@ The sign-off rests on the reported findings; Jeff didn't audit the
 repository separately. Jeff's priority: get TerraGlyph cleanly separated from
 Classics first; upstream contributions mustn't delay that.
 
-*Phases C–E: filled in at close.*
+### Phase C, 2026-12-05
+
+Run by [EC-020](../execution-checklists/EC-020-classics-branch-split.md),
+which records every command and check.
+
+**Fork commits and PRs**
+
+- **Tag** `pre-classics-split-2026-12`, an annotated tag on the old tip `T` =
+  `1dfbfb7375`. It is pushed.
+- **`classics`** was created at `T`.
+- **Engine-only restore.** Commit `36af2db6d7` restores the 61 non-engine
+  files to the base `2982fe324b`: 48 restored and 13 removed.
+  - It went into `scooby-engine` through fork
+    [#84](https://github.com/barefootbetters/scummvm/pull/84), merged on
+    Jeff's yes: **`R` = `4dcf7db2a1`**.
+  - After the merge, nothing outside `engines/terraglyph/` differs from the
+    merge base with upstream, and the engine is unchanged from `T`.
+- **`classics` records the split.**
+  [#85](https://github.com/barefootbetters/scummvm/pull/85) merged `R` with
+  `-s ours` as `7274e094f4`, and #85 itself merged as `ecb47d5e1d`, on
+  Jeff's yes.
+  - `classics`' tree is still `f23ce46356`, `T`'s tree.
+  - Both `T` and `R` are ancestors of `classics`, so later engine commits
+    merge in normally.
+
+**Builds and tests**
+
+- **`scooby-engine` builds** on Windows (UCRT64) with the engine on, with the
+  release line, and with it off. None of the builds has a warning in
+  `engines/terraglyph/`.
+- **Gen 1 self-tests** with a fixed seed match the baseline of `T` on every
+  `check` line: 2,176 for *Showdown* and 1,950 for *Phantom*.
+- **`classics`' APK.** The release dry run lists the same 210 entries as
+  WP-088's dry-run bundle of `T`. The only differences are the throwaway-key
+  signatures and the arm64 native library, which is the same size.
+- **TCL.** A `.debug` build of the same tree went over 26041078 with
+  `adb install -r` as 26041079, keeping the app's data.
+  - The grid shows its covers.
+  - The tile list is unchanged: 3 tiles, 0 Get, 0 Update.
+  - *Showdown* launched to its Sign In screen.
+
+**Scripts.** `Build-AndroidRelease.ps1` now defaults to `classics`, and
+`New-ForkWorktree.ps1`'s help shows `-Base classics`, in
+[#399](https://github.com/barefootbetters/terraglyph-engine/pull/399). The
+engine scripts stay on `scooby-engine`.
+
+**Exit check: met.**
+
+- `scooby-engine` touches only the engine; there are no hooks.
+- `classics` builds the same APK as before the split and runs on the TCL.
+- Both build, as Decision 5 defines it.
+- No work is lost: the tag is at `T`, and `T` is an ancestor of both
+  branches.
+- Step 7 moved out of Phase C (Decision 6).
+
+**Step 5.** On Jeff's yes, a
+[comment on #12](https://github.com/barefootbetters/scummvm/pull/12#issuecomment-7452342910)
+asks Mony to rebase it onto `scooby-engine` at `R` and change its base
+(2026-12-05).
+
+**Hand-offs**
+
+- WP-088 resumes with a fresh pre-flight against `classics`, whose
+  `Build-AndroidRelease.ps1` default now points there once #399 merges.
+- #209's two Copilot instruction files can go to `scooby-engine` in a commit
+  of their own. Their worktree, `scummvm-copilot-review-config`, is still on
+  the fork.
+- **The hold for #12 is on from 2026-12-05.** Changes under
+  `engines/terraglyph/` wait until #12 merges.
+
+*Phases D–E: filled in at close.*

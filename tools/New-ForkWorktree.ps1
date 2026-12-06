@@ -24,7 +24,9 @@
 .PARAMETER Base
     Base branch the worktree forks from (default: 'scooby-engine' — the fork's
     integration branch, not 'main'). The script forks from origin/<Base> after
-    fetching, so the worktree starts level with the pushed fork.
+    fetching, so the worktree starts level with the pushed fork. For work on
+    the TV app, pass -Base classics: since WP-144 Phase C the app lives on
+    classics, and scooby-engine holds the engine alone.
 
 .PARAMETER ForkPath
     The base scummvm clone (default: C:\dev\scummvm).
@@ -54,6 +56,10 @@
 
 .EXAMPLE
     .\New-ForkWorktree.ps1 -Branch claude/wp-078 -Base scooby-engine
+
+.EXAMPLE
+    .\New-ForkWorktree.ps1 -Branch wp-088-play-build -Base classics
+    # TV app work: forked from a fresh origin/classics.
 #>
 [CmdletBinding()]
 param(

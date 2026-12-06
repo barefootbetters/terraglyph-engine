@@ -10,7 +10,7 @@ only.
 **Purpose:** Run Phase C in a fixed order, recording each step's outcome as
 it's done. This is the step that can lose work, so every step that writes to
 the fork has a check that reads it back.
-**Status:** drafted 2026-12-05; not started.
+**Status:** done 2026-12-05 (started the same day).
 
 The method is the one Jeff signed off with Phase B: the engine-only
 `scooby-engine` is the base's tree plus `engines/terraglyph/`, reached by
@@ -54,7 +54,7 @@ upstream-candidate branches are cut after Phase D, not here (Decision 6).
 - [ ] Tell the sessions that cut fork work (none at the pre-flight) that
       `scooby-engine` is frozen from step 1 until step 4's PR merges.
 
-**Outcome:**
+**Outcome:** Run 2026-12-05. The only open fork PR is #12 (against `master`); no app session and no fork worktree on `scooby-engine` (the others are the three Carmen ones, `copilot-review-config` and `wp-082-upstream-prep`); `C:\dev\scummvm` clean on `scooby-engine`. `origin/scooby-engine` = `1dfbfb7375`, base `2982fe324b`, unchanged since Phase B. The non-engine diff is 48 `M` and 13 `A`, the counts the classification gives (its per-file table groups `.cpp`/`.h` pairs and the theme zips into one row, so it isn't a line-for-line list; the step 3 lists come from `git diff`). No `classics` branch or `pre-classics-split-*` tag on the fork. No session cuts fork work from `scooby-engine`, so there was nobody to tell about the freeze.
 
 ## Step 1 — Tag the pre-split tip (time-box: 0:15)
 
@@ -65,7 +65,7 @@ upstream-candidate branches are cut after Phase D, not here (Decision 6).
 - [ ] `git ls-remote origin refs/tags/pre-classics-split-2026-12^{}` gives
       `T`.
 
-**Outcome:**
+**Outcome:** `pre-classics-split-2026-12` (annotated) pushed from the fork worktree `scummvm-wp-144-engine-only`; it peels to `1dfbfb7375`.
 
 ## Step 2 — Create `classics` at the tip (time-box: 0:15)
 
@@ -74,7 +74,7 @@ upstream-candidate branches are cut after Phase D, not here (Decision 6).
       equals the tag's: `git rev-parse origin/classics^{tree}` =
       `git rev-parse T^{tree}`.
 
-**Outcome:**
+**Outcome:** `classics` pushed to the fork at `1dfbfb7375`; `git ls-remote` reads it back, and its tree equals the tag's (`f23ce46356`).
 
 ## Step 3 — The engine-only branch (time-box: 3:00)
 
@@ -124,7 +124,23 @@ launched from the UCRT64 shell, the same `random_seed` in both configs.
       the two baseline runs differ from each other, and every `check` line
       matches.
 
-**Outcome:**
+**Outcome:** restore commit `36af2db6d7` (`ANDROID: GUI: Move the TV app to the classics branch`) on `wp-144-engine-only`: 48 files back to `2982fe324b`, 13 removed, 61 in all, none under `engines/terraglyph/`. Both checks are empty. The baseline was built in a detached worktree at the tag (`scummvm-wp-144-tip-baseline`), so the restore didn't wait on it.
+
+| Build | Result |
+|---|---|
+| Tip baseline, engine on | OK; 0 warnings in `engines/terraglyph/`; 2 upstream warnings (`audio/mac/halestorm.cpp`, `engines/gob/dataio.cpp`) |
+| Engine-only, engine on | OK; 0 engine warnings; the same 2 upstream warnings |
+| Engine-only, release line | OK; 0 engine warnings (29 upstream ones at `-O2`, none in the engine) |
+| Engine-only, engine off | OK; `--list-engines` lists none (engine on lists `terraglyph`). The launcher window wasn't opened. |
+
+Self-tests with `random_seed=140`, config and logs in `C:\pcloud\scooby-engine\verification\wp-144-phase-c-2026-12-05\`:
+
+| Game | `check` lines | `check` diffs, ms masked (tip1/tip2, tip1/on, tip2/on) | All-line diffs (same pairs) |
+|---|---|---|---|
+| `showdown` | 2,176 | 0, 0, 0 | 15,010, 11,586, 6,720 |
+| `phantomknight` | 1,950 | 0, 0, 0 | 902, 1,044, 318 |
+
+The only `check` line that differs is the last one's elapsed `ms`, between the two baseline runs as much as against the branch. The other differences are lip-sync and voice-stream timing (Shaggy on the street, Fred in the souvenir shop), the same kinds in both baseline pairs. Phantom's tip1/on count is a little above tip1/tip2, and tip2/on is the lowest of the three.
 
 ## Step 4 — Fork PR into `scooby-engine` (time-box: 0:30, then Jeff's review)
 
@@ -142,7 +158,7 @@ launched from the UCRT64 shell, the same `random_seed` in both configs.
 - [ ] Fast-forward `C:\dev\scummvm` (`git pull --ff-only`; it stays on
       `scooby-engine`).
 
-**Outcome:**
+**Outcome:** Fork [#84](https://github.com/barefootbetters/scummvm/pull/84) opened 2026-12-05 from `wp-144-engine-only` into `scooby-engine`: one commit, 61 files, mergeable. Merged 2026-12-05 on Jeff's yes, with a merge commit as fork PRs are: **`R` = `4dcf7db2a1`** (parents `1dfbfb7375` and the restore commit `36af2db6d7`). After the merge: nothing outside `engines/terraglyph/` differs from the merge base `2982fe324b`; `engines/terraglyph/` is unchanged from `T`; `T` is an ancestor of `scooby-engine`; the tag and `classics` still peel to `T`. `C:\dev\scummvm` fast-forwarded to `R` and is clean on `scooby-engine`.
 
 ## Step 5 — Mony and #12 (time-box: 0:10)
 
@@ -153,7 +169,11 @@ launched from the UCRT64 shell, the same `random_seed` in both configs.
 - [ ] Record the date the hold on `engines/terraglyph/` changes starts
       (WP-144 Phase C step 5). It lasts until #12 merges.
 
-**Outcome:**
+**Outcome:** Posted on Jeff's yes, 2026-12-05
+([comment on #12](https://github.com/barefootbetters/scummvm/pull/12#issuecomment-7452342910)).
+It asks Mony to rebase #12 onto `scooby-engine` at `4dcf7db2a1` and change
+its base. **The hold on `engines/terraglyph/` changes starts 2026-12-05** and
+lasts until #12 merges.
 
 ## Step 6 — `classics` records the split without taking it (time-box: 1:30)
 
@@ -181,7 +201,41 @@ classics`.
       the app starts, the grid shows its covers, one TerraGlyph game
       launches, and the Get and Update tiles show as before.
 
-**Outcome:**
+**Outcome:** 2026-12-05.
+
+- **Merge.** Worktree `scummvm-wp-144-classics-merge` from `classics` at `T`.
+  `git merge -s ours --no-ff R` gave `7274e094f4` (parents `T` and `R`). Its
+  tree is `f23ce46356`, the same as `T`'s. `scooby-engine` has no commits
+  after `R`. Fork [#85](https://github.com/barefootbetters/scummvm/pull/85)
+  into `classics`: 0 files changed, mergeable. Merged on Jeff's yes as `ecb47d5e1d`; `classics`' tree is still `T`'s.
+- **APK.** `Build-AndroidRelease.ps1 -DryRun -Branch wp-144-classics-merge`
+  passed on `7274e09`: both ABIs, libpng, FreeType, no cloud, 16 KB aligned,
+  `com.barefootbetters.classics` 26041000, 101,028,544 bytes. The comparison
+  is against WP-088's dry-run bundle of `T` (2026-12-05 08:41, 101,027,611
+  bytes), which is still in `%TEMP%`. Both bundles have the same 210 entries.
+  Five entries differ: the three throwaway-key signature files
+  (`MANIFEST.MF`, `UPLOAD.SF`, `UPLOAD.RSA`), and the arm64 `libscummvm.so`
+  and its symbols, which are the same size with different bytes. Everything
+  else is identical, including the version.
+- **TCL** (Windows `adb`). The bundle has a throwaway key and the release
+  package isn't on the TV with any data. So the run used a `.debug` build of
+  the same tree, made the way WP-145's 26041078 was (v7a, the private
+  identity): 26041079 `2026.4.1-wp144.1`, 84,237,633 bytes, 0 TerraGlyph
+  warnings.
+  - `adb install -r`: Success in 7 s. The first install time is still
+    2026-11-26, so the data is kept.
+  - Cold start: `am start -W` reported `Status: ok`, 1,247 ms.
+  - The grid shows its covers in the app's theme: *Beneath a Steel Sky*,
+    *Phantom* and *Showdown*.
+  - The beta manifest loaded with 4 packages. `available.json` was
+    "unchanged: 3 game(s) with a tile, 0 to get, 0 to update", so the tile
+    list matches the one 26041078 wrote. No Get or Update tile shows,
+    because every game in the manifest is installed and current.
+  - *Showdown* launched from its tile and ran to the Sign In screen with the
+    saved `STEST` profile. No crash in logcat.
+  - Captures and logs are in the verification folder: `tcl-grid.png`,
+    `tcl-focus.png`, `tcl-showdown.png`, `apk-dryrun-classics-merge.log` and
+    `tv-debug-build.log`.
 
 ## Step 7 — Upstream-candidate branches
 
@@ -203,7 +257,25 @@ In this repo, on its own branch and PR.
 - [ ] Each changed script runs once (`-WhatIf` or a dry run where it has
       one) against the branch it now names.
 
-**Outcome:**
+**Outcome:** 2026-12-05, on branch `claude/wp-144-phase-c-scripts`.
+
+- **Build-AndroidRelease.ps1** builds the TV app. Its `-Branch` default is now
+  `classics`, and its help says why.
+- **New-ForkWorktree.ps1** keeps `scooby-engine` as its default `-Base`. Its
+  help now has a `-Base classics` example for TV work.
+- **Unchanged, because they build, sync or check the engine:**
+  `Make-Release.ps1` (the Windows engine preview), `Update-Fork.ps1` (the
+  engine's upstream sync) and `Check-ScummvmStyle.ps1`.
+- **Unchanged, because they don't name a branch:** `New-GamePackage.ps1` and
+  `New-RuntimeFileList.ps1` name only the pCloud folder.
+- **Runs.**
+  - `Build-AndroidRelease.ps1 -DryRun` with no `-Branch` resolved
+    `origin/classics` (`T`, before #85's merge) and passed:
+    101,027,326 bytes.
+  - `New-ForkWorktree.ps1 -Base classics` made step 6's worktree. Only its
+    help changed after that.
+  - Both scripts parse, and `Get-Help` shows the new default and the new
+    example.
 
 ## Step 9 — Close (time-box: 0:45)
 
@@ -218,7 +290,20 @@ In this repo, on its own branch and PR.
       pre-flight against `classics`; #209's two Copilot instruction files can
       go to `scooby-engine` in a commit of their own; the hold for #12 is on.
 
-**Outcome:**
+**Outcome:** 2026-12-05.
+
+- WP-144 §Result has its Phase C subsection, and the status and WORK_INDEX
+  row move to Phase D.
+- #84 and #85 report `MERGED`. Their worktrees (`scummvm-wp-144-engine-only`,
+  `scummvm-wp-144-classics-merge`, and the detached
+  `scummvm-wp-144-tip-baseline`) and the WSL build tree `/opt/build/wt/wp144c`
+  are removed.
+- The branches `wp-144-engine-only` and `wp-144-classics-merge` are deleted
+  locally and on the fork.
+- The fork's branches are now `master`, `scooby-engine`, `classics`, `carmen`
+  and `carmen-wp-015`.
+- The hand-offs are in §Result.
+- The hold for #12 started 2026-12-05 with step 5's note.
 
 ---
 
