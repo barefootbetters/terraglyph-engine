@@ -42,6 +42,11 @@ window gone), the run starts it again from the last checkpoint, up to
 joined into gameplay.mp4; New-EditedCopy.ps1 then makes gameplay-edited.mp4
 with the model's thinking pauses shortened (-NoEditedCopy to skip).
 
+The run ends at the game's ending (the profile's FinishedEvent), -Steps,
+-MaxMinutes, -StuckAbortSteps, -MaxRestarts, less than -MinFreeGB free on the
+run folder's drive, or an unexpected error; report.json says which
+(stop_reason), lists the room transitions, and the video is joined either way.
+
 -Diagnostics also shows the model what a player doesn't see: the engine's
 names for what each click hit and for the scenes that played. Every log line
 and the report say so ("diagnostics": true); such a run is not plain play.
@@ -76,6 +81,7 @@ param(
 	[int]$StuckSteps = 8,
 	[int]$StuckAbortSteps = 40,
 	[double]$SegmentMinutes = 30,
+	[double]$MinFreeGB = 5,
 	[int]$MaxRestarts = 3,
 	[switch]$NoEditedCopy,
 	[switch]$Diagnostics
@@ -117,7 +123,11 @@ function Use-Events($events, [int]$at) {
 		switch ($e.kind) {
 			'sound' { if ($e.archive -eq 'Voice.dat') { $heard.Add($e.clip); if (-not $seen.clip[$e.clip]) { $seen.clip[$e.clip] = $at; $new.lines++ } } }
 			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++ } }
-			'room' { $room = $e.room; if (-not $seen.room[$e.room]) { $seen.room[$e.room] = $at; $new.rooms++ } }
+			'room' {
+				$room = $e.room; if (-not $seen.room[$e.room]) { $seen.room[$e.room] = $at; $new.rooms++ }
+				$transitions.Add([pscustomobject]@{ step = $at; room = $e.room; t = (Get-Date).ToString('o'); session = $session })
+			}
+			'finished' { $script:finishedAt = $at }
 			'movie' { $new.movies++ }
 			'saved' { if ($e.result -eq 'No error') { $script:checkpoint = Save-TgCheckpoint -Run $run -Slot ([int]$e.slot) -Step $at -Room $room } }
 		}
@@ -156,6 +166,9 @@ function Get-Target($a) {
 	"$($a.action) '$($a.target.label)' at $($a.target.x),$($a.target.y)"
 }
 $tg = $null; $rec = $null; $playMinutes = 0
+$transitions = [Collections.Generic.List[object]]::new()     # every room the engine opened, in order
+$finishedAt = 0; $stopReason = 'step limit'; $runError = $null
+$playClock = $null
 $results = [Collections.Generic.List[object]]::new()
 $segments = [Collections.Generic.List[object]]::new()      # every recording, in order
 $session = 0; $restarts = 0; $restartNote = ''; $step = 1
@@ -177,6 +190,7 @@ function Start-Session([string]$Why) {
 	$ready = Wait-TgEngineEvent -Game $tg -Kind room -Field room -Match "^$readyRoom$" -TimeoutSeconds 90
 	if (-not $ready) { throw "$readyRoom never came up" }
 	Write-TgEvent $run 'ready' @{ room = $tg.Room; session = $session; why = $Why; checkpoint = if ($cp) { $cp.dir } else { $null } }
+	$transitions.Add([pscustomobject]@{ step = $step; room = $tg.Room; t = (Get-Date).ToString('o'); session = $session })
 	# The room's opening lines (a loaded save starts with them too) hold input
 	# until they end; what was said is the first thing the model hears.
 	$opening = Wait-TgSettled -Game $tg -MinMs 3000 -QuietMs 2000 -MaxMs 60000
@@ -201,18 +215,28 @@ function Restart-Game([string]$Reason) {
 	$script:lastProgress = $step
 	$true
 }
+$driveRoot = [IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $run.Dir).Path)
 try {
 	Start-Session 'start'
 
 	$playClock = [Diagnostics.Stopwatch]::StartNew()
 	$last = $null
 	for ($step = 1; $step -le $Steps; $step++) {
+		if ($finishedAt) {
+			Write-TgEvent $run 'game_finished' @{ step = $finishedAt; steps_done = $step - 1 }
+			$stopReason = "the game's ending (credits) at step $finishedAt"; break
+		}
 		if ($MaxMinutes -gt 0 -and $playClock.Elapsed.TotalMinutes -ge $MaxMinutes) {
 			Write-TgEvent $run 'time_cap' @{ minutes = $MaxMinutes; steps_done = $step - 1 }
-			break
+			$stopReason = "the time cap ($MaxMinutes minutes)"; break
+		}
+		$freeGB = [IO.DriveInfo]::new($driveRoot).AvailableFreeSpace / 1GB
+		if ($freeGB -lt $MinFreeGB) {
+			Write-TgEvent $run 'disk_low' @{ step = $step; free_gb = [math]::Round($freeGB, 2); min_gb = $MinFreeGB }
+			$stopReason = "low disk space ($([math]::Round($freeGB, 1)) GB free)"; break
 		}
 		if (-not (Test-TgGameAlive $tg)) {
-			if (Restart-Game 'the game was not running at the start of the step') { $step--; continue } else { break }
+			if (Restart-Game 'the game was not running at the start of the step') { $step--; continue } else { $stopReason = "the restart limit ($MaxRestarts)"; break }
 		}
 		# A new segment every -SegmentMinutes: the next starts before the last
 		# stops, so the two overlap and Join-TgSegments cuts the seam.
@@ -242,7 +266,7 @@ try {
 		if ($level -ne $stuckLevel) { Write-TgEvent $run 'stuck' @{ step = $step; level = $level; steps_without_progress = $idle }; $stuckLevel = $level }
 		if ($StuckAbortSteps -gt 0 -and $idle -ge $StuckAbortSteps) {
 			Write-TgEvent $run 'stuck_abort' @{ step = $step; steps_without_progress = $idle; checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null } }
-			break
+			$stopReason = "stuck: nothing new for $idle steps"; break
 		}
 		$stuckText = if ($level) {
 			"`nNothing new has happened for $idle steps (no new scene, line or place). What you have been doing isn't working: try something you haven't tried, somewhere you haven't tried it.$(if ($profileData.StuckHint) { ' ' + $profileData.StuckHint })"
@@ -298,14 +322,23 @@ Choose the next action.
 			$err = "$($_.Exception.Message)"
 			$results.Add([pscustomobject]@{ step = $step; action = if ($d) { $d.Action } else { $null }; rejected = @(); verification = $null; outcome = 'the game stopped'; acted = $acted; error = $err
 				usage = if ($d) { $d.Usage } else { $null } })
-			if (-not (Restart-Game $err)) { break }
+			if (-not (Restart-Game $err)) { $stopReason = "the restart limit ($MaxRestarts)"; break }
 		}
 		$d = $null
+		if ($finishedAt) { continue }      # the check at the top of the loop ends the run
 	}
-	$playMinutes = $playClock.Elapsed.TotalMinutes
+	if ($finishedAt -and $stopReason -notlike "the game's ending*") { $stopReason = "the game's ending (credits) at step $finishedAt" }
 	Start-Sleep -Seconds $TailSeconds
 }
+catch {
+	# An unexpected error still leaves a joined video and a report.
+	$runError = "$($_.Exception.Message)"
+	$stopReason = "error: $runError"
+	Write-TgEvent $run 'run_error' @{ step = $step; error = $runError; where = "$($_.InvocationInfo.ScriptName):$($_.InvocationInfo.ScriptLineNumber)" }
+	Write-Warning "run error at step ${step}: $runError"
+}
 finally {
+	if ($playClock) { $playMinutes = $playClock.Elapsed.TotalMinutes }
 	if ($rec -and -not $rec.VideoProc.HasExited) { Stop-TgRecording -Run $run -Recording $rec }
 	elseif ($rec -and -not (Test-Path -LiteralPath $rec.StopFile)) { Stop-TgRecording -Run $run -Recording $rec }
 	if ($tg) { Stop-TgGame -Run $run -Game $tg }
@@ -357,11 +390,13 @@ $report = [ordered]@{
 	play_minutes = [math]::Round($playMinutes, 2); cost = $cost
 	sessions = $session; restarts = $restarts; segments = $segments.Count; edited_copy = $edited
 	resumed_from = $ResumeFrom; last_checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null }
+	stop_reason = $stopReason; finished = [bool]$finishedAt; steps_done = $results.Count
+	actions = @($results | Where-Object { $_.verification }).Count; room_transitions = $transitions
 	rooms = $rooms; new_scenes = $seen.scene.Count; lines_heard = $seen.clip.Count
 	steps = $results; recording = $mp4; media = $media; checks = $checks; passed = -not ($checks.Values -contains $false)
 }
 $report | ConvertTo-Json -Depth 12 | Set-Content (Join-Path $run.Dir 'report.json') -Encoding utf8
-Write-TgEvent $run 'run_end' @{ passed = $report.passed; checks = $checks; interventions = $run.Interventions }
+Write-TgEvent $run 'run_end' @{ passed = $report.passed; stop_reason = $stopReason; checks = $checks; interventions = $run.Interventions }
 $checks.GetEnumerator() | ForEach-Object { '{0,-20} {1}' -f $_.Key, $_.Value }
 "mp4: $($mp4.File)  $([math]::Round($media.DurationSeconds,2)) s, audio mean $($media.AudioMeanDb) dB"
 "report: $(Join-Path $run.Dir 'report.json')"
