@@ -14,7 +14,10 @@ fork's branches) is done: its exit was met 2026-12-05
 and the TV app is on `classics`. Mony has been asked to rebase
 [#12](https://github.com/barefootbetters/scummvm/pull/12) onto the new
 `scooby-engine`, and changes under `engines/terraglyph/` are held until it
-merges. **Phase D is next**, after its own pre-flight. Phase C ran by
+merges. **Phase D is next.** Its
+[pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md) is
+drafted and NOT READY until Decisions 3 and 7–11 are answered; step 1 (the
+repo and its ewiki) was done early. Phase C ran by
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
 READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
@@ -313,6 +316,24 @@ stubs.
    `classics` already keep every candidate commit reachable. **Decided
    (Jeff, 2026-12-05):** step 7 moves out of Phase C; each unit's branch is
    cut when that unit is weighed, after Phase D.
+7. **The TV reference docs** (Phase D). Recommended: move the Play runbook
+   and the package manifest format; keep the general smart-TV guide and the
+   ISO-free study here.
+8. **Game-data packaging, per file** (Phase D step 2). Recommended: the
+   runtime file lists and `New-RuntimeFileList.ps1` stay; `New-GamePackage.ps1`
+   moves.
+9. **IDs of moved WPs and ECs.** Recommended: they keep their numbers; new
+   Classics work starts a `CL-` series.
+10. **Where Classics decisions live.** Recommended: the vision page moves
+    whole with its **Decided** items; Classics' `DECISIONS.md` links to them
+    and takes new decisions in full.
+11. **Step 4's scope.** Recommended: the licensing pages move whole; step 4
+    adds an index by licensor, one rights matrix and one outreach log, built
+    from what they already say.
+
+Decisions 7–11 come from the
+[Phase D pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md),
+which gives the reasons.
 
 ## Acceptance criteria
 
