@@ -14,7 +14,11 @@ fork's branches) is done: its exit was met 2026-12-05
 and the TV app is on `classics`. Mony has been asked to rebase
 [#12](https://github.com/barefootbetters/scummvm/pull/12) onto the new
 `scooby-engine`, and changes under `engines/terraglyph/` are held until it
-merges. **Phase D is next**, after its own pre-flight. Phase C ran by
+merges. **Phase D ran 2026-12-06** from its READY
+[pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md): the
+governance moved to `barefootbetters/classics`, with stubs at every old
+path, and its exit was met live the same day
+([§Result](#phase-d-2026-12-06)). **Phase E (repoint) is next.** Phase C ran by
 [EC-020](../execution-checklists/EC-020-classics-branch-split.md) from its
 READY [pre-flight](../reference/pre-flight-WP-144-phase-c-2026-12-05.md).
 **Phase:** 5 (polish & distribution).
@@ -252,6 +256,11 @@ APK running on the TCL. CI on the fork waits until an upstream offer is near.
 
 1. Create the private repo and its Access-gated ewiki on the shared theme,
    with the `Claude verify` Service Auth policy.
+   **Started early, 2026-12-05 (Jeff's ask):** the private
+   `barefootbetters/classics` repo exists, and its ewiki (theme v1.5.1) is live
+   at `ewiki.barefootbettersclassics.com` behind Access, with `Claude verify`.
+   New Classics pages (the reskin log, the walkthrough
+   player) start there; the moves in steps 2–5 still wait for Phase C.
 2. Move from this repo: the TV build and preview scripts
    (`tools/Build-AndroidRelease.ps1`, `tools/Start-TvAppPreview.ps1`,
    `tools/Invoke-TvFiller.ps1`), any TV WPs still open, and their ECs. Decide
@@ -287,8 +296,8 @@ stubs.
    `barefootbettersclassics.com`. `classics.barefootbetters.com` redirects
    there once the new domain is live.
 2. **The fork branch name.** **Decided (Jeff, 2026-12-05):** `classics`.
-3. **Finished TV WPs.** Recommended: they stay here as history, and only open
-   or future TV work moves.
+3. **Finished TV WPs.** **Decided (Jeff, 2026-12-06):** they stay here as
+   history, and only open or future TV work moves.
 4. **Upstream candidates.** Which of Phase B's candidates to offer upstream,
    and when. **Decided (Jeff, 2026-12-05):** none is offered until the split
    is validated (Phase C, then Phase D); then U1–U6 are weighed one at a
@@ -313,6 +322,24 @@ stubs.
    `classics` already keep every candidate commit reachable. **Decided
    (Jeff, 2026-12-05):** step 7 moves out of Phase C; each unit's branch is
    cut when that unit is weighed, after Phase D.
+7. **The TV reference docs** (Phase D). **Decided (Jeff, 2026-12-06):** move
+   the Play runbook and the package manifest format; keep the general
+   smart-TV guide and the ISO-free study here.
+8. **Game-data packaging, per file** (Phase D step 2). **Decided (Jeff,
+   2026-12-06):** the runtime file lists and `New-RuntimeFileList.ps1` stay;
+   `New-GamePackage.ps1` moves.
+9. **IDs of moved WPs and ECs.** **Decided (Jeff, 2026-12-06):** they keep
+   their numbers; new Classics work starts a `CL-` series.
+10. **Where Classics decisions live.** **Decided (Jeff, 2026-12-06):** the
+    vision page moves whole with its **Decided** items; Classics'
+    `DECISIONS.md` links to them and takes new decisions in full.
+11. **Step 4's scope.** **Decided (Jeff, 2026-12-06):** the licensing pages
+    move whole; step 4 adds an index by licensor, one rights matrix and one
+    outreach log, built from what they already say.
+
+Decisions 7–11 come from the
+[Phase D pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md),
+which gives the reasons.
 
 ## Acceptance criteria
 
@@ -465,4 +492,59 @@ asks Mony to rebase it onto `scooby-engine` at `R` and change its base
 - **The hold for #12 is on from 2026-12-05.** Changes under
   `engines/terraglyph/` wait until #12 merges.
 
-*Phases D–E: filled in at close.*
+### Phase D, 2026-12-06
+
+Run from the READY [pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md)
+on Jeff's go. Decisions 3 and 7–11 as recommended. Step 1 (the repo and its
+ewiki) was done early, on 2026-12-05.
+
+**Three PRs, merged in this order**, so no stub points at a page that isn't
+there yet:
+
+1. [barefootbetters/classics#3](https://github.com/barefootbetters/classics/pull/3):
+   the new home. It copies from `scooby-engine-private` at `67c256a` and
+   from this repo at `16b6867`:
+   - from the private repo: the vision (whole), the business, app, catalog,
+     delivery and licensing pages, `app-identity/` and `beta-data/`;
+   - from this repo: WP-084, 085, 088 and 104, EC-007, 008, 011 and 015, the
+     Play runbook and the package manifest format, and the four TV scripts;
+   - step 4: an index by licensor, one rights matrix (the 85 catalog titles
+     and 9 candidates) and one outreach log, built from the moved pages.
+2. [barefootbetters/scooby-engine-private#110](https://github.com/barefootbetters/scooby-engine-private/pull/110):
+   18 stub pages, a README in each of five moved folders, and the 257 moved
+   non-page files removed. `private/README.md` lists what stayed.
+3. [#402](https://github.com/barefootbetters/terraglyph-engine/pull/402): 10 stub pages, four stub scripts that exit with a
+   pointer, and the four moved WPs' WORK_INDEX rows.
+
+**Links.** Links between moved pages became relative. Links to pages that
+stayed now point at the engine wiki (40 distinct, each 200 with the service
+token). `Publish-BetaGame.ps1` now builds with Classics' own
+`New-GamePackage.ps1` and opens its publish PRs in Classics.
+
+**Checks before merge**
+
+- The Classics ewiki's gates pass: strict build, 57 pages, determinism,
+  Pagefind, no JavaScript.
+- This repo's ewiki, built with the private stubs mounted, passes its gates
+  at 386 pages, 26 of them private.
+- The beta-data Worker builds from its new path (`wrangler deploy
+  --dry-run`, with its D1 and R2 bindings). Nothing was deployed.
+
+**Merged 2026-12-06 on Jeff's yes, in order:**
+- classics#3 as `9a68e83`;
+- scooby-engine-private#110 as `1bb0761`;
+- #402 as `0677e7b`.
+
+**Exit check: met (2026-12-06, live, with the `Claude verify` token).**
+- **The Classics ewiki deployed from `9a68e83`.** All 41 pages return 200
+  with the token and 302 without it.
+- **This repo's ewiki deployed from `0677e7b`**, with the private stubs
+  mounted. The stubs are live on both sides:
+  - the moved private pages: vision, commercial strategy, licensing audit,
+    and the `tv-app-identity` and `game-thumbnails` folder READMEs;
+  - the moved public pages: WP-088, EC-011, the manifest format.
+  Each links its new home.
+- The pages that stayed (`private/README.md`, Mony's page and the Carmen
+  stub) and WP-144 return 200.
+
+*Phase E: filled in at close.*
