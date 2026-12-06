@@ -44,16 +44,43 @@ param(
 	[string]$Label = 'poc',
 	[int]$MaxSettleMs = 90000,
 	[int]$TailSeconds = 6,
-	[string]$AudioHelper = (Join-Path $PSScriptRoot 'bin\app-audio-capture.exe')
+	[string]$AudioHelper = (Join-Path $PSScriptRoot 'bin\app-audio-capture.exe'),
+	[string]$VoiceText,
+	[int]$HistorySteps = 8
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'TerraGlyphAgent.psm1') -Force
 $profileData = Import-PowerShellDataFile (Join-Path $PSScriptRoot "games\$Game.psd1")
 if (-not (Test-Path $AudioHelper)) { throw "no $AudioHelper; run Build-AppAudioCapture.ps1" }
 
+if (-not $VoiceText) { $VoiceText = "C:\pcloud\scooby-engine\agent-data\$Game-voice-text.json" }
+$voiceTable = if (Test-Path -LiteralPath $VoiceText) { (Get-Content -Raw -LiteralPath $VoiceText | ConvertFrom-Json).clips } else { $null }
+
 $mode = if ($Backend -eq 'file') { 'assisted' } else { 'autonomous' }
 $run = New-TgRun -OutputRoot $OutputRoot -Mode $mode -GameId $profileData.Id -Label $Label
 Write-Host "run $($run.Id) ($mode) in $($run.Dir)"
+Write-TgEvent $run 'voice_text' @{ path = $VoiceText; clips = if ($voiceTable) { @($voiceTable.PSObject.Properties).Count } else { 0 } }
+if (-not $voiceTable) { Write-Warning "no voice text at $VoiceText; the model will know someone spoke, not what they said (Export-VoiceText.ps1)" }
+
+# What the model is told besides the screenshot (generic; nothing here reads game state).
+$heard = [Collections.Generic.List[string]]::new()          # voice clips since the last screenshot
+$tried = @{}                                                 # scene -> what was tried there and what came of it
+$rooms = [Collections.Generic.List[string]]::new()
+function Add-Heard($events) { foreach ($e in $events) { if ($e.kind -eq 'sound' -and $e.archive -eq 'Voice.dat') { $heard.Add($e.clip) } } }
+function Get-Outcome($v) {
+	if (-not $v) { return 'rejected before it was sent' }
+	if ($v.room_changed) { return "the scene changed to $($v.room_after)" }
+	if ($v.exit_refused) { return 'the gang refused to leave' }
+	if ($v.movie_played) { return 'a movie played' }
+	if ($v.hit_something) { return 'hit something; the scene stayed' }
+	if ($v.click_registered) { return 'nothing there' }
+	'no click'
+}
+function Get-Target($a) {
+	if ($a.action -eq 'wait') { return "wait $($a.target.ms) ms" }
+	if ($a.action -eq 'key') { return "key $($a.target.key)" }
+	"$($a.action) '$($a.target.label)' at $($a.target.x),$($a.target.y)"
+}
 $tg = $null; $rec = $null; $playMinutes = 0
 $results = [Collections.Generic.List[object]]::new()
 try {
@@ -71,9 +98,26 @@ try {
 			Write-TgEvent $run 'time_cap' @{ minutes = $MaxMinutes; steps_done = $step - 1 }
 			break
 		}
+		Add-Heard (Read-TgEngineLog $tg).Events
+		if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
 		$before = Save-TgFrame -Game $tg -Path (Join-Path $run.Dir ('frames\step-{0:d3}-before.png' -f $step))
-		$history = ($results | ForEach-Object { "step $($_.step): $($_.action.action) at $($_.action.target.label) -> registered $($_.verification.click_registered), room changed $($_.verification.room_changed)" }) -join "`n"
-		$context = "Step $step of this session.`nEarlier steps:`n$(if ($history) { $history } else { '(none)' })`nWhat the last action did: $(if ($last) { $last | ConvertTo-Json -Compress } else { '(nothing yet)' })`nChoose the next action."
+
+		$lines = @(Get-TgVoiceLines -Clips $heard.ToArray() -VoiceText $voiceTable)
+		$heard.Clear()
+		$heardText = if ($lines.Count) { ($lines | ForEach-Object { if ($_.text) { "$($_.speaker): `"$($_.text)`"" } else { "$($_.speaker) spoke (no transcript)" } }) -join "`n" } else { '(nothing)' }
+		$recent = @($results | Select-Object -Last $HistorySteps | ForEach-Object { "step $($_.step): $(Get-Target $_.action) -> $(Get-Outcome $_.verification)" }) -join "`n"
+		$here = if ($tried.ContainsKey("$($tg.Room)")) { ($tried["$($tg.Room)"] | Select-Object -Last 20) -join "`n" } else { '(nothing yet)' }
+		$context = @"
+Step $step. Scene: $($tg.Room). Scenes visited: $($rooms -join ', ').
+Heard since your last screenshot:
+$heardText
+Tried in this scene so far:
+$here
+Last steps:
+$(if ($recent) { $recent } else { '(none)' })
+Choose the next action.
+"@
+		Write-TgEvent $run 'context' @{ step = $step; scene = $tg.Room; heard = $lines }
 		$d = Invoke-TgDecision -Run $run -GameProfile $profileData -Step $step -Frame $before -Context $context -Backend $Backend -Model $Model -Effort $Effort
 		$problems = @(Test-TgAction $d.Action -Width $tg.Width -Height $tg.Height)
 		Write-TgEvent $run 'decision' @{ step = $step; backend = $d.Backend; seconds = $d.Seconds; usage = $d.Usage; action = $d.Action; problems = $problems }
@@ -82,11 +126,16 @@ try {
 			$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = $problems; verification = $null })
 			continue
 		}
-		Read-TgEngineLog $tg | Out-Null
+		Add-Heard (Read-TgEngineLog $tg).Events        # spoken while the model was deciding
 		$roomBefore = $tg.Room
 		Invoke-TgAction -Game $tg -Action $d.Action
 		Write-TgEvent $run 'action' @{ step = $step; action = $d.Action.action; target = $d.Action.target }
 		$last = Get-TgVerification -Game $tg -RoomBefore $roomBefore -MaxMs $MaxSettleMs
+		foreach ($c in $last.voice_clips) { $heard.Add($c) }
+		if ($d.Action.action -ne 'wait') {
+			if (-not $tried.ContainsKey("$roomBefore")) { $tried["$roomBefore"] = [Collections.Generic.List[string]]::new() }
+			$tried["$roomBefore"].Add("$(Get-Target $d.Action) -> $(Get-Outcome $last)")
+		}
 		$after = Save-TgFrame -Game $tg -Path (Join-Path $run.Dir ('frames\step-{0:d3}-after.png' -f $step))
 		Write-TgEvent $run 'result' @{ step = $step; verification = $last; frame_after = $after }
 		$results.Add([pscustomobject]@{ step = $step; action = $d.Action; rejected = @(); verification = $last; frame_before = $before; frame_after = $after; usage = $d.Usage; decide_seconds = $d.Seconds })

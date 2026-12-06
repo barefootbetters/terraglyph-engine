@@ -164,10 +164,11 @@ function Stop-TgGame {
 $script:LogPatterns = [ordered]@{
 	click    = '\] click at (?<x>\d+),(?<y>\d+) on (?<hit>.+)$'
 	exit     = '\] exit (?<label>.+) clicked: going to (?<room>\S+)'
+	refused  = '\] exit (?<object>\S+): the room''s class keeps the gang here'
 	room     = '\] room (?<room>ROOM_\S+): opening'
 	movie    = '\] Playing movie \((?<movie>\d+)\)'
 	movieEnd = '\] movie \((?<movie>\d+)\) ended'
-	sound    = '\] play (?<clip>\S+) from '
+	sound    = '\] play (?<clip>\S+) from (?<archive>[^:]+):'
 	soundEnd = '\] sound (?<clip>\S+) ended'
 	saved    = '\] player (?<player>.+) saved in slot (?<slot>\d+): (?<result>.+)$'
 	finished = '\] credits: the game is over for (?<player>.+)$'
@@ -310,13 +311,32 @@ function Wait-TgSettled {
 	[pscustomobject]@{ Events = $events; Ms = [int]$watch.ElapsedMilliseconds; TimedOut = $watch.ElapsedMilliseconds -ge $MaxMs }
 }
 
+function Get-TgVoiceLines {
+	<#
+	The voice clips among engine events, as the player heard them: the speaker
+	(the clip name's all-capitals part, e.g. SHAGGY) and the words from a
+	clip-name-to-text table (Export-VoiceText.ps1). A clip missing from the
+	table still says that someone spoke.
+	#>
+	param([AllowEmptyCollection()][string[]]$Clips = @(), $VoiceText)
+	foreach ($clip in $Clips) {
+		$who = ($clip -split '[._]' | Where-Object { $_ -cmatch '^[A-Z]{3,}$' } | Select-Object -Last 1)
+		if (-not $who) { $who = 'someone' }
+		$text = $null
+		if ($VoiceText -and $VoiceText.PSObject.Properties[$clip]) { $text = $VoiceText.$clip.text }
+		[pscustomobject]@{ clip = $clip; speaker = $who; text = $text }
+	}
+}
+
 function Get-TgVerification {
 	<#
 	What the engine log says the last action did, read once the game has
 	settled (Wait-TgSettled). This is the part of the engine's data the model
 	may see in normal play: whether a click registered, whether it hit
-	something, whether the room changed, whether a movie played. Object names
-	stay out unless -Diagnostics.
+	something, whether the room changed, whether a movie played, whether the
+	gang refused an exit (the player sees them stay put and hears why), and
+	which voice clips played (the runner turns them into the words the player
+	heard). Object names stay out unless -Diagnostics.
 	#>
 	param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][AllowEmptyString()][string]$RoomBefore, [switch]$Diagnostics,
 		[int]$MinMs = 500, [int]$QuietMs = 1500, [int]$MaxMs = 90000)
@@ -331,6 +351,8 @@ function Get-TgVerification {
 		room_changed     = $Game.Room -ne $RoomBefore
 		movie_played     = [bool]($ev | Where-Object kind -eq 'movie')
 		speech_played    = [bool]($ev | Where-Object kind -eq 'sound')
+		exit_refused     = [bool]($ev | Where-Object kind -eq 'refused')
+		voice_clips      = @($ev | Where-Object { $_.kind -eq 'sound' -and $_.archive -eq 'Voice.dat' } | ForEach-Object clip)
 		game_finished    = [bool]($ev | Where-Object kind -eq 'finished')
 		settled_ms       = $settled.Ms
 		settle_timed_out = $settled.TimedOut
@@ -497,5 +519,5 @@ function Test-TgMedia {
 }
 
 Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Read-TgEngineLog,
-	Wait-TgEngineEvent, Wait-TgSettled, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
+	Wait-TgEngineEvent, Wait-TgSettled, Get-TgVoiceLines, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
 	Start-TgRecording, Stop-TgRecording, Join-TgRecording, Test-TgMedia

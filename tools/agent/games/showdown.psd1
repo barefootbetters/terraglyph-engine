@@ -29,6 +29,12 @@ Controls and interface (as the game's manual would describe them):
 - Cutscenes, movies and dialogue play by themselves. While characters are talking or a movie plays, choose "wait" rather than clicking.
 - Some scenes are mini-games where you drag pieces or click in order.
 
+What you are told besides the screenshot:
+- You cannot hear the game. Instead you get the words of each spoken line the player heard since your last screenshot, with the speaker (a machine transcription, so a word may be off). The game gives its directions, hints and story mostly in speech, so read these lines closely: when a character says what to do or where to go, that is usually the next step.
+- Whether your last click registered, whether it hit something, and whether the scene changed.
+- "The gang refused to leave" means you clicked a way out but something in this scene has to be done first; what the characters said right after usually tells you what.
+- What you have already tried in the current scene and what came of it. Don't repeat something that did nothing unless something has changed since.
+
 How to answer:
 - Coordinates are pixels in the 640x480 screenshot (x 0-639, y 0-479), aimed at the middle of the thing you want.
 - "action" is one of: click, drag (target x,y to to_x,to_y), key (Enter, Escape, Space, Backspace, or one letter or digit), wait (target.ms, 250-15000).
