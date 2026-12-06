@@ -11,6 +11,26 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-05 — WP-146 D6 (how the agent learns what was said)
+
+**Context.** M1 showed that *Showdown* gives its directions, hints and story in
+speech, which the agent couldn't hear, and the game data has no subtitle text
+([M1](../reference/ai-gameplay-agent.md#m1-run)). The words had to come from
+the audio, either from a local speech-to-text tool or from a cloud service.
+
+**Decision (Jeff, 2026-12-05: "Local Whisper table").**
+
+- **D6:** a local whisper.cpp (the official CPU build, release `b5907`, and
+  the `small.en` model; `Install-Whisper.ps1`) transcribes every clip in
+  `Voice.dat` once into a table from clip name to text (`Export-VoiceText.ps1`).
+  During play, the agent looks up each voice clip the engine log names and
+  gives the model the speaker and the words. Whisper stays outside git and
+  outside the MSYS2 toolchain the engine builds with, in
+  `%LOCALAPPDATA%\terraglyph-agent\whisper\`. The table is derived from the game
+  data, so it stays out of git too, in `C:\pcloud\scooby-engine\agent-data\`.
+
+---
+
 ## 2026-12-05 — WP-146 decisions (an AI agent that plays Showdown)
 
 **Context.** WP-146's [investigation and recommendation](../reference/ai-gameplay-agent.md)

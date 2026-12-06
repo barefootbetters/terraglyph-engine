@@ -15,9 +15,13 @@ launch, capture, four validated actions, engine-log verification and a
 ([result](../reference/ai-gameplay-agent.md#m1-run)): 5.7 minutes of
 autonomous play on Opus 5.5, $3.91 an hour, sound 47 ms after picture. It
 stalled in Town Center because the game directs the player by voice and the
-agent can't hear; the game data has no subtitle text. **Next: Stage 4, starting
-with how the agent gets the spoken lines (a speech-to-text dependency, Jeff's
-call).**
+agent can't hear; the game data has no subtitle text. **D6 (2026-12-05): a
+local Whisper table** of all 821 voice clips now gives the model the words;
+with them, refusals and a scene memory, a second five-minute autonomous run
+gave Shaggy the Scooby Snack and reached the street and the Post Office
+([rerun](../reference/ai-gameplay-agent.md#spoken-lines-d6-and-the-rerun)).
+**Next in Stage 4:** memory that notices when a scene event makes earlier
+outcomes stale, stuck detection and recovery, checkpoints.
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -97,7 +101,7 @@ what is verified and what is assumed.
 | 1. Investigation | [Report §Stage 1](../reference/ai-gameplay-agent.md#stage-1-whats-there) | ✅ |
 | 2. Recommendation | [Report §Stage 2](../reference/ai-gameplay-agent.md#stage-2-recommendation): Option C, Opus 5.5, FFmpeg plus the audio helper | ✅ approved 2026-12-05 |
 | 3. Proof of concept | `tools/agent/`, run `20261205-165453-showdown-poc` ([result](../reference/ai-gameplay-agent.md#poc-run)) | ✅ assisted run; API backend unrun |
-| 4. Agent proper | verifier ✅, spoken lines, memory, stuck detection, checkpoints, modes | ☐ |
+| 4. Agent proper | verifier ✅, spoken lines ✅ (D6), refused exits ✅, scene memory (first version), stuck detection, checkpoints, modes | 🚧 |
 | 5. M1 | run `20261205-172513-showdown-m1` ([result](../reference/ai-gameplay-agent.md#m1-run)); A/V test `20261205-174241-avsync-test` ([result](../reference/ai-gameplay-agent.md#av-sync)) | ✅ autonomous, 5.7 min, $3.91/h, 47 ms |
 | 6. Recording at length | segments, the edited copy | ☐ |
 | 7. M2 | full run attempt and report | ☐ |
@@ -105,7 +109,8 @@ what is verified and what is assumed.
 
 ## Decisions
 
-Jeff approved all five on 2026-12-05 ([decision log](../ai/DECISIONS.md)):
+Jeff approved D1–D5 on 2026-12-05, and D6 the same day after M1
+([decision log](../ai/DECISIONS.md)):
 
 - **D1** Architecture C as built.
 - **D2** Opus 5.5 at effort `low` by default; the credential on the machine,
@@ -113,6 +118,8 @@ Jeff approved all five on 2026-12-05 ([decision log](../ai/DECISIONS.md)):
 - **D3** FFmpeg plus the self-built audio helper, not OBS.
 - **D4** The agent lives in `tools/agent/` in this repo.
 - **D5** Runs go to `C:\pcloud\scooby-engine\agent-runs\`.
+- **D6** The spoken lines come from a local whisper.cpp table of the game's
+  voice clips, built once; Whisper and the table stay out of git.
 
 ## Exit criteria
 

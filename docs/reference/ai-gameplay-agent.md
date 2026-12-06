@@ -47,8 +47,12 @@ source, with how) or **assumed** (inferred, not yet tested).
   6-minute MP4 with game audio, sound 47 ms behind picture
   ([M1](#m1-run)). It got the game started on its own and then wandered in
   Town Center: **the game gives its directions by voice, and the agent can't
-  hear.** The game data has no subtitle text. That is the first thing Stage 4
-  has to solve.
+  hear.** The game data has no subtitle text.
+- **With the words, it got further.** A local Whisper table of all 821 voice
+  clips (D6) now tells the model what each character said. In the same five
+  minutes the rerun understood "Not even for a Scooby Snack?", gave Shaggy the
+  snack, and reached the street and the Post Office
+  ([rerun](#spoken-lines-d6-and-the-rerun)).
 
 ## Stage 1: what's there
 
@@ -300,6 +304,7 @@ sessions' games were running during this work).
 | `games/showdown.psd1` | The *Showdown* half: target, size, ready room, finish event, standing instructions (controls and interface, no walkthrough) |
 | `action.schema.json` | The action contract: `observation`, `objective`, `action` (click, drag, key, wait), `target`, `expected_result`, `confidence` |
 | `Invoke-AgentPoc.ps1` | The PoC run, and M1 (`-MaxMinutes`, a cost summary in `report.json`) |
+| `Install-Whisper.ps1`, `Export-VoiceText.ps1` | The local speech-to-text (D6) and the clip-name-to-text table of a game's voice clips |
 | `Test-AvSync.ps1`, `native/av-sync-source.c` | The A/V offset test: an SDL2 window that flashes and beeps in the same frame, recorded and measured |
 | `native/app-audio-capture.cpp`, `Build-AppAudioCapture.ps1` | The audio helper, and the build of both native helpers |
 
@@ -413,17 +418,68 @@ name.
 
 **What Stage 4 needs from this:**
 
-1. **The words.** The only source is the audio itself. Two ways: transcribe
+1. **The words** (done: [D6 and the rerun](#spoken-lines-d6-and-the-rerun)). The only source is the audio itself. Two ways: transcribe
    each clip the engine logs as it plays (from the recorded game audio, or once
    for all of `Voice.dat`, giving a clip-name-to-text table), or send the audio
    to a model that takes it. The `claude-api` reference documents image,
    document and text input to the Messages API and no audio input, so either
    way it means a speech-to-text step: a new dependency, for Jeff to decide.
-2. **A refused exit in the verification summary.** The player sees the gang
+2. **A refused exit in the verification summary** (done). The player sees the gang
    stay put and hears the objection, so "the exit was refused" is fair to tell
    the model; it isn't hidden state.
-3. **Memory.** The one-line history per step doesn't say what has been tried
-   where; the model repeated the road three times.
+3. **Memory** (a first version done: what was tried in each scene). The
+   one-line history per step didn't say what had been tried where; the model
+   repeated the road three times.
+
+### Spoken lines (D6) and the rerun
+
+Jeff chose a local Whisper table ([D6](../ai/DECISIONS.md)).
+
+- **`Install-Whisper.ps1`** fetches the whisper.cpp CPU build (release `b5907`,
+  8.7 MB) and the `small.en` model (465 MB, checked against the SHA-256 the
+  model repo serves) into `%LOCALAPPDATA%\terraglyph-agent\whisper\`. That is
+  outside git and outside the MSYS2 tree the engine builds from; the MSYS2
+  package would have added curl, gnutls and about 20 other packages to that
+  tree, which ScummVM's configure picks up by itself.
+- **`Export-VoiceText.ps1`** reads `Voice.dat` the way `sound_archive.cpp` does,
+  writes each clip as 16 kHz mono WAV, and transcribes them all. For
+  *Showdown*: **821 clips, 2,132 s of speech, all transcribed**, none empty;
+  three Whisper processes side by side took just under an hour on the i9. The
+  table is `C:\pcloud\scooby-engine\agent-data\showdown-voice-text.json`,
+  outside git because it is derived from the game. Whisper gets ordinary lines
+  right ("Like, forget it! I'm not going over there!") and Scooby's own speech
+  wrong ("Rottweil!").
+- **The runner** gives the model, at each step, the lines heard since its last
+  screenshot (speaker and words), including lines spoken while it was
+  deciding; says when the gang refused an exit; keeps what was tried in each
+  scene and what came of it; and keeps the history to the last eight steps.
+  Input per step stayed at about 900 tokens (1,243 at most).
+
+**The rerun** (`20261205-190738-showdown-voice`, autonomous, 0 interventions,
+5.55 minutes, 28 steps, $0.36, **$3.86 an hour**; `poc.mp4` 363.7 s, all checks
+passed):
+
+| | M1 (no words) | Rerun (words, refusals, memory) |
+|---|---|---|
+| Scenes reached | Town Center only | Town Center, Street 1, the Post Office |
+| Room changes | 4 | 7 |
+| Refused exits | 5 | 2 |
+| Snack given | no | yes, to Shaggy, at step 18 |
+
+Right after the first refusal it heard "Like, forget it! I'm not going over
+there!" / "Not even for a Scooby Snack?" / "I think we have one left", and its
+next action was the Scooby Snacks in the toolbar. The first time it gave the
+snack to Velma ("Perhaps something else"); after the second refusal it gave it
+to Shaggy, and the engine ran `Global.Snack_GivenA_`. On the street it followed
+the gang's talk of the moaning, tried the Post Office, heard "It's definitely
+quieter in here … We must be on the wrong track", and went back out.
+
+**What it still gets wrong:** it didn't see that the snack had worked. The
+click's outcome read "hit something; the scene stayed", and its scene memory
+still said the road was refused, so it found the exit by exploring (the same
+exit, clicked at its left edge) instead of retrying the road. Next for Stage 4:
+when a scene event happens (an item used, a scene played), mark what was tried
+before it as possibly out of date.
 
 ### A/V sync
 
