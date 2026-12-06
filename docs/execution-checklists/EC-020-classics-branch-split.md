@@ -207,7 +207,7 @@ classics`.
   `git merge -s ours --no-ff R` gave `7274e094f4` (parents `T` and `R`). Its
   tree is `f23ce46356`, the same as `T`'s. `scooby-engine` has no commits
   after `R`. Fork [#85](https://github.com/barefootbetters/scummvm/pull/85)
-  into `classics`: 0 files changed, mergeable. It waits for Jeff's merge.
+  into `classics`: 0 files changed, mergeable. Merged on Jeff's yes as `ecb47d5e1d`; `classics`' tree is still `T`'s.
 - **APK.** `Build-AndroidRelease.ps1 -DryRun -Branch wp-144-classics-merge`
   passed on `7274e09`: both ABIs, libpng, FreeType, no cloud, 16 KB aligned,
   `com.barefootbetters.classics` 26041000, 101,028,544 bytes. The comparison
