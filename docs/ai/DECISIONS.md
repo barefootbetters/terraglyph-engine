@@ -11,6 +11,34 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-06 — WP-144: the TV app splits out into Barefoot Betters Classics
+
+**Context.** The fork's `scooby-engine` branch carried both the engine and the
+Google TV app, and this repo governed both. Upstream ScummVM needs the engine
+alone, and the TV app spans engines beyond TerraGlyph
+([WP-144](../work-packets/WP-144-classics-split.md)).
+
+**Decisions (Jeff, 2026-12-03 to 2026-12-06), the engine side.**
+
+- **Branches.** `scooby-engine` holds the engine alone; the TV app is on the
+  fork's `classics` branch, which merges engine changes in. The old combined
+  tip is tagged `pre-classics-split-2026-12` (Decision 2, Phase C).
+- **Governance.** The TV app's open work packets, its checklists, the Play
+  runbook, the package manifest format and the TV scripts moved to the
+  private `barefootbetters/classics` repo, with stubs left here (Phase D).
+- **What stays here:** the TV app's finished work packets, their checklists,
+  pre-flights and session notes, as history (Decision 3); the general
+  ScummVM-on-a-TV guide and the ISO-free study (Decision 7); the runtime file
+  lists in `tools/packages/` and `New-RuntimeFileList.ps1`, which record what
+  the engine reads from a disc (Decision 8).
+- **Numbering.** Moved WPs and ECs keep their numbers; this repo's WP and EC
+  numbering carries on, and Classics numbers its own work separately
+  (Decision 9).
+- **Upstream.** No upstream offer until the split is validated; then each
+  candidate is weighed on its own, its branch cut at that time
+  (Decisions 4 and 6).
+
+---
 ## 2026-12-02 — WP-137 decision (a play band under square covers)
 
 **Context.** WP-136 gave the TV grid 5:7 slots with each cover bottom-centred.
