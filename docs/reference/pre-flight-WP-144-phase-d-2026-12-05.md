@@ -38,8 +38,8 @@ title: "Pre-Flight — WP-144 Phase D — 2026-12-05"
 | Phase D step 1: the repo and its ewiki | Done early, 2026-12-05 | Private [`barefootbetters/classics`](https://github.com/barefootbetters/classics) at `C:\dev\classics`, `main` at `2442bf1`. Its ewiki is on theme v1.5.1 and live at `ewiki.barefootbettersclassics.com`: `/` and `/app/scummvm-reskin/` return 200 with the `Claude verify` token and 302 without it. Its ewiki CI passes on `main`. |
 | [#398](https://github.com/barefootbetters/terraglyph-engine/pull/398) (records step 1 in WP-144) | Open, mergeable | It adds five lines under step 1. It should merge before Phase D runs, so this PR and the execution PRs don't edit the same lines. |
 | [classics#1](https://github.com/barefootbetters/classics/pull/1) | Open | Fixes two facts in `CLAUDE.md` and `STATUS.md` from the first commit. It should merge before Phase D edits `STATUS.md`. |
-| WP-144 Decision 3 (finished TV WPs) | **Open**: recommended, not decided | See §Decisions. |
-| Decisions 7–11 (this pre-flight) | **Open** | See §Decisions. |
+| WP-144 Decision 3 (finished TV WPs) | Decided (Jeff, 2026-12-06) | They stay here as history. See §Decisions. |
+| Decisions 7–11 (this pre-flight) | Decided (Jeff, 2026-12-06) | All as recommended. See §Decisions. |
 
 ## Repo state
 
@@ -131,7 +131,7 @@ Classics' `docs/ai/DECISIONS.md` and in #398. Phase D starts at step 2.
 **2. Decision 3 was never answered.** WP-144 records it as "Recommended: they
 stay here as history." Phase D's move list depends on it: whether about a
 dozen finished TV WPs, their ECs, pre-flights and session notes move, or only the
-four open ones.
+four open ones. Jeff answered it on 2026-12-06: they stay.
 
 **3. The WP's step 2 names scripts, WPs and ECs, but not the TV reference
 docs.** Those are the Play runbook, the package manifest format and the
@@ -168,28 +168,31 @@ The next TV build after the move (WP-088's) is the check.
 
 ## Decisions for Jeff
 
-3. **Finished TV WPs** (WP-144's open Decision 3). *Recommended:* they stay
-   here as history with their ECs, pre-flights and session notes; only open
-   and future TV work moves.
-7. **The TV reference docs.** *Recommended:* move `play-internal-testing.md`
+Jeff accepted all six as recommended on 2026-12-06. The move list and scope
+lock already follow them.
+
+3. **Finished TV WPs** (WP-144's Decision 3). **Decided (Jeff,
+   2026-12-06):** they stay here as history with their ECs, pre-flights and
+   session notes; only open and future TV work moves.
+7. **The TV reference docs.** **Decided (Jeff, 2026-12-06):** move `play-internal-testing.md`
    (the Play runbook) and `tv-package-manifest.md` (the delivery format) to
    Classics. Keep `scummvm-smart-tv.md` (a general ScummVM-on-a-TV guide, 19
    references) and the ISO-free study (an engine finding) here; Classics
    links to them.
-8. **Game-data packaging, per file.** *Recommended:* the runtime file lists,
+8. **Game-data packaging, per file.** **Decided (Jeff, 2026-12-06):** the runtime file lists,
    their README and `New-RuntimeFileList.ps1` stay here: they record what the
    engine reads from a disc. `New-GamePackage.ps1` moves, because it builds
    what Classics ships, and it takes the lists' folder as a parameter.
-9. **IDs.** *Recommended:* moved WPs and ECs keep their numbers (WP-084,
+9. **IDs.** **Decided (Jeff, 2026-12-06):** moved WPs and ECs keep their numbers (WP-084,
    WP-085, WP-088, WP-104; EC-007, EC-008, EC-011, EC-015), so every
    existing reference stays true. New Classics work starts its own series
    with a prefix, `CL-001` on, and this repo's WP and EC numbering carries
    on as before.
-10. **Where Classics decisions live.** *Recommended:* the vision page moves
+10. **Where Classics decisions live.** **Decided (Jeff, 2026-12-06):** the vision page moves
     whole, with its **Decided** items in place. Classics' `DECISIONS.md` gets
     one dated line per decision linking to its place on the page, not a
     copy. New decisions go in `DECISIONS.md` in full.
-11. **Step 4's scope.** *Recommended:* the licensing pages move whole. Step 4
+11. **Step 4's scope.** **Decided (Jeff, 2026-12-06):** the licensing pages move whole. Step 4
     adds three things in `docs/licensing/`, all built from what the moved
     pages already say, with no new research and no rewrite of the moved
     pages:
@@ -248,15 +251,17 @@ the lists above. Stage explicit paths; never `git add -A`.
 
 ## Verdict
 
-- [ ] **READY TO EXECUTE**
-- [x] **NOT READY** — Decisions 3 and 7–11 are open, and #398 and
-  classics#1 should merge first. Once Jeff answers the six decisions, this
-  flips to READY in the same PR. The move list and scope lock already follow
-  the recommendations, so the answers change them only where Jeff picks
-  otherwise.
+- [x] **READY TO EXECUTE**, once #398 and classics#1 are merged. Phase C
+  is done and merged, step 1 is live, the claim is clean, and Decisions 3 and
+  7–11 are answered (Jeff, 2026-12-06), all as recommended, so the move list
+  and scope lock stand as written. The draft of this artifact was NOT READY
+  on those six decisions alone; Jeff's answers landed in the same PR. Before
+  its first PR, the executing session re-checks that #398 and classics#1 are
+  merged and re-runs the claim in all three repos.
+- [ ] **NOT READY**
 
 Reviewer: Claude (Phase D pre-flight session), for Jeff
-Date: 2026-12-05
+Date: 2026-12-05; verdict 2026-12-06
 
 A READY verdict authorizes Phase D only. Phase E needs no pre-flight of its
 own unless it locks a new fact.
