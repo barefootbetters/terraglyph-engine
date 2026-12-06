@@ -10,7 +10,7 @@ only.
 **Purpose:** Run Phase C in a fixed order, recording each step's outcome as
 it's done. This is the step that can lose work, so every step that writes to
 the fork has a check that reads it back.
-**Status:** drafted 2026-12-05; not started.
+**Status:** in progress (started 2026-12-05).
 
 The method is the one Jeff signed off with Phase B: the engine-only
 `scooby-engine` is the base's tree plus `engines/terraglyph/`, reached by
@@ -54,7 +54,7 @@ upstream-candidate branches are cut after Phase D, not here (Decision 6).
 - [ ] Tell the sessions that cut fork work (none at the pre-flight) that
       `scooby-engine` is frozen from step 1 until step 4's PR merges.
 
-**Outcome:**
+**Outcome:** Run 2026-12-05. The only open fork PR is #12 (against `master`); no app session and no fork worktree on `scooby-engine` (the others are the three Carmen ones, `copilot-review-config` and `wp-082-upstream-prep`); `C:\dev\scummvm` clean on `scooby-engine`. `origin/scooby-engine` = `1dfbfb7375`, base `2982fe324b`, unchanged since Phase B. The non-engine diff is 48 `M` and 13 `A`, the counts the classification gives (its per-file table groups `.cpp`/`.h` pairs and the theme zips into one row, so it isn't a line-for-line list; the step 3 lists come from `git diff`). No `classics` branch or `pre-classics-split-*` tag on the fork. No session cuts fork work from `scooby-engine`, so there was nobody to tell about the freeze.
 
 ## Step 1 — Tag the pre-split tip (time-box: 0:15)
 
@@ -65,7 +65,7 @@ upstream-candidate branches are cut after Phase D, not here (Decision 6).
 - [ ] `git ls-remote origin refs/tags/pre-classics-split-2026-12^{}` gives
       `T`.
 
-**Outcome:**
+**Outcome:** `pre-classics-split-2026-12` (annotated) pushed from the fork worktree `scummvm-wp-144-engine-only`; it peels to `1dfbfb7375`.
 
 ## Step 2 — Create `classics` at the tip (time-box: 0:15)
 
@@ -74,7 +74,7 @@ upstream-candidate branches are cut after Phase D, not here (Decision 6).
       equals the tag's: `git rev-parse origin/classics^{tree}` =
       `git rev-parse T^{tree}`.
 
-**Outcome:**
+**Outcome:** `classics` pushed to the fork at `1dfbfb7375`; `git ls-remote` reads it back, and its tree equals the tag's (`f23ce46356`).
 
 ## Step 3 — The engine-only branch (time-box: 3:00)
 
@@ -124,7 +124,23 @@ launched from the UCRT64 shell, the same `random_seed` in both configs.
       the two baseline runs differ from each other, and every `check` line
       matches.
 
-**Outcome:**
+**Outcome:** restore commit `36af2db6d7` (`ANDROID: GUI: Move the TV app to the classics branch`) on `wp-144-engine-only`: 48 files back to `2982fe324b`, 13 removed, 61 in all, none under `engines/terraglyph/`. Both checks are empty. The baseline was built in a detached worktree at the tag (`scummvm-wp-144-tip-baseline`), so the restore didn't wait on it.
+
+| Build | Result |
+|---|---|
+| Tip baseline, engine on | OK; 0 warnings in `engines/terraglyph/`; 2 upstream warnings (`audio/mac/halestorm.cpp`, `engines/gob/dataio.cpp`) |
+| Engine-only, engine on | OK; 0 engine warnings; the same 2 upstream warnings |
+| Engine-only, release line | OK; 0 engine warnings (29 upstream ones at `-O2`, none in the engine) |
+| Engine-only, engine off | OK; `--list-engines` lists none (engine on lists `terraglyph`). The launcher window wasn't opened. |
+
+Self-tests with `random_seed=140`, config and logs in `C:\pcloud\scooby-engine\verification\wp-144-phase-c-2026-12-05\`:
+
+| Game | `check` lines | `check` diffs, ms masked (tip1/tip2, tip1/on, tip2/on) | All-line diffs (same pairs) |
+|---|---|---|---|
+| `showdown` | 2,176 | 0, 0, 0 | 15,010, 11,586, 6,720 |
+| `phantomknight` | 1,950 | 0, 0, 0 | 902, 1,044, 318 |
+
+The only `check` line that differs is the last one's elapsed `ms`, between the two baseline runs as much as against the branch. The other differences are lip-sync and voice-stream timing (Shaggy on the street, Fred in the souvenir shop), the same kinds in both baseline pairs. Phantom's tip1/on count is a little above tip1/tip2, and tip2/on is the lowest of the three.
 
 ## Step 4 — Fork PR into `scooby-engine` (time-box: 0:30, then Jeff's review)
 
@@ -142,7 +158,7 @@ launched from the UCRT64 shell, the same `random_seed` in both configs.
 - [ ] Fast-forward `C:\dev\scummvm` (`git pull --ff-only`; it stays on
       `scooby-engine`).
 
-**Outcome:**
+**Outcome:** Fork [#84](https://github.com/barefootbetters/scummvm/pull/84) opened 2026-12-05 from `wp-144-engine-only` into `scooby-engine`: one commit, 61 files, mergeable. Waiting on Jeff's review and merge; `R` and the post-merge checks are recorded when it merges.
 
 ## Step 5 — Mony and #12 (time-box: 0:10)
 
