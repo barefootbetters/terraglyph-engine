@@ -1,0 +1,27 @@
+{
+  "$comment": "WP-146: one agent step. The model returns exactly this object; the agent validates it (Test-TgAction) before anything reaches the game. Coordinates are in the game's own 640x480 frame. There is no verb for anything outside the game window.",
+  "type": "object",
+  "properties": {
+    "observation": { "type": "string", "description": "What is on screen now, in a sentence or two." },
+    "objective": { "type": "string", "description": "What this step is trying to achieve." },
+    "action": { "type": "string", "enum": ["click", "drag", "key", "wait"] },
+    "target": {
+      "type": "object",
+      "properties": {
+        "x": { "type": "integer", "description": "0-639, game frame. For drag, the start." },
+        "y": { "type": "integer", "description": "0-479, game frame. For drag, the start." },
+        "to_x": { "type": "integer", "description": "Drag only: the end, 0-639." },
+        "to_y": { "type": "integer", "description": "Drag only: the end, 0-479." },
+        "key": { "type": "string", "description": "Key only: one of Enter, Escape, Space, Backspace, or a single letter or digit." },
+        "ms": { "type": "integer", "description": "Wait only: 250-15000." },
+        "label": { "type": "string", "description": "What the model believes is at the target." }
+      },
+      "required": ["label"],
+      "additionalProperties": false
+    },
+    "expected_result": { "type": "string", "description": "What should be different on screen after the action." },
+    "confidence": { "type": "number", "description": "0 to 1." }
+  },
+  "required": ["observation", "objective", "action", "target", "expected_result", "confidence"],
+  "additionalProperties": false
+}
