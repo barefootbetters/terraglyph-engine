@@ -44,8 +44,20 @@ with the model's thinking pauses shortened (-NoEditedCopy to skip).
 
 The run ends at the game's ending (the profile's FinishedEvent), -Steps,
 -MaxMinutes, -StuckAbortSteps, -MaxRestarts, less than -MinFreeGB free on the
-run folder's drive, or an unexpected error; report.json says which
+run folder's drive, a file named stop-run put in the run folder (to end it by
+hand: New-Item <run>\stop-run), or an unexpected error; report.json says which
 (stop_reason), lists the room transitions, and the video is joined either way.
+
+Pointer sweep: once a scene has gone -StuckSteps steps with nothing new, the
+pointer is moved over the whole scene in a grid (-SweepGrid pixels; mouse
+moves, no clicks) and the model is told where the cursor changes shape, as a
+player finds things by moving the mouse around; hidden hotspots that show a
+cursor turn up this way. It runs again in that scene only after something new
+has played there (or after a restart). A point waits -SweepWaitMs for the
+engine's answer, which comes in 30 ms typically and 61 ms at the 99th
+percentile; a point that answers moves on at once. The cursor's name is read from the engine's input log (what the
+game draws); the objects' names are not shown to the model. Each sweep is in
+sweeps\step-NNN.json. -SweepGrid 0 turns it off.
 
 -Diagnostics also shows the model what a player doesn't see: the engine's
 names for what each click hit and for the scenes that played. Every log line
@@ -84,7 +96,11 @@ param(
 	[double]$MinFreeGB = 5,
 	[int]$MaxRestarts = 3,
 	[switch]$NoEditedCopy,
-	[switch]$Diagnostics
+	[switch]$Diagnostics,
+	# The pointer sweep when stuck (Find-TgCursorSpots): grid spacing in game
+	# pixels (0: no sweep) and how long each point waits for the engine.
+	[int]$SweepGrid = 16,
+	[int]$SweepWaitMs = 70
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'TerraGlyphAgent.psm1') -Force
@@ -115,6 +131,23 @@ $lastNewScene = 0                                            # the step at which
 $lastProgress = 0                                            # the last step at which anything new happened
 $checkpoint = $resume
 $stuckLevel = 0
+$sweeps = @{}                                                # scene -> the last pointer sweep there
+$newSceneIn = @{}                                            # scene -> the step a new scene last played there
+$sweepRetryAt = 0                                            # after a sweep the game didn't answer
+function Get-SweepText([string]$room) {
+	# What the last sweep of this scene found, each spot marked by whether a
+	# click has landed on it since.
+	$s = $sweeps[$room]
+	if (-not $s) { return '' }
+	$pad = [int]($s.grid / 2)
+	$clicks = @($results | Where-Object { $_.step -gt $s.step -and $_.action -and $_.action.action -eq 'click' -and $_.verification -and $_.verification.room_before -eq $room } | ForEach-Object { $_.action.target })
+	$out = foreach ($p in @($s.spots | Select-Object -First 40)) {
+		$hit = [bool]($clicks | Where-Object { $_.x -ge $p.left - $pad -and $_.x -le $p.right + $pad -and $_.y -ge $p.top - $pad -and $_.y -le $p.bottom + $pad })
+		"- $($p.words) at $($p.x),$($p.y) (spans x $($p.left)-$($p.right), y $($p.top)-$($p.bottom)); clicked since: $(if ($hit) { 'yes' } else { 'NO' })"
+	}
+	$note = if ($newSceneIn.ContainsKey($room) -and $s.step -lt $newSceneIn[$room]) { ' Something new has happened since, so it may have changed.' } else { '' }
+	"`nMoving the pointer over this whole scene at step $($s.step), the cursor changed from $(Get-TgCursorWords $s.plain) at these spots (each one thing; a small spot can be a small thing that is easy to miss on screen):$note`n$(if ($out) { $out -join "`n" } else { '(nowhere)' })`nThe second image is this screenshot with that sweep painted on: yellow squares where the cursor is an open hand, blue where it is an exit arrow, magenta where it is another cursor. Yellow over a place where nothing is drawn is something hidden worth clicking."
+}
 function Use-Events($events, [int]$at) {
 	# Returns what was new in these events; keeps checkpoints as the game saves.
 	$new = [ordered]@{ scenes = 0; lines = 0; rooms = 0; movies = 0 }
@@ -122,7 +155,7 @@ function Use-Events($events, [int]$at) {
 	foreach ($e in $events) {
 		switch ($e.kind) {
 			'sound' { if ($e.archive -eq 'Voice.dat') { $heard.Add($e.clip); if (-not $seen.clip[$e.clip]) { $seen.clip[$e.clip] = $at; $new.lines++ } } }
-			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++ } }
+			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++; if ($room) { $newSceneIn["$room"] = $at } } }
 			'room' {
 				$room = $e.room; if (-not $seen.room[$e.room]) { $seen.room[$e.room] = $at; $new.rooms++ }
 				# The engine can log the same room twice on one entry (after the opening movie).
@@ -175,6 +208,7 @@ $finishedAt = 0; $stopReason = 'step limit'; $runError = $null
 $playClock = $null
 $results = [Collections.Generic.List[object]]::new()
 $segments = [Collections.Generic.List[object]]::new()      # every recording, in order
+$sweepLog = [Collections.Generic.List[object]]::new()      # every pointer sweep, in order
 $session = 0; $restarts = 0; $restartNote = ''; $step = 1
 function Start-Session([string]$Why) {
 	# One engine process with its own recording segment: from the last
@@ -216,6 +250,7 @@ function Restart-Game([string]$Reason) {
 		"`nThe game stopped at step $step and was started again from its save at the start of $($checkpoint.room) (step $($checkpoint.step)). Anything done after that is undone."
 	} else { "`nThe game stopped at step $step and was started again from the beginning." }
 	$script:lastNewScene = $step          # what was tried before is marked as possibly changed
+	$script:sweeps = @{}                  # and what the sweeps found, from a game that went back
 	$script:lastProgress = $step
 	$true
 }
@@ -233,6 +268,12 @@ try {
 		if ($MaxMinutes -gt 0 -and $playClock.Elapsed.TotalMinutes -ge $MaxMinutes) {
 			Write-TgEvent $run 'time_cap' @{ minutes = $MaxMinutes; steps_done = $step - 1 }
 			$stopReason = "the time cap ($MaxMinutes minutes)"; break
+		}
+		# A file named stop-run in the run folder ends the run between steps, with
+		# its report and video, as a cap would (killing the process loses both).
+		if (Test-Path -LiteralPath (Join-Path $run.Dir 'stop-run')) {
+			Write-TgEvent $run 'stopped_by_hand' @{ steps_done = $step - 1 }
+			$stopReason = 'stopped by hand (stop-run file)'; break
 		}
 		$freeGB = [IO.DriveInfo]::new($driveRoot).AvailableFreeSpace / 1GB
 		if ($freeGB -lt $MinFreeGB) {
@@ -256,6 +297,32 @@ try {
 		$acted = $false; $d = $null
 		Use-Events (Read-TgEngineLog $tg).Events $step | Out-Null
 		if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
+		# The pointer sweep: once nothing new has happened for -StuckSteps steps,
+		# in a scene not swept since something new last played in it (a scene
+		# revisited unchanged keeps its sweep: in M2b four sweeps of the Town
+		# Center found the same spots).
+		$here = "$($tg.Room)"; $prevSweep = $sweeps[$here]
+		$changedAt = if ($newSceneIn.ContainsKey($here)) { $newSceneIn[$here] } else { 0 }
+		# Not in a scene just entered (a menu visited on the way): three steps in it first.
+		$enteredAt = ($transitions | Where-Object room -eq $here | Select-Object -Last 1).step
+		if ($SweepGrid -gt 0 -and $StuckSteps -gt 0 -and ($step - 1 - $lastProgress) -ge $StuckSteps -and $step -ge $sweepRetryAt -and
+			$null -ne $enteredAt -and ($step - $enteredAt) -ge 3 -and
+			(-not $prevSweep -or $prevSweep.step -lt $changedAt)) {
+			$sw = Find-TgCursorSpots -Game $tg -Grid $SweepGrid -WaitMs $SweepWaitMs -ExpectPlain $profileData.PlainCursor
+			Use-Events $sw.Events $step | Out-Null
+			$file = Join-Path $run.Dir ('sweeps\step-{0:d3}.json' -f $step)
+			New-Item -ItemType Directory -Force (Split-Path $file) | Out-Null
+			[ordered]@{ step = $step; room = $here; grid = $sw.Grid; wait_ms = $SweepWaitMs; seconds = $sw.Seconds; plain = $sw.Plain; hover_lines = $sw.HoverLines; spots = $sw.Spots; points = $sw.Points } |
+				ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $file -Encoding utf8
+			$spotsOut = @($sw.Spots | ForEach-Object { [ordered]@{ cursor = $_.cursor; x = $_.x; y = $_.y; left = $_.left; right = $_.right; top = $_.top; bottom = $_.bottom; points = $_.points } })
+			Write-TgEvent $run 'sweep' @{ step = $step; room = $here; grid = $sw.Grid; seconds = $sw.Seconds; plain = $sw.Plain; took_input = $sw.TookInput; aborted = $sw.Aborted; hover_lines = $sw.HoverLines; spots = $spotsOut; file = $file }
+			$sweepLog.Add([pscustomobject]@{ step = $step; room = $here; seconds = $sw.Seconds; took_input = $sw.TookInput; aborted = $sw.Aborted; spots = $sw.Spots.Count })
+			if ($sw.Aborted) {
+				$sweepRetryAt = $step + 1                     # something was held; the next click usually puts it down
+			} elseif ($sw.TookInput -and $tg.Room -eq $here) {
+				$sweeps[$here] = [pscustomobject]@{ step = $step; grid = $sw.Grid; plain = $sw.Plain; spots = $sw.Spots; points = $sw.Points }
+			} else { $sweepRetryAt = $step + 4 }          # the game wasn't taking input: try again in a few steps
+		}
 		$before = Save-TgFrame -Game $tg -Run $run -Path (Join-Path $run.Dir ('frames\step-{0:d3}-before.png' -f $step))
 
 		$lines = @(Get-TgVoiceLines -Clips $heard.ToArray() -VoiceText $voiceTable)
@@ -288,14 +355,18 @@ Step $step. Scene: $($tg.Room). Scenes visited: $($rooms -join ', ').
 Heard since your last screenshot:
 $heardText
 Tried in this scene so far:
-$(Get-Tried "$($tg.Room)")
+$(Get-Tried "$($tg.Room)")$(Get-SweepText "$($tg.Room)")
 Last steps:
 $(if ($recent) { $recent } else { '(none)' })$restartNote$diagText$stuckText
 Choose the next action.
 "@
 		$restartNote = ''
 		Write-TgEvent $run 'context' @{ step = $step; scene = $tg.Room; heard = $lines; stuck_level = $level; effort = $stepEffort; text = $context }
-		$d = Invoke-TgDecision -Run $run -GameProfile $profileData -Step $step -Frame $before -Context $context -Backend $Backend -Model $Model -Effort $stepEffort
+		$extra = @()
+		if ($sweeps[$here] -and $tg.Room -eq $here) {
+			$extra = @(New-TgSweepOverlay -Frame $before -Sweep $sweeps[$here] -Path (Join-Path $run.Dir ('frames\step-{0:d3}-sweep.png' -f $step)))
+		}
+		$d = Invoke-TgDecision -Run $run -GameProfile $profileData -Step $step -Frame $before -Context $context -Backend $Backend -Model $Model -Effort $stepEffort -ExtraImages $extra
 		$problems = @(Test-TgAction $d.Action -Width $tg.Width -Height $tg.Height)
 		Write-TgEvent $run 'decision' @{ step = $step; backend = $d.Backend; seconds = $d.Seconds; usage = $d.Usage; action = $d.Action; problems = $problems }
 		if ($problems.Count) {
@@ -353,6 +424,7 @@ finally {
 $joined = & (Join-Path $PSScriptRoot 'Join-RunRecording.ps1') -RunDir $run.Dir -NoEditedCopy:$NoEditedCopy
 foreach ($u in $joined.Unusable) { Write-TgEvent $run 'segment_unusable' @{ segment = $u.segment; error = $u.error } }
 if ($joined.EditedError) { Write-TgEvent $run 'edited_copy_failed' @{ error = $joined.EditedError } }
+if ($joined.MarkedError) { Write-TgEvent $run 'click_marks_failed' @{ error = $joined.MarkedError } }
 $mp4 = [pscustomobject]@{ File = $joined.File; Segments = $joined.Segments }
 $media = $joined.Media
 $edited = $joined.Edited
@@ -392,11 +464,11 @@ if ($Backend -eq 'api' -and $rates.ContainsKey($Model)) {
 $report = [ordered]@{
 	run = $run.Id; mode = $run.Mode; diagnostics = [bool]$Diagnostics; interventions = $run.Interventions; backend = $Backend; model = if ($Backend -eq 'api') { $Model } else { $null }
 	play_minutes = [math]::Round($playMinutes, 2); cost = $cost
-	sessions = $session; restarts = $restarts; segments = $segments.Count; edited_copy = $edited
+	sessions = $session; restarts = $restarts; segments = $segments.Count; edited_copy = $edited; marked_copy = $joined.Marked
 	resumed_from = $ResumeFrom; last_checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null }
 	stop_reason = $stopReason; finished = [bool]$finishedAt; steps_done = $results.Count
 	actions = @($results | Where-Object { $_.verification }).Count; room_transitions = $transitions
-	rooms = $rooms; new_scenes = $seen.scene.Count; lines_heard = $seen.clip.Count
+	rooms = $rooms; new_scenes = $seen.scene.Count; lines_heard = $seen.clip.Count; sweeps = $sweepLog
 	steps = $results; recording = $mp4; media = $media; checks = $checks; passed = -not ($checks.Values -contains $false)
 }
 $report | ConvertTo-Json -Depth 12 | Set-Content (Join-Path $run.Dir 'report.json') -Encoding utf8

@@ -32,6 +32,7 @@ public static void Click(IntPtr h, int x, int y) {
   IntPtr l = Lp(x, y);
   PostMessage(h, 0x0200, IntPtr.Zero, l); PostMessage(h, 0x0201, (IntPtr)1, l); PostMessage(h, 0x0202, IntPtr.Zero, l);
 }
+public static void Move(IntPtr h, int x, int y) { PostMessage(h, 0x0200, IntPtr.Zero, Lp(x, y)); }
 public static void Drag(IntPtr h, int x0, int y0, int x1, int y1, int steps) {
   PostMessage(h, 0x0200, IntPtr.Zero, Lp(x0, y0)); PostMessage(h, 0x0201, (IntPtr)1, Lp(x0, y0));
   for (int i = 1; i <= steps; i++) {
@@ -48,7 +49,8 @@ public static void Key(IntPtr h, int vk) {
 
 # --- Runs and their log ------------------------------------------------------
 
-$script:RunModes = 'autonomous', 'assisted', 'guided'
+# human: a person plays and the agent only records (Record-Play.ps1).
+$script:RunModes = 'autonomous', 'assisted', 'guided', 'human'
 
 function New-TgRun {
 	<#
@@ -58,7 +60,7 @@ function New-TgRun {
 	#>
 	param(
 		[Parameter(Mandatory)][string]$OutputRoot,
-		[Parameter(Mandatory)][ValidateSet('autonomous', 'assisted', 'guided')][string]$Mode,
+		[Parameter(Mandatory)][ValidateSet('autonomous', 'assisted', 'guided', 'human')][string]$Mode,
 		[Parameter(Mandatory)][string]$GameId,
 		[string]$Label = 'run',
 		[switch]$Diagnostics
@@ -113,7 +115,11 @@ function Start-TgGame {
 		# The game session in this run (a restart after a crash is the next one);
 		# each has its own engine log, engine.log then engine-2.log and so on.
 		[int]$Session = 1,
-		[int]$TimeoutSeconds = 30
+		[int]$TimeoutSeconds = 30,
+		# The window's client size, width and height. Without it the engine's
+		# OpenGL manager opens at half the desktop's width, 4:3 (960x720 on a
+		# 1920-wide screen); with it, at this size (last_window_width/height).
+		[int[]]$WindowSize
 	)
 	$ini = Join-Path $Run.Dir 'scummvm.ini'
 	$log = Join-Path $Run.Dir $(if ($Session -le 1) { 'engine.log' } else { "engine-$Session.log" })
@@ -128,6 +134,7 @@ enable_unsupported_game_warning=false
 fullscreen=false
 confirm_exit=false
 gui_return_to_launcher_at_exit=false
+$(if ($WindowSize) { "last_window_width=$($WindowSize[0])`nlast_window_height=$($WindowSize[1])" })
 
 [$($GameProfile.Target)]
 gameid=$($GameProfile.GameId)
@@ -163,7 +170,7 @@ savepath=$saves
 		Process = $proc; Pid = $proc.Id; Hwnd = [IntPtr]$proc.MainWindowHandle; Log = $log
 		Width = $GameProfile.Width; Height = $GameProfile.Height; LogLine = 0; Room = $null; Session = $Session
 	}
-	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; session = $Session; log = $log; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom }
+	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; session = $Session; log = $log; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom; window_size = $WindowSize }
 	$game
 }
 
@@ -198,16 +205,34 @@ $script:LogPatterns = [ordered]@{
 	soundEnd = '\] sound (?<clip>\S+) ended'
 	saved    = '\] player (?<player>.+) saved in slot (?<slot>\d+): (?<result>.+)$'
 	finished = '\] credits: the game is over for (?<player>.+)$'
+	# The cursor the game draws when the pointer comes onto something new. Only
+	# the cursor's name reaches the model (Find-TgCursorSpots); the hovered
+	# object's name stays in the log.
+	hover    = '\] hover (?<hit>.+), cursor (?<cursor>\S*)$'
 }
 
 function Read-TgEngineLog {
 	<# The engine log's new lines since the last read, as events. #>
 	param([Parameter(Mandatory)]$Game)
+	# Read from where the last read stopped (the engine keeps the file open
+	# for writing); a line not yet ended waits for the next read.
 	$lines = @()
 	if (Test-Path -LiteralPath $Game.Log) {
-		$all = @(Get-Content -LiteralPath $Game.Log)
-		if ($all.Count -gt $Game.LogLine) { $lines = $all[$Game.LogLine..($all.Count - 1)] }
-		$Game.LogLine = $all.Count
+		if (-not $Game.PSObject.Properties['LogPos']) { $Game | Add-Member -NotePropertyName LogPos -NotePropertyValue 0L; $Game | Add-Member -NotePropertyName LogTail -NotePropertyValue '' }
+		$fs = [IO.FileStream]::new($Game.Log, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)
+		try {
+			if ($fs.Length -gt $Game.LogPos) {
+				$fs.Position = $Game.LogPos
+				$buf = [byte[]]::new($fs.Length - $Game.LogPos)
+				$n = $fs.Read($buf, 0, $buf.Length)
+				$Game.LogPos += $n
+				$text = $Game.LogTail + [Text.Encoding]::UTF8.GetString($buf, 0, $n)
+				$parts = $text -split "`r?`n"
+				$Game.LogTail = $parts[-1]
+				if ($parts.Count -gt 1) { $lines = @($parts[0..($parts.Count - 2)]) }
+				$Game.LogLine += $lines.Count
+			}
+		} finally { $fs.Dispose() }
 	}
 	$events = foreach ($l in $lines) {
 		foreach ($kind in $script:LogPatterns.Keys) {
@@ -216,6 +241,7 @@ function Read-TgEngineLog {
 				$e = [ordered]@{ kind = $kind }
 				foreach ($g in $m.Groups) { if ($g.Name -notmatch '^\d+$') { $e[$g.Name] = $g.Value } }
 				if ($kind -eq 'room') { $Game.Room = $e.room }
+				if ($kind -eq 'hover') { $Game | Add-Member -NotePropertyName Hover -NotePropertyValue ([pscustomobject]$e) -Force }
 				[pscustomobject]$e
 			}
 		}
@@ -252,12 +278,182 @@ function Save-TgFrame {
 		if ([TgAgent.Native]::IsIconic($Game.Hwnd)) { throw 'the game window is minimized and did not restore; it has to stay restored to be captured' }
 	}
 	$graph = "gfxcapture=hwnd=$([int64]$Game.Hwnd):capture_cursor=false,hwdownload,format=bgra,scale=$($Game.Width):$($Game.Height):flags=bicubic"
-	& ffmpeg -hide_banner -loglevel error -y -filter_complex $graph -frames:v 1 $Path
-	if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $Path)) { throw "frame capture failed ($LASTEXITCODE)" }
+	# gfxcapture delivers a frame only when the window changes: a scene with
+	# nothing moving times out (-138). Then the pointer is moved to a corner,
+	# which redraws the game's cursor, and the capture is tried again.
+	for ($try = 1; ; $try++) {
+		& ffmpeg -hide_banner -loglevel error -y -filter_complex $graph -frames:v 1 $Path
+		if ($LASTEXITCODE -eq 0 -and (Test-Path -LiteralPath $Path)) { break }
+		if ($try -ge 3) { throw "frame capture failed ($LASTEXITCODE)" }
+		$code = $LASTEXITCODE
+		if ($Run) { Write-TgEvent $Run 'frame_retry' @{ frame = $Path; try = $try; exit_code = $code } }
+		[TgAgent.Native]::Move($Game.Hwnd, 1 + 2 * $try, 1 + 2 * $try)
+		Start-Sleep -Milliseconds 100
+	}
 	$Path
 }
 
 function Get-TgField { param($Object, [string]$Name) $p = $Object.PSObject.Properties[$Name]; if ($p) { $p.Value } }
+
+function Get-TgCursorWords {
+	<# A cursor's name as a player would describe it. #>
+	param([string]$Cursor)
+	$dirs = @{ U = 'up'; D = 'down'; L = 'left'; R = 'right' }
+	if ($Cursor -match '^ANIM_CURSORE(?<d>[UDLR])(?:45(?<s>[LR]))?$') {
+		$d = $dirs[$Matches['d']]; if ($Matches['s']) { $d += '-' + $dirs[$Matches['s']] }
+		return "an exit arrow pointing $d (a way out)"
+	}
+	switch ($Cursor) {
+		'ANIM_CURSOROPEN' { 'an open hand (something to use, take or talk to)' }
+		'ANIM_CURSORARROW' { 'the plain arrow' }
+		'ANIM_CURSORSNACK' { 'the snack' }
+		'ANIM_CURSORSCRAPPY' { 'Scrappy' }
+		'ANIM_CURSORSCRAPPY_ANIM' { 'Scrappy wiggling (he has a hint here)' }
+		default { "a different cursor ($(($Cursor -replace '^ANIM_CURSOR', '').ToLowerInvariant()))" }
+	}
+}
+
+function New-TgSweepOverlay {
+	<#
+	A copy of a frame with a pointer sweep painted on it: a square at each
+	point where the cursor wasn't the plain one, yellow for the open hand, blue
+	for an exit arrow, magenta for anything else. What a player would remember
+	from feeling around the scene, drawn where they felt it.
+	#>
+	param([Parameter(Mandatory)][string]$Frame, [Parameter(Mandatory)]$Sweep, [Parameter(Mandatory)][string]$Path)
+	Add-Type -AssemblyName System.Drawing
+	$src = [Drawing.Image]::FromFile($Frame)
+	try { $bmp = [Drawing.Bitmap]::new($src) } finally { $src.Dispose() }
+	$g = [Drawing.Graphics]::FromImage($bmp)
+	try {
+		$brushes = @{
+			open = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(120, 255, 230, 0))
+			exit = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(120, 0, 150, 255))
+			other = [Drawing.SolidBrush]::new([Drawing.Color]::FromArgb(120, 255, 0, 255))
+		}
+		$sx = $bmp.Width / 640.0; $sy = $bmp.Height / 480.0
+		$half = [int]($Sweep.grid / 2) - 1
+		foreach ($p in $Sweep.points) {
+			if (-not $p.cursor -or $p.cursor -eq $Sweep.plain) { continue }
+			$b = if ($p.cursor -eq 'ANIM_CURSOROPEN') { $brushes.open } elseif ($p.cursor -match '^ANIM_CURSORE[UDLR]') { $brushes.exit } else { $brushes.other }
+			$g.FillRectangle($b, [float](($p.x - $half) * $sx), [float](($p.y - $half) * $sy), [float](2 * $half * $sx), [float](2 * $half * $sy))
+		}
+		$brushes.Values | ForEach-Object { $_.Dispose() }
+	} finally { $g.Dispose() }
+	$bmp.Save($Path, [Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+	$Path
+}
+
+function Find-TgCursorSpots {
+	<#
+	Moves the pointer over the game window in a grid (posted mouse moves, no
+	clicks) and returns where the cursor the game draws differs from its plain
+	one: what a player finds by moving the mouse around a scene. Hidden
+	hotspots that show a cursor turn up here though nothing on screen marks
+	them.
+
+	The cursor at each point comes from the engine's input log ("hover ...,
+	cursor NAME"), logged when the pointer comes onto something new. A posted
+	move while the real mouse is elsewhere is followed by a leave, so the
+	first hover line after a move is the point's, and no line means the point
+	shows what was showing before. Neighbouring points make one spot when the
+	log has them on the same thing, so things side by side stay apart; still,
+	only cursor names go into Spots; the hovered
+	objects' names are kept in Points for the run's own log.
+
+	Events other than hover lines that the log had meanwhile are returned in
+	Events, for the caller to account for (a line that played, a scene).
+	#>
+	param([Parameter(Mandatory)]$Game, [int]$Grid = 16, [int]$WaitMs = 70, [int]$Top = 0, [int]$Bottom = -1,
+		# The game's plain cursor. If the first row mostly shows another (an item
+		# or Scrappy is held), the sweep stops there: Aborted, nothing found.
+		[string]$ExpectPlain)
+	if ($Bottom -lt 0) { $Bottom = $Game.Height - 1 }
+	if (-not [TgAgent.Native]::IsWindow($Game.Hwnd)) { throw 'the game window is gone' }
+	$size = [TgAgent.Native]::ClientSize($Game.Hwnd)
+	$sx = $size[0] / $Game.Width; $sy = $size[1] / $Game.Height
+	$other = [Collections.Generic.List[object]]::new()
+	# What shows before the first move: the last hover line read so far.
+	foreach ($e in (Read-TgEngineLog $Game).Events) { $other.Add($e) }
+	$cur = if ($Game.PSObject.Properties['Hover'] -and $Game.Hover) { $Game.Hover } else { $null }
+	$cols = [int][math]::Floor(($Game.Width - 1 - $Grid / 2) / $Grid) + 1
+	$rows = [int][math]::Floor(($Bottom - $Top - $Grid / 2) / $Grid) + 1
+	$cells = New-Object 'object[,]' $rows, $cols
+	$points = [Collections.Generic.List[object]]::new()
+	$lines = 0
+	$watch = [Diagnostics.Stopwatch]::StartNew()
+	for ($r = 0; $r -lt $rows; $r++) {
+		$y = [int]($Top + $Grid / 2 + $r * $Grid)
+		for ($i = 0; $i -lt $cols; $i++) {
+			$c = if ($r % 2) { $cols - 1 - $i } else { $i }       # back and forth, row by row
+			$x = [int]($Grid / 2 + $c * $Grid)
+			[TgAgent.Native]::Move($Game.Hwnd, [int][math]::Floor(($x + 0.5) * $sx), [int][math]::Floor(($y + 0.5) * $sy))
+			$hovers = [Collections.Generic.List[object]]::new()
+			$t = [Diagnostics.Stopwatch]::StartNew(); $ms = $null; $ms2 = $null
+			# The point's line and the leave's after it: once both are in, the
+			# point is done; a point with no line waits out WaitMs.
+			while ($t.ElapsedMilliseconds -lt $WaitMs -and $hovers.Count -lt 2) {
+				Start-Sleep -Milliseconds 5
+				foreach ($e in (Read-TgEngineLog $Game).Events) { if ($e.kind -eq 'hover') { $hovers.Add($e); if ($null -eq $ms) { $ms = $t.ElapsedMilliseconds } else { $ms2 = $t.ElapsedMilliseconds } } else { $other.Add($e) } }
+			}
+			$lines += $hovers.Count
+			$here = if ($hovers.Count) { $hovers[0] } else { $cur }
+			if ($hovers.Count) { $cur = $hovers[$hovers.Count - 1] }
+			# A cell is its cursor and the thing under it, so two things side by
+			# side with the same cursor stay two spots (a key on the floor beside
+			# a character); only the cursor is reported.
+			$cells[$r, $c] = if ($here) { "$($here.cursor)|$($here.hit)" } else { $null }
+			$points.Add([pscustomobject]@{ x = $x; y = $y; cursor = if ($here) { $here.cursor } else { $null }; hit = if ($here) { $here.hit } else { $null }; ms = $ms; ms2 = $ms2; lines = $hovers.Count })
+		}
+		if ($r -eq 0 -and $ExpectPlain) {
+			$first = ($points | Where-Object cursor | Group-Object cursor | Sort-Object Count -Descending | Select-Object -First 1).Name
+			if ($first -and $first -ne $ExpectPlain) {
+				$Game | Add-Member -NotePropertyName Hover -NotePropertyValue $cur -Force
+				return [pscustomobject]@{ Plain = $first; Spots = @(); Points = $points; Grid = $Grid; Seconds = [math]::Round($watch.Elapsed.TotalSeconds, 1)
+					HoverLines = $lines; TookInput = $lines -gt 0; Aborted = "the cursor was $first, not $ExpectPlain"; Events = $other }
+			}
+		}
+	}
+	$Game | Add-Member -NotePropertyName Hover -NotePropertyValue $cur -Force
+	# The plain cursor is the one most of the scene shows.
+	$plain = ($points | Where-Object cursor | Group-Object cursor | Sort-Object Count -Descending | Select-Object -First 1).Name
+	# Neighbouring points with the same cursor on the same thing make one spot.
+	$seenCell = New-Object 'bool[,]' $rows, $cols
+	$spots = [Collections.Generic.List[object]]::new()
+	for ($r = 0; $r -lt $rows; $r++) {
+		for ($c = 0; $c -lt $cols; $c++) {
+			$key = $cells[$r, $c]
+			if ($seenCell[$r, $c] -or -not $key) { continue }
+			$name = ($key -split '\|', 2)[0]
+			if ($name -eq $plain) { continue }
+			$queue = [Collections.Generic.Queue[int[]]]::new(); $queue.Enqueue(@($r, $c)); $seenCell[$r, $c] = $true
+			$member = [Collections.Generic.List[int[]]]::new()
+			while ($queue.Count) {
+				$p = $queue.Dequeue(); $member.Add($p)
+				foreach ($n in @(@(($p[0] - 1), $p[1]), @(($p[0] + 1), $p[1]), @($p[0], ($p[1] - 1)), @($p[0], ($p[1] + 1)))) {
+					if ($n[0] -lt 0 -or $n[0] -ge $rows -or $n[1] -lt 0 -or $n[1] -ge $cols) { continue }
+					if ($seenCell[$n[0], $n[1]] -or $cells[$n[0], $n[1]] -ne $key) { continue }
+					$seenCell[$n[0], $n[1]] = $true; $queue.Enqueue($n)
+				}
+			}
+			$xs = $member | ForEach-Object { [int]($Grid / 2 + $_[1] * $Grid) }
+			$ys = $member | ForEach-Object { [int]($Top + $Grid / 2 + $_[0] * $Grid) }
+			$mx = ($xs | Measure-Object -Average).Average; $my = ($ys | Measure-Object -Average).Average
+			# The member point nearest the middle, so the spot's point is on it.
+			$best = $member | Sort-Object { [math]::Pow([int]($Grid / 2 + $_[1] * $Grid) - $mx, 2) + [math]::Pow([int]($Top + $Grid / 2 + $_[0] * $Grid) - $my, 2) } | Select-Object -First 1
+			$spots.Add([pscustomobject]@{
+				cursor = $name; words = (Get-TgCursorWords $name); points = $member.Count
+				x = [int]($Grid / 2 + $best[1] * $Grid); y = [int]($Top + $Grid / 2 + $best[0] * $Grid)
+				left = ($xs | Measure-Object -Minimum).Minimum - [int]($Grid / 2); right = ($xs | Measure-Object -Maximum).Maximum + [int]($Grid / 2)
+				top = ($ys | Measure-Object -Minimum).Minimum - [int]($Grid / 2); bottom = ($ys | Measure-Object -Maximum).Maximum + [int]($Grid / 2)
+			})
+		}
+	}
+	[pscustomobject]@{
+		Plain = $plain; Spots = @($spots | Sort-Object y, x); Points = $points; Grid = $Grid; Seconds = [math]::Round($watch.Elapsed.TotalSeconds, 1)
+		HoverLines = $lines; TookInput = $lines -gt 0; Aborted = $null; Events = $other
+	}
+}
 
 $script:VirtualKeys = @{ Enter = 0x0D; Escape = 0x1B; Space = 0x20; Backspace = 0x08 }
 
@@ -441,12 +637,14 @@ function Invoke-TgDecision {
 		[ValidateSet('api', 'file')][string]$Backend = 'api',
 		[string]$Model = 'claude-opus-5-5', [ValidateSet('low', 'medium', 'high')][string]$Effort = 'low',
 		[int]$FileTimeoutSeconds = 900,
-		[int]$Retries = 6
+		[int]$Retries = 6,
+		# More images after the frame (a pointer sweep's overlay), PNG.
+		[string[]]$ExtraImages = @()
 	)
 	$stem = Join-Path $Run.Dir ('decisions\step-{0:d3}' -f $Step)
 	if ($Backend -eq 'file') {
 		Add-TgIntervention $Run "step $Step decided outside the agent's model loop (file backend)"
-		[ordered]@{ step = $Step; frame = $Frame; system = $GameProfile.SystemPrompt; context = $Context; schema = 'tools/agent/action.schema.json' } |
+		[ordered]@{ step = $Step; frame = $Frame; extra_images = $ExtraImages; system = $GameProfile.SystemPrompt; context = $Context; schema = 'tools/agent/action.schema.json' } |
 			ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$stem.request.json" -Encoding utf8
 		$deadline = (Get-Date).AddSeconds($FileTimeoutSeconds)
 		while (-not (Test-Path -LiteralPath "$stem.decision.json")) {
@@ -462,6 +660,11 @@ function Invoke-TgDecision {
 	if ($env:ANTHROPIC_API_KEY) { $headers['x-api-key'] = $env:ANTHROPIC_API_KEY }
 	elseif ($env:ANTHROPIC_AUTH_TOKEN) { $headers['Authorization'] = "Bearer $env:ANTHROPIC_AUTH_TOKEN" }
 	else { throw 'no API credential: set ANTHROPIC_API_KEY (User scope) or use -Backend file' }
+	$content = [Collections.Generic.List[object]]::new()
+	foreach ($img in @($Frame) + $ExtraImages) {
+		$content.Add(@{ type = 'image'; source = @{ type = 'base64'; media_type = 'image/png'; data = [Convert]::ToBase64String([IO.File]::ReadAllBytes($img)) } })
+	}
+	$content.Add(@{ type = 'text'; text = $Context })
 	$body = [ordered]@{
 		model         = $Model
 		max_tokens    = 8000
@@ -470,10 +673,7 @@ function Invoke-TgDecision {
 		output_config = @{ effort = $Effort; format = @{ type = 'json_schema'; schema = (Get-TgActionSchema) } }
 		messages      = @(@{
 				role    = 'user'
-				content = @(
-					@{ type = 'image'; source = @{ type = 'base64'; media_type = 'image/png'; data = [Convert]::ToBase64String([IO.File]::ReadAllBytes($Frame)) } },
-					@{ type = 'text'; text = $Context }
-				)
+				content = $content.ToArray()
 			})
 	}
 	$json = $body | ConvertTo-Json -Depth 30 -Compress
@@ -636,4 +836,4 @@ function Test-TgMedia {
 
 Export-ModuleMember -Function New-TgRun, Write-TgEvent, Add-TgIntervention, Start-TgGame, Stop-TgGame, Test-TgGameAlive, Read-TgEngineLog, Save-TgCheckpoint, Join-TgSegments,
 	Wait-TgEngineEvent, Wait-TgSettled, Get-TgVoiceLines, Save-TgFrame, Test-TgAction, Invoke-TgAction, Get-TgVerification, Get-TgActionSchema, Invoke-TgDecision,
-	Start-TgRecording, Stop-TgRecording, Join-TgRecording, Test-TgMedia
+	Start-TgRecording, Stop-TgRecording, Join-TgRecording, Test-TgMedia, Find-TgCursorSpots, Get-TgCursorWords, New-TgSweepOverlay

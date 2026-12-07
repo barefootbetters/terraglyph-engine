@@ -68,6 +68,16 @@ source, with how) or **assumed** (inferred, not yet tested).
   its last 40 steps looking for three keys that are hidden hotspots: nothing
   on screen marks them, and every exit is refused until they are found. It
   did not reach the credits ([M2](#m2-run)).
+- **M2b, with the pointer sweep, got past the Saloon but not much further.**
+  The sweep found the hidden keys and the agent freed Artie in 28 minutes, then
+  reached 18 rooms by 80 minutes and circled for the next 50 without moving
+  the story on. It was stopped by hand at 128 minutes, $10.41, not the credits.
+  A player who knows the game finishes in about 45 minutes; what the agent
+  lacks now is knowing where to go, not seeing what's there ([M2b](#m2b-run)).
+- **For the clean copy, a person plays.** `Record-Play.ps1` records a
+  person's play through the same engine and recorder, labelled `human`, with a
+  chapter at each room for YouTube and in the MP4
+  ([recording a person's play](#recording-a-persons-play)).
 
 ## Stage 1: what's there
 
@@ -695,7 +705,220 @@ nothing new comes for a while, sweep the room in a grid (by hover, if the cursor
 changes over a hidden hotspot as it does over the others: still to check) and send the
 model what changed; and point Scrappy at the room's objects. Either is a
 change to the agent, not the engine, and a hover sweep reads the cursor from
-the screen, as a player would.
+the screen, as a player would. The sweep is now built: see [The pointer
+sweep](#the-pointer-sweep).
+
+### The pointer sweep
+
+Built 2026-12-06 after M2 stopped in the Saloon
+([pre-flight](pre-flight-WP-146-m2b-2026-12-06.md)).
+
+**Why it works there.** The engine gives the Saloon's hotspots 3–8 no cursor
+while Artie is gagged, and the open hand once Velma has taken the gag off
+(`saloon_rooms.cpp`). Three of the six hide a key. A key that is uncovered lies
+on the floor, about 12 pixels across. A player finds them by moving the mouse
+around and watching for the hand.
+
+**What it does** (`Find-TgCursorSpots`, `New-TgSweepOverlay`):
+
+- **When:** a scene has gone `-StuckSteps` (8) steps with nothing new, and the
+  agent has been in it for three steps. It runs again in that scene only after
+  something new has played there, or after a restart.
+- **How:** the pointer is moved over the scene in a 16-pixel grid, with posted
+  mouse moves and no clicks: 1,200 points in about 76 s (115 s in M2b; see
+  [M2b run](#m2b-run) for the change). The engine's input
+  log line `hover …, cursor NAME`, written when the pointer comes onto
+  something new, gives the cursor at each point. A posted move is followed by
+  SDL's leave, so the first hover line after a move belongs to that point; no
+  line means the point shows what showed before.
+- **What the model gets:**
+  - each spot where the cursor isn't the plain arrow, in words (an open hand,
+    an exit arrow and its direction, Scrappy wiggling), a point on it and its
+    extent
+  - whether a click has landed on the spot since the sweep
+  - a second image: the screenshot with the sweep painted on (yellow for the
+    open hand, blue for exits)
+- **What it does not get:** object names; those stay in the sweep's file
+  (`sweeps\step-NNN.json`). Diagnostics stay off.
+- **One use of engine detail.** Neighbouring points join into one spot only
+  when the log has the pointer on the same thing. Without that, the floor key
+  beside Shaggy merged into Shaggy's spot, and the agent clicked Shaggy. A
+  player tells the two apart by seeing the key; the model at 640×480 didn't.
+- **When it doesn't sweep:** if the first row shows a held cursor (Scrappy, an
+  item), the sweep stops after about 4 s and tries again a step later. If the
+  game answers nothing, it tries again four steps later.
+
+The sweep happens between a result and the next decision, so the edited copy
+cuts it with the thinking pauses.
+
+**Tests on M2's Saloon checkpoint** (`232-P12_Saloon`; autonomous, resumed):
+
+| Run | Steps | Cost | What happened |
+|---|---|---|---|
+| `20261206-183536-showdown-saloon-sweep` | 28 | $0.42 | A frame capture timed out on a still scene (gfxcapture sends a frame only on a change). Fixed: the capture retries after a pointer nudge. |
+| `20261206-184322-showdown-saloon-sweep2` | 38 | stopped | The sweep ran with Scrappy held, so the cursor was Scrappy everywhere. Fixed: the held-cursor check. |
+| `20261206-185213-showdown-saloon-sweep3` | 60 | $1.10 | The sweep found the hotspots, and the agent clicked five of the six. The keys had been uncovered before the save; the floor key was merged into Shaggy's spot. |
+| `20261206-190922-showdown-saloon-sweep4` | 60 | $1.22 | Spots split by object. Step 37: the floor key at 200,280 (a chain off). Step 53: the second key at 24,248. Artie free, the thanks, then the Hotel Hall at step 58. |
+
+**Two fixes found on the way:**
+
+- The engine log is now read from where the last read stopped, not whole each
+  time. The sweep reads it every 15 ms.
+- A frame capture on a scene with nothing moving no longer ends the run.
+
+**The pointer on screen.** The agent never moves the Windows pointer. Each
+posted message puts the game's cursor at its target for a moment, then SDL's
+leave parks it at the window's edge. Clicks don't show a pointer travelling,
+in play or in the recording, and a sweep looks like a still screen.
+
+**Click marks in the video** (`Add-ClickMarks.ps1`, Jeff's call 2026-12-06):
+
+- **What:** a copy of the edited video, `gameplay-edited-marked.mp4`, with a
+  pointer and a ring drawn in. The pointer glides to each click's target in
+  the half second before the click and rests there; a yellow ring shows where
+  the click lands. Drags glide from start to end; waits and keys leave it.
+- **From what:** the times and targets come from `run.jsonl`'s action events,
+  mapped through `gameplay.json` and `edited.json`. The pointer and ring are
+  drawn by the script, not taken from the game.
+- **When:** `Join-RunRecording.ps1` makes it after the edited copy (`-NoClickMarks`
+  to skip). `gameplay.mp4` and the edited copy stay as they are; audio is copied unchanged.
+- **Checked:** on the Saloon test, at the floor key's click (step 37), the
+  pointer is mid-glide 0.3 s before it and on the key with the ring 0.1 s
+  after.
+
+### M2b run
+
+Run `20261206-192625-showdown-m2b`, 2026-12-06, on the pinned engine with the
+pointer sweep ([pre-flight](pre-flight-WP-146-m2b-2026-12-06.md)). **Mode:
+autonomous**, 0 interventions, diagnostics off, Opus 5.5 at low effort (medium
+while stuck), a new game from Sign In. **It did not reach the credits.** It got
+past the Saloon, where M2 stopped, then circled the town for 50 minutes without
+moving the story on. Jeff had it stopped by hand after 128 minutes.
+
+| | |
+|---|---|
+| Play time | 128.2 min (19:26 to 21:34) |
+| Steps, actions | 522, 522 (244 an hour) |
+| Cost | $10.41, **$4.87 an hour** (cache reads priced as input, an upper bound) |
+| Rooms reached | 18: Sign In, Difficulty, Town Center, the suspect board, Street 1–3, the Saloon, Artie, the Bank, the Sheriff, a close-up (`Big_Head`), the Post Office, the General Store's front, the Railroad Station, Gummy, the Hotel Hall, Pie-Noon |
+| Room changes | 113 by the agent's clicks |
+| New scenes, lines heard | 64, 171 |
+| Sweeps | 24 (2 stopped on a held cursor), 42.7 min in all, about 116 s each |
+| Recoveries | 0 restarts (1 session) |
+| Recording | 5 segments (rotations at steps 153, 263, 385, 502), `gameplay.mp4` 7,692.8 s, audio mean −20 dB |
+| Edited copy | 347 cuts, 2,802.5 s shorter: 4,891.6 s (81.5 min), video and audio within 0.03 s |
+| Marked copy | `gameplay-edited-marked.mp4`, 513 clicks, the same 4,891.6 s |
+| Stop reason | stopped by hand at step 522; no `report.json` (the process was ended, so the run's own close-out didn't run; the figures here are from `run.jsonl`) |
+
+**How far it got:** Town Center at step 5, Street 3 at 54, the Saloon at 57
+(about 12 min). Sweeps in the Saloon at steps 126 and 136; Artie free and the
+gang out of the Saloon by step 139 (28 min), where M2 had stopped at 36 min
+with no key. Then the Bank, Street 1, the Sheriff, the Post Office, Street 2,
+the General Store's front and the Railroad Station by step 186, Gummy at 187,
+the Hotel Hall at 328 (76 min) and Pie-Noon at 341 (80 min).
+
+**Where it stalled.** After Pie-Noon nothing it did moved the story on. From
+step 341 to 522 it went round Town Center, Streets 1–3, the Railroad Station,
+Gummy (eight visits in all), the General Store, the Saloon, the Hotel Hall and
+the Bank, clicking spots it hadn't tried and asking Scrappy. The last new scene
+played at step 471.
+
+**What M2b showed:**
+
+- **The sweep does what it was built for.** It found the Saloon's hidden
+  hotspots in play, not only on the test checkpoint, and the agent freed Artie
+  in 28 minutes.
+- **The stuck limit never fired.** The longest spell with nothing new was 16
+  steps: a new line (171 in all, the last at step 519) reset the count every
+  time. While circling, the agent kept hearing new lines from people and from
+  Scrappy, so it never counted as stuck. The limit can't tell a new line from
+  progress.
+- **Sweeps cost a third of the time.** 24 sweeps took 43 of the 128 minutes.
+  Most were repeats of rooms already swept, run again because something new had
+  happened *somewhere*: Town Center four times, Street 2, the General Store and
+  the Railroad Station three times each.
+- **The hold-up is knowing where to go, not seeing what's there.** A player who
+  knows the game finishes it in about 45 minutes. The agent spent 128 minutes
+  and 522 actions and was still in the middle.
+
+**Fixes from the run:**
+
+- **Faster sweep.** Timed on the Saloon checkpoint: the engine answers a move
+  in 30 ms typically and 61 ms at the 99th percentile (358 points that
+  answered; one outlier at 181 ms). Seven in ten points are plain background
+  and give no line, so they wait out the timeout. A point now moves on as soon
+  as both its lines are in, and the timeout is 70 ms, down from 90. Result:
+  76 s for the full grid, with the same 25 spots, all six Saloon hotspots and
+  the floor key among them.
+- **No repeat sweeps of unchanged rooms.** A room is swept again only after a
+  new scene has played in that room, or after a restart (which also clears the
+  old sweeps, since the game went back).
+- **A clean way to stop.** A file named `stop-run` in the run folder ends the
+  run between steps, with `report.json` and the joined, edited and marked
+  videos, as a cap would. M2b had to be ended by killing its process. Its
+  audio was finished cleanly through the recorder's stop file, but the
+  last video segment was cut off. That segment was remuxed with its timestamps
+  kept (`master-video.cut-off.mkv` is the original) before
+  `Join-RunRecording.ps1` was run by hand.
+
+### Recording a person's play
+
+`Record-Play.ps1` (Jeff's call after M2b, 2026-12-07) records a person playing
+*Showdown*, for the clean copy of exit criterion 7. No agent or model takes
+part. Run mode `human` is new; every line of `run.jsonl` and `report.json`
+carries it, and `report.json` says who played (`-Player`).
+
+- **The same pipeline as the agent's runs.** The engine is started by
+  `Start-TgGame` (the pinned engine, a config and saves folder of the
+  recording's own, the debug log). Recording is `Start-TgRecording`: the
+  window's video and the game process's audio. `Join-RunRecording.ps1` joins
+  them into `gameplay.mp4` when the window closes. There is no edited copy (no
+  thinking pauses to cut) and there are no click marks. The game draws its own
+  cursor under the real mouse, so the pointer is in the picture.
+- **Chapters from the engine log.** Each `room ROOM_x: opening` line starts a
+  chapter named after the room (`ROOM_P12_Saloon` gives "Saloon",
+  `ROOM_P04_Street2` gives "Street 2"), and the credits line starts "Credits".
+  The log's time is to the second, mapped into the video through
+  `gameplay.json`. A room left again within 10 s (YouTube's shortest chapter)
+  was passed through: the chapter before it runs on over it, and two chapters
+  in a row in the same room become one. The first chapter starts at 0:00.
+- **Three outputs:** `chapters.txt` (`m:ss Title` lines for a YouTube
+  description), `chapters.json` (exact starts and rooms) and chapter markers
+  in `gameplay.mp4`, written by stream copy. To rename a chapter, edit
+  `chapters.txt` and run `-ChaptersFor <folder>`.
+- **Window size (`-WindowScale`, default 2).** The game is 640×480. Left to
+  itself, the engine's OpenGL manager opens the window at half the desktop's
+  width, 4:3: 960×720 (1.5×) on a 1920-wide screen. That is the size of every
+  agent recording so far. At 1.5× each game pixel is one or two screen pixels
+  wide, alternating, so fine detail and text come out uneven. Record-Play
+  writes `last_window_width`/`last_window_height` into the recording's config
+  so the window opens at 2×, 1280×960, where each game pixel is an even 2×2
+  block. 1 and 1.5 are the other choices. Resizing during a recording isn't
+  supported: the video can't change size partway.
+- **Stopping and going on.** One recording runs from launch to the window
+  closing. `-ContinueFrom <folder>` starts a new recording with the earlier
+  one's saves.
+- **Where:** `C:\pcloud\scooby-engine\play-recordings\<time>-showdown-play\`.
+  Nothing is uploaded.
+
+**Checked:**
+
+- **Chapters on M2b's recording** (a copy): 81 chapters over 128 minutes,
+  written into the MP4 and read back by ffprobe; the video and audio are
+  unchanged. They agree with the run log: the Saloon at 12:17 and Artie at
+  26:13.
+- **A short live session** (2026-12-07): posted clicks stood in for a player
+  through Sign In and Difficulty, then the window was closed. Result: an
+  82.1 s `gameplay.mp4` at 960×720 with the game's audio (mean −21.7 dB). It
+  has three chapters (Title Screen 0:00, Sign In 0:22, Difficulty 0:43), each
+  within a second of the picture changing. `report.json` and every
+  `run.jsonl` line say `human`. Town Center opened the second the window
+  closed, so it is past the video's end and gets no chapter.
+- **At 2×** (the same session, 2026-12-07): the engine log has
+  `Setting 1280 x 960`, `gameplay.mp4` is 1280×960, and the posted clicks,
+  scaled to the window, landed (the name on the Sign In board).
+- **Not yet checked:** a whole play, and the game's cursor in the picture
+  under a real mouse (the test's moves were posted).
 
 ### A/V sync
 

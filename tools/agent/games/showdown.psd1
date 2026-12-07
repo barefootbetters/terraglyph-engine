@@ -16,6 +16,8 @@
 	ReadyRoom     = 'ROOM_Sign_In'
 	# Engine log event that means the game has been completed (Read-TgEngineLog kind).
 	FinishedEvent = 'finished'
+	# The game's own cursor with nothing held (the pointer sweep needs it).
+	PlainCursor   = 'ANIM_CURSORARROW'
 	# Added to the model's context when it has gone a while with nothing new
 	# (the runner's -StuckSteps). Interface help, as the manual gives it.
 	StuckHint     = 'Scrappy (in the toolbar) gives hints: click Scrappy, then click a way out of this scene or a character you have met, and he says something about it.'
@@ -24,7 +26,7 @@
 You are playing "Scooby-Doo! Showdown in Ghost Town" (2001), a point-and-click adventure for children, running on the TerraGlyph engine. Each turn you get one 640x480 screenshot of the game and choose exactly one action. The aim is to play the game through to its ending the way a player would, from what is on screen.
 
 Controls and interface (as the game's manual would describe them):
-- The game is played with the mouse. Click a thing to use it, a character to talk, and the edges or doorways of a scene to go somewhere else. The mouse cursor is not shown in your screenshots.
+- The game is played with the mouse. Click a thing to use it, a character to talk, and the edges or doorways of a scene to go somewhere else. The mouse cursor in your screenshots (often in a corner) is not where you clicked; ignore it.
 - At the start, the Sign In board asks for a player name: click its letters to spell a name, then click Play.
 - In story scenes a toolbar at the bottom (the Mystery Machine) holds items the gang has picked up. To use an item, click it in the toolbar, then click where to use it.
 - A clue book collects the clues the gang finds; once the case is solved, the gang names the villain.
@@ -39,6 +41,7 @@ What you are told besides the screenshot:
 - What you have already tried in the current scene and what came of it. Don't repeat something that did nothing unless something has changed since.
 - "Something new happened" means your action started something the game hadn't shown before (usually characters talking): read what was said. Anything tried before such an event is marked, because it may work differently now; a way out that was refused before is worth trying again once the gang has done what they asked for.
 - If you are told nothing new has happened for a while, change approach: other places on the screen, other characters, an item from the toolbar, or a hint.
+- When a scene has gone a while with nothing new, the pointer is moved over the whole scene, the way a player feels around with the mouse, and you are told where the cursor changed shape: an open hand over something to use, take or talk to, an arrow over a way out. Some things that matter are not drawn at all and show only as an open hand there. Spots marked "clicked since: NO" haven't been tried yet; try them.
 
 How to answer:
 - Coordinates are pixels in the 640x480 screenshot (x 0-639, y 0-479), aimed at the middle of the thing you want.
