@@ -115,7 +115,11 @@ function Start-TgGame {
 		# The game session in this run (a restart after a crash is the next one);
 		# each has its own engine log, engine.log then engine-2.log and so on.
 		[int]$Session = 1,
-		[int]$TimeoutSeconds = 30
+		[int]$TimeoutSeconds = 30,
+		# The window's client size, width and height. Without it the engine's
+		# OpenGL manager opens at half the desktop's width, 4:3 (960x720 on a
+		# 1920-wide screen); with it, at this size (last_window_width/height).
+		[int[]]$WindowSize
 	)
 	$ini = Join-Path $Run.Dir 'scummvm.ini'
 	$log = Join-Path $Run.Dir $(if ($Session -le 1) { 'engine.log' } else { "engine-$Session.log" })
@@ -130,6 +134,7 @@ enable_unsupported_game_warning=false
 fullscreen=false
 confirm_exit=false
 gui_return_to_launcher_at_exit=false
+$(if ($WindowSize) { "last_window_width=$($WindowSize[0])`nlast_window_height=$($WindowSize[1])" })
 
 [$($GameProfile.Target)]
 gameid=$($GameProfile.GameId)
@@ -165,7 +170,7 @@ savepath=$saves
 		Process = $proc; Pid = $proc.Id; Hwnd = [IntPtr]$proc.MainWindowHandle; Log = $log
 		Width = $GameProfile.Width; Height = $GameProfile.Height; LogLine = 0; Room = $null; Session = $Session
 	}
-	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; session = $Session; log = $log; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom }
+	Write-TgEvent $Run 'game_start' @{ pid = $proc.Id; session = $Session; log = $log; target = $GameProfile.Target; exe = $ScummvmExe; save_slot = $SaveSlot; saves_from = $SavesFrom; window_size = $WindowSize }
 	$game
 }
 

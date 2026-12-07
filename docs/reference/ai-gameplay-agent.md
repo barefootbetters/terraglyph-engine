@@ -886,6 +886,15 @@ carries it, and `report.json` says who played (`-Player`).
   description), `chapters.json` (exact starts and rooms) and chapter markers
   in `gameplay.mp4`, written by stream copy. To rename a chapter, edit
   `chapters.txt` and run `-ChaptersFor <folder>`.
+- **Window size (`-WindowScale`, default 2).** The game is 640×480. Left to
+  itself, the engine's OpenGL manager opens the window at half the desktop's
+  width, 4:3: 960×720 (1.5×) on a 1920-wide screen. That is the size of every
+  agent recording so far. At 1.5× each game pixel is one or two screen pixels
+  wide, alternating, so fine detail and text come out uneven. Record-Play
+  writes `last_window_width`/`last_window_height` into the recording's config
+  so the window opens at 2×, 1280×960, where each game pixel is an even 2×2
+  block. 1 and 1.5 are the other choices. Resizing during a recording isn't
+  supported: the video can't change size partway.
 - **Stopping and going on.** One recording runs from launch to the window
   closing. `-ContinueFrom <folder>` starts a new recording with the earlier
   one's saves.
@@ -905,6 +914,9 @@ carries it, and `report.json` says who played (`-Player`).
   within a second of the picture changing. `report.json` and every
   `run.jsonl` line say `human`. Town Center opened the second the window
   closed, so it is past the video's end and gets no chapter.
+- **At 2×** (the same session, 2026-12-07): the engine log has
+  `Setting 1280 x 960`, `gameplay.mp4` is 1280×960, and the posted clicks,
+  scaled to the window, landed (the name on the Sign In board).
 - **Not yet checked:** a whole play, and the game's cursor in the picture
   under a real mouse (the test's moves were posted).
 

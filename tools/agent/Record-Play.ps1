@@ -31,8 +31,9 @@ Everything lands in a folder under -OutputRoot: run.jsonl (every line has
 the chapters and report.json. The recording is labelled as a person's play in
 run.jsonl and report.json; nothing in it is the agent's.
 
-Don't resize the window or switch to full screen while recording (the capture
-keeps the size it started with). The recording is one piece from start to
+The window opens at -WindowScale times the game's size (2: 1280x960), and the
+video is that size. Don't resize the window or switch to full screen while
+recording: the video can't change size partway. The recording is one piece from start to
 finish; to stop and go on another day, start the next session with
 -ContinueFrom <this folder>: its saves are copied in and you pick up from your
 save in the game. Nothing is uploaded.
@@ -58,6 +59,10 @@ param(
 	[Parameter(ParameterSetName = 'Play')][string]$Label = 'play',
 	# A previous recording's folder: its saves are copied into this one's.
 	[Parameter(ParameterSetName = 'Play')][string]$ContinueFrom,
+	# The window, and so the video, as a multiple of the game's size: 2 gives
+	# 1280x960 for a 640x480 game, each game pixel an even 2x2 block; 1.5 is
+	# what the engine picks by itself on a 1920-wide screen.
+	[Parameter(ParameterSetName = 'Play')][ValidateSet('1', '1.5', '2')][string]$WindowScale = '2',
 	[Parameter(ParameterSetName = 'Play')][string]$AudioHelper = (Join-Path $PSScriptRoot 'bin\app-audio-capture.exe'),
 	# A finished recording's folder: write its chapters into gameplay.mp4 again.
 	[Parameter(Mandatory, ParameterSetName = 'Chapters')][string]$ChaptersFor,
@@ -202,7 +207,9 @@ foreach ($unused in 'frames', 'decisions') { Remove-Item -LiteralPath (Join-Path
 Write-TgEvent $run 'player' @{ player = $Player; note = 'a person plays; the tools only record (no agent, no model)'; continue_from = $ContinueFrom }
 
 # ($engine, not $game: names ignore case, and -Game is a [string].)
-$engine = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe -SavesFrom $savesFrom
+$scale = [double]::Parse($WindowScale, $inv)
+$windowSize = @([int]($profileData.Width * $scale), [int]($profileData.Height * $scale))
+$engine = Start-TgGame -Run $run -GameProfile $profileData -GamePath $GamePath -ScummvmExe $ScummvmExe -SavesFrom $savesFrom -WindowSize $windowSize
 $rec = $null; $started = Get-Date; $rooms = [Collections.Generic.List[string]]::new(); $finished = $false
 try {
 	$rec = Start-TgRecording -Run $run -Game $engine -AudioHelper $AudioHelper -Segment 1
@@ -245,6 +252,8 @@ $report = [ordered]@{
 	rooms             = @($rooms | Select-Object -Unique).Count
 	video             = 'gameplay.mp4'
 	video_seconds     = [math]::Round($media.DurationSeconds, 2)
+	video_size        = '{0}x{1}' -f @($media.Streams | Where-Object codec_type -eq 'video')[0].width, @($media.Streams | Where-Object codec_type -eq 'video')[0].height
+	window_scale      = $scale
 	has_video         = $media.HasVideo
 	has_audio         = $media.HasAudio
 	audio_mean_db     = $media.AudioMeanDb
