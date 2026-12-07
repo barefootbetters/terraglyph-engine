@@ -74,6 +74,10 @@ source, with how) or **assumed** (inferred, not yet tested).
   the story on. It was stopped by hand at 128 minutes, $10.41, not the credits.
   A player who knows the game finishes in about 45 minutes; what the agent
   lacks now is knowing where to go, not seeing what's there ([M2b](#m2b-run)).
+- **For the clean copy, a person plays.** `Record-Play.ps1` records a
+  person's play through the same engine and recorder, labelled `human`, with a
+  chapter at each room for YouTube and in the MP4
+  ([recording a person's play](#recording-a-persons-play)).
 
 ## Stage 1: what's there
 
@@ -856,6 +860,53 @@ played at step 471.
   last video segment was cut off. That segment was remuxed with its timestamps
   kept (`master-video.cut-off.mkv` is the original) before
   `Join-RunRecording.ps1` was run by hand.
+
+### Recording a person's play
+
+`Record-Play.ps1` (Jeff's call after M2b, 2026-12-07) records a person playing
+*Showdown*, for the clean copy of exit criterion 7. No agent or model takes
+part. Run mode `human` is new; every line of `run.jsonl` and `report.json`
+carries it, and `report.json` says who played (`-Player`).
+
+- **The same pipeline as the agent's runs.** The engine is started by
+  `Start-TgGame` (the pinned engine, a config and saves folder of the
+  recording's own, the debug log). Recording is `Start-TgRecording`: the
+  window's video and the game process's audio. `Join-RunRecording.ps1` joins
+  them into `gameplay.mp4` when the window closes. There is no edited copy (no
+  thinking pauses to cut) and there are no click marks. The game draws its own
+  cursor under the real mouse, so the pointer is in the picture.
+- **Chapters from the engine log.** Each `room ROOM_x: opening` line starts a
+  chapter named after the room (`ROOM_P12_Saloon` gives "Saloon",
+  `ROOM_P04_Street2` gives "Street 2"), and the credits line starts "Credits".
+  The log's time is to the second, mapped into the video through
+  `gameplay.json`. A room left again within 10 s (YouTube's shortest chapter)
+  was passed through: the chapter before it runs on over it, and two chapters
+  in a row in the same room become one. The first chapter starts at 0:00.
+- **Three outputs:** `chapters.txt` (`m:ss Title` lines for a YouTube
+  description), `chapters.json` (exact starts and rooms) and chapter markers
+  in `gameplay.mp4`, written by stream copy. To rename a chapter, edit
+  `chapters.txt` and run `-ChaptersFor <folder>`.
+- **Stopping and going on.** One recording runs from launch to the window
+  closing. `-ContinueFrom <folder>` starts a new recording with the earlier
+  one's saves.
+- **Where:** `C:\pcloud\scooby-engine\play-recordings\<time>-showdown-play\`.
+  Nothing is uploaded.
+
+**Checked:**
+
+- **Chapters on M2b's recording** (a copy): 81 chapters over 128 minutes,
+  written into the MP4 and read back by ffprobe; the video and audio are
+  unchanged. They agree with the run log: the Saloon at 12:17 and Artie at
+  26:13.
+- **A short live session** (2026-12-07): posted clicks stood in for a player
+  through Sign In and Difficulty, then the window was closed. Result: an
+  82.1 s `gameplay.mp4` at 960×720 with the game's audio (mean −21.7 dB). It
+  has three chapters (Title Screen 0:00, Sign In 0:22, Difficulty 0:43), each
+  within a second of the picture changing. `report.json` and every
+  `run.jsonl` line say `human`. Town Center opened the second the window
+  closed, so it is past the video's end and gets no chapter.
+- **Not yet checked:** a whole play, and the game's cursor in the picture
+  under a real mouse (the test's moves were posted).
 
 ### A/V sync
 

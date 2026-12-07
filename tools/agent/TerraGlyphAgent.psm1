@@ -49,7 +49,8 @@ public static void Key(IntPtr h, int vk) {
 
 # --- Runs and their log ------------------------------------------------------
 
-$script:RunModes = 'autonomous', 'assisted', 'guided'
+# human: a person plays and the agent only records (Record-Play.ps1).
+$script:RunModes = 'autonomous', 'assisted', 'guided', 'human'
 
 function New-TgRun {
 	<#
@@ -59,7 +60,7 @@ function New-TgRun {
 	#>
 	param(
 		[Parameter(Mandatory)][string]$OutputRoot,
-		[Parameter(Mandatory)][ValidateSet('autonomous', 'assisted', 'guided')][string]$Mode,
+		[Parameter(Mandatory)][ValidateSet('autonomous', 'assisted', 'guided', 'human')][string]$Mode,
 		[Parameter(Mandatory)][string]$GameId,
 		[string]$Label = 'run',
 		[switch]$Diagnostics

@@ -37,8 +37,10 @@ Saloon, whose three keys are hidden hotspots, and did not reach the credits.
 **M2b 2026-12-06** ([report](../reference/ai-gameplay-agent.md#m2b-run)), with
 the pointer sweep: autonomous, freed Artie at 28 minutes, 18 rooms by 80
 minutes, then circled; stopped by hand at 128 minutes, 522 actions, $10.41, not
-the credits. **Next:** Jeff's call on a guided run (labelled guided) or his own
-recorded play for the clean copy.
+the credits. **Record-Play 2026-12-07** (Jeff's call): a person's play
+recorded through the same engine and recorder, labelled `human`, with a
+chapter at each room ([how](../reference/ai-gameplay-agent.md#recording-a-persons-play)).
+**Next:** Jeff records his play to the credits for the clean copy.
 **Phase:** 5 (polish & distribution).
 **Depends on:** *Showdown* playable to the credits ([WP-079](WP-079-showdown-closeout.md),
 [WP-080](WP-080-suspect-board-exit.md)); the debug log's input and script
@@ -90,7 +92,8 @@ what is verified and what is assumed.
 4. **Run modes** in every log line and report: `autonomous`, `assisted` (each
    human or out-of-loop step logged as an intervention) and `guided` (a supplied
    walkthrough, named in the report). Plus a `diagnostics` flag that lets the
-   model see engine object names and state, also labelled.
+   model see engine object names and state, also labelled. A person's own
+   play, recorded by `Record-Play.ps1`, is `human`.
 5. **Recording:** continuous and segmented (one master pair per segment, so a
    crash loses one segment), masters kept as recorded. An optional edited copy may
    shorten long pauses while the model thinks; it never adds, removes or reorders
@@ -122,7 +125,7 @@ what is verified and what is assumed.
 | 5. M1 | run `20261205-172513-showdown-m1` ([result](../reference/ai-gameplay-agent.md#m1-run)); A/V test `20261205-174241-avsync-test` ([result](../reference/ai-gameplay-agent.md#av-sync)) | ✅ autonomous, 5.7 min, $3.91/h, 47 ms |
 | 6. Recording at length | segments ✅, crash recovery from the last checkpoint ✅ (two kill tests), joined `gameplay.mp4` ✅, the edited copy ✅, API retries ✅ ([result](../reference/ai-gameplay-agent.md#stage-6-recording-at-length-crash-recovery-the-edited-copy)) | ✅ |
 | 7. M2 | run `20261206-085012-showdown-m2` ([report](../reference/ai-gameplay-agent.md#m2-run)): stopped stuck in the Saloon at 36 min, not the credits; run `20261206-192625-showdown-m2b` with the pointer sweep ([report](../reference/ai-gameplay-agent.md#m2b-run)): past the Saloon, 18 rooms, stopped by hand at 128 min, not the credits | ✅ attempts and reports; a full run still open |
-| 8. Clean copy | the named MP4 | ☐ |
+| 8. Clean copy | the named MP4; `Record-Play.ps1` records a person's play with room chapters ([how](../reference/ai-gameplay-agent.md#recording-a-persons-play)) | ☐ the recording to the credits |
 
 ## Decisions
 
