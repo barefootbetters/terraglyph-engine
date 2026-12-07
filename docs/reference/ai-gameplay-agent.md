@@ -695,7 +695,85 @@ nothing new comes for a while, sweep the room in a grid (by hover, if the cursor
 changes over a hidden hotspot as it does over the others: still to check) and send the
 model what changed; and point Scrappy at the room's objects. Either is a
 change to the agent, not the engine, and a hover sweep reads the cursor from
-the screen, as a player would.
+the screen, as a player would. The sweep is now built: see [The pointer
+sweep](#the-pointer-sweep).
+
+### The pointer sweep
+
+Built 2026-12-06 after M2 stopped in the Saloon
+([pre-flight](pre-flight-WP-146-m2b-2026-12-06.md)).
+
+**Why it works there.** The engine gives the Saloon's hotspots 3–8 no cursor
+while Artie is gagged, and the open hand once Velma has taken the gag off
+(`saloon_rooms.cpp`). Three of the six hide a key. A key that is uncovered lies
+on the floor, about 12 pixels across. A player finds them by moving the mouse
+around and watching for the hand.
+
+**What it does** (`Find-TgCursorSpots`, `New-TgSweepOverlay`):
+
+- **When:** a scene has gone `-StuckSteps` (8) steps with nothing new, and the
+  agent has been in it for three steps. It runs again in that scene only after
+  something new has happened.
+- **How:** the pointer is moved over the scene in a 16-pixel grid, with posted
+  mouse moves and no clicks: 1,200 points in about 115 s. The engine's input
+  log line `hover …, cursor NAME`, written when the pointer comes onto
+  something new, gives the cursor at each point. A posted move is followed by
+  SDL's leave, so the first hover line after a move belongs to that point; no
+  line means the point shows what showed before.
+- **What the model gets:**
+  - each spot where the cursor isn't the plain arrow, in words (an open hand,
+    an exit arrow and its direction, Scrappy wiggling), a point on it and its
+    extent
+  - whether a click has landed on the spot since the sweep
+  - a second image: the screenshot with the sweep painted on (yellow for the
+    open hand, blue for exits)
+- **What it does not get:** object names; those stay in the sweep's file
+  (`sweeps\step-NNN.json`). Diagnostics stay off.
+- **One use of engine detail.** Neighbouring points join into one spot only
+  when the log has the pointer on the same thing. Without that, the floor key
+  beside Shaggy merged into Shaggy's spot, and the agent clicked Shaggy. A
+  player tells the two apart by seeing the key; the model at 640×480 didn't.
+- **When it doesn't sweep:** if the first row shows a held cursor (Scrappy, an
+  item), the sweep stops after about 4 s and tries again a step later. If the
+  game answers nothing, it tries again four steps later.
+
+The sweep happens between a result and the next decision, so the edited copy
+cuts it with the thinking pauses.
+
+**Tests on M2's Saloon checkpoint** (`232-P12_Saloon`; autonomous, resumed):
+
+| Run | Steps | Cost | What happened |
+|---|---|---|---|
+| `20261206-183536-showdown-saloon-sweep` | 28 | $0.42 | A frame capture timed out on a still scene (gfxcapture sends a frame only on a change). Fixed: the capture retries after a pointer nudge. |
+| `20261206-184322-showdown-saloon-sweep2` | 38 | stopped | The sweep ran with Scrappy held, so the cursor was Scrappy everywhere. Fixed: the held-cursor check. |
+| `20261206-185213-showdown-saloon-sweep3` | 60 | $1.10 | The sweep found the hotspots, and the agent clicked five of the six. The keys had been uncovered before the save; the floor key was merged into Shaggy's spot. |
+| `20261206-190922-showdown-saloon-sweep4` | 60 | $1.22 | Spots split by object. Step 37: the floor key at 200,280 (a chain off). Step 53: the second key at 24,248. Artie free, the thanks, then the Hotel Hall at step 58. |
+
+**Two fixes found on the way:**
+
+- The engine log is now read from where the last read stopped, not whole each
+  time. The sweep reads it every 15 ms.
+- A frame capture on a scene with nothing moving no longer ends the run.
+
+**The pointer on screen.** The agent never moves the Windows pointer. Each
+posted message puts the game's cursor at its target for a moment, then SDL's
+leave parks it at the window's edge. Clicks don't show a pointer travelling,
+in play or in the recording, and a sweep looks like a still screen.
+
+**Click marks in the video** (`Add-ClickMarks.ps1`, Jeff's call 2026-12-06):
+
+- **What:** a copy of the edited video, `gameplay-edited-marked.mp4`, with a
+  pointer and a ring drawn in. The pointer glides to each click's target in
+  the half second before the click and rests there; a yellow ring shows where
+  the click lands. Drags glide from start to end; waits and keys leave it.
+- **From what:** the times and targets come from `run.jsonl`'s action events,
+  mapped through `gameplay.json` and `edited.json`. The pointer and ring are
+  drawn by the script, not taken from the game.
+- **When:** `Join-RunRecording.ps1` makes it after the edited copy (`-NoClickMarks`
+  to skip). `gameplay.mp4` and the edited copy stay as they are; audio is copied unchanged.
+- **Checked:** on the Saloon test, at the floor key's click (step 37), the
+  pointer is mid-glide 0.3 s before it and on the key with the ring 0.1 s
+  after.
 
 ### A/V sync
 

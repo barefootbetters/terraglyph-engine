@@ -410,6 +410,7 @@ finally {
 $joined = & (Join-Path $PSScriptRoot 'Join-RunRecording.ps1') -RunDir $run.Dir -NoEditedCopy:$NoEditedCopy
 foreach ($u in $joined.Unusable) { Write-TgEvent $run 'segment_unusable' @{ segment = $u.segment; error = $u.error } }
 if ($joined.EditedError) { Write-TgEvent $run 'edited_copy_failed' @{ error = $joined.EditedError } }
+if ($joined.MarkedError) { Write-TgEvent $run 'click_marks_failed' @{ error = $joined.MarkedError } }
 $mp4 = [pscustomobject]@{ File = $joined.File; Segments = $joined.Segments }
 $media = $joined.Media
 $edited = $joined.Edited
@@ -449,7 +450,7 @@ if ($Backend -eq 'api' -and $rates.ContainsKey($Model)) {
 $report = [ordered]@{
 	run = $run.Id; mode = $run.Mode; diagnostics = [bool]$Diagnostics; interventions = $run.Interventions; backend = $Backend; model = if ($Backend -eq 'api') { $Model } else { $null }
 	play_minutes = [math]::Round($playMinutes, 2); cost = $cost
-	sessions = $session; restarts = $restarts; segments = $segments.Count; edited_copy = $edited
+	sessions = $session; restarts = $restarts; segments = $segments.Count; edited_copy = $edited; marked_copy = $joined.Marked
 	resumed_from = $ResumeFrom; last_checkpoint = if ($checkpoint) { $checkpoint.dir } else { $null }
 	stop_reason = $stopReason; finished = [bool]$finishedAt; steps_done = $results.Count
 	actions = @($results | Where-Object { $_.verification }).Count; room_transitions = $transitions
