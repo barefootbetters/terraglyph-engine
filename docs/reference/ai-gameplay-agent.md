@@ -801,7 +801,9 @@ moving the story on. Jeff had it stopped by hand after 128 minutes.
 | New scenes, lines heard | 64, 171 |
 | Sweeps | 24 (2 stopped on a held cursor), 42.7 min in all, about 116 s each |
 | Recoveries | 0 restarts (1 session) |
-| Recording | 5 segments (rotations at steps 153, 263, 385, 502) |
+| Recording | 5 segments (rotations at steps 153, 263, 385, 502), `gameplay.mp4` 7,692.8 s, audio mean −20 dB |
+| Edited copy | 347 cuts, 2,802.5 s shorter: 4,891.6 s (81.5 min), video and audio within 0.03 s |
+| Marked copy | `gameplay-edited-marked.mp4`, 513 clicks, the same 4,891.6 s |
 | Stop reason | stopped by hand at step 522; no `report.json` (the process was ended, so the run's own close-out didn't run; the figures here are from `run.jsonl`) |
 
 **How far it got:** Town Center at step 5, Street 3 at 54, the Saloon at 57
