@@ -44,7 +44,8 @@ with the model's thinking pauses shortened (-NoEditedCopy to skip).
 
 The run ends at the game's ending (the profile's FinishedEvent), -Steps,
 -MaxMinutes, -StuckAbortSteps, -MaxRestarts, less than -MinFreeGB free on the
-run folder's drive, or an unexpected error; report.json says which
+run folder's drive, a file named stop-run put in the run folder (to end it by
+hand: New-Item <run>\stop-run), or an unexpected error; report.json says which
 (stop_reason), lists the room transitions, and the video is joined either way.
 
 Pointer sweep: once a scene has gone -StuckSteps steps with nothing new, the
@@ -52,7 +53,9 @@ pointer is moved over the whole scene in a grid (-SweepGrid pixels; mouse
 moves, no clicks) and the model is told where the cursor changes shape, as a
 player finds things by moving the mouse around; hidden hotspots that show a
 cursor turn up this way. It runs again in that scene only after something new
-has happened. The cursor's name is read from the engine's input log (what the
+has played there (or after a restart). A point waits -SweepWaitMs for the
+engine's answer, which comes in 30 ms typically and 61 ms at the 99th
+percentile; a point that answers moves on at once. The cursor's name is read from the engine's input log (what the
 game draws); the objects' names are not shown to the model. Each sweep is in
 sweeps\step-NNN.json. -SweepGrid 0 turns it off.
 
@@ -97,7 +100,7 @@ param(
 	# The pointer sweep when stuck (Find-TgCursorSpots): grid spacing in game
 	# pixels (0: no sweep) and how long each point waits for the engine.
 	[int]$SweepGrid = 16,
-	[int]$SweepWaitMs = 90
+	[int]$SweepWaitMs = 70
 )
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'TerraGlyphAgent.psm1') -Force
@@ -129,6 +132,7 @@ $lastProgress = 0                                            # the last step at 
 $checkpoint = $resume
 $stuckLevel = 0
 $sweeps = @{}                                                # scene -> the last pointer sweep there
+$newSceneIn = @{}                                            # scene -> the step a new scene last played there
 $sweepRetryAt = 0                                            # after a sweep the game didn't answer
 function Get-SweepText([string]$room) {
 	# What the last sweep of this scene found, each spot marked by whether a
@@ -141,7 +145,7 @@ function Get-SweepText([string]$room) {
 		$hit = [bool]($clicks | Where-Object { $_.x -ge $p.left - $pad -and $_.x -le $p.right + $pad -and $_.y -ge $p.top - $pad -and $_.y -le $p.bottom + $pad })
 		"- $($p.words) at $($p.x),$($p.y) (spans x $($p.left)-$($p.right), y $($p.top)-$($p.bottom)); clicked since: $(if ($hit) { 'yes' } else { 'NO' })"
 	}
-	$note = if ($s.step -lt $lastNewScene) { ' Something new has happened since, so it may have changed.' } else { '' }
+	$note = if ($newSceneIn.ContainsKey($room) -and $s.step -lt $newSceneIn[$room]) { ' Something new has happened since, so it may have changed.' } else { '' }
 	"`nMoving the pointer over this whole scene at step $($s.step), the cursor changed from $(Get-TgCursorWords $s.plain) at these spots (each one thing; a small spot can be a small thing that is easy to miss on screen):$note`n$(if ($out) { $out -join "`n" } else { '(nowhere)' })`nThe second image is this screenshot with that sweep painted on: yellow squares where the cursor is an open hand, blue where it is an exit arrow, magenta where it is another cursor. Yellow over a place where nothing is drawn is something hidden worth clicking."
 }
 function Use-Events($events, [int]$at) {
@@ -151,7 +155,7 @@ function Use-Events($events, [int]$at) {
 	foreach ($e in $events) {
 		switch ($e.kind) {
 			'sound' { if ($e.archive -eq 'Voice.dat') { $heard.Add($e.clip); if (-not $seen.clip[$e.clip]) { $seen.clip[$e.clip] = $at; $new.lines++ } } }
-			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++ } }
+			'scene' { if (-not $seen.scene[$e.scene]) { $seen.scene[$e.scene] = $at; $new.scenes++; if ($room) { $newSceneIn["$room"] = $at } } }
 			'room' {
 				$room = $e.room; if (-not $seen.room[$e.room]) { $seen.room[$e.room] = $at; $new.rooms++ }
 				# The engine can log the same room twice on one entry (after the opening movie).
@@ -246,6 +250,7 @@ function Restart-Game([string]$Reason) {
 		"`nThe game stopped at step $step and was started again from its save at the start of $($checkpoint.room) (step $($checkpoint.step)). Anything done after that is undone."
 	} else { "`nThe game stopped at step $step and was started again from the beginning." }
 	$script:lastNewScene = $step          # what was tried before is marked as possibly changed
+	$script:sweeps = @{}                  # and what the sweeps found, from a game that went back
 	$script:lastProgress = $step
 	$true
 }
@@ -263,6 +268,12 @@ try {
 		if ($MaxMinutes -gt 0 -and $playClock.Elapsed.TotalMinutes -ge $MaxMinutes) {
 			Write-TgEvent $run 'time_cap' @{ minutes = $MaxMinutes; steps_done = $step - 1 }
 			$stopReason = "the time cap ($MaxMinutes minutes)"; break
+		}
+		# A file named stop-run in the run folder ends the run between steps, with
+		# its report and video, as a cap would (killing the process loses both).
+		if (Test-Path -LiteralPath (Join-Path $run.Dir 'stop-run')) {
+			Write-TgEvent $run 'stopped_by_hand' @{ steps_done = $step - 1 }
+			$stopReason = 'stopped by hand (stop-run file)'; break
 		}
 		$freeGB = [IO.DriveInfo]::new($driveRoot).AvailableFreeSpace / 1GB
 		if ($freeGB -lt $MinFreeGB) {
@@ -287,13 +298,16 @@ try {
 		Use-Events (Read-TgEngineLog $tg).Events $step | Out-Null
 		if ($tg.Room -and -not $rooms.Contains($tg.Room)) { $rooms.Add($tg.Room) }
 		# The pointer sweep: once nothing new has happened for -StuckSteps steps,
-		# in a scene not swept since the last new thing.
+		# in a scene not swept since something new last played in it (a scene
+		# revisited unchanged keeps its sweep: in M2b four sweeps of the Town
+		# Center found the same spots).
 		$here = "$($tg.Room)"; $prevSweep = $sweeps[$here]
+		$changedAt = if ($newSceneIn.ContainsKey($here)) { $newSceneIn[$here] } else { 0 }
 		# Not in a scene just entered (a menu visited on the way): three steps in it first.
 		$enteredAt = ($transitions | Where-Object room -eq $here | Select-Object -Last 1).step
 		if ($SweepGrid -gt 0 -and $StuckSteps -gt 0 -and ($step - 1 - $lastProgress) -ge $StuckSteps -and $step -ge $sweepRetryAt -and
 			$null -ne $enteredAt -and ($step - $enteredAt) -ge 3 -and
-			(-not $prevSweep -or $prevSweep.step -lt $lastNewScene)) {
+			(-not $prevSweep -or $prevSweep.step -lt $changedAt)) {
 			$sw = Find-TgCursorSpots -Game $tg -Grid $SweepGrid -WaitMs $SweepWaitMs -ExpectPlain $profileData.PlainCursor
 			Use-Events $sw.Events $step | Out-Null
 			$file = Join-Path $run.Dir ('sweeps\step-{0:d3}.json' -f $step)

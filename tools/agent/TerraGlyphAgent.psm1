@@ -358,7 +358,7 @@ function Find-TgCursorSpots {
 	Events other than hover lines that the log had meanwhile are returned in
 	Events, for the caller to account for (a line that played, a scene).
 	#>
-	param([Parameter(Mandatory)]$Game, [int]$Grid = 16, [int]$WaitMs = 90, [int]$Top = 0, [int]$Bottom = -1,
+	param([Parameter(Mandatory)]$Game, [int]$Grid = 16, [int]$WaitMs = 70, [int]$Top = 0, [int]$Bottom = -1,
 		# The game's plain cursor. If the first row mostly shows another (an item
 		# or Scrappy is held), the sweep stops there: Aborted, nothing found.
 		[string]$ExpectPlain)
@@ -383,10 +383,12 @@ function Find-TgCursorSpots {
 			$x = [int]($Grid / 2 + $c * $Grid)
 			[TgAgent.Native]::Move($Game.Hwnd, [int][math]::Floor(($x + 0.5) * $sx), [int][math]::Floor(($y + 0.5) * $sy))
 			$hovers = [Collections.Generic.List[object]]::new()
-			$t = [Diagnostics.Stopwatch]::StartNew()
-			while ($t.ElapsedMilliseconds -lt $WaitMs) {
-				Start-Sleep -Milliseconds 15
-				foreach ($e in (Read-TgEngineLog $Game).Events) { if ($e.kind -eq 'hover') { $hovers.Add($e) } else { $other.Add($e) } }
+			$t = [Diagnostics.Stopwatch]::StartNew(); $ms = $null; $ms2 = $null
+			# The point's line and the leave's after it: once both are in, the
+			# point is done; a point with no line waits out WaitMs.
+			while ($t.ElapsedMilliseconds -lt $WaitMs -and $hovers.Count -lt 2) {
+				Start-Sleep -Milliseconds 5
+				foreach ($e in (Read-TgEngineLog $Game).Events) { if ($e.kind -eq 'hover') { $hovers.Add($e); if ($null -eq $ms) { $ms = $t.ElapsedMilliseconds } else { $ms2 = $t.ElapsedMilliseconds } } else { $other.Add($e) } }
 			}
 			$lines += $hovers.Count
 			$here = if ($hovers.Count) { $hovers[0] } else { $cur }
@@ -395,7 +397,7 @@ function Find-TgCursorSpots {
 			# side with the same cursor stay two spots (a key on the floor beside
 			# a character); only the cursor is reported.
 			$cells[$r, $c] = if ($here) { "$($here.cursor)|$($here.hit)" } else { $null }
-			$points.Add([pscustomobject]@{ x = $x; y = $y; cursor = if ($here) { $here.cursor } else { $null }; hit = if ($here) { $here.hit } else { $null } })
+			$points.Add([pscustomobject]@{ x = $x; y = $y; cursor = if ($here) { $here.cursor } else { $null }; hit = if ($here) { $here.hit } else { $null }; ms = $ms; ms2 = $ms2; lines = $hovers.Count })
 		}
 		if ($r -eq 0 -and $ExpectPlain) {
 			$first = ($points | Where-Object cursor | Group-Object cursor | Sort-Object Count -Descending | Select-Object -First 1).Name

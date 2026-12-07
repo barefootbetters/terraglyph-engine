@@ -116,4 +116,28 @@ Date: 2026-12-06
 
 ## After execution — lessons learned
 
-(Filled in after the run.)
+Run `20261206-192625-showdown-m2b` ([report](ai-gameplay-agent.md#m2b-run)).
+
+- **The sweep did its job in play.** It found the Saloon's hidden hotspots and
+  the agent freed Artie at 28 minutes, where M2 stopped. The risk table's
+  "the next hold-up is not a hidden hotspot" is what happened: after Pie-Noon
+  (80 minutes) the agent circled 18 rooms for 50 minutes without moving the
+  story on.
+- **The stuck abort never fired.** New lines kept arriving (171, the last at
+  step 519), so the longest spell with nothing new was 16 steps, never 40. The
+  six-hour cap was the only bound left; Jeff had it stopped by hand at 128
+  minutes ($10.41).
+- **The sweep was dearer than the risk table said.** About 116 s each, not
+  "about a minute", and 24 of them (43 minutes). The pre-flight said "one per
+  scene until something new happens there"; the code re-swept after something
+  new happened *anywhere*. Both fixed: 76 s with the same spots (the engine
+  answers in 30 ms typically, 61 ms at the 99th percentile), and a re-sweep
+  only after a new scene in that room.
+- **Stopping by hand lost the close-out.** Killing the process skipped
+  `report.json` and the joined video; the audio was ended through the
+  recorder's stop file, the last video segment remuxed with its timestamps
+  kept, and `Join-RunRecording.ps1` run by hand. A `stop-run` file in the run
+  folder now ends a run cleanly.
+- **Click marks** (`Add-ClickMarks.ps1`, added during the run) give
+  `gameplay-edited-marked.mp4`. It is an overlay, so it is a viewing copy;
+  the clean copy of exit criterion 7 would be the unmarked edited video.

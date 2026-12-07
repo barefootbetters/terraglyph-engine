@@ -68,6 +68,12 @@ source, with how) or **assumed** (inferred, not yet tested).
   its last 40 steps looking for three keys that are hidden hotspots: nothing
   on screen marks them, and every exit is refused until they are found. It
   did not reach the credits ([M2](#m2-run)).
+- **M2b, with the pointer sweep, got past the Saloon but not much further.**
+  The sweep found the hidden keys and the agent freed Artie in 28 minutes, then
+  reached 18 rooms by 80 minutes and circled for the next 50 without moving
+  the story on. It was stopped by hand at 128 minutes, $10.41, not the credits.
+  A player who knows the game finishes in about 45 minutes; what the agent
+  lacks now is knowing where to go, not seeing what's there ([M2b](#m2b-run)).
 
 ## Stage 1: what's there
 
@@ -713,9 +719,10 @@ around and watching for the hand.
 
 - **When:** a scene has gone `-StuckSteps` (8) steps with nothing new, and the
   agent has been in it for three steps. It runs again in that scene only after
-  something new has happened.
+  something new has played there, or after a restart.
 - **How:** the pointer is moved over the scene in a 16-pixel grid, with posted
-  mouse moves and no clicks: 1,200 points in about 115 s. The engine's input
+  mouse moves and no clicks: 1,200 points in about 76 s (115 s in M2b; see
+  [M2b run](#m2b-run) for the change). The engine's input
   log line `hover …, cursor NAME`, written when the pointer comes onto
   something new, gives the cursor at each point. A posted move is followed by
   SDL's leave, so the first hover line after a move belongs to that point; no
@@ -774,6 +781,79 @@ in play or in the recording, and a sweep looks like a still screen.
 - **Checked:** on the Saloon test, at the floor key's click (step 37), the
   pointer is mid-glide 0.3 s before it and on the key with the ring 0.1 s
   after.
+
+### M2b run
+
+Run `20261206-192625-showdown-m2b`, 2026-12-06, on the pinned engine with the
+pointer sweep ([pre-flight](pre-flight-WP-146-m2b-2026-12-06.md)). **Mode:
+autonomous**, 0 interventions, diagnostics off, Opus 5.5 at low effort (medium
+while stuck), a new game from Sign In. **It did not reach the credits.** It got
+past the Saloon, where M2 stopped, then circled the town for 50 minutes without
+moving the story on. Jeff had it stopped by hand after 128 minutes.
+
+| | |
+|---|---|
+| Play time | 128.2 min (19:26 to 21:34) |
+| Steps, actions | 522, 522 (244 an hour) |
+| Cost | $10.41, **$4.87 an hour** (cache reads priced as input, an upper bound) |
+| Rooms reached | 18: Sign In, Difficulty, Town Center, the suspect board, Street 1–3, the Saloon, Artie, the Bank, the Sheriff, a close-up (`Big_Head`), the Post Office, the General Store's front, the Railroad Station, Gummy, the Hotel Hall, Pie-Noon |
+| Room changes | 113 by the agent's clicks |
+| New scenes, lines heard | 64, 171 |
+| Sweeps | 24 (2 stopped on a held cursor), 42.7 min in all, about 116 s each |
+| Recoveries | 0 restarts (1 session) |
+| Recording | 5 segments (rotations at steps 153, 263, 385, 502) |
+| Stop reason | stopped by hand at step 522; no `report.json` (the process was ended, so the run's own close-out didn't run; the figures here are from `run.jsonl`) |
+
+**How far it got:** Town Center at step 5, Street 3 at 54, the Saloon at 57
+(about 12 min). Sweeps in the Saloon at steps 126 and 136; Artie free and the
+gang out of the Saloon by step 139 (28 min), where M2 had stopped at 36 min
+with no key. Then the Bank, Street 1, the Sheriff, the Post Office, Street 2,
+the General Store's front and the Railroad Station by step 186, Gummy at 187,
+the Hotel Hall at 328 (76 min) and Pie-Noon at 341 (80 min).
+
+**Where it stalled.** After Pie-Noon nothing it did moved the story on. From
+step 341 to 522 it went round Town Center, Streets 1–3, the Railroad Station,
+Gummy (eight visits in all), the General Store, the Saloon, the Hotel Hall and
+the Bank, clicking spots it hadn't tried and asking Scrappy. The last new scene
+played at step 471.
+
+**What M2b showed:**
+
+- **The sweep does what it was built for.** It found the Saloon's hidden
+  hotspots in play, not only on the test checkpoint, and the agent freed Artie
+  in 28 minutes.
+- **The stuck limit never fired.** The longest spell with nothing new was 16
+  steps: a new line (171 in all, the last at step 519) reset the count every
+  time. While circling, the agent kept hearing new lines from people and from
+  Scrappy, so it never counted as stuck. The limit can't tell a new line from
+  progress.
+- **Sweeps cost a third of the time.** 24 sweeps took 43 of the 128 minutes.
+  Most were repeats of rooms already swept, run again because something new had
+  happened *somewhere*: Town Center four times, Street 2, the General Store and
+  the Railroad Station three times each.
+- **The hold-up is knowing where to go, not seeing what's there.** A player who
+  knows the game finishes it in about 45 minutes. The agent spent 128 minutes
+  and 522 actions and was still in the middle.
+
+**Fixes from the run:**
+
+- **Faster sweep.** Timed on the Saloon checkpoint: the engine answers a move
+  in 30 ms typically and 61 ms at the 99th percentile (358 points that
+  answered; one outlier at 181 ms). Seven in ten points are plain background
+  and give no line, so they wait out the timeout. A point now moves on as soon
+  as both its lines are in, and the timeout is 70 ms, down from 90. Result:
+  76 s for the full grid, with the same 25 spots, all six Saloon hotspots and
+  the floor key among them.
+- **No repeat sweeps of unchanged rooms.** A room is swept again only after a
+  new scene has played in that room, or after a restart (which also clears the
+  old sweeps, since the game went back).
+- **A clean way to stop.** A file named `stop-run` in the run folder ends the
+  run between steps, with `report.json` and the joined, edited and marked
+  videos, as a cap would. M2b had to be ended by killing its process. Its
+  audio was finished cleanly through the recorder's stop file, but the
+  last video segment was cut off. That segment was remuxed with its timestamps
+  kept (`master-video.cut-off.mkv` is the original) before
+  `Join-RunRecording.ps1` was run by hand.
 
 ### A/V sync
 
