@@ -8,9 +8,7 @@ title: "EC-022: WP-148 MMFW archive reader run sheet"
 **Paired WP:** [WP-148](../work-packets/WP-148-mmfw-archive.md)
 **Purpose:** Run WP-148 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Steps 1–4 done 2026-12-08, except Step 4's last box: the
-`scooby-engine` run that saves Jinx's first baseline, which needs this
-sheet's docs PR merged.
+**Status:** ✅ done 2026-12-08, all four steps.
 
 Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 2026-12-08, as recommended. Where a step depends on one, it names it.
@@ -133,10 +131,10 @@ The diff is 8 files, all in `engines/terraglyph/`, the scope lock's list.
       merged build passes for all three titles.
 - [x] Docs PR: the format doc, the probe, the script change, the WP's
       Result, WORK_INDEX and this sheet. Jeff merges it.
-- [ ] A `workflow_dispatch` run on `scooby-engine` (no accept) runs Jinx,
+- [x] A `workflow_dispatch` run on `scooby-engine` (no accept) runs Jinx,
       passes, and saves a baseline with `jinx.normalized.log`.
 
-**Outcome:** Done 2026-12-08 up to the last box.
+**Outcome:** Done 2026-12-08.
 
 - **Fork PR [#108](https://github.com/barefootbetters/scummvm/pull/108),
   merged as `a079be131d`.**
@@ -173,7 +171,18 @@ The diff is 8 files, all in `engines/terraglyph/`, the scope lock's list.
     checked, since there is no baseline log yet.
   - A second *Jinx* run against the first differs in 0 lines, so *Jinx*
     adds no noise.
-- **Left:** the last box, after this PR merges.
+- **Docs PR [#413](https://github.com/barefootbetters/terraglyph-engine/pull/413),
+  merged as `3929036`.**
+- **The baseline.** After that merge, `workflow_dispatch`
+  [run 48174528827](https://github.com/barefootbetters/scummvm/actions/runs/48174528827)
+  ran on `scooby-engine` (`a079be131d`) with no accept, and passed:
+  - *Showdown* 90 s, *Phantom* 98 s, *Jinx* 15 s with 16,965 lines;
+  - `Baseline saved`, and `baselines\a079be131d…` now holds
+    `jinx.normalized.log`, 973,602 bytes.
+
+  The *Showdown* and *Phantom* logs are 17 and 14 bytes shorter than
+  their earlier copies. That is rule 7 replacing each run's slowest-room
+  name with `<room>`.
 
 ## Definition of done
 
