@@ -198,15 +198,15 @@ across two builds.
       game paths point at a copy it owns.
 - [x] (as D6 changed it) `terraglyph-selftest.yml` per WP §Scope 6, in the fork PR with the
       marker.
-- [ ] A push to `scooby-engine` saves its baseline on the runner. Check the
+- [x] A push to `scooby-engine` saves its baseline on the runner. Check the
       directory for the SHA.
-- [ ] A clean PR: green (exit 5).
+- [x] A clean PR: green (exit 5).
 - [ ] A throwaway PR that changes one check's expectation: red, the line
       named in `summary.md`. Then Jeff adds `selftest-change-ok`, the job
       re-runs, and it goes green. Close the PR and delete its branch, but
       only once `gh pr view N -R barefootbetters/scummvm --json state` reads
       `CLOSED` (exit 3).
-- [ ] Jeff adds `terraglyph-selftest` as a required check on `scooby-engine`
+- [x] Jeff adds `terraglyph-selftest` as a required check on `scooby-engine`
       (exit 5).
 
 **Outcome (in progress, 2026-12-08):**
@@ -237,6 +237,27 @@ across two builds.
   `diff.txt`. Attempt 1 was cancelled during the first build, which ran
   9 min including about 4 min of checkouts. Its build folder carried over,
   so attempt 2's `make` took 8 s and the whole job took 5 min 46 s.
+- **Branch protection (Jeff's go, 2026-12-08).** `scooby-engine` now
+  requires the check `terraglyph-selftest`, which GitHub tied to the
+  GitHub Actions app (`app_id` 15368). `strict` is off, `enforce_admins` is
+  off, and there is no review rule. The API read it back that way. #98 then
+  read `CLEAN`, and Jeff merged it as `5e90d94ed4`.
+- **The baseline.** The push run on `scooby-engine` (48093862644) passed:
+  *Showdown* in 75 s and *Phantom* in 72 s. It logged
+  `Baseline saved: C:\terraglyph-ci\baselines\5e90d94ed4…`. The folder
+  holds `showdown.normalized.log` (14,054,743 bytes) and
+  `phantom.normalized.log` (14,034,425).
+- **A clean PR: green.** Throwaway fork #102 changed only a comment beside
+  the marker. Run 48096674101 compared it with the `5e90d94ed4` baseline:
+  *Showdown* PASS in 99 s and *Phantom* in 88 s, 0 lines removed, changed
+  or added, and a 0-byte `diff.txt`. The PR read `CLEAN`. It was closed,
+  and its branch was deleted once the PR read `CLOSED`.
+- **A planted regression: red.** Throwaway fork #100 changed one target in
+  `checkMusicFade()` (`fadeMusic(90, …)` to `80`). Run 48094197046 failed
+  on (d) in both titles. `summary.md` listed the 7 missing or changed lines
+  (`music fades down to 90%…`, `fade check down 90/2: …` and the five after
+  them) and the 7 added. `diff.txt` is that one 7-line hunk, right after
+  `accusation check: done`. The PR read `BLOCKED`.
 
 ## Step 5 — Records and close (time-box: 0:30)
 
