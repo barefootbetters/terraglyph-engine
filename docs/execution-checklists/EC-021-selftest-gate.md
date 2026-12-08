@@ -8,7 +8,7 @@ title: "EC-021: WP-147 self-test gate and command guard run sheet"
 **Paired WP:** [WP-147](../work-packets/WP-147-selftest-gate.md)
 **Purpose:** Run WP-147 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** in progress (2026-12-07). Steps 1–3 done; Step 4 half done, waiting on #98's merge and the branch protection.
+**Status:** done (2026-12-08). Every step's outcome is recorded below. WP-147 is ✅; criterion 8 was checked in this session, not a fresh one, with Jeff's OK.
 
 Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 2026-12-07, as recommended.
@@ -201,7 +201,7 @@ across two builds.
 - [x] A push to `scooby-engine` saves its baseline on the runner. Check the
       directory for the SHA.
 - [x] A clean PR: green (exit 5).
-- [ ] A throwaway PR that changes one check's expectation: red, the line
+- [x] (as D6 changed it: an **accept** run, not the label) A throwaway PR that changes one check's expectation: red, the line
       named in `summary.md`. Then Jeff adds `selftest-change-ok`, the job
       re-runs, and it goes green. Close the PR and delete its branch, but
       only once `gh pr view N -R barefootbetters/scummvm --json state` reads
@@ -258,16 +258,49 @@ across two builds.
   (`music fades down to 90%…`, `fade check down 90/2: …` and the five after
   them) and the 7 added. `diff.txt` is that one 7-line hunk, right after
   `accusation check: done`. The PR read `BLOCKED`.
+- **Accepting it: a gap, then a fix.** Jeff ran the workflow by hand with
+  **accept** (48099252320). It passed with the 7 lines listed, but #100
+  stayed `BLOCKED`. GraphQL showed the PR's required context is only the
+  push run's check run; a `workflow_dispatch` check on the same commit
+  doesn't count. Fork #103 fixes it. A passing accept run writes
+  `C:\terraglyph-ci\accepted\<sha>.txt` (who, which run, when). A
+  GitHub-hosted job with `actions: write` then re-runs the commit's push
+  check. The re-run reads the record and passes with `-AcceptChanges`.
+  Concurrency is now per event. #103's own check was green (48101904715).
+  The fix was cherry-picked onto #100 (`1e2bf0a6ae`), whose push check went
+  red again (48101971767). Jeff ran **accept** again (48105332826): both
+  jobs succeeded, and the push check's attempt 2 logged "this commit's
+  changed lines were accepted (by barefootbetters in run 48105332826…)" and
+  passed. #100 read `CLEAN`.
+- **Cleanup.** #100 and #102 were closed. Each branch was deleted from the
+  fork only after `gh pr view N --json state` read `CLOSED`. The first try
+  at #100 put the close and the delete in one command, and the command
+  guard blocked it (H3), because the PR was still open when the command was
+  checked. That is H3 working live. Both throwaway worktrees are removed.
 
 ## Step 5 — Records and close (time-box: 0:30)
 
-- [ ] `docs/reference/self-test.md`.
-- [ ] The [wp-lifecycle](../reference/wp-lifecycle.md) §Execution Definition
+- [x] `docs/reference/self-test.md`.
+- [x] The [wp-lifecycle](../reference/wp-lifecycle.md) §Execution Definition
       of Done line.
-- [ ] WP-147 §Result, the WORK_INDEX row ✅, and this sheet's status.
-- [ ] The strict wiki build passes (exit 10).
+- [x] WP-147 §Result, the WORK_INDEX row ✅, and this sheet's status.
+- [x] The strict wiki build passes (exit 10).
 
-**Outcome:**
+**Outcome (2026-12-08):**
+
+- `self-test.md` covers running the test locally, the verdict, the six
+  normalizing rules and their whys, the CI check, accepting a change
+  (rewritten for #103's re-run), the runner being off, and the command
+  guard.
+- The lifecycle line names the fork PR's `terraglyph-selftest` check, or
+  an **accept** run, as an engine packet's self-test evidence.
+- WP-147 §Result has the evidence for each criterion, and the pre-flight's
+  §Lessons learned is written.
+- #409's `build` check is the strict wiki build
+  (`Invoke-WikiGates -PanicOnWarning`), and it passes on the final commit.
+- Left for Jeff: merge fork #103 and #409. Then delete the variable
+  `TERRAGLYPH_TOOLS_REF`, so CI takes the script from `main`. Both
+  worktrees are removed after both PRs read MERGED.
 
 ---
 
@@ -277,3 +310,10 @@ Every step's outcome is recorded, every WP-147 exit criterion is met with
 its evidence, and the fork PR and this repo's PR are merged.
 
 ## Out-of-scope captures
+
+- The self-test has no movie coverage on these game copies (pre-flight F5).
+- There are no golden images; the gate compares log lines only.
+- D5 and D6 are in WP-147 and here, not in DECISIONS.md, which is outside
+  the scope lock. Log them there in a later docs change if wanted.
+- The skipped `rerun-push-check` job shows on push runs as a neutral check.
+  It doesn't block.

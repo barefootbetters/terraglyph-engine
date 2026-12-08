@@ -134,11 +134,28 @@ branch runs on every push to a branch of the fork other than `master` and
 
 When a branch changes check lines on purpose, the check goes red on (d) and
 `summary.md` lists the lines. If the change is what the packet meant, Jeff
-runs the workflow by hand on the branch: **Actions → terraglyph-selftest →
-Run workflow**, the branch, **accept** ticked. That run passes
-`-AcceptChanges`, and the check on the same commit goes green with the lines
-still listed. The manual run, with its actor, is the record that the change
-was decided, not drifted into.
+runs the workflow by hand on the branch, with **accept** ticked. Either use
+**Actions → terraglyph-selftest → Run workflow**, or:
+
+```powershell
+gh workflow run terraglyph-selftest.yml -R barefootbetters/scummvm --ref <branch> -f accept=true
+```
+
+That run passes `-AcceptChanges`, so the lines are still listed but don't
+fail it. If it passes, it does two more things:
+
+- It records the acceptance on the runner, in
+  `accepted\<sha>.txt`: who, which run, and when.
+- A GitHub-hosted job then re-runs the commit's push check. That check
+  finds the record, passes, and says who accepted the change.
+
+The re-run is what turns the PR green. GitHub counts only the push run's
+check toward a PR's required check; a manual run's check on the same commit
+doesn't count. The manual run, with its actor, is the record that the
+change was decided, not drifted into.
+
+Acceptance is per commit, so a new push to the branch needs a new accept
+run.
 
 ### When the runner is off
 
