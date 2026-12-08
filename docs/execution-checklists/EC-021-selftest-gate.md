@@ -8,7 +8,7 @@ title: "EC-021: WP-147 self-test gate and command guard run sheet"
 **Paired WP:** [WP-147](../work-packets/WP-147-selftest-gate.md)
 **Purpose:** Run WP-147 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** not started. Pre-flight READY 2026-12-07.
+**Status:** in progress (2026-12-07). Steps 1–3 done; Step 4 waits on Jeff's GitHub settings.
 
 Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 2026-12-07, as recommended.
@@ -17,8 +17,9 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 
 ## Pre-flight
 
-- [ ] WP-147 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
-      branch or worktree in this repo or the fork.
+- [x] WP-147 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
+      branch or worktree in this repo or the fork. (`git ls-remote` for
+      `*147*` empty in both; no open PR names WP-147; `main @ ece30e5`.)
 - [x] D1–D4 decided by Jeff (2026-12-07), recorded in the WP and
       [DECISIONS.md](../ai/DECISIONS.md).
 - [x] Pre-flight [pre-flight-WP-147-2026-12-07](../reference/pre-flight-WP-147-2026-12-07.md),
@@ -30,54 +31,154 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
   - the five noise rules (F3);
   - the failure regex (F4);
   - the order for turning on Actions (F8).
-- [ ] A fork worktree from `tools/New-ForkWorktree.ps1`, branch
+- [x] A fork worktree from `tools/New-ForkWorktree.ps1`, branch
       `wp-147-selftest-gate`, pushed as the claim. `C:\dev\scummvm` is
-      untouched.
+      untouched. (`C:\claude-worktrees\scummvm-wp-147-selftest-gate`, off
+      `origin/scooby-engine @ 4dcf7db2a1`; the docs worktree
+      `C:\claude-worktrees\scooby-engine\wp-147-selftest-gate`, pushed first.)
 
 ## Step 1 — The marker and the runner (time-box: 2:00)
 
-- [ ] `debugC(3, kDebugScript, "self-test done");` as the last statement of
+- [x] `debugC(3, kDebugScript, "self-test done");` as the last statement of
       the self-test block, with its comment. Build clean, no new warnings
       (exit 2).
-- [ ] `tools/Invoke-SelfTest.ps1` per WP §Scope 2–4, with the game paths
+- [x] `tools/Invoke-SelfTest.ps1` per WP §Scope 2–4, with the game paths
       as parameters (F1). Inside `bash -lc` it `cd`s to an explicit path,
       because `CHERE_INVOKING` isn't honoured. It strips the timestamp
       prefix (F2), and criterion (a) is exactly F4's two regexes. It kills
       only the PID it started.
-- [ ] A run on the pin build, both titles. Record each title's wall time.
+- [x] A run on the pin build, both titles. Record each title's wall time.
 
-**Outcome:**
+**Outcome:** Done 2026-12-07.
+
+- **The marker:** `engines/terraglyph/terraglyph.cpp`, three lines after
+  `checkMagnetRooms();`: a two-line comment naming WP-147 and the `debugC`.
+  `git diff --stat`: 1 file, 3 insertions. Configure plus build in
+  `build-terraglyph` took 3 min 44 s, exit 0. `make.log` has 2 `warning:`
+  lines (`gob/dataio.cpp`, `audio/mac/halestorm.cpp`), the pre-flight's
+  baseline of 2, neither in `engines/terraglyph/`.
+- **The script:** game paths come from `-GameRoot` (a folder with
+  `showdown` and `phantom`). It runs the exe as `exec timeout
+  --kill-after=15 <s> ./scummvm.exe …` inside `bash -lc`, after a `cd` to the
+  exe's folder: coreutils `timeout` signals only its own child, and the
+  script's outer guard kills only the shell's own process tree. The diff is
+  `git diff --no-index -U0`; a `-` line is (d), a `+` line is added.
+- **Run 1** (marker build, seed 147, no baseline): Showdown PASS in 95 s,
+  exit 0, 202,505 normalized lines; Phantom PASS in 84 s, exit 0, 200,183
+  lines. Both normalized logs end with `self-test done`, after the
+  `magnet room check:` summary line.
 
 ## Step 2 — The noise floor (time-box: 1:00)
 
-- [ ] The same build, a second run. Diff the normalized logs.
-- [ ] Start from F3's five rules. For each line that still differs, add
+- [x] The same build, a second run. Diff the normalized logs.
+- [x] Start from F3's five rules. For each line that still differs, add
       one pattern, with a comment naming what varies. Add nothing
       speculative, and drop any of the five this build doesn't need.
-- [ ] A third run against the second: `diff.txt` empty, exit 0 (exit 1).
-- [ ] `-TimeoutSeconds 30`: exit 1, "self-test done missing" (exit 4).
+- [x] A third run against the second: `diff.txt` empty, exit 0 (exit 1).
+- [x] `-TimeoutSeconds 30`: exit 1, "self-test done missing" (exit 4).
 
-**Outcome:**
+**Outcome:** Done 2026-12-07. Six rules; noise floor 0 on one build and
+across two builds.
+
+- **Run 2 against run 1** (same build): Showdown PASS 80 s, Phantom PASS
+  86 s, `diff.txt` empty, exit 0.
+- **What each rule removes** (run 1 against run 2, each rule left out in
+  turn): timestamp about 405,000 (Showdown) / 400,000 (Phantom) lines;
+  durations 4 / 6; lip sync 2,530 / 4; `RateConverter_Impl::` 0 / 8;
+  magnet `OVER` 0 / 0. In all four runs `magnet core check time:` read
+  "the slowest 1 ms", one under the flag, so rule 4 never fired. **Kept
+  anyway, a judgment call:** the pre-flight saw it fire on the same source
+  under load (F3), and the runner shares Jeff's PC; dropping it would make
+  a busy PC turn a clean PR red. Jeff can strike it.
+- **Rule 6, the build date, observed:** `base/version.cpp` touched (mtime
+  only) and relinked, so build B differs from build A only in the compile
+  time. Run 3 (build B, rules 1–5) against run 2 (build A): FAIL, exit 1,
+  and `diff.txt` is exactly line 1 in each title, `ScummVM 2026.4.1git (Dec
+  7 2026 21:03:38)` → `(… 21:13:17)`. CI compares a base build with a head
+  build, so without it every PR fails. Rule 6 rewrites that line's
+  parenthesis to `(<build>)`.
+- **The third run:** run 4 (build A, all six rules, no baseline) PASS 81 s /
+  70 s; run 5 (build B) against run 4: PASS 79 s / 76 s, `diff.txt` 0
+  bytes, exit 0. This crosses two builds, which covers the same-build case
+  and the CI one.
+- **Timeout:** `-Title showdown -TimeoutSeconds 30`: FAIL in 32 s, exit 1;
+  `summary.md`: "(c) timed out after 32 s (exit 124)", "(b) self-test done
+  missing". `timeout` killed the exe; no `scummvm` process was left.
+- **diff.txt carries no local paths:** the script diffs copies named
+  `baseline/<title>.log` and `run/<title>.log`, because the CI uploads it.
+- **Probe, not adopted:** `SDL_VIDEODRIVER=dummy` exits after 3 s with 23
+  lines and no self-test, so it is no fallback for a runner without a
+  desktop.
 
 ## Step 3 — The command guard (time-box: 1:30)
 
-- [ ] `Test-CommandGuard.ps1` with H1–H3 per WP §Scope 9.
-- [ ] `Test-CommandGuard.Tests.ps1`: at least 30 cases, the three incidents
+- [x] `Test-CommandGuard.ps1` with H1–H3 per WP §Scope 9.
+- [x] `Test-CommandGuard.Tests.ps1`: at least 30 cases, the three incidents
       among them; all pass locally (exit 7, local half).
-- [ ] `Install-CommandGuard.ps1`, run twice. `settings.json` has one
+- [x] `Install-CommandGuard.ps1`, run twice. `settings.json` has one
       `PreToolUse` entry (matcher `Bash|PowerShell`) with F7's four
       handlers, each with its `if`, in exec form (`pwsh`, `-NoProfile`,
       `-File`, the absolute path) and `timeout: 10`. The `SessionStart`
       hook is intact (exit 9).
-- [ ] `.github/workflows/hooks.yml`.
-- [ ] In a fresh session, the live checks of exit 8. Record each command and
+- [x] `.github/workflows/hooks.yml`.
+- [x] In a fresh session, the live checks of exit 8. Record each command and
       the guard's message. Add F7's two PowerShell forms. If either gets
       through, remove the `if` from the two `PowerShell` handlers, re-run
-      them, and record the change.
-- [ ] Time a shell call with no `git` (`ls`) and one with `git status`. The
+      them, and record the change. (Run in the executing session after the
+      install, not a fresh one: see the outcome.)
+- [x] Time a shell call with no `git` (`ls`) and one with `git status`. The
       first should add nothing measurable, the second about 1.8 s (F7).
 
-**Outcome:**
+**Outcome:** Done 2026-12-07, with one reading of H3 and one deviation.
+
+- **Tests:** 49 table cases plus 3 end-to-end runs (JSON on stdin, exit code
+  and stderr checked), 52 in all. Local: `52 passed, 0 failed, 52 cases`,
+  exit 0. In `hooks.yml` on #409: the same line, job `test` green.
+- **Install:** `Install-CommandGuard.ps1` run twice on the real
+  `~/.claude/settings.json` (a copy of the old file kept as
+  `settings.json.bak`). The second run printed `guard: … is current` and
+  `settings: … unchanged`, and the file's hash didn't change. Read back:
+  1 `PreToolUse` entry, 4 handlers, ifs `Bash(git *), Bash(gh *),
+  PowerShell(git *), PowerShell(gh *)`, each `pwsh -NoProfile
+  -NonInteractive -File C:/Users/jjensen/.claude/hooks/Test-CommandGuard.ps1`,
+  `timeout: 10`; `SessionStart` still `node
+  C:/Users/jjensen/.claude/hooks/worktree-hooks-path-guard.mjs`.
+- **Live checks** (the hook as Claude Code ran it; each blocked line is the
+  incident's command with `--dry-run` added, so a miss would have changed
+  nothing):
+
+  | Tool | Command (cwd) | Result |
+  |---|---|---|
+  | Bash | `cd /c/dev/scooby-engine && git add -A --dry-run && git commit --dry-run -m "live check"` | Blocked, H1: "`git add -A --dry-run` in the shared checkout C:\dev\scooby-engine. Peer sessions switch its branch…" |
+  | Bash | `cd /c/claude-worktrees/scummvm-wp-147-selftest-gate && gh pr view 46` | Blocked, H2: "`gh pr view 46` without -R in the fork checkout … Add -R barefootbetters/scummvm…" |
+  | Bash | `git push --dry-run origin --delete wp-147-selftest-gate` (docs worktree; #409 open) | Blocked, H3: "barefootbetters/terraglyph-engine has an open PR with the head 'wp-147-selftest-gate'. Deleting the branch closes that PR…" |
+  | PowerShell | `Set-Location C:\dev\scooby-engine; git add -A --dry-run` | Blocked, H1 (F7's form) |
+  | PowerShell | `cd C:\claude-worktrees\scummvm-wp-147-selftest-gate; gh pr view 1` | Blocked, H2 (F7's form) |
+  | Bash | `git add -A` in the docs worktree | Allowed |
+  | Bash | `gh pr view 12 -R barefootbetters/scummvm --json number,state` | Allowed: `#12 OPEN` |
+  | Bash | `git push --dry-run origin --delete claude/activity-detection` (its PR MERGED) | Allowed: `- [deleted]` (dry run; `ls-remote` shows the branch still there) |
+
+  Both PowerShell forms were blocked, so the `PowerShell(...)` `if` filters
+  stay.
+- **Timing:** the guard as the hook runs it (`pwsh -NoProfile
+  -NonInteractive -File`, JSON for `git status` on stdin) took 1,985, 2,010,
+  2,024, 1,891 and 1,975 ms, mean 1,977; a bare `pwsh -Command 'exit 0'`
+  1,749 ms. A shell call with no `git`/`gh` matches no `if` and starts no
+  process: `cd /c/dev/scooby-engine && "$(which git)" add -A --dry-run`,
+  which the guard would block as H1, ran (exit 0), so the guard didn't start
+  for it. That is also the filter's limit, written into `self-test.md`.
+- **H3 and closed PRs (a reading of the WP):** WP §Scope 9 says block "while
+  a PR with that head isn't `MERGED`", but Step 4 and exit criterion 3 delete
+  the throwaway PR's branch once it reads `CLOSED`, and the incident was an
+  open PR closed by the delete. The guard blocks while a PR with that head
+  is **open** (or the state can't be read); a closed PR's branch can be
+  deleted. Jeff can tighten it to merged-only if he wants Step 4's delete
+  done by hand.
+- **Deviation: not a fresh session.** The session prompt has no spawned
+  sessions, so the live checks ran in the executing session, after the
+  install. F6's "edits are normally picked up mid-session" held: the first
+  `gh pr view 1` after the install was blocked. A fresh-session re-run is
+  Jeff's to do if he wants it (the same eight commands).
 
 ## Step 4 — The runner and the workflow (time-box: 1:30)
 

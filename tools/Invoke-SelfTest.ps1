@@ -273,8 +273,14 @@ try {
         if (-not $Baseline) { $baseNote = 'no baseline given; (d) not checked' }
         elseif (-not (Test-Path -LiteralPath $baseFile)) { $baseNote = "no $t.normalized.log in the baseline; (d) not checked" }
         else {
-            $d = & git diff --no-index --no-color --no-prefix -U0 -- $baseFile $normLog 2>&1
-            $gitExit = $LASTEXITCODE
+            # Diff copies under relative names, so diff.txt (which leaves the
+            # machine in CI) carries no local paths.
+            foreach ($side in 'baseline', 'run') { New-Item -ItemType Directory -Force -Path (Join-Path $work $side) | Out-Null }
+            Copy-Item -LiteralPath $baseFile -Destination (Join-Path $work "baseline\$t.log")
+            Copy-Item -LiteralPath $normLog -Destination (Join-Path $work "run\$t.log")
+            Push-Location -LiteralPath $work
+            try { $d = & git diff --no-index --no-color --no-prefix -U0 -- "baseline/$t.log" "run/$t.log" 2>&1; $gitExit = $LASTEXITCODE }
+            finally { Pop-Location }
             if ($gitExit -gt 1) { throw "git diff failed ($gitExit): $d" }
             if ($gitExit -eq 1) {
                 $diffAll.Add("### $t")

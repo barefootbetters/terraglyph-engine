@@ -88,7 +88,8 @@ add a new one the same way, with its why here and in the script's
 | 5 | Drop lines starting `RateConverter_Impl::` | ScummVM's audio thread logs these, and they land in a different place from run to run |
 | 6 | `ScummVM <version> (<build date>)` → `ScummVM <version> (<build>)` | The first line carries the build's compile time. CI compares a base build with a head build |
 
-Measured on the WP-147 build: two runs of one build differ in 0 lines after
+Measured on the WP-147 build: two runs of one build, and two builds of one
+source, differ in 0 lines after
 the rules. Leaving out rule 1 makes about 400,000 lines differ, rule 2 4–6,
 rule 3 2,530 (*Showdown*) or 4 (*Phantom*), rule 5 8 (*Phantom*), and rule 6
 the first line between two builds. Rule 4 didn't fire in those runs (the
