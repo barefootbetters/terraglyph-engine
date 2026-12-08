@@ -187,6 +187,7 @@ For docs-only WPs that don't have a meaningful "implementation" step (the [scoob
 A WP is ready to close when:
 
 - [ ] Every §Exit criterion in the WP body is met, with evidence cited
+- [ ] For an engine packet, the fork PR's `terraglyph-selftest` check is green, or Jeff accepted an intended change to the check lines with a manual run marked **accept**. The check run's `summary.md` and `diff.txt` are the self-test evidence, in place of a hand-run self-test ([self-test](self-test.md), WP-147)
 - [ ] All Findings land in the docs the WP §Deliverables names; nothing important sits in a working tree
 - [ ] Raw outputs that shouldn't be committed are confirmed local-only (`git diff --cached --name-only` shows no `tools/exes/**` or `tools/samples/**` content files)
 - [ ] WORK_INDEX row updated to ✅ Done in the close commit

@@ -1,0 +1,30 @@
+name: hooks
+
+# Runs the command guard's table-driven tests (tools/hooks/, WP-147) on every
+# PR and push to main that touches them. The guard is a user-level Claude
+# Code PreToolUse hook; see docs/reference/self-test.md §The command guard.
+
+on:
+  pull_request:
+    paths:
+      - 'tools/hooks/**'
+      - '.github/workflows/hooks.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/hooks/**'
+      - '.github/workflows/hooks.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test-CommandGuard.Tests.ps1
+        shell: pwsh
+        run: ./tools/hooks/Test-CommandGuard.Tests.ps1

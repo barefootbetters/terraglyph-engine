@@ -1,0 +1,206 @@
+---
+layout: default
+title: "The Self-Test Gate and the Command Guard"
+---
+
+# The self-test gate and the command guard
+
+> **Work packet:** [WP-147](../work-packets/WP-147-selftest-gate.md), run sheet
+> [EC-021](../execution-checklists/EC-021-selftest-gate.md). This page explains
+> how to run the engine's self-test, what the fork's `terraglyph-selftest`
+> check does, and how the command guard hook works.
+
+The engine runs a self-test at start-up when its debug channels are on: about
+two dozen `check…()` calls in `TerraglyphEngine::run()` that log what they
+observe for *Showdown* and *Phantom*. Its last line is `self-test done`.
+`tools/Invoke-SelfTest.ps1` runs it headlessly for both titles and compares
+the result with an earlier run. The fork runs the same script on every push
+to its branches, as a required check on PRs to `scooby-engine`.
+
+## Running it locally
+
+From PowerShell 7, after building the fork out of tree (see
+[fork worktrees](../../tools/New-ForkWorktree.ps1)):
+
+```powershell
+pwsh tools\Invoke-SelfTest.ps1 -ScummVM C:\claude-worktrees\scummvm-<branch>\build-terraglyph\scummvm.exe -OutDir $env:TEMP\st-base
+```
+
+That run has no baseline, so it checks only criteria (a)–(c) below. To compare
+a change with the commit before it, run the base build first, then the change
+against it:
+
+```powershell
+pwsh tools\Invoke-SelfTest.ps1 -ScummVM <base>\scummvm.exe -OutDir $env:TEMP\st-base
+pwsh tools\Invoke-SelfTest.ps1 -ScummVM <head>\scummvm.exe -Baseline $env:TEMP\st-base -OutDir $env:TEMP\st-head
+```
+
+| Parameter | Default | What it does |
+|---|---|---|
+| `-ScummVM` | — | The built `scummvm.exe` |
+| `-Title` | `all` | `showdown`, `phantom` or `all` |
+| `-GameRoot` | `tools\exes` | A folder with one folder per title (`showdown`, `phantom`) |
+| `-Baseline` | none | A folder with an earlier run's `<title>.normalized.log` files |
+| `-OutDir` | — | Where the outputs go |
+| `-Seed` | `147` | `random_seed`; unseeded, the villain and clue draws make thousands of lines differ |
+| `-TimeoutSeconds` | `900` | A run takes about 80–100 s a title |
+| `-AcceptChanges` | off | Report changed baseline lines without failing on them |
+
+For each title the script writes a temporary config with
+`enable_unsupported_game_warning=false`, the seed, the title's game path and
+`test_script=quit`. It launches the exe through the MSYS2 UCRT64 login shell
+with `--debuglevel=11` and `--logfile`, under coreutils `timeout`, which kills
+only the process it started. `test_script=quit` ends the run with exit 0 once
+the self-test is done.
+
+**Outputs:** `summary.md`, `diff.txt`, and per title `<title>.raw.log` and
+`<title>.normalized.log`. The logs quote the games' room, object and clue
+names: keep them on your disk. Don't commit them.
+
+## The verdict
+
+The run fails (exit 1, the reason in `summary.md`) when any of these happens:
+
+| | Fails when | Why |
+|---|---|---|
+| (a) | A line matches `\bFAIL\b` or `\b[1-9][0-9]* (failed\|failures)\b` | The checks that judge themselves write these. The bare word `failed` is not a failure: the baseline logs it hundreds of times, as the original game does (`Failed to locate Group…`) |
+| (b) | `self-test done` is missing | The run stopped before the last check: a crash, a hang or a timeout |
+| (c) | The run timed out or exited non-zero | |
+| (d) | A baseline line is missing or changed | Most checks log what they observe without judging it. A changed line is a changed behaviour |
+
+Added lines are listed in `summary.md` and don't fail the run, because a new
+check adds lines. `-AcceptChanges` lists (d) without failing on it. Exit 2 is
+a setup error: no exe, no game folder, no MSYS2.
+
+## Normalizing
+
+The script keeps each log up to `self-test done` and rewrites the text that
+varies from run to run. Each rule was added for a difference a run showed;
+add a new one the same way, with its why here and in the script's
+`$NoiseRules`.
+
+| # | Rule | Why it is noise |
+|---|---|---|
+| 1 | Strip the `[YYYY-MM-DD hh:mm:ss] ` prefix | The wall clock |
+| 2 | `\d+(\.\d+)? ?(ms\|µs\|us)\b` → `<t>` | Measured durations depend on machine load |
+| 3 | In `lip sync: <clip> byte N, shape N`, the two numbers → `N` | The lip-sync position is sampled against audio playback time. The clip names and the line count stay compared |
+| 4 | Drop `, OVER <t>` from `magnet core check time:` | The magnet core check flags a press slower than 1 ms; on a debug build that depends on machine load. The press count and the sum stay compared |
+| 5 | Drop lines starting `RateConverter_Impl::` | ScummVM's audio thread logs these, and they land in a different place from run to run |
+| 6 | `ScummVM <version> (<build date>)` → `ScummVM <version> (<build>)` | The first line carries the build's compile time. CI compares a base build with a head build |
+
+Measured on the WP-147 build: two runs of one build, and two builds of one
+source, differ in 0 lines after
+the rules. Leaving out rule 1 makes about 400,000 lines differ, rule 2 4–6,
+rule 3 2,530 (*Showdown*) or 4 (*Phantom*), rule 5 8 (*Phantom*), and rule 6
+the first line between two builds. Rule 4 didn't fire in those runs (the
+slowest press was 1 ms, the limit); the pre-flight saw it on the same code
+under load, and the runner shares Jeff's PC.
+
+## The CI check
+
+`.github/workflows/terraglyph-selftest.yml` on the fork's `scooby-engine`
+branch runs on every push to a branch of the fork other than `master` and
+`classics`, and when run by hand.
+
+- **Where:** a self-hosted runner on Jeff's laptop, labels `self-hosted`,
+  `windows` and `terraglyph-gamedata`, run with `run.cmd` under Jeff's own
+  account (no admin on that machine, so no service account). It holds the
+  game data (`C:\terraglyph-ci\games`) and MSYS2. Jobs run only while
+  `run.cmd` is open.
+- **Pushes only, never `pull_request`.** A `pull_request` run takes the
+  workflow file from the PR itself, so a PR from another fork could rewrite
+  it and run its own code on the runner, as Jeff; a job `if:` can't stop
+  that. Pushes and manual runs need write access to the fork. The check
+  lands on the pushed commit, which is the head of any PR from that branch,
+  so it gates PRs all the same. A PR from another fork starts nothing: to
+  gate one, read it, then push its branch to the fork. The fork's approval
+  policy for PRs from forks (`all_external_contributors`) stays on as well.
+- **The script** comes from this repo at `main` (the repository variable
+  `TERRAGLYPH_TOOLS_REF` names a docs branch instead, to try a script change
+  before it merges).
+- **The build** is out of tree, with `--enable-engine=terraglyph`, in build
+  folders the runner keeps between jobs (`build-head`, `build-base`).
+- **The baseline.** A push to `scooby-engine` saves its normalized logs on
+  the runner under `baselines\<sha>`. A push to another branch compares with
+  its merge-base on `scooby-engine`, building and running that commit first
+  if its logs are missing. A base that predates the `self-test done` marker
+  (the branch that added it) has no baseline, and the check covers (a)–(c)
+  only.
+- **What leaves the runner:** `summary.md` (also shown on the run's summary
+  page) and `diff.txt`, as the `terraglyph-selftest` artifact, kept 14 days.
+  The logs stay on the runner.
+
+### Accepting an intended change
+
+When a branch changes check lines on purpose, the check goes red on (d) and
+`summary.md` lists the lines. If the change is what the packet meant, Jeff
+runs the workflow by hand on the branch, with **accept** ticked. Either use
+**Actions → terraglyph-selftest → Run workflow**, or:
+
+```powershell
+gh workflow run terraglyph-selftest.yml -R barefootbetters/scummvm --ref <branch> -f accept=true
+```
+
+That run passes `-AcceptChanges`, so the lines are still listed but don't
+fail it. If it passes, it does two more things:
+
+- It records the acceptance on the runner, in
+  `accepted\<sha>.txt`: who, which run, and when.
+- A GitHub-hosted job then re-runs the commit's push check. That check
+  finds the record, passes, and says who accepted the change.
+
+The re-run is what turns the PR green. GitHub counts only the push run's
+check toward a PR's required check; a manual run's check on the same commit
+doesn't count. The manual run, with its actor, is the record that the
+change was decided, not drifted into.
+
+Acceptance is per commit, so a new push to the branch needs a new accept
+run.
+
+### When the runner is off
+
+The check is required, so a PR waits. A queued job expires after 24 hours;
+re-run it from the PR's Checks tab once the runner is back.
+
+## The command guard
+
+`tools/hooks/Test-CommandGuard.ps1` is a Claude Code `PreToolUse` hook for the
+`Bash` and `PowerShell` tools. It blocks three moves sessions have made by
+mistake, each costly to undo:
+
+| Rule | Blocks | Because |
+|---|---|---|
+| H1 | `git add -A`/`--all`/`.`, or `git commit -a`/`--all`, in `C:\dev\scooby-engine` or `C:\dev\scummvm` | Peer sessions switch those checkouts' branches and leave edits in them (2026-11-22, 2026-11-23). Worktrees are allowed |
+| H2 | `gh pr`/`issue`/`run`/`workflow`/`release` without `-R` in a checkout whose `origin` is `barefootbetters/scummvm` | Fork checkouts carry an `upstream` remote; a bare `gh pr view 46` showed upstream's PR #46 (2026-11-30) |
+| H3 | `git push <remote> --delete`/`-d <branch>`, `git push <remote> :<branch>`, `gh api -X DELETE …/git/refs/heads/<branch>`, while a PR with that head is open | Deleting an open PR's head closes the PR (2026-12-01). If the PR state can't be read, the delete is blocked too |
+
+The guard finds the directory each command acts on from the hook's `cwd`, a
+`cd`/`Set-Location` earlier in the same line, or `git -C`. A blocked command
+gets exit 2 and a message naming the rule and the way through. H1 and H2 fail
+open: a command the guard can't parse, or an error in the guard, is allowed.
+`gh pr merge --delete-branch` is allowed, because it merges first. Deleting a
+closed PR's branch is allowed: closing it was the decision.
+
+**Install** (user level, because the shared checkout's branch changes under a
+project hook):
+
+```powershell
+pwsh tools\hooks\Install-CommandGuard.ps1
+```
+
+It copies the guard to `~/.claude/hooks/` and writes one `PreToolUse` entry
+(matcher `Bash|PowerShell`) to `~/.claude/settings.json`, with four handlers
+filtered by `if`: `Bash(git *)`, `Bash(gh *)`, `PowerShell(git *)` and
+`PowerShell(gh *)`. A pwsh start costs about 2 s, so the filter starts the
+guard only for `git` and `gh` calls; other shell calls pay nothing. Running
+the installer again changes nothing, and it keeps every other hook and key.
+`-Uninstall` removes it.
+
+The filter matches a command that starts with `git` or `gh`. A git run
+another way (a full path, `$(which git)`) doesn't start the guard. The guard
+is a net for habits, not a sandbox.
+
+**Tests:** `pwsh tools\hooks\Test-CommandGuard.Tests.ps1`, 52 table cases
+including the three incidents as written, offline (stubs stand in for the
+remotes and the PR lookup). `.github/workflows/hooks.yml` runs them on PRs
+that touch `tools/hooks/`.

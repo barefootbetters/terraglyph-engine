@@ -5,7 +5,7 @@ title: "WP-147: The self-test gates every fork PR, and three session rules becom
 
 # WP-147: The self-test gates every fork PR, and three session rules become hooks
 
-**Status:** 📝 Drafted (2026-12-07); [pre-flight](../reference/pre-flight-WP-147-2026-12-07.md) READY the same day. D1–D4 [decided](#decisions) by Jeff the same day, as recommended.
+**Status:** ✅ Done (2026-12-08), [§Result](#result). Criterion 8 was checked in the executing session, not a fresh one; Jeff accepted the deviation. [Pre-flight](../reference/pre-flight-WP-147-2026-12-07.md) READY 2026-12-07. D1–D4 [decided](#decisions) by Jeff that day, as recommended, and D5–D6 during execution.
 **Phase:** 5 (tooling that serves every later packet)
 **Depends on:** WP-144 ✅ (the fork's `scooby-engine` branch is engine-only),
 WP-130 ✅ (the `test_script` driver and its `quit` verb)
@@ -275,6 +275,31 @@ Each one is also logged in [DECISIONS.md](../ai/DECISIONS.md).
   after 24 hours and are re-run. *Not taken:* informative only, or a
   dedicated machine.
 
+**Decided during execution (Jeff, 2026-12-07):**
+
+- **D5: the runner runs as Jeff, on the work laptop.** The laptop has no
+  admin rights, so §Scope 5's Windows service under a dedicated account
+  can't be installed. **Decided:** register the runner without a service
+  (`config.cmd --unattended`, then `run.cmd`) under Jeff's own account.
+  Jobs run only while `run.cmd` is open. *Not taken:* another PC with admin,
+  set up as §Scope 5 has it; or deferring the runner.
+- **D6: pushes only, never `pull_request`.** Found when the runner page
+  warned against self-hosted runners on a public repository: a
+  `pull_request` run takes the workflow file from the PR itself, so a PR
+  from another fork could rewrite `terraglyph-selftest.yml`, drop its `if:`
+  and run its own code on the runner, which under D5 is Jeff's account.
+  §Scope 6's `if:` was never a lock; the approval click was the only one.
+  **Decided:** the workflow runs on pushes to the fork's own branches (not
+  `master` or `classics`) and by hand. A push compares with its merge-base
+  on `scooby-engine`. An intended change is accepted by a manual run with
+  **accept** ticked, in place of the `selftest-change-ok` label. That run
+  records the acceptance and re-runs the commit's push check, because a PR
+  counts only the push check (found in EC-021 Step 4, fork #103). The check
+  lands on the pushed commit, the PR's head, so it still gates PRs from the
+  fork's branches; a PR from another fork starts nothing until its branch is
+  pushed to the fork. *Not taken:* keep `pull_request` and rely on the
+  approval policy alone; or drop the CI half for now.
+
 ## Dependencies
 
 - **Fork pin:** `scooby-engine` at or after `4dcf7db2a1` (WP-144's engine-only
@@ -355,3 +380,58 @@ config (it holds game paths).
 - **The gate is evidence for a reviewer.** Once it runs, a cold review can
   start from the PR's `summary.md` and `diff.txt` instead of the builder's
   account of its run. That is the out-of-scope review change above.
+
+## Result
+
+**Executed 2026-12-07 to 2026-12-08**
+([EC-021](../execution-checklists/EC-021-selftest-gate.md) has each step's
+outcome).
+
+- **Fork:** [barefootbetters/scummvm#98](https://github.com/barefootbetters/scummvm/pull/98),
+  merged as `5e90d94ed4`. It adds the marker and the workflow.
+- **Fork:** [barefootbetters/scummvm#103](https://github.com/barefootbetters/scummvm/pull/103).
+  A passing accept run now re-runs the push check. This was found while
+  proving criterion 3.
+- **This repo:** [barefootbetters/terraglyph-engine#409](https://github.com/barefootbetters/terraglyph-engine/pull/409).
+
+D5 and D6 changed two parts of the plan:
+
+- **The runner (D5)** runs under Jeff's account on his work laptop, through
+  `run.cmd`, not as a service. Jobs run only while it is open.
+- **The workflow (D6)** runs on pushes and by hand, never on
+  `pull_request`. An **accept** run replaces the `selftest-change-ok` label.
+
+Criteria 3 and 6 below are read as D6 changed them.
+
+| # | Criterion | Evidence |
+|---|---|---|
+| 1 | Zero noise floor | Local runs 4 and 5 compared two builds of the pin, both titles, after the marker. The diff was empty and both exited 0. In CI, clean throwaway fork #102 compared with the `5e90d94ed4` baseline from another build. Its `diff.txt` was 0 bytes (run 48096674101). `self-test.md` lists the six rules. Rule 6, the build date, was found when two builds were compared. |
+| 2 | The engine change is the marker | #98 changes `terraglyph.cpp` by +3 lines: the `self-test done` line and its two comment lines. Its other file is the workflow. Both titles' logs end the self-test with `self-test done`. |
+| 3 | A planted regression fails | #100 planted one changed fade target. Run 48094197046 went red on (d) in both titles, and `summary.md` named the 7 changed `music fades`/`fade check` lines. The PR read `BLOCKED`. Jeff then ran **accept**. That run passed, but the PR stayed `BLOCKED`, because GitHub counts only the push run's check toward a PR. #103 fixed it: a passing accept run records the acceptance and re-runs the push check. The fix was cherry-picked onto #100, which went red again (48101971767). Jeff's accept run 48105332826 then re-ran it, and attempt 2 passed with "accepted (by barefootbetters in run 48105332826)". #100 read `CLEAN`. It was closed, and its branch was deleted once it read `CLOSED`. |
+| 4 | A crash fails | Running with `-TimeoutSeconds 30` gave exit 1. `summary.md` reads `(c) timed out after 32 s (exit 124)` and `(b) self-test done missing`. |
+| 5 | A clean PR passes, and the check is required | #102 went green against the baseline (above). Branch protection on `scooby-engine` lists `terraglyph-selftest` as required (Actions app; `strict` and `enforce_admins` off), read back from the API. |
+| 6 | Other forks can't use the runner | Read as D6 changed it: there is no `if:`, because a `pull_request` run could drop one. The workflow's `on:` is `push` (`branches-ignore: [master, classics]`) and `workflow_dispatch` alone, so a PR from another fork starts nothing. The fork's approval policy reads `all_external_contributors`. Both are in #98 and EC-021 Step 4. |
+| 7 | The guard's tests pass | 52 cases (49 table cases, 3 end-to-end): green locally and in `hooks.yml` on #409. |
+| 8 | The guard works live | All three incident commands were blocked live, and the three allowed commands went through, after the install. That was in this session, not a fresh one (EC-021 Step 3). **Deviation, accepted by Jeff (2026-12-08):** the in-session check stands for the fresh-session one. |
+| 9 | The install is idempotent | A second run left one `PreToolUse` entry with its four handlers, and the `SessionStart` hook unchanged. |
+| 10 | The records are done | `self-test.md`, the lifecycle line, this §Result, EC-021 and the WORK_INDEX row are in #409. #409's `build` check runs the strict wiki build (`Invoke-WikiGates -PanicOnWarning`), and it passes. |
+
+**Settings left behind:**
+
+- The runner `jeff-pc-terraglyph`.
+- The fork's Actions, with `CI` and the PR-closer `disabled_manually`.
+- The approval policy `all_external_contributors`.
+- Branch protection on `scooby-engine`.
+- The baseline for `5e90d94ed4` under `C:\terraglyph-ci\baselines`.
+- The command guard in `~/.claude/settings.json`.
+- The repository variable `TERRAGLYPH_TOOLS_REF`, set to
+  `wp-147-selftest-gate` while #409 is open. Delete it once #409 merges,
+  so CI takes the script from `main`.
+
+**Out of scope, captured:**
+
+- The self-test has no movie coverage on these copies (pre-flight F5).
+- There are no golden images.
+- The engine's behaviour is unchanged.
+- D5 and D6 are recorded here and in EC-021, not in
+  [DECISIONS.md](../ai/DECISIONS.md), which is outside the scope lock.
