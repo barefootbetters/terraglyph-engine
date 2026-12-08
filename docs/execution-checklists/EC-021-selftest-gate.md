@@ -8,7 +8,7 @@ title: "EC-021: WP-147 self-test gate and command guard run sheet"
 **Paired WP:** [WP-147](../work-packets/WP-147-selftest-gate.md)
 **Purpose:** Run WP-147 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** in progress (2026-12-07). Steps 1–3 done; Step 4 waits on Jeff's GitHub settings.
+**Status:** in progress (2026-12-07). Steps 1–3 done; Step 4 half done, waiting on #98's merge and the branch protection.
 
 Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 2026-12-07, as recommended.
@@ -182,7 +182,7 @@ across two builds.
 
 ## Step 4 — The runner and the workflow (time-box: 1:30)
 
-- [ ] **Turning on Actions, in pre-flight F8's order** (exit 6):
+- [x] **Turning on Actions, in pre-flight F8's order** (exit 6):
   1. Set the approval policy to `all_outside_collaborators`.
   2. Make sure no fork PR branch is being pushed or edited.
   3. Jeff enables Actions in the fork's Actions tab.
@@ -192,11 +192,11 @@ across two builds.
 
   Nothing touching `terraglyph-selftest.yml` is pushed before this box is
   checked.
-- [ ] Jeff registers the runner: a service under a dedicated account, with
+- [x] (as D5 changed it) Jeff registers the runner: a service under a dedicated account, with
       the labels `self-hosted`, `windows` and `terraglyph-gamedata`. That
       account gets read access to the two game folders, or the script's
       game paths point at a copy it owns.
-- [ ] `terraglyph-selftest.yml` per WP §Scope 6, in the fork PR with the
+- [x] (as D6 changed it) `terraglyph-selftest.yml` per WP §Scope 6, in the fork PR with the
       marker.
 - [ ] A push to `scooby-engine` saves its baseline on the runner. Check the
       directory for the SHA.
@@ -209,7 +209,34 @@ across two builds.
 - [ ] Jeff adds `terraglyph-selftest` as a required check on `scooby-engine`
       (exit 5).
 
-**Outcome:**
+**Outcome (in progress, 2026-12-08):**
+
+- **F8, in order (2026-12-07).** The approval policy was set first, as
+  `all_external_contributors`. `all_outside_collaborators` is not a value
+  the API takes; it returned 422. Jeff enabled Actions. Within the same
+  minute both upstream workflows were disabled, and `gh workflow list --all`
+  read `disabled_manually` for both. Upstream's #12 was still OPEN
+  afterwards, untouched. Nothing touching the workflow was pushed before
+  that.
+- **The runner, per D5.** There is no service and no dedicated account,
+  because the laptop has no admin. `config.cmd --unattended` then `run.cmd`
+  run as Jeff, with the runner name `jeff-pc-terraglyph` and labels
+  `self-hosted`, `windows` and `terraglyph-gamedata`. The game data is a
+  copy in `C:\terraglyph-ci\games`, and its hashes match the pre-flight's
+  table.
+- **The workflow, per D6.** It runs on pushes and by hand, never on
+  `pull_request`, and an **accept** input replaces the label. It went in
+  the fork PR with the marker (#98, `8aeb281950`). Jeff created the
+  `selftest-change-ok` label under §Scope 6 and deleted it once D6 dropped
+  it. Repository variable `TERRAGLYPH_TOOLS_REF` = `wp-147-selftest-gate`,
+  until this repo's PR merges.
+- **#98's own check: green.** This was run 47997844810, attempt 2, a push
+  on `wp-147-selftest-gate`. The base `4dcf7db2a1` predates the marker, so
+  there was no baseline and (a)–(c) only: *Showdown* PASS in 70 s
+  (202,505 lines) and *Phantom* PASS in 73 s (200,183), with an empty
+  `diff.txt`. Attempt 1 was cancelled during the first build, which ran
+  9 min including about 4 min of checkouts. Its build folder carried over,
+  so attempt 2's `make` took 8 s and the whole job took 5 min 46 s.
 
 ## Step 5 — Records and close (time-box: 0:30)
 
