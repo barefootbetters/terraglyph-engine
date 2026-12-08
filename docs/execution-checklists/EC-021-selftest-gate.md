@@ -10,8 +10,8 @@ title: "EC-021: WP-147 self-test gate and command guard run sheet"
 it's done. Each step ends on a check that reads the result back.
 **Status:** not started.
 
-Decisions D1–D4 are the WP's, not this sheet's. If D3 keeps WP-144
-Decision 5, skip Step 4 and record that it was skipped and why.
+Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
+2026-12-07, as recommended.
 
 ---
 
@@ -19,7 +19,8 @@ Decision 5, skip Step 4 and record that it was skipped and why.
 
 - [ ] WP-147 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1–D4 decided by Jeff, and recorded in the WP.
+- [x] D1–D4 decided by Jeff (2026-12-07), recorded in the WP and
+      [DECISIONS.md](../ai/DECISIONS.md).
 - [ ] Pre-flight artifact `pre-flight-WP-147-<date>.md`, verdict READY. It
       records:
   - the fork pin;

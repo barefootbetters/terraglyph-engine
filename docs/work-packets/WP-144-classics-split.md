@@ -318,6 +318,10 @@ stubs.
    EC-020 records: on Windows, the engine on, off and with the release line,
    plus the Gen 1 self-tests; and `classics`' APK on the TCL. Turning on
    Actions for the fork waits until an upstream offer is near.
+   **Revised (Jeff, 2026-12-07)** for one workflow:
+   [WP-147](WP-147-selftest-gate.md#decisions) D3 turns Actions on for
+   `terraglyph-selftest`, which builds the engine; upstream's workflows stay
+   off until an upstream offer is near.
 6. **Phase C step 7, the upstream-candidate branches.** Under Decision 4 no
    unit is offered until Phase D is done. Branches cut onto today's
    `upstream/master` would go stale through Phase D (it's 793 commits past

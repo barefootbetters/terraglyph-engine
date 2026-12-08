@@ -11,6 +11,30 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-07 — WP-147 decisions (the self-test gate and the command guard)
+
+**Context.** The self-test is every engine packet's gate, but only a person
+runs it: the fork has never run Actions, and the runner script stayed local.
+Three rules sessions broke (`git add -A` in a shared checkout, `gh` without
+`-R` in a fork checkout, deleting an unmerged PR's head) lived only as notes
+([WP-147](../work-packets/WP-147-selftest-gate.md) §Background).
+
+**Decision (Jeff, 2026-12-07: "Yes, recommended").**
+
+- **D1, the runner script:** `tools/Invoke-SelfTest.ps1` in this repo. The
+  fork's workflow checks it out at `main`, so a local run and CI use one
+  script.
+- **D2, the command guard:** installed at user level from
+  `tools/hooks/`, because project hooks load from the shared checkout,
+  whatever branch it is on.
+- **D3, the fork's Actions:** on for `terraglyph-selftest` alone, ahead of
+  WP-144 Decision 5. Upstream's `ci.yml` and `check-commit-authors` stay
+  disabled on the fork until an upstream offer is near.
+- **D4, the check:** required on the fork's `scooby-engine` branch, with the
+  self-hosted runner on Jeff's main PC.
+
+---
+
 ## 2026-12-06 — WP-144: the TV app splits out into Barefoot Betters Classics
 
 **Context.** The fork's `scooby-engine` branch carried both the engine and the

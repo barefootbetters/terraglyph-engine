@@ -5,7 +5,7 @@ title: "WP-147: The self-test gates every fork PR, and three session rules becom
 
 # WP-147: The self-test gates every fork PR, and three session rules become hooks
 
-**Status:** 📝 Drafted (2026-12-07).
+**Status:** 📝 Drafted (2026-12-07). D1–D4 [decided](#decisions) by Jeff the same day, as recommended.
 **Phase:** 5 (tooling that serves every later packet)
 **Depends on:** WP-144 ✅ (the fork's `scooby-engine` branch is engine-only),
 WP-130 ✅ (the `test_script` driver and its `quit` verb)
@@ -248,29 +248,29 @@ recorder, not a gate on changes. The supersession check found nothing else.
 
 ## Decisions
 
-Each one is open until Jeff decides it. The recommendation comes first.
+**Decided (Jeff, 2026-12-07: "Yes, recommended"):** the recommended option in each, as below.
+Each one is also logged in [DECISIONS.md](../ai/DECISIONS.md).
 
-- **D1: where the runner script lives.** *Recommended:* this repo's `tools/`,
+- **D1: where the runner script lives.** **Decided:** this repo's `tools/`,
   next to `New-ForkWorktree.ps1`. The workflow checks it out at `main`, so a
   local run and CI use one script, and a change to it is reviewed here.
-  *Alternative:* in the fork, next to the workflow. That pins the script to
+  *Not taken:* in the fork, next to the workflow. That pins the script to
   the engine commit, but it adds non-engine files to a branch WP-144 made
   engine-only.
-- **D2: hook level.** *Recommended:* user level, installed from the repo (see
-  §Background). *Alternative:* project `.claude/settings.json`, which comes
+- **D2: hook level.** **Decided:** user level, installed from the repo (see
+  §Background). *Not taken:* project `.claude/settings.json`, which comes
   and goes with whatever branch the shared checkout is on.
 - **D3: the fork's Actions now, ahead of WP-144 Decision 5's "until an
-  upstream offer is near".** *Recommended:* turn Actions on for
+  upstream offer is near".** **Decided:** turn Actions on for
   `terraglyph-selftest` alone, and disable upstream's `CI` (`ci.yml`) and
   `check-commit-authors` on the fork. Those two would build every platform on
   every push to every branch, including `master` syncs, and never build the
   engine (the reason behind Decision 5). They come back when an upstream offer
-  is near, as Decision 5 has it. *Alternative:* keep Decision 5 as it stands.
-  Then Part B waits, and this packet ships Parts A, C and D, with the runner
-  script run by hand as the gate.
-- **D4: required check, on Jeff's PC.** *Recommended:* required, with the
+  is near, as Decision 5 has it. *Not taken:* keeping Decision 5 as it
+  stood, which would have held Part B back.
+- **D4: required check, on Jeff's PC.** **Decided:** required, with the
   runner on the main PC. While the PC is off, a PR waits; queued jobs expire
-  after 24 hours and are re-run. *Alternative:* informative only, or a
+  after 24 hours and are re-run. *Not taken:* informative only, or a
   dedicated machine.
 
 ## Dependencies
