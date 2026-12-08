@@ -79,17 +79,47 @@ slot 4 (addresses recorded, fields left Unknown).
 
 ## Step 3 — The reader (time-box: 1:30)
 
-- [ ] `MmfwArchive` per WP §Scope 5; the Gen 2 startup per §Scope 6 and D1;
+- [x] `MmfwArchive` per WP §Scope 5; the Gen 2 startup per §Scope 6 and D1;
       `mmfw_list` and `mmfw_info`; the D1 detection change.
-- [ ] TerraGlyph-only build: 0 errors, 0 warnings.
-- [ ] Jinx at `--debuglevel=11` with a `--logfile`: the level-2 member
+- [x] TerraGlyph-only build: 0 errors, 0 warnings.
+- [x] Jinx at `--debuglevel=11` with a `--logfile`: the level-2 member
       list matches each archive's CSV exactly; level 3 reads back 0 bad;
       the run ends on `self-test done` and the item 6 message.
-- [ ] The three malformed cases of WP criterion 5, each rejected with its
+- [x] The three malformed cases of WP criterion 5, each rejected with its
       warning, no crash.
-- [ ] The direct-file-API grep finds nothing.
+- [x] The direct-file-API grep finds nothing.
 
-**Outcome:**
+**Outcome:** Done 2026-12-08, fork commit `65fa09b6d2` on
+`wp-148-mmfw-archive`, [fork PR #108](https://github.com/barefootbetters/scummvm/pull/108).
+The diff is 8 files, all in `engines/terraglyph/`, the scope lock's list.
+
+- Build (`../configure --disable-all-engines --enable-engine=terraglyph`,
+  `make -j24`, UCRT64): exit 0 in 3 min 31 s; 2 lines with `warning:` in
+  `make.log`, `gob/dataio.cpp` and `audio/mac/halestorm.cpp`, the
+  pre-flight's baseline; none in `engines/terraglyph/`.
+- Headless Jinx (`--debuglevel=11`, `--logfile`,
+  `enable_unsupported_game_warning=false`): exit 0 in 25 s.
+  `MMFW: 8 archives open, 0 failed`; each archive's level-1 line gives its
+  tag, byte order, ID and count; `mmfw check: 8 archives, 0 failed`; then
+  `self-test done` and `WARNING: jinxsphinx: the Gen 2 game is not playable
+  yet; its archives were read and it stops here!`.
+- Level 2 against the CSVs (a scratch compare script): all eight archives
+  IDENTICAL, 7,592 members, index, name, offset and size, including the
+  name with a trailing space. The compare was shown to fail first: one
+  size edited in a copy of the log gave `DIFFER`, exit 1.
+- Malformed, each a scratch copy of `HD.MMA` in a folder of hardlinks to the
+  other files, so detection still matched: `bad magic 58 4d 46 57, not
+  "MMFW"`; `offset 507 (0x7d9232) is past the file's end 0x7d8232`;
+  `name record 0 is empty`. Each: the archive skipped,
+  `MMFW: 7 archives open, 1 failed` (which the gate's fail pattern
+  catches), the run to `self-test done`, exit 0, no crash.
+- `grep -E '(fopen|std::ifstream|CreateFile[AW]?)' engines/terraglyph/`:
+  no match (ripgrep over the worktree, new files included).
+- `Check-ScummvmStyle.ps1 -Scope Changed`: 0 source findings; one
+  AI-TRAILER finding on the commit, the trailer the WP-147 commits on
+  `scooby-engine` also carry.
+- Not checked: the console commands interactively. The console opens only
+  from a game loop, and Jinx has none yet.
 
 ## Step 4 — The gate and the PRs (time-box: 0:45)
 
