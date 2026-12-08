@@ -5,7 +5,7 @@ title: "WP-147: The self-test gates every fork PR, and three session rules becom
 
 # WP-147: The self-test gates every fork PR, and three session rules become hooks
 
-**Status:** 📝 Drafted (2026-12-07). D1–D4 [decided](#decisions) by Jeff the same day, as recommended.
+**Status:** 📝 Drafted (2026-12-07); [pre-flight](../reference/pre-flight-WP-147-2026-12-07.md) READY the same day. D1–D4 [decided](#decisions) by Jeff the same day, as recommended.
 **Phase:** 5 (tooling that serves every later packet)
 **Depends on:** WP-144 ✅ (the fork's `scooby-engine` branch is engine-only),
 WP-130 ✅ (the `test_script` driver and its `quit` verb)
@@ -211,7 +211,9 @@ recorder, not a gate on changes. The supersession check found nothing else.
     lookup, so the tests run offline. Plain PowerShell, no Pester dependency.
 11. **`tools/hooks/Install-CommandGuard.ps1`.** It copies the guard to
     `~/.claude/hooks/` and adds a `PreToolUse` entry (matcher
-    `Bash|PowerShell`) to `~/.claude/settings.json`. Running it again changes
+    `Bash|PowerShell`) to `~/.claude/settings.json`. Per the pre-flight's
+    F7, that entry holds four handlers filtered by `if` (`git *` and `gh *`
+    for each tool), so the guard starts only for those commands. Running it again changes
     nothing, and it keeps the existing `SessionStart` hook and every other
     key.
 12. **`.github/workflows/hooks.yml`** in this repo. It runs the tests with
