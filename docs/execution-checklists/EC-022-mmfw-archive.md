@@ -35,25 +35,47 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 
 ## Step 1 — The index and the probe (time-box: 1:30)
 
-- [ ] `tools/Get-MmfwIndex.ps1` per WP §Scope 3, written and run over Jinx's
+- [x] `tools/Get-MmfwIndex.ps1` per WP §Scope 3, written and run over Jinx's
       nine archives. Each passes; the CSVs are in `tools/exes/jinx/`.
-- [ ] Run over Activity Challenge's four and *Case File #1*'s five. Counts
+- [x] Run over Activity Challenge's four and *Case File #1*'s five. Counts
       and any misfit recorded.
-- [ ] Bytes `0x14`–`0x23`, the name records and the per-member block
+- [x] Bytes `0x14`–`0x23`, the name records and the per-member block
       dumped from at least two archives of each byte order, for Step 2.
 
-**Outcome:**
+**Outcome:** Done 2026-12-08. The probe passed all 18 archives, exit 0 for
+each title's run: Jinx 9 of 9 (4 s), Activity Challenge 4 of 4,
+*Case File #1* 5 of 5. Its checks also take the names: none empty, none
+repeated. Nine CSVs written to `tools/exes/jinx/` (local). `-Dump` printed
+`0x00`–`0x23`, the bytes after the offset table and the first bytes after
+the names for `HD.MMA`, `HD.MMP`, `Mummy_HD.MMF` (BE) and `Mummy.mms`,
+`Bonus.mms` (LE). Proved failing first: on three scratch copies of
+`HD.MMA` it exits 1 with `magic is 'XMFW', not 'MMFW'`,
+`last offset 0x7D9232 is not the file size 0x7D8232` and
+`name record 0 is empty`.
 
 ## Step 2 — The executable (time-box: 1:00)
 
-- [ ] In Jinx's `Scooby.exe`, the routine that reads the count and offset
+- [x] In Jinx's `Scooby.exe`, the routine that reads the count and offset
       table found from the `MMFW` labels' references; address recorded.
-- [ ] The name lookup found; address recorded. Whether it reads the
+- [x] The name lookup found; address recorded. Whether it reads the
       per-member block, and which fields, recorded.
-- [ ] `mmfw-container.md` updated per WP §Scope 1, each finding tagged Gen 2
+- [x] `mmfw-container.md` updated per WP §Scope 1, each finding tagged Gen 2
       (or Gen 2 and 3 where the probe showed it in *Case File #1*).
 
-**Outcome:**
+**Outcome:** Done 2026-12-08, headless Ghidra 12.1.4 on `ghidra\jinx.gpr`
+(read-only) with a scratch trace script. Each tag string is returned by a
+virtual at slot 3 of its class's vtable (films `0x408C40`). The header and
+offsets are read by `0x418120`, the zero u16, names and a u32 a member by
+`0x418A60`, the byte-order mark by `0x428E80`. New facts the probe alone
+couldn't give: `0x12` is a version that must be 3; `0x14` is a checksum of
+bytes `0x18`–end (recomputed in 5 archives, all match); `0x18` is the
+archive's ID and `0x1A`/`0x1E` are build stamps checked against a table of
+nine in the executable (`0x4A5848`, all nine match). **No name lookup
+exists:** every opener passes the names flag clear, so the shipped game
+skips the names with a seek to `0x2A + 40N` and addresses archives by ID.
+The routine that reads the names when asked (`0x418A60`) is cited instead.
+The per-member block is a u32 a member, then a block per type read by
+slot 4 (addresses recorded, fields left Unknown).
 
 ## Step 3 — The reader (time-box: 1:30)
 
