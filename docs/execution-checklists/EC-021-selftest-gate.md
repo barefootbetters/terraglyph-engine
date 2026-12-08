@@ -8,7 +8,7 @@ title: "EC-021: WP-147 self-test gate and command guard run sheet"
 **Paired WP:** [WP-147](../work-packets/WP-147-selftest-gate.md)
 **Purpose:** Run WP-147 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** not started.
+**Status:** not started. Pre-flight READY 2026-12-07.
 
 Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 2026-12-07, as recommended.
@@ -21,14 +21,15 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
       branch or worktree in this repo or the fork.
 - [x] D1–D4 decided by Jeff (2026-12-07), recorded in the WP and
       [DECISIONS.md](../ai/DECISIONS.md).
-- [ ] Pre-flight artifact `pre-flight-WP-147-<date>.md`, verdict READY. It
-      records:
-  - the fork pin;
-  - the binary identities for *Showdown* and *Phantom*;
-  - how a `PreToolUse` hook's command resolves on Windows (which shell runs
-    it, and whether `pwsh -File <path>` needs an absolute path);
-  - whether `test_script=quit` ends the process with exit 0 after the
-    self-test block.
+- [x] Pre-flight [pre-flight-WP-147-2026-12-07](../reference/pre-flight-WP-147-2026-12-07.md),
+      verdict READY. It records:
+  - the pin `4dcf7db2a1`;
+  - the binary identities;
+  - the hook's exec form and its `if` filters (F6, F7);
+  - `test_script=quit` exiting 0 (F1);
+  - the five noise rules (F3);
+  - the failure regex (F4);
+  - the order for turning on Actions (F8).
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1`, branch
       `wp-147-selftest-gate`, pushed as the claim. `C:\dev\scummvm` is
       untouched.
@@ -38,8 +39,11 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 - [ ] `debugC(3, kDebugScript, "self-test done");` as the last statement of
       the self-test block, with its comment. Build clean, no new warnings
       (exit 2).
-- [ ] `tools/Invoke-SelfTest.ps1` per WP §Scope 2–4. It kills only the PID
-      it started.
+- [ ] `tools/Invoke-SelfTest.ps1` per WP §Scope 2–4, with the game paths
+      as parameters (F1). Inside `bash -lc` it `cd`s to an explicit path,
+      because `CHERE_INVOKING` isn't honoured. It strips the timestamp
+      prefix (F2), and criterion (a) is exactly F4's two regexes. It kills
+      only the PID it started.
 - [ ] A run on the pin build, both titles. Record each title's wall time.
 
 **Outcome:**
@@ -47,8 +51,9 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 ## Step 2 — The noise floor (time-box: 1:00)
 
 - [ ] The same build, a second run. Diff the normalized logs.
-- [ ] For each line that differs, add one noise pattern, with a comment
-      naming what varies. Add nothing speculative.
+- [ ] Start from F3's five rules. For each line that still differs, add
+      one pattern, with a comment naming what varies. Add nothing
+      speculative, and drop any of the five this build doesn't need.
 - [ ] A third run against the second: `diff.txt` empty, exit 0 (exit 1).
 - [ ] `-TimeoutSeconds 30`: exit 1, "self-test done missing" (exit 4).
 
@@ -60,18 +65,36 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 - [ ] `Test-CommandGuard.Tests.ps1`: at least 30 cases, the three incidents
       among them; all pass locally (exit 7, local half).
 - [ ] `Install-CommandGuard.ps1`, run twice. `settings.json` has one
-      `PreToolUse` entry and its `SessionStart` hook (exit 9).
+      `PreToolUse` entry (matcher `Bash|PowerShell`) with F7's four
+      handlers, each with its `if`, in exec form (`pwsh`, `-NoProfile`,
+      `-File`, the absolute path) and `timeout: 10`. The `SessionStart`
+      hook is intact (exit 9).
 - [ ] `.github/workflows/hooks.yml`.
 - [ ] In a fresh session, the live checks of exit 8. Record each command and
-      the guard's message.
+      the guard's message. Add F7's two PowerShell forms. If either gets
+      through, remove the `if` from the two `PowerShell` handlers, re-run
+      them, and record the change.
+- [ ] Time a shell call with no `git` (`ls`) and one with `git status`. The
+      first should add nothing measurable, the second about 1.8 s (F7).
 
 **Outcome:**
 
 ## Step 4 — The runner and the workflow (time-box: 1:30)
 
-- [ ] Jeff: enable Actions on the fork, register the runner (service,
-      dedicated account, labels), and turn on "Require approval for all
-      outside collaborators" (exit 6). Disable upstream's workflows per D3.
+- [ ] **Turning on Actions, in pre-flight F8's order** (exit 6):
+  1. Set the approval policy to `all_outside_collaborators`.
+  2. Make sure no fork PR branch is being pushed or edited.
+  3. Jeff enables Actions in the fork's Actions tab.
+  4. Within the same minute, `gh workflow disable` both "Close PRs if the
+     author has not read and followed AI-GUIDELINES.md" and `CI`.
+  5. `gh workflow list --all` shows both `disabled_manually`.
+
+  Nothing touching `terraglyph-selftest.yml` is pushed before this box is
+  checked.
+- [ ] Jeff registers the runner: a service under a dedicated account, with
+      the labels `self-hosted`, `windows` and `terraglyph-gamedata`. That
+      account gets read access to the two game folders, or the script's
+      game paths point at a copy it owns.
 - [ ] `terraglyph-selftest.yml` per WP §Scope 6, in the fork PR with the
       marker.
 - [ ] A push to `scooby-engine` saves its baseline on the runner. Check the
