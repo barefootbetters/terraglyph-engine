@@ -275,7 +275,7 @@ Each one is also logged in [DECISIONS.md](../ai/DECISIONS.md).
   after 24 hours and are re-run. *Not taken:* informative only, or a
   dedicated machine.
 
-**Decided during execution (Jeff, 2026-12-07):**
+**Decided during execution (Jeff, 2026-12-07; logged in [DECISIONS.md](../ai/DECISIONS.md) on 2026-12-08):**
 
 - **D5: the runner runs as Jeff, on the work laptop.** The laptop has no
   admin rights, so §Scope 5's Windows service under a dedicated account
@@ -433,5 +433,5 @@ Criteria 3 and 6 below are read as D6 changed them.
 - The self-test has no movie coverage on these copies (pre-flight F5).
 - There are no golden images.
 - The engine's behaviour is unchanged.
-- D5 and D6 are recorded here and in EC-021, not in
-  [DECISIONS.md](../ai/DECISIONS.md), which is outside the scope lock.
+- D5 and D6 were logged in [DECISIONS.md](../ai/DECISIONS.md) after
+  close, at Jeff's request (2026-12-08).

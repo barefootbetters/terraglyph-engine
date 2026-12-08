@@ -313,7 +313,7 @@ its evidence, and the fork PR and this repo's PR are merged.
 
 - The self-test has no movie coverage on these game copies (pre-flight F5).
 - There are no golden images; the gate compares log lines only.
-- D5 and D6 are in WP-147 and here, not in DECISIONS.md, which is outside
-  the scope lock. Log them there in a later docs change if wanted.
+- D5 and D6 were logged in DECISIONS.md after close, at Jeff's request
+  (2026-12-08).
 - The skipped `rerun-push-check` job shows on push runs as a neutral check.
   It doesn't block.
