@@ -5,7 +5,7 @@ title: "WP-148: The MMFW archive reader (Gen 2)"
 
 # WP-148: The `MMFW` archive reader as a `Common::Archive` (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-08). D1–D4 [decided](#decisions) by Jeff that day, as recommended. [Pre-flight](../reference/pre-flight-WP-148-2026-12-08.md) READY the same day.
+**Status:** 🚧 Executed (2026-12-08): criteria 1–9 met, [§Result](#result). Criterion 10, the run that saves Jinx's first baseline, follows this packet's docs PR. D1–D4 [decided](#decisions) by Jeff that day, as recommended. [Pre-flight](../reference/pre-flight-WP-148-2026-12-08.md) READY the same day.
 **Phase:** 3 (resource loading). It takes the Phase 3 provisional line "`MMFW` container parser as `Common::Archive` subclass (Gen 2 / Gen 3)".
 **Depends on:** WP-012 ✅ (Jinx detected as `kGen2`), WP-013 ✅ (Activity Challenge is Gen 2), WP-014 ✅ (the Gen 1 reader this one mirrors), WP-147 ✅ (the self-test gate that guards Gen 1 while this lands)
 **Unblocks:** every Gen 2 resource packet: pictures (`.MMP`), sounds (`.MMA`), films (`.MMF`) and scripts (`.mms`); Activity Challenge after Jinx; the Gen 3 reader for *Case File #1*
@@ -242,3 +242,36 @@ Gen 2 resource packets; here each archive is opened on its own.
 - **Hand-off.** The per-member block after the names is the first thing
   the picture, sound and film packets read. If the Ghidra trace in item 2
   reaches it, its fields go in the format doc now.
+
+## Result
+
+Executed 2026-12-08 per [EC-022](../execution-checklists/EC-022-mmfw-archive.md),
+whose step outcomes carry the full evidence.
+
+**PRs**
+- Fork [barefootbetters/scummvm#108](https://github.com/barefootbetters/scummvm/pull/108),
+  merged as `a079be131d`: the reader, the Gen 2 startup, the console
+  commands and the D1 flag.
+- This packet's docs PR: the format doc, the probe, the `jinx` title, this
+  Result.
+- Two self-test flakes surfaced on #108's check and were fixed first:
+  - fork [#110](https://github.com/barefootbetters/scummvm/pull/110):
+    sound stopped between checks;
+  - [#412](https://github.com/barefootbetters/terraglyph-engine/pull/412):
+    the slowest magnet room masked.
+
+| # | Criterion | Met | Evidence |
+|---|---|---|---|
+| 1 | Format doc, hex citations from both byte orders, Status line | ✅ | [mmfw-container](../formats/mmfw-container.md): bytes `0x00`–`0x23`, the offsets, the names and the per-member block's position, cited from `HD.MMA`, `HD.MMP`, `Mummy_HD.MMF` (BE) and `Mummy.mms`, `Bonus.mms` (LE). The Status line reads "Header and index mapped". |
+| 2 | Ghidra addresses of the count/offset reader and the name lookup | ✅ with a correction | The header and offsets are read at `0x418120`, the names at `0x418A60`, the byte-order mark at `0x428E80`, and an archive is opened at `0x417BC0`. **There is no name lookup:** every opener passes the names flag clear and the game addresses archives by ID, so `0x418A60` is cited in its place. The layout agrees with what these routines read. |
+| 3 | Probe passes on Jinx's 9 and Activity Challenge's 4; *Case File #1* recorded | ✅ | 9 of 9, 4 of 4 and 5 of 5, each exit 0. Shown failing first on three corrupted copies. |
+| 4 | Level 2 identical to the CSVs; level 3 0 bad | ✅ | All 8 opened archives IDENTICAL, 7,592 members. `mmfw check: 8 archives, 0 failed`. |
+| 5 | Three malformed copies rejected with a named warning, no crash | ✅ | `bad magic`, `offset … past the file's end`, `name record 0 is empty`. Each: `7 archives open, 1 failed`, exit 0. |
+| 6 | Jinx starts, runs the reader, stops with the message | ✅ | Headless exit 0. The run ends on `self-test done`, then `the Gen 2 game is not playable yet`. |
+| 7 | No direct file API | ✅ | The grep finds nothing, new files included. |
+| 8 | 0 errors and 0 warnings in `engines/terraglyph/`; diff inside it | ✅ | Full build exit 0 with no terraglyph warnings. The rebuild of the merged tree has none either. The 8 files changed are all in `engines/terraglyph/`. |
+| 9 | Fork check green for Gen 1 without an accept run | ✅ | Run 48161873510 on `26dc3dfe7b` (re-run): *Showdown* and *Phantom* 0 diff against `96fad7b110`. No accept record for that commit. |
+| 10 | A `scooby-engine` run runs Jinx, passes, saves `jinx.normalized.log` | ⏳ | Needs this docs PR on `main`. Locally, the merged build passes all three titles: *Jinx* 16 s, 16,965 lines, and a second run differs in 0 lines. |
+
+Not checked: `mmfw_list` and `mmfw_info` interactively. The console needs a
+game loop, and Jinx has none yet.

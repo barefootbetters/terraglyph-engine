@@ -13,7 +13,10 @@ title: "The Self-Test Gate and the Command Guard"
 The engine runs a self-test at start-up when its debug channels are on: about
 two dozen `check…()` calls in `TerraglyphEngine::run()` that log what they
 observe for *Showdown* and *Phantom*. Its last line is `self-test done`.
-`tools/Invoke-SelfTest.ps1` runs it headlessly for both titles and compares
+For *Jinx* (Gen 2, [WP-148](../work-packets/WP-148-mmfw-archive.md)) the
+self-test opens each `MMFW` archive, lists its members and reads each one back,
+then logs `self-test done` and stops; there is no game loop yet.
+`tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
 
@@ -38,12 +41,12 @@ pwsh tools\Invoke-SelfTest.ps1 -ScummVM <head>\scummvm.exe -Baseline $env:TEMP\s
 | Parameter | Default | What it does |
 |---|---|---|
 | `-ScummVM` | — | The built `scummvm.exe` |
-| `-Title` | `all` | `showdown`, `phantom` or `all` |
-| `-GameRoot` | `tools\exes` | A folder with one folder per title (`showdown`, `phantom`) |
+| `-Title` | `all` | `showdown`, `phantom`, `jinx` or `all` |
+| `-GameRoot` | `tools\exes` | A folder with one folder per title (`showdown`, `phantom`, `jinx`) |
 | `-Baseline` | none | A folder with an earlier run's `<title>.normalized.log` files |
 | `-OutDir` | — | Where the outputs go |
 | `-Seed` | `147` | `random_seed`; unseeded, the villain and clue draws make thousands of lines differ |
-| `-TimeoutSeconds` | `900` | A run takes about 80–100 s a title |
+| `-TimeoutSeconds` | `900` | A run takes about 80–100 s for a Gen 1 title, about 25 s for *Jinx* |
 | `-AcceptChanges` | off | Report changed baseline lines without failing on them |
 
 For each title the script writes a temporary config with
@@ -112,7 +115,8 @@ branch runs on every push to a branch of the fork other than `master` and
 - **Where:** a self-hosted runner on Jeff's laptop, labels `self-hosted`,
   `windows` and `terraglyph-gamedata`, run with `run.cmd` under Jeff's own
   account (no admin on that machine, so no service account). It holds the
-  game data (`C:\terraglyph-ci\games`) and MSYS2. Jobs run only while
+  game data (`C:\terraglyph-ci\games`: `showdown`, `phantom`, and `jinx`
+  since WP-148) and MSYS2. Jobs run only while
   `run.cmd` is open.
 - **Pushes only, never `pull_request`.** A `pull_request` run takes the
   workflow file from the PR itself, so a PR from another fork could rewrite
@@ -132,7 +136,10 @@ branch runs on every push to a branch of the fork other than `master` and
   its merge-base on `scooby-engine`, building and running that commit first
   if its logs are missing. A base that predates the `self-test done` marker
   (the branch that added it) has no baseline, and the check covers (a)–(c)
-  only.
+  only. A baseline without `jinx.normalized.log` (one saved before WP-148)
+  skips (d) for *Jinx* only. A base before fork PR #108 (`a079be1`) has no
+  Gen 2 path: *Jinx* there ends on an error dialog and times out, so the base
+  run fails. Rebase such a branch onto `scooby-engine`.
 - **What leaves the runner:** `summary.md` (also shown on the run's summary
   page) and `diff.txt`, as the `terraglyph-selftest` artifact, kept 14 days.
   The logs stay on the runner.

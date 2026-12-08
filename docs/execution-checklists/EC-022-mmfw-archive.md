@@ -8,7 +8,9 @@ title: "EC-022: WP-148 MMFW archive reader run sheet"
 **Paired WP:** [WP-148](../work-packets/WP-148-mmfw-archive.md)
 **Purpose:** Run WP-148 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** not started.
+**Status:** Steps 1–4 done 2026-12-08, except Step 4's last box: the
+`scooby-engine` run that saves Jinx's first baseline, which needs this
+sheet's docs PR merged.
 
 Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 2026-12-08, as recommended. Where a step depends on one, it names it.
@@ -17,7 +19,7 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
 
 ## Pre-flight
 
-- [ ] WP-148 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
+- [x] WP-148 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
 - [x] D1–D4 decided by Jeff (2026-12-08, as recommended), recorded in the
       WP and [DECISIONS.md](../ai/DECISIONS.md).
@@ -30,7 +32,7 @@ Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
     `ADGF_UNSTABLE` and `kNoError` (F3, F4);
   - the order for adding Jinx to the gate (F5);
   - the analyzed Ghidra project `ghidra\jinx.gpr` (F7).
-- [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
+- [x] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
       worktree, both pushed as the claim. `C:\dev\scummvm` is untouched.
 
 ## Step 1 — The index and the probe (time-box: 1:30)
@@ -123,18 +125,55 @@ The diff is 8 files, all in `engines/terraglyph/`, the scope lock's list.
 
 ## Step 4 — The gate and the PRs (time-box: 0:45)
 
-- [ ] Fork PR opened. Its `terraglyph-selftest` check is green for
+- [x] Fork PR opened. Its `terraglyph-selftest` check is green for
       *Showdown* and *Phantom* without an accept run. Jeff merges it.
-- [ ] Per D4, only after that merge: `tools/exes/jinx` copied to
+- [x] Per D4, only after that merge: `tools/exes/jinx` copied to
       `C:\terraglyph-ci\games\jinx`, and `Invoke-SelfTest.ps1` gains
       `jinx` (`GameId = 'jinxsphinx'`). A local run of the script on the
       merged build passes for all three titles.
-- [ ] Docs PR: the format doc, the probe, the script change, the WP's
+- [x] Docs PR: the format doc, the probe, the script change, the WP's
       Result, WORK_INDEX and this sheet. Jeff merges it.
 - [ ] A `workflow_dispatch` run on `scooby-engine` (no accept) runs Jinx,
       passes, and saves a baseline with `jinx.normalized.log`.
 
-**Outcome:**
+**Outcome:** Done 2026-12-08 up to the last box.
+
+- **Fork PR [#108](https://github.com/barefootbetters/scummvm/pull/108),
+  merged as `a079be131d`.**
+  - Its first check (run 48136374565 on the pin, 48141396877 on
+    `65fa09b6d2`) failed on *Phantom*: a hint check's voice line found
+    4 streams playing. It failed the same way on the base `9cf0f2d526`, so
+    it was a flake in the self-test, not this change. Fixed by fork
+    [#110](https://github.com/barefootbetters/scummvm/pull/110)
+    (`96fad7b110`, Jeff's accept run 48157498011).
+  - #108 was rebased onto that fix (`26dc3dfe7b`). Its next check (run
+    48161873510) failed on one *Phantom* line: the magnet room check's
+    slowest room, a name that depends on machine load. Fixed by
+    [#412](https://github.com/barefootbetters/terraglyph-engine/pull/412)
+    in this repo (`5c25a42`).
+  - The same run, re-run with no accept, then passed in 7 min 12 s:
+    *Showdown* and *Phantom* 0 removed or changed and 0 added against the
+    `96fad7b110` baseline. No accept record exists for `26dc3dfe7b`.
+- **The game data.** After the merge, 13 files, 498,256,567 bytes, were
+  copied from `tools\exes\jinx` to `C:\terraglyph-ci\games\jinx`, without
+  the probe's CSVs. The copy's file count and byte total match the source;
+  9.5 GB was left free.
+- **The script.** `Invoke-SelfTest.ps1` gains `jinx` (`GameId =
+  'jinxsphinx'`, folder `jinx`), and `docs/reference/self-test.md` gains
+  the title.
+- **The local run.** On the merged tree (`26dc3dfe7b` has the same tree as
+  `a079be131d`, built in 58 s with no warnings), with
+  `-GameRoot C:\terraglyph-ci\games` and the `a079be131d` baseline saved by
+  CI run 48170188594:
+  - exit 0, PASS in 239 s;
+  - *Showdown*: 109 s, 202,509 lines, 0 diff;
+  - *Phantom*: 93 s, 200,183 lines, 0 diff;
+  - *Jinx*: 16 s, 16,965 lines, `MMFW: 8 archives open, 0 failed`,
+    `mmfw check: 8 archives, 0 failed`, `self-test done`. Its (d) was not
+    checked, since there is no baseline log yet.
+  - A second *Jinx* run against the first differs in 0 lines, so *Jinx*
+    adds no noise.
+- **Left:** the last box, after this PR merges.
 
 ## Definition of done
 
@@ -146,3 +185,18 @@ The diff is 8 files, all in `engines/terraglyph/`, the scope lock's list.
 ## Out-of-scope captures
 
 Record anything tempting here as a one-line follow-up and move on.
+
+- **Done (Jeff's go, "Fix the flake first").**
+  - Self-test stream flake: fork [#110](https://github.com/barefootbetters/scummvm/pull/110)
+    stops sound before each check, since a clip left over from the previous
+    check could fill the four voice streams. Showdown's baseline changed by
+    128 lines (accepted).
+  - Slowest-room noise: [#412](https://github.com/barefootbetters/terraglyph-engine/pull/412)
+    adds noise rule 7, and the compare now normalizes the stored baseline
+    again.
+- **Recorded, not fixed.** A branch based before `a079be131d` fails its
+  base run, because *Jinx* there ends on the unsupported-game dialog. The
+  fix is to rebase it. Noted in `self-test.md`.
+- **Follow-up.** The console commands `mmfw_list` and `mmfw_info` have not
+  been run interactively. Jinx has no game loop to open the console from;
+  the first Gen 2 packet with a loop can check them.
