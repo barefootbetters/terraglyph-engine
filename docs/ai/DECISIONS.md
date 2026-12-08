@@ -11,6 +11,35 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-07 — WP-147 D5 and D6 (the runner, and pushes only)
+
+**Context.** Two things came up while WP-147 ran. First, the laptop that
+holds the game data has no admin rights, so the runner can't be a Windows
+service under a dedicated account. Second, GitHub's runner page warned
+against self-hosted runners on a public repository. A `pull_request` run
+takes its workflow file from the PR, so a PR from another fork could
+delete the job's `if:` and run its own code on the runner
+([WP-147](../work-packets/WP-147-selftest-gate.md) §Decisions,
+[EC-021](../execution-checklists/EC-021-selftest-gate.md) Step 4).
+
+**Decision (Jeff, 2026-12-07).**
+
+- **D5, the runner:** registered without a service (`config.cmd
+  --unattended`, then `run.cmd`) under Jeff's own account on the work
+  laptop. Jobs run only while `run.cmd` is open. This replaces D4's "on
+  Jeff's main PC"; the check stays required.
+- **D6, pushes only:** the `terraglyph-selftest` workflow runs on pushes to
+  the fork's own branches (not `master` or `classics`) and by hand, never
+  on `pull_request`. The check lands on the pushed commit, the PR's head,
+  so it still gates PRs. A PR from another fork starts nothing until its
+  branch is pushed to the fork. Jeff accepts an intended change with a
+  manual run marked **accept**, in place of the `selftest-change-ok` label.
+  A passing accept run records the acceptance and re-runs the commit's
+  push check, because a PR counts only the push run's check (fork #103,
+  2026-12-08).
+
+---
+
 ## 2026-12-07 — WP-147 decisions (the self-test gate and the command guard)
 
 **Context.** The self-test is every engine packet's gate, but only a person
