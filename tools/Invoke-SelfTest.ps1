@@ -121,6 +121,9 @@ $NoiseRules = @(
     @{ Name = 'audio rate converter'
        Why = "ScummVM's audio thread logs these, and they land in a different place from run to run."
        Pattern = '^RateConverter_Impl::'; Drop = $true }
+    @{ Name = 'build date'
+       Why = "The first line carries the build's compile time, and CI compares a base build with a head build."
+       Pattern = '^(ScummVM \S+) \(.*\)$'; Replace = '$1 (<build>)' }
 )
 
 # Criterion (a), exactly pre-flight F4's two patterns. The bare word
