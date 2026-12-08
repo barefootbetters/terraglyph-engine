@@ -275,6 +275,29 @@ Each one is also logged in [DECISIONS.md](../ai/DECISIONS.md).
   after 24 hours and are re-run. *Not taken:* informative only, or a
   dedicated machine.
 
+**Decided during execution (Jeff, 2026-12-07):**
+
+- **D5: the runner runs as Jeff, on the work laptop.** The laptop has no
+  admin rights, so §Scope 5's Windows service under a dedicated account
+  can't be installed. **Decided:** register the runner without a service
+  (`config.cmd --unattended`, then `run.cmd`) under Jeff's own account.
+  Jobs run only while `run.cmd` is open. *Not taken:* another PC with admin,
+  set up as §Scope 5 has it; or deferring the runner.
+- **D6: pushes only, never `pull_request`.** Found when the runner page
+  warned against self-hosted runners on a public repository: a
+  `pull_request` run takes the workflow file from the PR itself, so a PR
+  from another fork could rewrite `terraglyph-selftest.yml`, drop its `if:`
+  and run its own code on the runner, which under D5 is Jeff's account.
+  §Scope 6's `if:` was never a lock; the approval click was the only one.
+  **Decided:** the workflow runs on pushes to the fork's own branches (not
+  `master` or `classics`) and by hand. A push compares with its merge-base
+  on `scooby-engine`. An intended change is accepted by a manual run with
+  **accept** ticked, in place of the `selftest-change-ok` label. The check
+  lands on the pushed commit, the PR's head, so it still gates PRs from the
+  fork's branches; a PR from another fork starts nothing until its branch is
+  pushed to the fork. *Not taken:* keep `pull_request` and rely on the
+  approval policy alone; or drop the CI half for now.
+
 ## Dependencies
 
 - **Fork pin:** `scooby-engine` at or after `4dcf7db2a1` (WP-144's engine-only

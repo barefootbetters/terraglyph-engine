@@ -14,8 +14,8 @@ The engine runs a self-test at start-up when its debug channels are on: about
 two dozen `check…()` calls in `TerraglyphEngine::run()` that log what they
 observe for *Showdown* and *Phantom*. Its last line is `self-test done`.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for both titles and compares
-the result with an earlier run. The fork runs the same script on every PR to
-`scooby-engine`, as a required check.
+the result with an earlier run. The fork runs the same script on every push
+to its branches, as a required check on PRs to `scooby-engine`.
 
 ## Running it locally
 
@@ -99,39 +99,48 @@ under load, and the runner shares Jeff's PC.
 ## The CI check
 
 `.github/workflows/terraglyph-selftest.yml` on the fork's `scooby-engine`
-branch runs on every PR to `scooby-engine` and every push to it.
+branch runs on every push to a branch of the fork other than `master` and
+`classics`, and when run by hand.
 
-- **Where:** a self-hosted runner on Jeff's PC, labels `self-hosted`,
-  `windows` and `terraglyph-gamedata`. It holds the game data and MSYS2.
-- **Whose PRs:** only PRs whose head is the fork itself. The job's `if:`
-  skips a PR from another fork, so its code never runs on the PC, and the
-  fork's Actions setting requires approval for all outside collaborators as a
-  second lock. A skipped job counts as passing for a required check, so a
-  PR from another fork isn't gated by it: to gate one, push its branch to the
-  fork and open the PR from there.
+- **Where:** a self-hosted runner on Jeff's laptop, labels `self-hosted`,
+  `windows` and `terraglyph-gamedata`, run with `run.cmd` under Jeff's own
+  account (no admin on that machine, so no service account). It holds the
+  game data (`C:\terraglyph-ci\games`) and MSYS2. Jobs run only while
+  `run.cmd` is open.
+- **Pushes only, never `pull_request`.** A `pull_request` run takes the
+  workflow file from the PR itself, so a PR from another fork could rewrite
+  it and run its own code on the runner, as Jeff; a job `if:` can't stop
+  that. Pushes and manual runs need write access to the fork. The check
+  lands on the pushed commit, which is the head of any PR from that branch,
+  so it gates PRs all the same. A PR from another fork starts nothing: to
+  gate one, read it, then push its branch to the fork. The fork's approval
+  policy for PRs from forks (`all_external_contributors`) stays on as well.
 - **The script** comes from this repo at `main` (the repository variable
   `TERRAGLYPH_TOOLS_REF` names a docs branch instead, to try a script change
   before it merges).
 - **The build** is out of tree, with `--enable-engine=terraglyph`, in build
   folders the runner keeps between jobs (`build-head`, `build-base`).
 - **The baseline.** A push to `scooby-engine` saves its normalized logs on
-  the runner under `baselines\<sha>`. A PR compares with its base SHA's logs,
-  building and running the base first if they're missing. A base that
-  predates the `self-test done` marker (the PR that added it) has no
-  baseline, and the check covers (a)–(c) only.
+  the runner under `baselines\<sha>`. A push to another branch compares with
+  its merge-base on `scooby-engine`, building and running that commit first
+  if its logs are missing. A base that predates the `self-test done` marker
+  (the branch that added it) has no baseline, and the check covers (a)–(c)
+  only.
 - **What leaves the runner:** `summary.md` (also shown on the run's summary
   page) and `diff.txt`, as the `terraglyph-selftest` artifact, kept 14 days.
   The logs stay on the runner.
 
 ### Accepting an intended change
 
-When a PR changes check lines on purpose, the check goes red on (d) and
+When a branch changes check lines on purpose, the check goes red on (d) and
 `summary.md` lists the lines. If the change is what the packet meant, Jeff
-adds the label **`selftest-change-ok`** to the PR. Adding it re-runs the job
-with `-AcceptChanges`, and the check goes green with the lines still listed.
-The label is the record that the change was decided, not drifted into.
+runs the workflow by hand on the branch: **Actions → terraglyph-selftest →
+Run workflow**, the branch, **accept** ticked. That run passes
+`-AcceptChanges`, and the check on the same commit goes green with the lines
+still listed. The manual run, with its actor, is the record that the change
+was decided, not drifted into.
 
-### When the PC is off
+### When the runner is off
 
 The check is required, so a PR waits. A queued job expires after 24 hours;
 re-run it from the PR's Checks tab once the runner is back.
