@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-    Run the TerraGlyph engine's in-process self-test headlessly for each Gen 1
-    title, normalize the logs and compare them with a baseline (WP-147).
+    Run the TerraGlyph engine's in-process self-test headlessly for each
+    title, normalize the logs and compare them with a baseline (WP-147; Jinx
+    added by WP-148).
 
 .DESCRIPTION
     For each title the script writes a temporary ScummVM config:
@@ -12,7 +13,8 @@
     which kills only the process it started. --debuglevel=11 turns on every
     debug channel, so the self-test block in TerraglyphEngine::run() runs;
     the engine logs "self-test done" at its end, and test_script=quit then
-    ends the run with exit 0.
+    ends the run with exit 0. Jinx (Gen 2) has no game loop yet: its run
+    reads and checks its MMFW archives, logs "self-test done" and returns.
 
     The log is cut after "self-test done" and normalized with the named noise
     rules below ($NoiseRules); each says why its text varies from run to run.
@@ -35,10 +37,10 @@
     The built scummvm.exe.
 
 .PARAMETER Title
-    showdown, phantom or all (default all).
+    showdown, phantom, jinx or all (default all).
 
 .PARAMETER GameRoot
-    The folder holding one folder per title (showdown, phantom). Default:
+    The folder holding one folder per title (showdown, phantom, jinx). Default:
     tools\exes next to this script, the local copies every hand-run baseline
     has used.
 
@@ -78,7 +80,7 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$ScummVM,
-    [ValidateSet('showdown', 'phantom', 'all')]
+    [ValidateSet('showdown', 'phantom', 'jinx', 'all')]
     [string]$Title = 'all',
     [string]$GameRoot = (Join-Path $PSScriptRoot 'exes'),
     [string]$Baseline = '',
@@ -93,10 +95,12 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
-# The Gen 1 titles: config target, gameid, and the folder under -GameRoot.
+# The titles: config target, gameid, and the folder under -GameRoot. Jinx is
+# Gen 2 (WP-148): the MMFW archive reader's checks, then a clean stop.
 $Titles = [ordered]@{
     showdown = @{ GameId = 'showdown';      Folder = 'showdown' }
     phantom  = @{ GameId = 'phantomknight'; Folder = 'phantom' }
+    jinx     = @{ GameId = 'jinxsphinx';    Folder = 'jinx' }
 }
 
 $EndMarker = 'self-test done'
