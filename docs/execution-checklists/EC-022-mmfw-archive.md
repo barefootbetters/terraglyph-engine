@@ -10,8 +10,8 @@ title: "EC-022: WP-148 MMFW archive reader run sheet"
 it's done. Each step ends on a check that reads the result back.
 **Status:** not started.
 
-Decisions D1–D4 are the WP's, not this sheet's. Where a step depends on one,
-it names it.
+Decisions D1–D4 are the WP's, not this sheet's; Jeff decided all four on
+2026-12-08, as recommended. Where a step depends on one, it names it.
 
 ---
 
@@ -21,12 +21,15 @@ it names it.
       branch or worktree in this repo or the fork.
 - [x] D1–D4 decided by Jeff (2026-12-08, as recommended), recorded in the
       WP and [DECISIONS.md](../ai/DECISIONS.md).
-- [ ] Pre-flight `pre-flight-WP-148-<date>.md`, verdict READY. It records:
-  - the fork pin;
-  - the binary identities of Jinx's `Scooby.exe` and the three detection
-    files;
-  - that `ADGF_UNSUPPORTED` blocks a Jinx launch today (the reason for D1);
-  - the runner's `TG_GAMES` contents (D4).
+- [x] Pre-flight [pre-flight-WP-148-2026-12-08](../reference/pre-flight-WP-148-2026-12-08.md),
+      verdict READY. It records:
+  - the pin `9cf0f2d526`;
+  - the binary identities of Jinx's three detection files;
+  - the layout across 18 archives, with 32-byte names (F1, F2);
+  - the dialog that blocks a Jinx launch today, and the clean exit with
+    `ADGF_UNSTABLE` and `kNoError` (F3, F4);
+  - the order for adding Jinx to the gate (F5);
+  - the analyzed Ghidra project `ghidra\jinx.gpr` (F7).
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
       worktree, both pushed as the claim. `C:\dev\scummvm` is untouched.
 
@@ -68,14 +71,16 @@ it names it.
 
 ## Step 4 — The gate and the PRs (time-box: 0:45)
 
-- [ ] Per D4: `Invoke-SelfTest.ps1` gains `jinx`; Jeff has the `jinx`
-      folder in the runner's `TG_GAMES`.
 - [ ] Fork PR opened. Its `terraglyph-selftest` check is green for
-      *Showdown* and *Phantom* without an accept run.
-- [ ] Per D4: Jeff starts the accept run for Jinx's first baseline; the
-      check goes green on its own after it.
-- [ ] Docs PR: the format doc, the probe, the WP's Result, WORK_INDEX and
-      this sheet.
+      *Showdown* and *Phantom* without an accept run. Jeff merges it.
+- [ ] Per D4, only after that merge: `tools/exes/jinx` copied to
+      `C:\terraglyph-ci\games\jinx`, and `Invoke-SelfTest.ps1` gains
+      `jinx` (`GameId = 'jinxsphinx'`). A local run of the script on the
+      merged build passes for all three titles.
+- [ ] Docs PR: the format doc, the probe, the script change, the WP's
+      Result, WORK_INDEX and this sheet. Jeff merges it.
+- [ ] A `workflow_dispatch` run on `scooby-engine` (no accept) runs Jinx,
+      passes, and saves a baseline with `jinx.normalized.log`.
 
 **Outcome:**
 

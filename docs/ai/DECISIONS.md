@@ -31,9 +31,10 @@ the CI gate runs only *Showdown* and *Phantom*
 - **D3, the scripts archive:** the probe checks the `.mms` count and
   offsets; the engine reader doesn't open it. Its names wait for the
   scripts packet.
-- **D4, the CI gate:** Jinx joins `Invoke-SelfTest.ps1` in this packet.
-  Jeff copies the `jinx` folder into the runner's `TG_GAMES` and starts the
-  accept run for its first baseline.
+- **D4, the CI gate:** Jinx joins `Invoke-SelfTest.ps1` in this packet,
+  with a `jinx` folder in the runner's `TG_GAMES`. The script change lands
+  after the fork PR, and the first Jinx baseline saves itself on the next
+  push (the pre-flight found no accept run is needed).
 
 ---
 

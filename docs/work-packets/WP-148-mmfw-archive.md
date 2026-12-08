@@ -5,7 +5,7 @@ title: "WP-148: The MMFW archive reader (Gen 2)"
 
 # WP-148: The `MMFW` archive reader as a `Common::Archive` (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-08). D1–D4 [decided](#decisions) by Jeff that day, as recommended; pre-flight not yet run.
+**Status:** 📝 Drafted (2026-12-08). D1–D4 [decided](#decisions) by Jeff that day, as recommended. [Pre-flight](../reference/pre-flight-WP-148-2026-12-08.md) READY the same day.
 **Phase:** 3 (resource loading). It takes the Phase 3 provisional line "`MMFW` container parser as `Common::Archive` subclass (Gen 2 / Gen 3)".
 **Depends on:** WP-012 ✅ (Jinx detected as `kGen2`), WP-013 ✅ (Activity Challenge is Gen 2), WP-014 ✅ (the Gen 1 reader this one mirrors), WP-147 ✅ (the self-test gate that guards Gen 1 while this lands)
 **Unblocks:** every Gen 2 resource packet: pictures (`.MMP`), sounds (`.MMA`), films (`.MMF`) and scripts (`.mms`); Activity Challenge after Jinx; the Gen 3 reader for *Case File #1*
@@ -43,8 +43,9 @@ against the executable and written into the format doc:
 | `0x1A` | 8 | two u32s; equal in the `MM` archives |
 | `0x22` | 2 | **member count** |
 | `0x24` | 4 × (count + 1) | **member offsets**, ascending; the last is the file size |
-| after the offsets | 32 × count | name records: a u16, then a 30-byte name padded with NULs (`MM` archives) |
-| after the names | to the first member | a per-member block, not mapped |
+| after the offsets | 2 | `0x0000` in every archive |
+| then | 32 × count | names, each NUL-padded to 32 bytes: up to 31 characters (`ToolbarSSsnackBoxAnim_0001.PICT`), `MM` archives only |
+| after the names | to the first member | a per-member block, not mapped: about 14 bytes a member in the sounds, 15 in the pictures, 30 in the films |
 
 Numbers are big-endian after `MM 00 03` and little-endian after `II 03 00`.
 For every archive the count and offsets fit the file exactly:
@@ -65,12 +66,14 @@ Names read like the game's own: `Global_9501_1_SHAGGY.AIF` in the sounds,
 `AhmedSzALips_01` and `BDdockEmptySign_Mask` in the pictures,
 `FFendGame.flm` in the films. The scripts archive has no name records where
 the others have them; a run of small little-endian u16s follows its offsets
-instead.
+instead. The [pre-flight](../reference/pre-flight-WP-148-2026-12-08.md) ran
+the same probe over Activity Challenge's and *Case File #1*'s archives:
+all nine fit too.
 
-The `HD` archives look like the hard-disk install's copies of members that
-are also in the `Mummy` archives. Which copy the game reads is a question
-for the Gen 2 resource packets, not this one: here each archive is opened
-on its own.
+The `HD` archives aren't copies of the `Mummy` ones: the two share no
+member names (the pre-flight's F2), and no archive repeats a name within
+itself. How the game picks an archive for a name is a question for the
+Gen 2 resource packets; here each archive is opened on its own.
 
 ## Scope
 
@@ -110,9 +113,10 @@ on its own.
    opens Jinx's archives (the `.mms` per D3). It logs each archive's tag and
    count on the `resource` channel at level 1, and every member's offset
    and size at level 2. At level 3 it reads every member back through
-   `createReadStreamForMember()`. Then it stops with a clear message that
-   the Gen 2 game isn't playable yet, rather than an error. How Jinx reaches
-   `run()` is D1.
+   `createReadStreamForMember()`. Then it logs that the Gen 2 game isn't
+   playable yet and returns `Common::kNoError`. An error return would open a
+   dialog and hang a headless run (pre-flight F4). How Jinx reaches `run()`
+   is D1.
 7. **Console:** `mmfw_list <archive> [prefix]` and
    `mmfw_info <archive> <name>`, beside `art_list` and `art_info`.
 8. **The self-test end marker.** On Gen 2 the level-3 block ends with the
@@ -121,8 +125,12 @@ on its own.
 
 **C. The gate (docs repo, per D4).**
 
-9. `tools/Invoke-SelfTest.ps1` gains `jinx` as a title, and its baseline is
-   saved through the accept flow.
+9. `tools/Invoke-SelfTest.ps1` gains `jinx` as a title. It lands only
+   after the fork PR is merged: CI runs `main`'s script against the base
+   commit too, and a base without the reader can't launch Jinx. Jinx's
+   first baseline is then saved by the next push to `scooby-engine`, with
+   no accept run, because the script reports a title with no baseline log
+   as not checked rather than failed.
 
 ### Out of scope
 
@@ -168,8 +176,9 @@ on its own.
 - **D4. Jinx in the CI gate.**
   - *(a, decided)* Yes, in this packet. Without it the Gen 2 self-test
     runs only by hand, the gap WP-147 closed for Gen 1. It needs a `jinx`
-    folder under the runner's `TG_GAMES` (Jeff copies it, about 500 MB) and
-    an accept run for the new title.
+    folder under the runner's `TG_GAMES` (about 500 MB). As drafted it
+    also needed an accept run; the pre-flight found the first baseline
+    saves itself (item 9).
   - *(b, not taken)* Later, when Gen 2 has more than the reader to check.
 
 ## Dependencies
@@ -200,9 +209,9 @@ on its own.
    reads back with the expected size: 0 bad.
 5. A corrupted copy is rejected with a warning that names the fault, and
    the engine doesn't crash. Three cases: a wrong magic, an offset table
-   past the file's end, and a zeroed name record. A copy's corruption lies
-   past the first 5,000 bytes where the detection MD5 allows; where it
-   can't, the case is tested on `MmfwArchive` directly from the console.
+   past the file's end, and a zeroed name record. Each is made in a scratch
+   copy of an archive the detection entry doesn't hash (any but
+   `Mummy.MMP` and `Mummy.mms`), so the game is still detected.
 6. Per D1: Jinx starts, runs the reader and stops with the item 6 message,
    without a crash.
 7. `grep -E '(fopen|std::ifstream|CreateFile[AW]?)' engines/terraglyph/`
@@ -211,8 +220,8 @@ on its own.
    The fork diff stays inside `engines/terraglyph/`.
 9. The fork PR's `terraglyph-selftest` check is green for *Showdown* and
    *Phantom* without an accept run: Gen 1's output is unchanged.
-10. Per D4: the gate runs Jinx, and its baseline is saved through an accept
-    run that Jeff starts.
+10. Per D4: after the docs PR lands, a push run on `scooby-engine` runs
+    Jinx, passes, and saves a baseline holding `jinx.normalized.log`.
 
 ## Deliverables
 
