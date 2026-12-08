@@ -124,6 +124,9 @@ $NoiseRules = @(
     @{ Name = 'build date'
        Why = "The first line carries the build's compile time, and CI compares a base build with a head build."
        Pattern = '^(ScummVM \S+) \(.*\)$'; Replace = '$1 (<build>)' }
+    @{ Name = 'slowest magnet room'
+       Why = 'The magnet room check names the room whose list was slowest, which depends on machine load. The room, state and failure counts stay compared.'
+       Pattern = '(the slowest list <t>) \([^)]*\)'; Replace = '$1 (<room>)' }
 )
 
 # Criterion (a), exactly pre-flight F4's two patterns. The bare word
@@ -276,7 +279,9 @@ try {
             # Diff copies under relative names, so diff.txt (which leaves the
             # machine in CI) carries no local paths.
             foreach ($side in 'baseline', 'run') { New-Item -ItemType Directory -Force -Path (Join-Path $work $side) | Out-Null }
-            Copy-Item -LiteralPath $baseFile -Destination (Join-Path $work "baseline\$t.log")
+            # The baseline is normalized again, so a rule added since it was
+            # saved applies to both sides (the rules leave normalized text as is).
+            [System.IO.File]::WriteAllLines((Join-Path $work "baseline\$t.log"), (Get-NormalizedLines ([System.IO.File]::ReadAllLines($baseFile))).Lines)
             Copy-Item -LiteralPath $normLog -Destination (Join-Path $work "run\$t.log")
             Push-Location -LiteralPath $work
             try { $d = & git diff --no-index --no-color --no-prefix -U0 -- "baseline/$t.log" "run/$t.log" 2>&1; $gitExit = $LASTEXITCODE }

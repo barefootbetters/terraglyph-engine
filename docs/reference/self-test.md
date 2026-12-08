@@ -87,6 +87,11 @@ add a new one the same way, with its why here and in the script's
 | 4 | Drop `, OVER <t>` from `magnet core check time:` | The magnet core check flags a press slower than 1 ms; on a debug build that depends on machine load. The press count and the sum stay compared |
 | 5 | Drop lines starting `RateConverter_Impl::` | ScummVM's audio thread logs these, and they land in a different place from run to run |
 | 6 | `ScummVM <version> (<build date>)` → `ScummVM <version> (<build>)` | The first line carries the build's compile time. CI compares a base build with a head build |
+| 7 | In `magnet room check:`, the room after `the slowest list <t>` → `<room>` | Which room's list was slowest depends on machine load. The room, state and failure counts stay compared |
+
+The comparison normalizes the stored baseline again with the current rules, so
+a rule added after a baseline was saved applies to both sides. The rules leave
+already-normalized text unchanged.
 
 Measured on the WP-147 build: two runs of one build, and two builds of one
 source, differ in 0 lines after
@@ -94,7 +99,9 @@ the rules. Leaving out rule 1 makes about 400,000 lines differ, rule 2 4–6,
 rule 3 2,530 (*Showdown*) or 4 (*Phantom*), rule 5 8 (*Phantom*), and rule 6
 the first line between two builds. Rule 4 didn't fire in those runs (the
 slowest press was 1 ms, the limit); the pre-flight saw it on the same code
-under load, and the runner shares Jeff's PC.
+under load, and the runner shares Jeff's PC. Rule 7 came from fork PR #108's
+check (run 48161873510): *Phantom*'s slowest room was `ROOM_P10_Throne_Room`
+against the baseline's `ROOM_P12_Dining_Room`, the only line that differed.
 
 ## The CI check
 
