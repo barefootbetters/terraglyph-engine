@@ -5,7 +5,7 @@ title: "WP-148: The MMFW archive reader (Gen 2)"
 
 # WP-148: The `MMFW` archive reader as a `Common::Archive` (Gen 2)
 
-**Status:** 🚧 Executed (2026-12-08): criteria 1–9 met, [§Result](#result). Criterion 10, the run that saves Jinx's first baseline, follows this packet's docs PR. D1–D4 [decided](#decisions) by Jeff that day, as recommended. [Pre-flight](../reference/pre-flight-WP-148-2026-12-08.md) READY the same day.
+**Status:** ✅ Done (2026-12-08): all ten criteria met, [§Result](#result). D1–D4 [decided](#decisions) by Jeff that day, as recommended. [Pre-flight](../reference/pre-flight-WP-148-2026-12-08.md) READY the same day.
 **Phase:** 3 (resource loading). It takes the Phase 3 provisional line "`MMFW` container parser as `Common::Archive` subclass (Gen 2 / Gen 3)".
 **Depends on:** WP-012 ✅ (Jinx detected as `kGen2`), WP-013 ✅ (Activity Challenge is Gen 2), WP-014 ✅ (the Gen 1 reader this one mirrors), WP-147 ✅ (the self-test gate that guards Gen 1 while this lands)
 **Unblocks:** every Gen 2 resource packet: pictures (`.MMP`), sounds (`.MMA`), films (`.MMF`) and scripts (`.mms`); Activity Challenge after Jinx; the Gen 3 reader for *Case File #1*
@@ -252,8 +252,9 @@ whose step outcomes carry the full evidence.
 - Fork [barefootbetters/scummvm#108](https://github.com/barefootbetters/scummvm/pull/108),
   merged as `a079be131d`: the reader, the Gen 2 startup, the console
   commands and the D1 flag.
-- This packet's docs PR: the format doc, the probe, the `jinx` title, this
-  Result.
+- Docs [barefootbetters/terraglyph-engine#413](https://github.com/barefootbetters/terraglyph-engine/pull/413),
+  merged as `3929036`: the format doc, the probe, the `jinx` title, this
+  Result. A closing PR records criterion 10 and the pre-flight's lessons.
 - Two self-test flakes surfaced on #108's check and were fixed first:
   - fork [#110](https://github.com/barefootbetters/scummvm/pull/110):
     sound stopped between checks;
@@ -271,7 +272,7 @@ whose step outcomes carry the full evidence.
 | 7 | No direct file API | ✅ | The grep finds nothing, new files included. |
 | 8 | 0 errors and 0 warnings in `engines/terraglyph/`; diff inside it | ✅ | Full build exit 0 with no terraglyph warnings. The rebuild of the merged tree has none either. The 8 files changed are all in `engines/terraglyph/`. |
 | 9 | Fork check green for Gen 1 without an accept run | ✅ | Run 48161873510 on `26dc3dfe7b` (re-run): *Showdown* and *Phantom* 0 diff against `96fad7b110`. No accept record for that commit. |
-| 10 | A `scooby-engine` run runs Jinx, passes, saves `jinx.normalized.log` | ⏳ | Needs this docs PR on `main`. Locally, the merged build passes all three titles: *Jinx* 16 s, 16,965 lines, and a second run differs in 0 lines. |
+| 10 | A `scooby-engine` run runs Jinx, passes, saves `jinx.normalized.log` | ✅ | `workflow_dispatch` [run 48174528827](https://github.com/barefootbetters/scummvm/actions/runs/48174528827) on `scooby-engine` (`a079be131d`), no accept, after #413 merged: *Showdown* PASS in 90 s, *Phantom* 98 s, *Jinx* 15 s with 16,965 lines. `Baseline saved` with `jinx.normalized.log` (973,602 bytes), which holds `MMFW: 8 archives open, 0 failed`, `mmfw check: 8 archives, 0 failed` and `self-test done`. Locally, a second *Jinx* run differs in 0 lines. |
 
 Not checked: `mmfw_list` and `mmfw_info` interactively. The console needs a
 game loop, and Jinx has none yet.
