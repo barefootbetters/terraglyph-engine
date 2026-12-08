@@ -5,7 +5,7 @@ title: "WP-148: The MMFW archive reader (Gen 2)"
 
 # WP-148: The `MMFW` archive reader as a `Common::Archive` (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-08). D1–D4 [wait for Jeff](#decisions); pre-flight not yet run.
+**Status:** 📝 Drafted (2026-12-08). D1–D4 [decided](#decisions) by Jeff that day, as recommended; pre-flight not yet run.
 **Phase:** 3 (resource loading). It takes the Phase 3 provisional line "`MMFW` container parser as `Common::Archive` subclass (Gen 2 / Gen 3)".
 **Depends on:** WP-012 ✅ (Jinx detected as `kGen2`), WP-013 ✅ (Activity Challenge is Gen 2), WP-014 ✅ (the Gen 1 reader this one mirrors), WP-147 ✅ (the self-test gate that guards Gen 1 while this lands)
 **Unblocks:** every Gen 2 resource packet: pictures (`.MMP`), sounds (`.MMA`), films (`.MMF`) and scripts (`.mms`); Activity Challenge after Jinx; the Gen 3 reader for *Case File #1*
@@ -138,39 +138,39 @@ on its own.
 
 ## Decisions
 
-Each has a recommendation. Jeff decides; this section records the answer.
+**Decided (Jeff, 2026-12-08: "Yes, recommended"):** D1 (a), D2 (a), D3 (a) and D4 (a). The options not taken stay below for the record.
 
 - **D1. How Jinx reaches `run()`.** Detection marks it `ADGF_UNSUPPORTED`,
   and ScummVM refuses to start such a game, so the reader can't run
   through a normal launch.
-  - *(a, recommended)* Change Jinx to `ADGF_UNSTABLE`, the flag
+  - *(a, decided)* Change Jinx to `ADGF_UNSTABLE`, the flag
     *Showdown* and *Phantom* had while they were being ported. It starts
     after the "not yet fully supported" warning, runs the reader, and stops
     with the message from item 6.
-  - *(b)* Keep `ADGF_UNSUPPORTED` and check the reader only from a
+  - *(b, not taken)* Keep `ADGF_UNSUPPORTED` and check the reader only from a
     console command on a Gen 1 launch that opens Jinx's files by path.
     Detection stays untouched, but the reader never runs on a Jinx launch,
     and item 6 drops out.
 - **D2. Which titles the reader is checked against.**
-  - *(a, recommended)* Jinx in the engine; Activity Challenge and
+  - *(a, decided)* Jinx in the engine; Activity Challenge and
     *Case File #1* through the probe only. The probe costs minutes and shows
     whether the layout holds across Gen 2 and into Gen 3.
-  - *(b)* Jinx only, the others left for their own packets.
-  - *(c)* Also launch Activity Challenge, which needs D1 for that entry
+  - *(b, not taken)* Jinx only, the others left for their own packets.
+  - *(c, not taken)* Also launch Activity Challenge, which needs D1 for that entry
     too.
 - **D3. The scripts archive (`.mms`).** Its numbers are little-endian, and
   its names aren't where the other archives have them.
-  - *(a, recommended)* The probe checks its count and offsets; the engine
+  - *(a, decided)* The probe checks its count and offsets; the engine
     reader doesn't open it. The scripts packet maps its names along with
     its format.
-  - *(b)* The engine opens it too, with members named by index
+  - *(b, not taken)* The engine opens it too, with members named by index
     (`#0000`…) until the names are mapped.
 - **D4. Jinx in the CI gate.**
-  - *(a, recommended)* Yes, in this packet. Without it the Gen 2 self-test
+  - *(a, decided)* Yes, in this packet. Without it the Gen 2 self-test
     runs only by hand, the gap WP-147 closed for Gen 1. It needs a `jinx`
     folder under the runner's `TG_GAMES` (Jeff copies it, about 500 MB) and
     an accept run for the new title.
-  - *(b)* Later, when Gen 2 has more than the reader to check.
+  - *(b, not taken)* Later, when Gen 2 has more than the reader to check.
 
 ## Dependencies
 

@@ -19,8 +19,8 @@ it names it.
 
 - [ ] WP-148 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1–D4 decided by Jeff, recorded in the WP and
-      [DECISIONS.md](../ai/DECISIONS.md).
+- [x] D1–D4 decided by Jeff (2026-12-08, as recommended), recorded in the
+      WP and [DECISIONS.md](../ai/DECISIONS.md).
 - [ ] Pre-flight `pre-flight-WP-148-<date>.md`, verdict READY. It records:
   - the fork pin;
   - the binary identities of Jinx's `Scooby.exe` and the three detection

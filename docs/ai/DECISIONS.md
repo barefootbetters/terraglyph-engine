@@ -11,6 +11,32 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-08 — WP-148 decisions (the `MMFW` archive reader)
+
+**Context.** WP-148 is the first Gen 2 packet: it maps the `MMFW`
+container's index and gives the fork a reader for Jinx's archives. Jinx is
+detected but marked `ADGF_UNSUPPORTED`, which ScummVM refuses to start, and
+the CI gate runs only *Showdown* and *Phantom*
+([WP-148](../work-packets/WP-148-mmfw-archive.md) §Decisions).
+
+**Decision (Jeff, 2026-12-08: "Yes, recommended").**
+
+- **D1, how Jinx reaches `run()`:** Jinx's entry becomes `ADGF_UNSTABLE`,
+  as Gen 1 was while it was ported. It starts after the "not yet fully
+  supported" warning, runs the reader and stops with a message that the
+  game isn't playable yet.
+- **D2, titles checked:** Jinx in the engine. Activity Challenge and
+  *Case File #1* through the probe script only; both stay
+  `ADGF_UNSUPPORTED`.
+- **D3, the scripts archive:** the probe checks the `.mms` count and
+  offsets; the engine reader doesn't open it. Its names wait for the
+  scripts packet.
+- **D4, the CI gate:** Jinx joins `Invoke-SelfTest.ps1` in this packet.
+  Jeff copies the `jinx` folder into the runner's `TG_GAMES` and starts the
+  accept run for its first baseline.
+
+---
+
 ## 2026-12-07 — WP-147 D5 and D6 (the runner, and pushes only)
 
 **Context.** Two things came up while WP-147 ran. First, the laptop that
