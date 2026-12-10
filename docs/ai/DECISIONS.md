@@ -11,6 +11,27 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-09 — WP-149 decisions (the `MMFW` pictures)
+
+**Context.** WP-149 decodes the pictures in Jinx's `.MMP` archives. Drafting
+solved the format, so the open questions were what a Jinx launch shows,
+where the LZO1X decompressor lives, and which titles the engine covers
+([WP-149](../work-packets/WP-149-mmfw-pictures.md) §Decisions).
+
+**Decision (Jeff, 2026-12-09: "Yes, as recommended").**
+
+- **D1, what a Jinx launch shows:** the main menu background,
+  `BKGD_MainMenu.PICT`. The window stays open with the console available,
+  and `pict_show` looks at any picture. The self-test run still ends by
+  itself.
+- **D2, the LZO1X decoder:** our own, bounds-checked, in
+  `engines/terraglyph/`. Sharing Blade Runner's through
+  `common/compression/` can wait until the engine is submitted upstream.
+- **D3, titles:** Jinx in the engine. Activity Challenge and
+  *Case File #1* through the probe only.
+
+---
+
 ## 2026-12-08 — WP-148 decisions (the `MMFW` archive reader)
 
 **Context.** WP-148 is the first Gen 2 packet: it maps the `MMFW`
