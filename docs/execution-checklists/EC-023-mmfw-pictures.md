@@ -10,8 +10,8 @@ title: "EC-023: WP-149 MMFW pictures run sheet"
 it's done. Each step ends on a check that reads the result back.
 **Status:** 📝 drafted 2026-12-09, not started.
 
-Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
-it names it.
+Decisions D1–D3 are the WP's, not this sheet's; Jeff decided all three on
+2026-12-09, as recommended. Where a step depends on one, it names it.
 
 ---
 
@@ -19,21 +19,24 @@ it names it.
 
 - [ ] WP-149 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1–D3 decided by Jeff, recorded in the WP and
-      [DECISIONS.md](../ai/DECISIONS.md).
-- [ ] Pre-flight written, verdict READY. It pins the fork commit and checks:
-  - the WP's layout table and counts, with a decoder written again from
-    the table rather than the drafting one;
-  - that a 32-bit screen for Gen 2 leaves Gen 1's start unchanged;
-  - the `Scooby.exe` and `.MMP` hashes.
+- [x] D1–D3 decided by Jeff (2026-12-09, as recommended), recorded in the WP
+      and [DECISIONS.md](../ai/DECISIONS.md).
+- [x] Pre-flight [pre-flight-WP-149-2026-12-09](../reference/pre-flight-WP-149-2026-12-09.md),
+      verdict READY. It records:
+  - the pin `a079be131d`, and the `Scooby.exe` and `.MMP` hashes;
+  - the format, confirmed by a second decoder (F1) and by the original's
+    own routines (F2, F3);
+  - the bytes to hash, and the menu background's hash (F4);
+  - the 32-bit screen, with all three self-tests unchanged (F5, F6);
+  - what to do when a local self-test ends with exit 127 (F7).
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
       worktree, both pushed as the claim. `C:\dev\scummvm` is untouched.
 
 ## Step 1 — The format and the probe (time-box: 1:30)
 
-- [ ] The routine that draws a row-table picture found in Ghidra, its
-      address recorded. The run rule and the inverted alpha confirmed
-      against it.
+- [ ] The routines in the pre-flight's F2 cited in the format page. What
+      reads the first flags array looked for in Ghidra, and recorded either
+      way.
 - [ ] `tools/Get-MmfwPicture.ps1` per WP §Scope 3, run over all five `.MMP`
       archives: 0 failures, counts as in the WP. CSVs saved beside the
       archives.

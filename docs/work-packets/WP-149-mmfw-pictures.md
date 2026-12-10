@@ -5,7 +5,7 @@ title: "WP-149: The MMFW pictures (Gen 2)"
 
 # WP-149: The `MMFW` pictures, and a Jinx background on screen (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-09). D1–D3 [open](#decisions) for Jeff. No pre-flight yet.
+**Status:** 📝 Drafted (2026-12-09). D1–D3 [decided](#decisions) by Jeff that day, as recommended. [Pre-flight](../reference/pre-flight-WP-149-2026-12-09.md) READY the same day.
 **Phase:** 3 (resource loading; first Gen 2 graphics)
 **Depends on:** WP-148 ✅ (`MmfwArchive`, the mapped index, Jinx in the self-test gate), WP-015 ✅ (the Gen 1 packet this one mirrors)
 **Unblocks:** Gen 2 sprites and rooms; the Gen 3 pictures of *Case File #1*, which use the same format
@@ -53,7 +53,7 @@ the Macintosh PICT format.
 | 2 | version, must be `0x0C` | code (`0x413E70`) |
 | N × 1 | flags the game skips when it skips the names | code; meaning unknown |
 | N × 1 | flags: `0x01` 8-bit pixels, `0x10` row table | code (`0x413D40`, `0x413E00`) |
-| | flags: `0x0C` the alpha: 0 opaque, `0x04` on or off, `0x08` partial | files only |
+| | flags: `0x0C` the alpha: 0 opaque, `0x04` on or off, `0x08` partial | code (`0x413DC0`, `0x412E70`) |
 | N × 4 | height, then width, u16 each | code (`0x42AEC0`) and sizes |
 | N × 4 | size once decompressed; 0 when the member isn't compressed | code (`0x413850`) |
 | N × 1 | palette: 0 none, 1 its own, *n* ≥ 2 the archive's palette *n* − 2 | code (`0x413D60`, `0x413D90`) |
@@ -72,7 +72,7 @@ difference.
 2. With palette 1, 1,024 bytes of palette: 256 colours of 4 bytes.
 3. The pixels, either flat or by row table:
    - **Flat.** Height rows. An 8-bit row is padded to a multiple of 4 bytes.
-   - **Row table** (`0x410960`). 2 × height + 1 u16 offsets from the table's
+   - **Row table** (checked by `0x4107C0`, drawn by `0x4109D0`). 2 × height + 1 u16 offsets from the table's
      start: height offsets to each row's runs, then height + 1 offsets to
      each row's pixels, the last being the end. A row's runs are bytes that
      alternate transparent and drawn widths, starting with transparent. They
@@ -82,9 +82,9 @@ A colour is 4 bytes: alpha, red, green, blue. The alpha is inverted, so 0 is
 opaque and `FF` is transparent.
 
 **One trap.** The last row's run list is padded to 4 bytes with leftover
-bytes, 1 to 3 of them, in 316 of the pictures (287 of them in `Mummy.MMP`).
-A decoder must stop when the runs reach the width. One that reads on to the
-next offset draws past the row.
+bytes, 1 to 3 of them, in 463 of the pictures (408 of them in `Mummy.MMP`).
+A decoder must stop when the runs reach the width, as the original does. One
+that reads on to the next offset draws past the row.
 
 ## Scope
 
@@ -97,10 +97,10 @@ next offset draws past the row.
    field has its evidence level and its generation, and hex citations come
    from at least two archives. `mmfw-container.md` links to it, and its
    type-block row, *Case File #1* note and "Unknowns" are updated.
-2. The trace is finished in Ghidra: the routine that draws a row-table
-   picture is found, and it confirms the run rule and the inverted alpha.
-   What reads the `0x0C` flags, and the first flags array, is recorded if
-   the trace reaches it and stays Unknown if not.
+2. The trace is written up. The pre-flight found the routines that check and
+   draw a row table and read the alpha (its F2), and they confirm the run
+   rule, the inverted alpha and the `0x0C` flags. What reads the first flags
+   array, if anything does, is looked for and stays Unknown if not found.
 3. `tools/Get-MmfwPicture.ps1` (PowerShell 7, the decoding in embedded C#
    for speed). It decodes every picture of an archive, checks each size,
    and writes a CSV: index, name, width, height, flags, palette and an MD5
@@ -118,7 +118,8 @@ next offset draws past the row.
    run, offset and size is checked against the buffer and the picture's
    bounds. LZO1X per D2.
 7. **The screen.** Gen 2 starts in a 32-bit format, since its art is 32-bit.
-   Gen 1 keeps RGB565. What Jinx shows is D1.
+   Gen 1 keeps RGB565. What Jinx shows is D1. The self-test returns before
+   the window opens, with its last two lines unchanged (pre-flight F6).
 8. **Checks.** At `graphics` level 3, every picture is decoded and its MD5
    logged, in the form the probe writes, with a
    `picture check: <n> pictures, <m> failed` line.
@@ -139,30 +140,30 @@ next offset draws past the row.
 
 ## Decisions
 
-Open for Jeff. The recommended option comes first in each.
+**Decided (Jeff, 2026-12-09: "Yes, as recommended"):** D1 (a), D2 (a) and D3 (a). The options not taken stay below for the record.
 
 - **D1. What a normal Jinx launch shows.** Today it reads its archives and
   stops.
-  - *(a, recommended)* It draws `BKGD_MainMenu.PICT` and stays open until
+  - *(a, decided)* It draws `BKGD_MainMenu.PICT` and stays open until
     the window is closed, with the console available. `pict_show` can then
     look at any picture, and `mmfw_list` and `mmfw_info` can be run in the
     game they were written for. The self-test run still ends by itself,
     with today's lines unchanged.
-  - *(b)* Decoder and checks only, no window. Smaller, but nothing can be
+  - *(b, not taken)* Decoder and checks only, no window. Smaller, but nothing can be
     looked at inside ScummVM.
 - **D2. Where the LZO1X decoder lives.** ScummVM has one, but it is private
   to the Blade Runner engine (`engines/bladerunner/decompress_lzo.cpp`), so
   a TerraGlyph-only build can't link it.
-  - *(a, recommended)* Our own bounds-checked one in `engines/terraglyph/`.
+  - *(a, decided)* Our own bounds-checked one in `engines/terraglyph/`.
     The fork's diff stays in one folder, as in every packet so far.
-  - *(b)* Move Blade Runner's to `common/compression/` and use it from both.
+  - *(b, not taken)* Move Blade Runner's to `common/compression/` and use it from both.
     It avoids a second copy, which upstream reviewers would prefer, but it
     changes another engine. It can be done later, when the engine is
     submitted.
 - **D3. Which titles.**
-  - *(a, recommended)* Jinx in the engine, the other two through the probe.
+  - *(a, decided)* Jinx in the engine, the other two through the probe.
     Their pictures already decode, so their packets can reuse the reader.
-  - *(b)* Also launch Activity Challenge. It needs its detection flag
+  - *(b, not taken)* Also launch Activity Challenge. It needs its detection flag
     changed and its data added to the CI gate.
 
 ## Dependencies
@@ -184,7 +185,8 @@ Open for Jeff. The recommended option comes first in each.
 2. `Get-MmfwPicture.ps1` decodes all five archives with 0 failures: 1,613,
    2,091, 2,467, 3,186 and 1,727 pictures. It is shown to fail on a
    corrupted copy.
-3. The engine's MD5 for each of Jinx's 3,704 pictures equals the probe's.
+3. The engine's MD5 for each of Jinx's 3,704 pictures equals the probe's,
+   over the bytes the pre-flight's F4 names.
 4. Per D1: Jinx shows `BKGD_MainMenu.PICT`. The screen's MD5 equals the
    probe's decode of it, and a screenshot of the window is sent to Jeff.
 5. Malformed pictures are rejected with a warning that names the fault, and
