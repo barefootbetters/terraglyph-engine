@@ -277,7 +277,7 @@ D3 (a). The options not taken stay below for the record.
 
 Executed 2026-12-10 per [EC-024](../execution-checklists/EC-024-mmfw-sounds.md),
 whose step outcomes carry the full evidence. Eight of the ten criteria are
-met. Open: Jeff's listen (7), the fork's check (10), the docs PR's merge and
+met. Open: `snd_stop` (7), the fork's check (10), the docs PR's merge and
 the fork PR's.
 
 **PRs**
@@ -295,7 +295,7 @@ the fork PR's.
 | 4 | The engine's 1,812 MD5s equal the probe's | ✅ | All identical. The compare was shown to fail on an edited log first. |
 | 5 | Five malformed cases rejected with a named warning, no crash | ✅ | Each run exits 0 and reaches `self-test done`. The warnings are in EC-024 Step 2. |
 | 6 | Clean under ASan and UBSan | ✅ | 3,260 intact sounds and 118,280 damaged runs, no finding. |
-| 7 | Three console commands; Jeff listens | open | |
+| 7 | Three console commands; Jeff listens | open | `snd_info` and `snd_play` run by Jeff, 2026-12-11; the table is in EC-024 Step 3. Jeff: "Yes, they sound right" (2026-12-10). `snd_stop` hasn't been run. |
 | 8 | No direct file API | ✅ | The grep finds nothing. |
 | 9 | 0 errors and 0 warnings in `engines/terraglyph/`; diff inside it | ✅ | Build exit 0, no warning. The 10 files changed are all in that folder. |
 | 10 | Fork check green for all three without an accept run | open | The same gate run locally against the `8151ae1b48` baseline: *Showdown* and *Phantom* 0 lines changed, *Jinx* 0 removed and 5,446 added. |
