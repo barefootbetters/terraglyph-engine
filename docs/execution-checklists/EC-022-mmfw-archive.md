@@ -214,3 +214,22 @@ Record anything tempting here as a one-line follow-up and move on.
   `Get-MmfwIndex.ps1`'s) and `mmfw_info Mummy.MMP BKGD_MainMenu.PICT` (member
   21 of 2,091, offset `0x00af964f`, 1,228,800 bytes, as in the probe's list).
   The evidence is in [EC-023 Step 3](EC-023-mmfw-pictures.md#step-3--the-screen-time-box-100).
+  **Edge cases, 2026-12-11**, on `scooby-engine` `e258c1f81f` with a text-console
+  build (`--enable-text-console`), so the console read its 17 commands from
+  stdin and wrote to a file; Jeff opened it with Ctrl+Alt+D in Jinx. Each answer
+  was compared by script with `Get-MmfwIndex.ps1`'s CSVs: 17 of 17 equal.
+
+  | Command | Result |
+  |---|---|
+  | `mmfw_list`, `mmfw_info Mummy.MMA` | each command's usage line |
+  | `mmfw_list Mummy.MMA` (by name, unfiltered) | 1,305 rows, every index, name, offset and size equal; `1305 of 1305 members (Sounds, ID 0x0000)` |
+  | `mmfw_list <full path>\HD.MMP` (unfiltered) | 1,613 rows, all equal; `1613 of 1613 members (Pictures, ID 0x2710)` |
+  | `mmfw_list HD.MMP zzz` | `0 of 1613 members (Pictures, ID 0x2710)` |
+  | `mmfw_info` on members 0, 652 and 1304 of `Mummy.MMA`, and 0, 806 and 1612 of `HD.MMP` | index, count, tag, `big-endian`, ID, offset and size equal to the CSV row |
+  | `mmfw_info Mummy.MMA NoSuchMember.aif` | `NoSuchMember.aif is not in Mummy.MMA` |
+  | `mmfw_list Mummy.mms`, `mmfw_info Mummy.mms #0000` | `is not an open or readable MMFW archive`; the log: `a little-endian ("II") Scripts archive; its names are not mapped` (D3) |
+  | `mmfw_list` on a missing full path, a missing name, and `Scooby.exe` | the same refusal; the log: `cannot open …`, and for the exe `bad magic 4d 5a 90 00, not "MMFW"` |
+
+  One papercut: a full-path archive that opens still logs
+  `MMFW: cannot open <path>` first, from `findMmfw()`'s search-path attempt
+  before its file-path one.

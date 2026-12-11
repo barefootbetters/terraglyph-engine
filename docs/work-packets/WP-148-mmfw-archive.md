@@ -280,3 +280,7 @@ game loop, and Jinx has none yet.
 **Closed 2026-12-10 by WP-149** (its criterion 6): Jeff ran both commands in
 Jinx's console, and each answer equals `Get-MmfwIndex.ps1`'s. The table is in
 [EC-023 Step 3](../execution-checklists/EC-023-mmfw-pictures.md#step-3--the-screen-time-box-100).
+The edge cases followed on 2026-12-11: the usage lines, both archives listed
+unfiltered (2,918 rows), six `mmfw_info` members, a missing member, the
+scripts archive and three unreadable paths, 17 of 17 equal to the CSVs. The
+table is in [EC-022's follow-up](../execution-checklists/EC-022-mmfw-archive.md).
