@@ -5,7 +5,7 @@ title: "WP-150: The MMFW sounds (Gen 2)"
 
 # WP-150: The `MMFW` sounds, and Jinx's music and voices from the console (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-10). D1–D3 are [open](#decisions).
+**Status:** 📝 Drafted (2026-12-10). D1–D3 [decided](#decisions) by Jeff the same day, as recommended. [Pre-flight](../reference/pre-flight-WP-150-2026-12-10.md) READY.
 **Phase:** 3 (resource loading; first Gen 2 audio)
 **Depends on:** WP-148 ✅ (`MmfwArchive`), WP-149 ✅ (the type-block reader, the Gen 2 window and console), WP-019 ✅ (the Gen 1 packet this one mirrors)
 **Unblocks:** Gen 2 rooms with sound; lip sync; the Gen 3 sounds of *Case File #1*, which use the same format
@@ -53,8 +53,11 @@ was then compared with it, over all 2,957 compressed sounds in the table:
 - 308,647,936 samples, none more than 1 away from the reference. 99.97% are
   equal.
 
-The raw and DPCM sounds were not run through the game's code. They fit by
-size in all 547 cases, and no decoded DPCM sound leaves the 16-bit range.
+The [pre-flight](../reference/pre-flight-WP-150-2026-12-10.md) added two checks. A second decoder, written in C# from
+this page, gives the same MD5 as the first for every compressed sound. The
+game's own DPCM routine gives the same samples as ours for all 303 DPCM
+sounds. The 244 raw sounds need no decoding, only a byte swap, and fit by
+size.
 
 ### The type block
 
@@ -142,7 +145,8 @@ reading it loses its place. Seven frames of `HD.MMA` show it.
    speed). It decodes every sound of an archive, checks each size, and
    writes a CSV: index, name, rate, channels, codec, samples, lip-sync
    count and an MD5 of the decoded samples. `-Name <sound> -Wav <file>`
-   writes one sound.
+   writes one sound. It reads the codec's tables straight from `Scooby.exe`,
+   so a slip in the engine's table file would show as MD5s that differ.
 3. The probe is run over all five `.MMA` archives, and its compressed sounds
    are compared with the reference decoder's output.
 
@@ -154,10 +158,11 @@ reading it loses its place. Seven frames of `HD.MMA` show it.
    own. It stays in the engine's folder, as
    [Integration §6](../02-SCUMMVM-INTEGRATION.md#6-audio) allows for a codec
    only these games use. Every size, run, code and offset is checked against its buffer. The
-   maths is in double precision, so the engine and the probe round alike. A
-   double and a long double build of the throwaway decoder gave identical
-   output over the 66.8 million samples of `HD.MMA` and `MuseumHD.MMA`.
-6. **The tables** the codec needs, per D2.
+   maths is in double precision, so the engine and the probe round alike. The
+   pre-flight's two decoders, in C and C#, did so for all 2,957 sounds. Its
+   F2 fixes the scaling both must use.
+6. **The tables** the codec needs, per D2, as a header that
+   `tools/New-MmfwCodecTables.ps1` writes from `Scooby.exe`.
 7. **Checks.** At `audio` level 3, every sound is decoded and its MD5
    logged, in the form the probe writes, with a
    `sound check: <n> sounds, <m> failed` line.
@@ -177,28 +182,29 @@ reading it loses its place. Seven frames of `HD.MMA` show it.
 
 ## Decisions
 
-Open, for Jeff. The first option is the recommendation.
+**Decided (Jeff, 2026-12-10: "Yes, as recommended"):** D1 (a), D2 (a) and
+D3 (a). The options not taken stay below for the record.
 
 - **D1. What a plain Jinx launch plays.**
-  - *(a, recommended)* Nothing. The menu background stays silent, and
+  - *(a, decided)* Nothing. The menu background stays silent, and
     `snd_play` plays any sound. Which music belongs to the menu is in the
     scripts, so the packet that reads them can get it right.
-  - *(b)* `Title_Screen_Music.AIF` (10 seconds) behind the menu. Jinx makes
+  - *(b, not taken)* `Title_Screen_Music.AIF` (10 seconds) behind the menu. Jinx makes
     a sound by itself, but the choice is ours, from the name alone.
 - **D2. Where the codec's tables come from.** It needs 13,144 Huffman codes,
   the band edges and two windows. They sit in `Scooby.exe`, and no formula
   was found for the codes or the windows.
-  - *(a, recommended)* In our source, as a table file a script writes from
-    `Scooby.exe`. One decoder then serves every title and the probe, and
-    ScummVM's own audio decoders carry their tables this way.
-  - *(b)* Read from the player's `Scooby.exe` when the game starts. The
+  - *(a, decided)* In our source, as a table file a script writes from
+    `Scooby.exe`. One decoder then serves every title, and ScummVM's
+    own audio decoders carry their tables this way.
+  - *(b, not taken)* Read from the player's `Scooby.exe` when the game starts. The
     fork then carries none of the game's tables. Each release needs its own
     addresses, and a player must keep the executable, which detection
     already asks for.
 - **D3. Which titles.**
-  - *(a, recommended)* Jinx in the engine, the other two through the probe,
+  - *(a, decided)* Jinx in the engine, the other two through the probe,
     as in WP-149.
-  - *(b)* Also launch Activity Challenge. It needs its detection flag
+  - *(b, not taken)* Also launch Activity Challenge. It needs its detection flag
     changed and its data added to the CI gate.
 
 ## Dependencies
@@ -206,7 +212,8 @@ Open, for Jeff. The first option is the recommendation.
 - Jinx's data and `Scooby.exe` in `tools/exes/jinx/`, and the `.MMA`
   archives in `tools/exes/activity/` and `tools/exes/casefile1/`
   (gitignored, all on hand).
-- The reference harness from drafting. It is kept outside both repos, and
+- The reference harness from drafting. It is kept outside both repos, where the
+  pre-flight's F1 says, and
   needs a 32-bit `gcc` in WSL.
 - A fork worktree from `tools/New-ForkWorktree.ps1`, based on `8151ae1b48`
   or later, and the MSYS2 UCRT64 toolchain.
@@ -220,7 +227,8 @@ Open, for Jeff. The first option is the recommendation.
 2. `Get-MmfwSound.ps1` decodes all five archives with 0 failures: 507,
    1,305, 409, 1,240 and 43 sounds. It is shown to fail on a corrupted copy.
 3. The probe's output for all 2,957 compressed sounds is within 1 of the
-   reference decoder's at every sample.
+   game's own decoder at every sample, and its 303 DPCM sounds are equal to
+   the game's.
 4. The engine's MD5 for each of Jinx's 1,812 sounds equals the probe's.
 5. Malformed sounds are rejected with a warning that names the fault, and
    the engine doesn't crash. Five cases, each in a scratch copy of `HD.MMA`,
@@ -244,7 +252,7 @@ Open, for Jeff. The first option is the recommendation.
 - Fork PR on `scooby-engine`: the type block, the three decoders, the
   tables per D2, the checks and the console commands.
 - Docs PR: `mmfw-sounds.md`, the `mmfw-container.md` updates,
-  `tools/Get-MmfwSound.ps1`, the audio notes in
+  `tools/Get-MmfwSound.ps1` and `tools/New-MmfwCodecTables.ps1`, the audio notes in
   [Integration](../02-SCUMMVM-INTEGRATION.md), this WP's Result, WORK_INDEX
   and EC-024.
 - The CSVs and any WAVs stay local, and the format doc quotes the counts.

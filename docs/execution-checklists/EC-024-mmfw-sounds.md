@@ -10,8 +10,8 @@ title: "EC-024: WP-150 MMFW sounds run sheet"
 it's done. Each step ends on a check that reads the result back.
 **Status:** not run.
 
-Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
-it names it.
+Decisions D1–D3 are the WP's, not this sheet's; Jeff decided all three on
+2026-12-10, as recommended. Where a step depends on one, it names it.
 
 ---
 
@@ -19,23 +19,29 @@ it names it.
 
 - [ ] WP-150 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1–D3 decided by Jeff, recorded in the WP and
-      [DECISIONS.md](../ai/DECISIONS.md).
-- [ ] A pre-flight with verdict READY. It records the pin, the hashes of
-      `Scooby.exe` and the five `.MMA` archives, and where the reference
-      harness is.
+- [x] D1–D3 decided by Jeff (2026-12-10, as recommended), recorded in the WP
+      and [DECISIONS.md](../ai/DECISIONS.md).
+- [x] Pre-flight [pre-flight-WP-150-2026-12-10](../reference/pre-flight-WP-150-2026-12-10.md),
+      verdict READY. It records:
+  - the pin `8151ae1b48`, and the `Scooby.exe` and `.MMA` hashes;
+  - the format, confirmed by a second decoder and the game's own code (F1);
+  - the scaling, the bytes to hash and four known MD5s (F2, F3);
+  - where the tables are in `Scooby.exe` (F4);
+  - what the engine needs to play a sound (F5), and the five damaged
+    copies, byte by byte (F6).
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
       worktree, both pushed as the claim. `C:\dev\scummvm` is untouched.
 
 ## Step 1 — The format and the probe (time-box: 2:00)
 
-- [ ] The codec's tables written out by a script, per D2.
+- [ ] The codec's tables written out by a script, per D2 and the pre-flight's
+      F4.
 - [ ] `tools/Get-MmfwSound.ps1` per WP §Scope 2, run over all five `.MMA`
       archives: 0 failures, counts as in the WP. CSVs saved beside the
       archives.
 - [ ] The probe shown to fail on a corrupted scratch copy.
-- [ ] Its 2,957 compressed sounds compared with the reference decoder's
-      output: no sample more than 1 away.
+- [ ] Its 2,957 compressed sounds compared with the game's own decoder: no
+      sample more than 1 away. Its 303 DPCM sounds equal to the game's.
 - [ ] `docs/formats/mmfw-sounds.md` written, and `mmfw-container.md`
       updated per WP §Scope 1.
 
@@ -57,7 +63,7 @@ it names it.
 
 ## Step 3 — Playing a sound (time-box: 1:00)
 
-- [ ] `snd_info`, `snd_play` and `snd_stop`, and the D1 behaviour.
+- [ ] `snd_info`, `snd_play` and `snd_stop`. A plain launch stays silent (D1).
 - [ ] The self-test run still ends by itself on its two last lines, both
       unchanged.
 - [ ] Jeff runs the three commands in Jinx and listens to
