@@ -177,6 +177,10 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
   - `Terraglyph::Inventory` lasts the whole game. On each room entry it adds the toolbar to the room's sprite tree, as root sprites the engine owns. The toolbar is the van and what it tows, placed relative to their parents.
   - The game cursor (an item in use, or the arrow) is the cursor the sprite shows when the hovered object has no rollover.
   - Clicks reach the inventory as the original's do, in its tick order: the toolbar first, then the room's objects, then the game's wrong-item check.
+- **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
+  - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
+  - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
+  - A normal launch draws `BKGD_MainMenu.PICT` and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
