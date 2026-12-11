@@ -14,8 +14,11 @@ The engine runs a self-test at start-up when its debug channels are on: about
 two dozen `check…()` calls in `TerraglyphEngine::run()` that log what they
 observe for *Showdown* and *Phantom*. Its last line is `self-test done`.
 For *Jinx* (Gen 2, [WP-148](../work-packets/WP-148-mmfw-archive.md)) the
-self-test opens each `MMFW` archive, lists its members and reads each one back,
-then logs `self-test done` and stops; there is no game loop yet.
+self-test opens each `MMFW` archive, lists its members and reads each one back.
+It decodes every picture and logs its MD5
+([WP-149](../work-packets/WP-149-mmfw-pictures.md)), then logs `self-test done`
+and stops. A normal *Jinx* launch shows the main menu's background and stays
+open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
@@ -46,7 +49,7 @@ pwsh tools\Invoke-SelfTest.ps1 -ScummVM <head>\scummvm.exe -Baseline $env:TEMP\s
 | `-Baseline` | none | A folder with an earlier run's `<title>.normalized.log` files |
 | `-OutDir` | — | Where the outputs go |
 | `-Seed` | `147` | `random_seed`; unseeded, the villain and clue draws make thousands of lines differ |
-| `-TimeoutSeconds` | `900` | A run takes about 80–100 s for a Gen 1 title, about 25 s for *Jinx* |
+| `-TimeoutSeconds` | `900` | A run takes about 80–100 s for a Gen 1 title, about 10 s for *Jinx* |
 | `-AcceptChanges` | off | Report changed baseline lines without failing on them |
 
 For each title the script writes a temporary config with

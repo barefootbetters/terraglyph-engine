@@ -8,7 +8,7 @@ title: "EC-023: WP-149 MMFW pictures run sheet"
 **Paired WP:** [WP-149](../work-packets/WP-149-mmfw-pictures.md)
 **Purpose:** Run WP-149 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** 🚧 every step done by 2026-12-10 except the two merges.
+**Status:** ✅ done 2026-12-10.
 
 Decisions D1–D3 are the WP's, not this sheet's; Jeff decided all three on
 2026-12-09, as recommended. Where a step depends on one, it names it.
@@ -121,11 +121,11 @@ paste hold the output:
       pass against the base's baseline. Jinx's run time recorded.
 - [x] Fork PR opened.
 - [x] Its `terraglyph-selftest` check is green without an accept run.
-- [ ] Jeff merges it.
-- [ ] Docs PR: the format pages, the probe, Integration §5, the WP's
-      Result, WORK_INDEX and this sheet. Jeff merges it.
+- [x] Jeff merged it.
+- [x] Docs PR: the format pages, the probe, Integration §5, the WP's
+      Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:** Done 2026-12-10, except the merges. `Invoke-SelfTest.ps1` against the
+**Outcome:** Done 2026-12-10. `Invoke-SelfTest.ps1` against the
 `a079be131d` baseline, exit 0:
 
 | Title | Result | Time | Baseline lines removed or changed | Added |
@@ -140,7 +140,8 @@ it, and `-GameRoot` didn't name the baseline's folder (pre-flight
 Fork PR [barefootbetters/scummvm#125](https://github.com/barefootbetters/scummvm/pull/125).
 Its check passed on the first run, [run 48685978776](https://github.com/barefootbetters/scummvm/actions/runs/48685978776),
 with no accept: *Showdown* 103 s, *Phantom* 84 s, *Jinx* 8 s.
-**Open:** both merges.
+Jeff merged #125 as `8151ae1b48` and the docs PR,
+[barefootbetters/terraglyph-engine#416](https://github.com/barefootbetters/terraglyph-engine/pull/416), as `743f6b5`.
 
 ## Definition of done
 
@@ -155,5 +156,5 @@ Record anything tempting here as a one-line follow-up and move on.
 
 - `engines/terraglyph/story_check.cpp` has no newline at its end
   (`Check-ScummvmStyle.ps1`, in the base before this packet).
-- [self-test.md](../reference/self-test.md) says *Jinx* has no game loop yet.
-  Reword it once the fork PR merges.
+- [self-test.md](../reference/self-test.md) said *Jinx* had no game loop yet.
+  Reworded in the closing PR.

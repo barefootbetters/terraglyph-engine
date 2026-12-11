@@ -5,7 +5,7 @@ title: "WP-149: The MMFW pictures (Gen 2)"
 
 # WP-149: The `MMFW` pictures, and a Jinx background on screen (Gen 2)
 
-**Status:** 🚧 Executed 2026-12-09 and 10, [§Result](#result); all nine criteria met; open: both merges. D1–D3 [decided](#decisions) by Jeff on 2026-12-09, as recommended. [Pre-flight](../reference/pre-flight-WP-149-2026-12-09.md) READY the same day.
+**Status:** ✅ Done (2026-12-10), [§Result](#result): all nine criteria met, both PRs merged. D1–D3 [decided](#decisions) by Jeff on 2026-12-09, as recommended. [Pre-flight](../reference/pre-flight-WP-149-2026-12-09.md) READY the same day.
 **Phase:** 3 (resource loading; first Gen 2 graphics)
 **Depends on:** WP-148 ✅ (`MmfwArchive`, the mapped index, Jinx in the self-test gate), WP-015 ✅ (the Gen 1 packet this one mirrors)
 **Unblocks:** Gen 2 sprites and rooms; the Gen 3 pictures of *Case File #1*, which use the same format
@@ -230,13 +230,15 @@ that reads on to the next offset draws past the row.
 ## Result
 
 Executed 2026-12-09 and 10 per [EC-023](../execution-checklists/EC-023-mmfw-pictures.md),
-whose step outcomes carry the full evidence. All nine criteria are met. The packet
-closes when both PRs are merged.
+whose step outcomes carry the full evidence. All nine criteria are met and
+both PRs are merged.
 
 **PRs**
-- Fork [barefootbetters/scummvm#125](https://github.com/barefootbetters/scummvm/pull/125): the type
+- Fork [barefootbetters/scummvm#125](https://github.com/barefootbetters/scummvm/pull/125),
+  merged as `8151ae1b48`: the type
   block, the decoder, the Gen 2 screen, the checks and the console commands.
-- Docs: [barefootbetters/terraglyph-engine#416](https://github.com/barefootbetters/terraglyph-engine/pull/416): the format pages, the probe,
+- Docs: [barefootbetters/terraglyph-engine#416](https://github.com/barefootbetters/terraglyph-engine/pull/416),
+  merged as `743f6b5`: the format pages, the probe,
   Integration §5 and this Result.
 
 | # | Criterion | Met | Evidence |
