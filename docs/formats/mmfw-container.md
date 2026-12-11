@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Container"
 
 # Format Spec: `MMFW` Container (Gen 2/3 archive format)
 
-**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10). The other types' blocks and contents are not.
+**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10), and the sounds' in [mmfw-sounds](mmfw-sounds.md) (WP-150, 2026-12-10). The films' and the scripts' are not.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) and **Gen 3** (Case File #1 2002). Case File #2 (2003) runs a different engine with no `MMFW` ([WP-005](../work-packets/WP-005-engine-family-check.md)).
 **Sample files:** the 18 archives in the local, gitignored `tools/exes/{jinx,activity,casefile1}/` (table below).
 **Probe:** [`tools/Get-MmfwIndex.ps1`](../../tools/Get-MmfwIndex.ps1) lists each member (index, name, offset, size) and checks the index.
@@ -47,7 +47,8 @@ Offset              Size        Field                                   Evidence
 0x2A + 4N           32 x N      member names, NUL-padded                Observed (code)
 0x2A + 36N          4 x N       one u32 a member                        Observed (code)
 0x2A + 40N          to offset 0 the type's own block                    Observed (code); pictures' fields
-                                                                        in mmfw-pictures, others Unknown
+                                                                        in mmfw-pictures, sounds' in
+                                                                        mmfw-sounds, others Unknown
 "II" (scripts) archives:
 0x24 + 4(N+1)       to offset 0 the scripts' own block                  Observed (code), fields Unknown (D3)
 ```
@@ -132,7 +133,8 @@ is Gen 2 only.
   Sizes from the probe: 2 + 10 bytes a member in every sounds archive,
   4 + 11 a member and 1,024 a shared palette in the pictures, about 26 a
   member in the films. The pictures' fields are in
-  [mmfw-pictures](mmfw-pictures.md#the-type-block); the others are the
+  [mmfw-pictures](mmfw-pictures.md#the-type-block) and the sounds' in
+  [mmfw-sounds](mmfw-sounds.md#the-type-block); the others are the
   hand-off to their own resource packets.
 
 ### Names at runtime
@@ -263,16 +265,16 @@ count and the offset table. The pictures aren't compressed with
 ## Unknowns
 
 - What the build stamps at `0x1A` and `0x1E` count.
-- The type blocks' fields (films, sounds), and the scripts archives' names
-  and block (D3).
-- The members' own formats (sounds, films, scripts).
+- The films' type block's fields, and the scripts archives' names and block
+  (D3).
+- The members' own formats (films, scripts).
 - How a resource number reaches an archive and a member.
 
 ## Investigation plan
 
-1. **Type blocks.** Trace slot 4 of the sounds (`0x41DF20`) and films
-   (`0x408C50`) classes for the fields after the u32 array. Each Gen 2
-   resource packet starts here. The pictures (`0x413E70`) are done (WP-149).
+1. **Type blocks.** Trace slot 4 of the films class (`0x408C50`) for the
+   fields after the u32 array. The pictures (`0x413E70`, WP-149) and the
+   sounds (`0x41DF20`, WP-150) are done.
 2. **Resource numbers.** Follow the archive table at `0x4CCE00` to the
    routine that turns a resource number into an archive and an index.
 3. **Gen 3.** Trace *Case File #1*'s own executable: its archives are read
@@ -308,5 +310,6 @@ count and the offset table. The pictures aren't compressed with
 
 - [WP-148](../work-packets/WP-148-mmfw-archive.md): the mapping and the engine's `MmfwArchive`
 - [`mmfw-pictures.md`](mmfw-pictures.md) ([WP-149](../work-packets/WP-149-mmfw-pictures.md)): the pictures' type block and contents
+- [`mmfw-sounds.md`](mmfw-sounds.md) ([WP-150](../work-packets/WP-150-mmfw-sounds.md)): the sounds' type block and contents
 - Vision doc: [Project Vision](../01-VISION.md) — Engine Lineage section
 - Companion specs: [`tgifile-art.md`](tgifile-art.md) (Gen 1 archive format), [`audio-archives.md`](audio-archives.md), [`scooby-exe.md`](scooby-exe.md)

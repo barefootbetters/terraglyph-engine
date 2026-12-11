@@ -5,7 +5,7 @@ title: "WP-150: The MMFW sounds (Gen 2)"
 
 # WP-150: The `MMFW` sounds, and Jinx's music and voices from the console (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-10). D1–D3 [decided](#decisions) by Jeff the same day, as recommended. [Pre-flight](../reference/pre-flight-WP-150-2026-12-10.md) READY.
+**Status:** 🚧 In progress (2026-12-10). The code is written and checked; [Result](#result) says what's left. D1–D3 [decided](#decisions) by Jeff the same day, as recommended. [Pre-flight](../reference/pre-flight-WP-150-2026-12-10.md) READY.
 **Phase:** 3 (resource loading; first Gen 2 audio)
 **Depends on:** WP-148 ✅ (`MmfwArchive`), WP-149 ✅ (the type-block reader, the Gen 2 window and console), WP-019 ✅ (the Gen 1 packet this one mirrors)
 **Unblocks:** Gen 2 rooms with sound; lip sync; the Gen 3 sounds of *Case File #1*, which use the same format
@@ -272,3 +272,32 @@ D3 (a). The options not taken stay below for the record.
   The execution records what the check adds.
 - **Hand-off.** The scripts (`Mummy.mms`) are the likely next Gen 2 packet.
   They say which picture and sound belong where.
+
+## Result
+
+Executed 2026-12-10 per [EC-024](../execution-checklists/EC-024-mmfw-sounds.md),
+whose step outcomes carry the full evidence. Eight of the ten criteria are
+met. Open: Jeff's listen (7), the fork's check (10), the docs PR's merge and
+the fork PR's.
+
+**PRs**
+- Fork [barefootbetters/scummvm#127](https://github.com/barefootbetters/scummvm/pull/127):
+  the type block, the decoders, the tables, the checks and the console
+  commands.
+- Docs: this one. The format pages, the two scripts, Integration §6 and this
+  Result.
+
+| # | Criterion | Met | Evidence |
+|---|---|---|---|
+| 1 | Format page, hex citations from two archives, an address for each field from code | ✅ | [mmfw-sounds](../formats/mmfw-sounds.md), cited from `HD.MMA`, `Mummy.MMA`, `BONUS.MMA` and *Case File #1*'s `MuseumHD.MMA`. |
+| 2 | Probe decodes all five archives, and fails on a corrupted copy | ✅ | 507, 1,305, 409, 1,240 and 43 sounds, 0 failed, exit 0. Exit 1 on five damaged copies, each fault named. |
+| 3 | The probe within 1 of the game's decoder; DPCM equal | ✅ | Its MD5s equal the pre-flight's for all 3,504 sounds. Those were compared with the game's own code, sample by sample. |
+| 4 | The engine's 1,812 MD5s equal the probe's | ✅ | All identical. The compare was shown to fail on an edited log first. |
+| 5 | Five malformed cases rejected with a named warning, no crash | ✅ | Each run exits 0 and reaches `self-test done`. The warnings are in EC-024 Step 2. |
+| 6 | Clean under ASan and UBSan | ✅ | 3,260 intact sounds and 118,280 damaged runs, no finding. |
+| 7 | Three console commands; Jeff listens | open | |
+| 8 | No direct file API | ✅ | The grep finds nothing. |
+| 9 | 0 errors and 0 warnings in `engines/terraglyph/`; diff inside it | ✅ | Build exit 0, no warning. The 10 files changed are all in that folder. |
+| 10 | Fork check green for all three without an accept run | open | The same gate run locally against the `8151ae1b48` baseline: *Showdown* and *Phantom* 0 lines changed, *Jinx* 0 removed and 5,446 added. |
+
+*Jinx*'s self-test takes 19 s on this machine, up from 9 s.

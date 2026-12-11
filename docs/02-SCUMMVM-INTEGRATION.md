@@ -233,6 +233,15 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 
 Which sounds play when, beyond the exit scenes (room music, ambience), is room code.
 
+**Gen 2 (WP-150, 2026-12-10): the `MMFW` sounds.** *Jinx* stores its sounds raw, as DPCM or compressed ([mmfw-sounds](formats/mmfw-sounds.md)).
+
+- **`Terraglyph::MmfwSounds`** (`engines/terraglyph/mmfw_sound.{h,cpp}`) reads a `.MMA` archive's type block and decodes a sound by index, whole, into a raw stream of its own. The longest sound on hand is 6 MB.
+- **The codecs** are in `mmfw_codec.{h,cpp}`. The compressed one stays in the engine's folder, as this section allows for a codec only these games use. It checks every read against its frame, and refuses a frame with bits left over.
+- **The tables** (`mmfw_codec_tables.h`) are written by `tools/New-MmfwCodecTables.ps1` from *Jinx*'s `Scooby.exe`. Don't edit them by hand.
+- **Arithmetic.** The codec works in double precision, so its samples are the probe's to the last bit. All 1,812 of *Jinx*'s sounds match `tools/Get-MmfwSound.ps1` (MD5 per sound), checked by the self-test.
+- **Volume.** `runGen2()` calls `syncSoundSettings()`, so the ScummVM sliders apply. A sound with lip sync plays as `kSpeechSoundType` and any other as `kSFXSoundType`. Which sounds are music is in the scripts.
+- **Console.** `snd_info` describes a sound, `snd_play` plays it and closes the console, which would pause it, and `snd_stop` stops it. A plain launch is silent (WP-150 D1).
+
 ---
 
 ## 7. Video playback (Bink)
