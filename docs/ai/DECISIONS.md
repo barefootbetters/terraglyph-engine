@@ -11,6 +11,30 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-11 — WP-151 decisions (the `MMFW` scripts)
+
+**Context.** WP-151 reads Jinx's `Mummy.mms`. Drafting found it is a
+database of typed objects with its own schema, not bytecode for game logic,
+so the open questions were what a Jinx launch shows, how many types get
+field maps, and which titles the engine covers
+([WP-151](../work-packets/WP-151-mmfw-scripts.md) §Decisions).
+
+**Decision (Jeff, 2026-12-11: "Yes, as recommended").**
+
+- **D1, what a Jinx launch shows:** the main menu as `theMainMenuScene`
+  describes it, reached from `theMummyApplication`: its background and its
+  four buttons at rest, silent because its music slot is empty, with no
+  input yet. The code holds no picture name. The options not taken were the
+  title screen as a still picture with its music first, and no change.
+- **D2, field maps:** five types, traced in the game's code:
+  `MummyApplication`, `MainMenuScene`, `ThreeStateButton`, `Picture` and
+  `Sound`. Every object of every type is still read and size-checked, and
+  the rest show as raw words. Later packets map the types they need.
+- **D3, titles:** Jinx in the engine. Activity Challenge and
+  *Case File #1* through the probe only.
+
+---
+
 ## 2026-12-10 — WP-150 decisions (the `MMFW` sounds)
 
 **Context.** WP-150 decodes the sounds in Jinx's `.MMA` archives. Drafting
