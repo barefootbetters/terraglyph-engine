@@ -8,7 +8,7 @@ title: "EC-024: WP-150 MMFW sounds run sheet"
 **Paired WP:** [WP-150](../work-packets/WP-150-mmfw-sounds.md)
 **Purpose:** Run WP-150 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Steps 1 to 3 done 2026-12-11. Open: the fork check and the merges.
+**Status:** done 2026-12-11.
 
 Decisions D1–D3 are the WP's, not this sheet's; Jeff decided all three on
 2026-12-10, as recommended. Where a step depends on one, it names it.
@@ -127,12 +127,12 @@ from the next day.
 - [x] `tools/Invoke-SelfTest.ps1` run locally on the build: all three titles
       pass against the base's baseline. Jinx's run time recorded.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green without an accept run.
-- [ ] Jeff merged it.
-- [ ] Docs PR: the format pages, the probe, the Integration notes, the WP's
+- [x] Its `terraglyph-selftest` check is green without an accept run.
+- [x] Jeff merged it.
+- [x] Docs PR: the format pages, the probe, the Integration notes, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:** `Invoke-SelfTest.ps1` against the `8151ae1b48` baseline,
+**Outcome:** Done 2026-12-11. `Invoke-SelfTest.ps1` against the `8151ae1b48` baseline,
 2026-12-10, exit 0:
 
 | Title | Result | Time | Baseline lines removed or changed | Added |
@@ -143,7 +143,12 @@ from the next day.
 
 A first run failed for a reason outside the code: `-GameRoot` didn't name the
 baseline's folder. [self-test](../reference/self-test.md) now says it must.
-Fork PR [barefootbetters/scummvm#127](https://github.com/barefootbetters/scummvm/pull/127).
+Fork PR [barefootbetters/scummvm#127](https://github.com/barefootbetters/scummvm/pull/127):
+its check is green on `b26110e99e` without an accept run
+([run 48710489519](https://github.com/barefootbetters/scummvm/actions/runs/48710489519):
+93, 86 and 20 s), and Jeff merged it as `e258c1f81f`. Jeff merged docs PR
+[#419](https://github.com/barefootbetters/terraglyph-engine/pull/419) as
+`1aada23`.
 
 ## Definition of done
 
