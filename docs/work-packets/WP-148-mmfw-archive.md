@@ -276,3 +276,7 @@ whose step outcomes carry the full evidence.
 
 Not checked: `mmfw_list` and `mmfw_info` interactively. The console needs a
 game loop, and Jinx has none yet.
+
+**Closed 2026-12-10 by WP-149** (its criterion 6): Jeff ran both commands in
+Jinx's console, and each answer equals `Get-MmfwIndex.ps1`'s. The table is in
+[EC-023 Step 3](../execution-checklists/EC-023-mmfw-pictures.md#step-3--the-screen-time-box-100).

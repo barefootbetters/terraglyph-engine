@@ -209,3 +209,8 @@ Record anything tempting here as a one-line follow-up and move on.
 - **Follow-up.** The console commands `mmfw_list` and `mmfw_info` have not
   been run interactively. Jinx has no game loop to open the console from;
   the first Gen 2 packet with a loop can check them.
+  **Closed 2026-12-10 by WP-149.** Its menu loop gave Jinx a console, and Jeff
+  ran `mmfw_list HD.MMP Ahmed` (14 of 1,613 members, each row equal to
+  `Get-MmfwIndex.ps1`'s) and `mmfw_info Mummy.MMP BKGD_MainMenu.PICT` (member
+  21 of 2,091, offset `0x00af964f`, 1,228,800 bytes, as in the probe's list).
+  The evidence is in [EC-023 Step 3](EC-023-mmfw-pictures.md#step-3--the-screen-time-box-100).
