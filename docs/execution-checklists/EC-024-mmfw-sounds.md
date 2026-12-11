@@ -8,7 +8,7 @@ title: "EC-024: WP-150 MMFW sounds run sheet"
 **Paired WP:** [WP-150](../work-packets/WP-150-mmfw-sounds.md)
 **Purpose:** Run WP-150 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Steps 1 and 2 done 2026-12-10. Open: `snd_stop` in Step 3, the fork check and the merges.
+**Status:** Steps 1 to 3 done 2026-12-11. Open: the fork check and the merges.
 
 Decisions D1–D3 are the WP's, not this sheet's; Jeff decided all three on
 2026-12-10, as recommended. Where a step depends on one, it names it.
@@ -95,13 +95,13 @@ caught.
 - [x] `snd_info`, `snd_play` and `snd_stop`. A plain launch stays silent (D1).
 - [x] The self-test run still ends by itself on its two last lines, both
       unchanged.
-- [ ] Jeff runs the three commands in Jinx and listens to
+- [x] Jeff runs the three commands in Jinx and listens to
       `Title_Screen_Music.AIF` (compressed, stereo),
       `MainMenu_NewMystery.AIF` (compressed, mono) and `Quit_ButtonNo.AIF`
       (DPCM, in `HD.MMA`).
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** The code was done 2026-12-10. `snd_play` closes the console,
+**Outcome:** Done 2026-12-11. The code was done the day before. `snd_play` closes the console,
 because an open console pauses the sound. A sound with lip sync plays at the
 speech volume and any other at the effects volume. The self-test ends on its
 two unchanged lines, and the grep finds nothing.
@@ -114,10 +114,11 @@ hold the output:
 | `snd_play HD.MMA Quit_ButtonNo.AIF` | played, as speech, 1.811 s (DPCM) |
 | `snd_info Mummy.MMA Title_Screen_Music.AIF` | sound 1155 of 1,305, compressed, 22,050 Hz, stereo, 9.938 s, md5 `eb25b1ee79f530eb1dc2aefcf7c047f9`, the probe's |
 | `snd_play Mummy.MMA Title_Screen_Music.AIF` | played, as an effect, 9.938 s |
+| `snd_stop`, with the music playing | the log says `sound stopped` |
 
 On the sound, Jeff said on 2026-12-10: "Yes, they sound right". That day's log
 has no sound in it, so the commands were asked for again, and the table is
-from the next day. `snd_stop` isn't in the log or the paste, so it is open.
+from the next day.
 `Global_950_1_SHAGGY.AIF` stood in for the sheet's `MainMenu_NewMystery.AIF`.
 `Quit_ButtonNo.AIF` has lip sync, so it is a voice line and not an effect.
 
