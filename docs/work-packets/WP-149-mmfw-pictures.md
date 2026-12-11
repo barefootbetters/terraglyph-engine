@@ -5,7 +5,7 @@ title: "WP-149: The MMFW pictures (Gen 2)"
 
 # WP-149: The `MMFW` pictures, and a Jinx background on screen (Gen 2)
 
-**Status:** 🚧 Executed 2026-12-09 and 10, [§Result](#result); open: the console check, the fork PR's check and both merges. D1–D3 [decided](#decisions) by Jeff on 2026-12-09, as recommended. [Pre-flight](../reference/pre-flight-WP-149-2026-12-09.md) READY the same day.
+**Status:** 🚧 Executed 2026-12-09 and 10, [§Result](#result); all nine criteria met; open: both merges. D1–D3 [decided](#decisions) by Jeff on 2026-12-09, as recommended. [Pre-flight](../reference/pre-flight-WP-149-2026-12-09.md) READY the same day.
 **Phase:** 3 (resource loading; first Gen 2 graphics)
 **Depends on:** WP-148 ✅ (`MmfwArchive`, the mapped index, Jinx in the self-test gate), WP-015 ✅ (the Gen 1 packet this one mirrors)
 **Unblocks:** Gen 2 sprites and rooms; the Gen 3 pictures of *Case File #1*, which use the same format
@@ -230,8 +230,8 @@ that reads on to the next offset draws past the row.
 ## Result
 
 Executed 2026-12-09 and 10 per [EC-023](../execution-checklists/EC-023-mmfw-pictures.md),
-whose step outcomes carry the full evidence. Not closed yet: criteria 6 and 9
-and both merges are open.
+whose step outcomes carry the full evidence. All nine criteria are met. The packet
+closes when both PRs are merged.
 
 **PRs**
 - Fork [barefootbetters/scummvm#125](https://github.com/barefootbetters/scummvm/pull/125): the type
@@ -246,10 +246,10 @@ and both merges are open.
 | 3 | The engine's 3,704 MD5s equal the probe's | ✅ | All identical. The compare was shown to fail on an edited log first. |
 | 4 | Jinx shows the menu background; screen MD5; screenshot | ✅ | Screen MD5 `b0431642ce0c3af0809fff5c44d32deb`, the probe's decode. Screenshot sent to Jeff. |
 | 5 | Four malformed cases rejected with a named warning, no crash | ✅ | Each run exits 0 and reaches `self-test done`. The warnings are in EC-023 Step 2. |
-| 6 | Four console commands run in Jinx | Open | Needs someone at the keyboard. |
+| 6 | Four console commands run in Jinx | ✅ | Run by Jeff, 2026-12-10. Each answer equals the probes'; the table is in EC-023 Step 3. This also closes the `mmfw_list` and `mmfw_info` check WP-148 left open. |
 | 7 | No direct file API | ✅ | The grep finds nothing. |
 | 8 | 0 errors and 0 warnings in `engines/terraglyph/`; diff inside it | ✅ | Full build exit 0, no warning there. The 11 files changed are all in that folder. |
-| 9 | Fork check green for all three without an accept run | Open | The same gate run locally passes against the `a079be131d` baseline: *Showdown* and *Phantom* 0 lines changed, *Jinx* 0 removed and 11,122 added. The PR's own check is still to finish. |
+| 9 | Fork check green for all three without an accept run | ✅ | [run 48685978776](https://github.com/barefootbetters/scummvm/actions/runs/48685978776) on `f3a23c33e3`: *Showdown*, *Phantom* and *Jinx* PASS, no accept. The same gate run locally against the `a079be131d` baseline: *Showdown* and *Phantom* 0 lines changed, *Jinx* 0 removed and 11,122 added. |
 
 *Jinx*'s self-test takes 10 s on this machine, up from 6 s.
 

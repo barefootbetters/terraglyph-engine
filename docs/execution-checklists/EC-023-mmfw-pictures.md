@@ -8,8 +8,7 @@ title: "EC-023: WP-149 MMFW pictures run sheet"
 **Paired WP:** [WP-149](../work-packets/WP-149-mmfw-pictures.md)
 **Purpose:** Run WP-149 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** 🚧 Steps 1–3 done 2026-12-09, apart from the console commands. Open: those
-commands, the fork PR's check, and both merges.
+**Status:** 🚧 every step done by 2026-12-10 except the two merges.
 
 Decisions D1–D3 are the WP's, not this sheet's; Jeff decided all three on
 2026-12-09, as recommended. Where a step depends on one, it names it.
@@ -94,7 +93,7 @@ runs over intact, damaged, truncated and random streams, no finding.
 - [x] The self-test run still ends by itself on `self-test done` and the
       "not playable yet" line, both unchanged.
 - [x] A screenshot of the window sent to Jeff.
-- [ ] The four console commands of WP criterion 6 run in Jinx.
+- [x] The four console commands of WP criterion 6 run in Jinx.
 - [x] The direct-file-API grep finds nothing.
 
 **Outcome:** Done 2026-12-09, except the console commands. Gen 2 asks for
@@ -106,20 +105,27 @@ unchanged lines. The grep finds nothing.
 One change the packet didn't foresee: Gen 1's console commands are now
 registered only for Gen 1. Jinx's console can be opened for the first time,
 and `profile` there would read a null inventory.
-**Open:** `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show` typed in
-Jinx's console. Nobody has run them by hand yet.
+Jeff ran the four console commands in Jinx on 2026-12-10; the log and Jeff's
+paste hold the output:
+
+| Command | Result |
+|---|---|
+| `mmfw_list HD.MMP Ahmed` | 14 of 1,613 members, all 14 rows equal to `Get-MmfwIndex.ps1`'s |
+| `mmfw_info Mummy.MMP BKGD_MainMenu.PICT` | member 21 of 2,091, offset `0x00af964f`, 1,228,800 bytes, as in the probe's list |
+| `pict_info Mummy.MMP BKGD_MainMenu.PICT` | 640x480, 32-bit, flat, opaque, md5 `b0431642ce0c3af0809fff5c44d32deb` |
+| `pict_show Mummy.MMP BKGD_TownCenter.PICT` | Town Center on screen, screen md5 `423c0ce0425a30f240eb6134992fea15`, the probe's |
 
 ## Step 4 — The PRs (time-box: 0:45)
 
 - [x] `tools/Invoke-SelfTest.ps1` run locally on the build: all three titles
       pass against the base's baseline. Jinx's run time recorded.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green without an accept run. Jeff
-      merges it.
+- [x] Its `terraglyph-selftest` check is green without an accept run.
+- [ ] Jeff merges it.
 - [ ] Docs PR: the format pages, the probe, Integration §5, the WP's
       Result, WORK_INDEX and this sheet. Jeff merges it.
 
-**Outcome:** Part done 2026-12-10. `Invoke-SelfTest.ps1` against the
+**Outcome:** Done 2026-12-10, except the merges. `Invoke-SelfTest.ps1` against the
 `a079be131d` baseline, exit 0:
 
 | Title | Result | Time | Baseline lines removed or changed | Added |
@@ -132,7 +138,9 @@ A first run failed for a reason outside the code: the laptop slept through
 it, and `-GameRoot` didn't name the baseline's folder (pre-flight
 §Lessons learned).
 Fork PR [barefootbetters/scummvm#125](https://github.com/barefootbetters/scummvm/pull/125).
-**Open:** its check, and both merges.
+Its check passed on the first run, [run 48685978776](https://github.com/barefootbetters/scummvm/actions/runs/48685978776),
+with no accept: *Showdown* 103 s, *Phantom* 84 s, *Jinx* 8 s.
+**Open:** both merges.
 
 ## Definition of done
 
