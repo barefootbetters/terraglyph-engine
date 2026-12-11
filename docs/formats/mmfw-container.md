@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Container"
 
 # Format Spec: `MMFW` Container (Gen 2/3 archive format)
 
-**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The per-member block's type-specific fields and the members' contents are not mapped.
+**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10). The other types' blocks and contents are not.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) and **Gen 3** (Case File #1 2002). Case File #2 (2003) runs a different engine with no `MMFW` ([WP-005](../work-packets/WP-005-engine-family-check.md)).
 **Sample files:** the 18 archives in the local, gitignored `tools/exes/{jinx,activity,casefile1}/` (table below).
 **Probe:** [`tools/Get-MmfwIndex.ps1`](../../tools/Get-MmfwIndex.ps1) lists each member (index, name, offset, size) and checks the index.
@@ -46,7 +46,8 @@ Offset              Size        Field                                   Evidence
 0x24 + 4(N+1)       2           0x0000 (the reader rejects any other)   Observed (code)
 0x2A + 4N           32 x N      member names, NUL-padded                Observed (code)
 0x2A + 36N          4 x N       one u32 a member                        Observed (code)
-0x2A + 40N          to offset 0 the type's own block                    Observed (code), fields Unknown
+0x2A + 40N          to offset 0 the type's own block                    Observed (code); pictures' fields
+                                                                        in mmfw-pictures, others Unknown
 "II" (scripts) archives:
 0x24 + 4(N+1)       to offset 0 the scripts' own block                  Observed (code), fields Unknown (D3)
 ```
@@ -129,8 +130,10 @@ is Gen 2 only.
   of each class: films `0x408C50`, pictures `0x413E70`, sounds `0x41DF20`,
   scripts `0x41A180`. The films' block starts with a u16 that must be 9.
   Sizes from the probe: 2 + 10 bytes a member in every sounds archive,
-  4 + 11 a member in Gen 2's pictures, about 26 a member in the films.
-  The fields are the hand-off to the Gen 2 resource packets.
+  4 + 11 a member and 1,024 a shared palette in the pictures, about 26 a
+  member in the films. The pictures' fields are in
+  [mmfw-pictures](mmfw-pictures.md#the-type-block); the others are the
+  hand-off to their own resource packets.
 
 ### Names at runtime
 
@@ -227,13 +230,14 @@ order, ascending offsets, the last offset equal to the file size, and in the
 | *Case File #1* (Gen 3) | `MuseumCD.MMA` | Sounds | BE | `0x3A98` | 1,240 | 2 + 10 × N |
 | | `MuseumCD.MMP` | Pictures | BE | `0x1388` | 3,186 | 4 + 11 × N |
 | | `MuseumHD.MMA` | Sounds | BE | `0x2710` | 43 | 2 + 10 × N |
-| | `MuseumHD.MMP` | Pictures | BE | `0x0000` | 1,727 | 20,025 (not 4 + 11 × N) |
+| | `MuseumHD.MMP` | Pictures | BE | `0x0000` | 1,727 | 4 + 11 × N + 1,024 |
 | | `Museum.MMS` | Scripts | LE | `0x0000` | 1,195 | 51,977 |
 
 "Type block" is the bytes from `0x2A + 40N` (from the end of the offset table
 in a scripts archive) to the first member. *Case File #1*'s `MuseumHD.MMP`
-is the one pictures archive whose block isn't 4 + 11 a member: the first
-sign of a Gen 3 difference, for the Gen 3 packet.
+has 1,024 bytes more than the other pictures archives because it carries one
+[shared palette](mmfw-pictures.md#the-type-block). The layout allows any
+number of them, so it isn't a Gen 3 difference (WP-149).
 
 The `HD` and `Mummy` archives share no member names. Which one the game
 reads a resource from is for the Gen 2 resource packets.
@@ -250,35 +254,40 @@ reads a resource from is for the Gen 2 resource packets.
 
 The earlier hypotheses about the header are settled above: `MM 00 03` and
 `II 03 00` are a byte-order mark and version 3, and the header carries the
-count and the offset table. Whether members are compressed with
-`TGIFILE.ART`'s `F0` encoding is for the picture packet.
+count and the offset table. The pictures aren't compressed with
+`TGIFILE.ART`'s `F0` encoding: they use LZO1X, or nothing
+([mmfw-pictures](mmfw-pictures.md#lzo1x)).
 
 ---
 
 ## Unknowns
 
 - What the build stamps at `0x1A` and `0x1E` count.
-- The type blocks' fields (films, pictures, sounds), and the scripts
-  archives' names and block (D3).
-- The members' own formats (pictures, sounds, films, scripts).
+- The type blocks' fields (films, sounds), and the scripts archives' names
+  and block (D3).
+- The members' own formats (sounds, films, scripts).
 - How a resource number reaches an archive and a member.
 
 ## Investigation plan
 
-1. **Type blocks.** Trace slot 4 of the pictures (`0x413E70`), sounds
-   (`0x41DF20`) and films (`0x408C50`) classes for the fields after the u32
-   array. Each Gen 2 resource packet starts here.
+1. **Type blocks.** Trace slot 4 of the sounds (`0x41DF20`) and films
+   (`0x408C50`) classes for the fields after the u32 array. Each Gen 2
+   resource packet starts here. The pictures (`0x413E70`) are done (WP-149).
 2. **Resource numbers.** Follow the archive table at `0x4CCE00` to the
    routine that turns a resource number into an archive and an index.
-3. **Gen 3.** Check *Case File #1*'s `MuseumHD.MMP` type block against its
-   own executable.
+3. **Gen 3.** Trace *Case File #1*'s own executable: its archives are read
+   here by the Gen 2 layout, from the files only.
 
 ## Success conditions
 
 1. Sub-header field layout fully documented. **Met (WP-148):** the header,
    offset table and names are mapped against the executable.
 2. At least one payload entry extracted from a `MuseumCD.MMP` or `Mummy.MMF`,
-   decoded and rendered to PNG/BMP matching in-game output. Open.
+   decoded and rendered to PNG/BMP matching in-game output. **Decoded
+   (WP-149):** every picture of both archives' titles and of Activity
+   Challenge, with `BKGD_MainMenu.PICT` shown in the engine. The decoder
+   agrees with the original's own routines; no picture has been compared
+   with a capture of the running game.
 
 ---
 
@@ -298,5 +307,6 @@ count and the offset table. Whether members are compressed with
 ## References
 
 - [WP-148](../work-packets/WP-148-mmfw-archive.md): the mapping and the engine's `MmfwArchive`
+- [`mmfw-pictures.md`](mmfw-pictures.md) ([WP-149](../work-packets/WP-149-mmfw-pictures.md)): the pictures' type block and contents
 - Vision doc: [Project Vision](../01-VISION.md) — Engine Lineage section
 - Companion specs: [`tgifile-art.md`](tgifile-art.md) (Gen 1 archive format), [`audio-archives.md`](audio-archives.md), [`scooby-exe.md`](scooby-exe.md)
