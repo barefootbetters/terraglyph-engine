@@ -5,7 +5,7 @@ title: "WP-151: The MMFW scripts (Gen 2)"
 
 # WP-151: The `MMFW` scripts, and Jinx's main menu built from them (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-11). D1–D3 [open](#decisions) for Jeff. Pre-flight not yet run.
+**Status:** 📝 Drafted (2026-12-11). D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-151-2026-12-11.md) 2026-12-11.
 **Phase:** 3 (resource loading; first Gen 2 scene data)
 **Depends on:** WP-148 ✅ (`MmfwArchive`), WP-149 ✅ (pictures and the Gen 2 window), WP-150 ✅ (sounds)
 **Unblocks:** every Gen 2 scene: the title screen, the menus, the rooms; the animation steps; *Case File #1*'s scripts, which use the same layout
@@ -52,7 +52,11 @@ Little-endian throughout.
 | Size | Field | Evidence |
 |---|---|---|
 | 2 | version, must be 12 (else error 4) | code (`0x41A180`); 12 in all three |
-| 2, 2, 4, 4, 2 | five values read into the class: `FF FF`, `FF FF`, two u32s (1 and 1,665 in Jinx, 2 and 378 in Activity Challenge, 905 and 290 in *Case File #1*) and 0 | code reads them; meaning Unknown |
+| 2 | the strings' Mac script, −1 for none (`FF FF` in all three) | code (`0x419820`) |
+| 2 | Unknown (`FF FF` in all three) | code reads it |
+| 4 | *base*, the first object a negative reference reaches: 1 in Jinx, 2 in Activity Challenge, 905 in *Case File #1* | code (`0x419DB0`) |
+| 4 | how many objects it reaches: 1,665, 378 and 290, so *base* + this − 1 is the last object | data |
+| 2 | *idOffset*, added to a reference's archive ID: 0 in all three | code (`0x419DB0`) |
 | 2 | T, the number of types | code; 104, 89, 125 |
 | T × 2 | each type's record size in bytes | code; data (see Members) |
 | 2, 4 | the type-name count and the byte length of the names | code |
@@ -80,17 +84,22 @@ code gives them.
 
 ### References
 
-Inferred from the data, to be confirmed from the code:
+From the game's code (`0x419DB0`, `0x412CA0`), checked in all three titles
+by the pre-flight (F2):
 
-- **A negative 32-bit value −*i* is object *i*.** Object 0,
-  `theMummyApplication`, is 51 such references, one for each scene and a few
-  shared objects (`theMainMenuScene`, `theTitleScene`, `theGameCursors`, …).
-  `−1` means none.
-- **A value of 0 or more is a resource number:** the archive's ID (WP-148's
-  `0x18`) in the high 16 bits and the member's index in the low 16. The
-  field's type says whether it names a picture or a sound. In Jinx the
-  menu's background is 21, which is `Mummy.MMP` (ID 0) member 21,
-  `BKGD_MainMenu.PICT`. `theScrappyNoScoobySnackSoundPool` holds
+- **An object field** holds an i32 *v*. 0 is none. A negative *v* is the
+  object number *base* + |*v*| − 1, and a positive one is *v* − 1. The
+  number's archive ID is its quotient by `0x7FFF` plus *idOffset*, and its
+  member is the remainder. Jinx's base is 1, so there −*i* is object *i*:
+  object 0, `theMummyApplication`, is 51 such references, one for each scene
+  and a few shared objects (`theMainMenuScene`, `theTitleScene`,
+  `theGameCursors`, …). Activity Challenge's base is 2, so its −326 is
+  object 327.
+- **A resource field** holds a u32. `FFFFFFFF` is none. Otherwise the
+  archive's ID (WP-148's `0x18`) is the high 16 bits and the member's index
+  the low 16. The field's type says whether it names a picture or a sound.
+  In Jinx the menu's background is 21, which is `Mummy.MMP` (ID 0) member
+  21, `BKGD_MainMenu.PICT`. `theScrappyNoScoobySnackSoundPool` holds
   `0x271001DE`, which is `HD.MMA` (ID `0x2710`) member 478,
   `50_6_01_1_SC.aif`. This settles
   [mmfw-container](../formats/mmfw-container.md)'s hypothesis about the ID:
@@ -104,9 +113,10 @@ Inferred from the data, to be confirmed from the code:
 | music | −1, none | 316, `CampFireMusic.aif` |
 | sound | 498, `MainMenu_NewMystery.AIF` | 222, `MainMenu_NewGame.AIF` |
 | sound | 499, `MainMenu_Sound.AIF` | 192, `MainMenu_Sound.AIF` |
-| buttons | object 1423, `theMainMenuButtons` (4 × `ThreeStateButton`, 26 bytes each, three picture numbers each: `MMquit_0001` to `_0003`, …) | object 326 |
+| buttons | object 1423, `theMainMenuButtons` (4 × `ThreeStateButton`, 26 bytes each, three picture numbers each: `MMquit_0001` to `_0003`, …) | object 327, `theMainMenuButtons` |
 
-So **Jinx's menu has no music of its own.** `Title_Screen_Music.AIF` belongs
+So **Jinx's menu has no music of its own**, and Jinx's code doesn't read the
+field. `Title_Screen_Music.AIF` belongs
 to the title screen: step 2 of `theTitleScene` names it (1,155 in Jinx, 321
 in Activity Challenge).
 
@@ -151,8 +161,12 @@ show a picture at a place, wait, play a sound. They are what
    D2 type's fields with references named, and any other type's records as
    raw words.
 8. **The launch, per D1.** The main menu is built from
-   `theMummyApplication` → `theMainMenuScene`, so the code holds no
-   picture name.
+   `theMummyApplication` (offset `0x88`) → `theMainMenuScene`, so the code
+   holds no picture name: the background at (0, 0), then each button's
+   picture at rest at its (x, y). The self-test builds the same scene
+   off-screen and logs its MD5 before `self-test done`. The scripts archive
+   is opened in a step of its own, so the existing archive lines don't
+   change.
 
 ### Out of scope
 
@@ -168,34 +182,24 @@ show a picture at a place, wait, play a sound. They are what
 
 ## Decisions
 
-Open for Jeff. Each has a recommendation.
+Decided by Jeff on 2026-12-11 ("Yes, as recommended"), and logged in
+[DECISIONS.md](../ai/DECISIONS.md).
 
-- **D1. What a Jinx launch shows.**
-  - *(a, recommended)* The main menu as `theMainMenuScene` describes it:
-    the background and the four buttons in their resting state, and
-    silence, because its music slot is empty. No input yet. It is the first
-    screen built from the game's own data, and the code loses its last
-    resource name.
-  - *(b)* The title screen first, with `Title_Screen_Music.AIF`, then the
-    menu. Its running Scooby is an animation, which this packet doesn't
-    run, so the title screen would be a still picture with music.
-  - *(c)* No change. The objects are read and checked, and the console
-    shows them.
-- **D2. How many types get field maps.** The schema gives each type's size,
-  not its fields.
-  - *(a, recommended)* The five the menu needs: `MummyApplication` (the
-    root), `MainMenuScene`, `ThreeStateButton`, `Picture` and `Sound`, each
-    traced in the code. Every object of every type is still read and size-
-    checked, and the console shows the rest as raw words. Each later packet
-    maps the types it needs.
-  - *(b)* All 99 types Jinx uses. That is many sessions of tracing, for
-    fields nothing in the engine reads yet.
-- **D3. Which titles.**
-  - *(a, recommended)* Jinx in the engine, and the other two through the
-    probe, as in WP-149 and WP-150. Their blocks have the same layout and
-    version.
-  - *(b)* Also launch Activity Challenge. It needs its detection flag
-    changed and its data added to the CI gate.
+- **D1. What a Jinx launch shows: (a), the main menu.** It is built as
+  `theMainMenuScene` describes it, reached from `theMummyApplication`: the
+  background and the four buttons in their resting state, and silence,
+  because its music slot is empty. No input yet. It is the first screen
+  built from the game's own data, and the code loses its last resource name.
+  *Not taken:* (b) the title screen as a still picture with
+  `Title_Screen_Music.AIF`, then the menu; (c) no change.
+- **D2. Field maps: (a), five types.** `MummyApplication` (the root),
+  `MainMenuScene`, `ThreeStateButton`, `Picture` and `Sound`, each traced in
+  the code. Every object of every type is still read and size-checked, and
+  the console shows the rest as raw words. Each later packet maps the types
+  it needs. *Not taken:* (b) all 99 types Jinx uses.
+- **D3. Titles: (a), Jinx in the engine.** Activity Challenge and
+  *Case File #1* go through the probe only, as in WP-149 and WP-150. *Not
+  taken:* (b) also launching Activity Challenge.
 
 ## Dependencies
 
@@ -206,8 +210,8 @@ Open for Jeff. Each has a recommendation.
 - A fork worktree from `tools/New-ForkWorktree.ps1`, based on `e258c1f81f`
   or later, and the MSYS2 UCRT64 toolchain.
 - The self-hosted runner, for the gate.
-- About 1 GB free on C: for the worktree and its build. C: was down to
-  about 1 GB on 2026-12-11.
+- About 1 GB free on C: for the worktree and its build. C: briefly hit 0 on
+  2026-12-11 from other sessions' builds; the pre-flight found 22 GB.
 
 ## Exit criteria
 
@@ -233,9 +237,9 @@ Open for Jeff. Each has a recommendation.
 8. TerraGlyph-only build: 0 errors and 0 warnings in `engines/terraglyph/`.
    The fork diff stays inside `engines/terraglyph/`.
 9. The fork PR's `terraglyph-selftest` check is green for all three titles.
-   Gen 1 is unchanged. Jinx only gains lines, except under D1 (a) or (b),
-   where its screen line also changes. That one line is shown, and Jeff
-   accepts it with an accept run.
+   Gen 1 is unchanged. Jinx only gains lines: the script check, its object
+   lines and the menu's line. No accept run is expected. If a baseline line
+   changes anyway, it is shown, and Jeff accepts it with an accept run.
 
 ## Deliverables
 

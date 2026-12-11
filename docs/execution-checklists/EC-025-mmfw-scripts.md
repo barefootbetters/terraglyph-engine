@@ -19,20 +19,22 @@ it names it.
 
 - [ ] WP-151 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1–D3 decided by Jeff, recorded in the WP and
-      [DECISIONS.md](../ai/DECISIONS.md).
-- [ ] Pre-flight run, verdict READY. It records:
+- [x] D1–D3 decided by Jeff, recorded in the WP and
+      [DECISIONS.md](../ai/DECISIONS.md) (2026-12-11).
+- [x] Pre-flight run, verdict READY
+      ([pre-flight-WP-151-2026-12-11](../reference/pre-flight-WP-151-2026-12-11.md)).
+      It records:
   - the pin, and the `Scooby.exe` and three scripts archives' hashes;
   - the block's layout, read back from `0x41A180`;
   - the code that reads each of D2's types, by address;
   - the five damaged copies, byte by byte, all past byte 5,000.
-- [ ] At least 1 GB free on C:.
+- [ ] At least 1 GB free on C: (22 GB at the pre-flight; check again).
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
       worktree, both pushed as the claim. `C:\dev\scummvm` is untouched.
 
 ## Step 1 — The format and the probe (time-box: 2:00)
 
-- [ ] D2's types traced in Ghidra, each field with its address.
+- [ ] D2's types per the pre-flight's F3, each field with its address.
 - [ ] `tools/Get-MmfwScript.ps1` per WP §Scope 2, run over all three
       scripts archives: 0 failures, counts as in the WP. CSVs saved beside
       the archives.
@@ -50,8 +52,8 @@ it names it.
 - [ ] TerraGlyph-only build: 0 errors, 0 warnings.
 - [ ] A headless Jinx run: all 1,666 lines equal the probe's CSV, and the
       compare shown to fail on an edited log first.
-- [ ] The five malformed cases of WP criterion 5, each rejected with its
-      warning, no crash.
+- [ ] The five malformed cases of WP criterion 5, made as the pre-flight's
+      F6 says, each rejected with its warning, no crash.
 
 **Outcome:** _not run_
 
@@ -59,7 +61,8 @@ it names it.
 
 - [ ] `mms_list` and `mms_info`.
 - [ ] D1's launch. No picture or sound name left in the Gen 2 code.
-- [ ] The self-test run still ends by itself on its two last lines.
+- [ ] The self-test builds the menu off-screen and logs its line before
+      `self-test done`, and still ends by itself.
 - [ ] Jeff runs `mms_info theMainMenuScene` in Jinx, and says whether the
       launch screen looks right.
 - [ ] The direct-file-API grep finds nothing.
@@ -72,8 +75,9 @@ it names it.
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       Jinx line that changed is named. Jinx's run time recorded.
 - [ ] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green. If D1 changed the screen
-      line, Jeff accepted it with an accept run.
+- [ ] Its `terraglyph-selftest` check is green, with Jinx only gaining
+      lines. If a baseline line changed anyway, Jeff accepted it with an
+      accept run.
 - [ ] Jeff merged it.
 - [ ] Docs PR: the format pages, the probe, the WP's Result, WORK_INDEX and
       this sheet. Jeff merged it.
