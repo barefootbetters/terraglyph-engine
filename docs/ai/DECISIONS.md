@@ -11,6 +11,27 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-10 — WP-150 decisions (the `MMFW` sounds)
+
+**Context.** WP-150 decodes the sounds in Jinx's `.MMA` archives. Drafting
+solved the format, so the open questions were what a Jinx launch plays, where
+the compressed codec's tables come from, and which titles the engine covers
+([WP-150](../work-packets/WP-150-mmfw-sounds.md) §Decisions).
+
+**Decision (Jeff, 2026-12-10: "Yes, as recommended").**
+
+- **D1, what a Jinx launch plays:** nothing. The menu background stays
+  silent, and `snd_play` plays any sound from the console. Which music goes
+  with the menu is in the scripts, which have their own packet.
+- **D2, the codec's tables:** in our source, as a table file that a script
+  writes from Jinx's `Scooby.exe`: the Huffman codes, the band edges and the
+  windows. One decoder then serves every title. The option not taken was
+  to read them from the player's `Scooby.exe` at start-up.
+- **D3, titles:** Jinx in the engine. Activity Challenge and
+  *Case File #1* through the probe only.
+
+---
+
 ## 2026-12-09 — WP-149 decisions (the `MMFW` pictures)
 
 **Context.** WP-149 decodes the pictures in Jinx's `.MMP` archives. Drafting
