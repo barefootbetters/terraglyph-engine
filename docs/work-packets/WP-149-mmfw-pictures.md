@@ -236,7 +236,7 @@ and both merges are open.
 **PRs**
 - Fork [barefootbetters/scummvm#125](https://github.com/barefootbetters/scummvm/pull/125): the type
   block, the decoder, the Gen 2 screen, the checks and the console commands.
-- Docs: DOCSPR: the format pages, the probe,
+- Docs: [barefootbetters/terraglyph-engine#416](https://github.com/barefootbetters/terraglyph-engine/pull/416): the format pages, the probe,
   Integration §5 and this Result.
 
 | # | Criterion | Met | Evidence |
