@@ -15,9 +15,9 @@ two dozen `check…()` calls in `TerraglyphEngine::run()` that log what they
 observe for *Showdown* and *Phantom*. Its last line is `self-test done`.
 For *Jinx* (Gen 2, [WP-148](../work-packets/WP-148-mmfw-archive.md)) the
 self-test opens each `MMFW` archive, lists its members and reads each one back.
-It decodes every picture and logs its MD5
-([WP-149](../work-packets/WP-149-mmfw-pictures.md)), then logs `self-test done`
-and stops. A normal *Jinx* launch shows the main menu's background and stays
+It decodes every picture ([WP-149](../work-packets/WP-149-mmfw-pictures.md))
+and every sound ([WP-150](../work-packets/WP-150-mmfw-sounds.md)) and logs
+each one's MD5, then logs `self-test done` and stops. A normal *Jinx* launch shows the main menu's background and stays
 open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
@@ -41,6 +41,10 @@ pwsh tools\Invoke-SelfTest.ps1 -ScummVM <base>\scummvm.exe -OutDir $env:TEMP\st-
 pwsh tools\Invoke-SelfTest.ps1 -ScummVM <head>\scummvm.exe -Baseline $env:TEMP\st-base -OutDir $env:TEMP\st-head
 ```
 
+Give both runs the same `-GameRoot`. The log quotes the game's folder, so a
+different one changes thousands of lines in every title. The runner's baselines
+in `C:\terraglyph-ci\baselines` were made with `-GameRoot C:\terraglyph-ci\games`.
+
 | Parameter | Default | What it does |
 |---|---|---|
 | `-ScummVM` | — | The built `scummvm.exe` |
@@ -49,7 +53,7 @@ pwsh tools\Invoke-SelfTest.ps1 -ScummVM <head>\scummvm.exe -Baseline $env:TEMP\s
 | `-Baseline` | none | A folder with an earlier run's `<title>.normalized.log` files |
 | `-OutDir` | — | Where the outputs go |
 | `-Seed` | `147` | `random_seed`; unseeded, the villain and clue draws make thousands of lines differ |
-| `-TimeoutSeconds` | `900` | A run takes about 80–100 s for a Gen 1 title, about 10 s for *Jinx* |
+| `-TimeoutSeconds` | `900` | A run takes about 80–100 s for a Gen 1 title, about 20 s for *Jinx* |
 | `-AcceptChanges` | off | Report changed baseline lines without failing on them |
 
 For each title the script writes a temporary config with
