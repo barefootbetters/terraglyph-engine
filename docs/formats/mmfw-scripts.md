@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each.
@@ -132,9 +132,21 @@ The classes were found from their RTTI names: `SceneMainMenu`'s vtable is
   (`theCommonApplicationData`). Observed (code).
 - **`0x88` is the main menu scene**, read by the accessor `0x403E90`.
   Observed (code).
-- `0x8C`, `0x90`, `0x94` and `0x98` have accessors of their own
-  (`0x403EB0`–`0x403F10`). Observed (code); what they name is for later
-  packets.
+- `0x8C`–`0x9C` have accessors of their own (`0x403EB0`–`0x403F30`).
+  The application's loop (`0x402861`) opens a scene by number through a
+  52-way switch (table `0x403D30`). The cases the main menu's clicks reach
+  (WP-152):
+
+  | Scene number | Case | Field | Accessor | In Jinx (Observed, files) |
+  |---|---|---|---|---|
+  | 4 | `0x4038F8` | `0x9C` | `0x403F30` | `theQuitScene`, object 1508 |
+  | 5 | `0x403848` | `0x94` | `0x403EF0` | `theSignInScene`, object 1498 |
+  | 9 | `0x4038B3` | `0x90` | `0x403ED0` | `theSoundScene`, object 1505 |
+
+  Scene 2 opens `0xB4` (`theTitleScene`) and scene 3 `0x98`
+  (`theLevelScene`).
+- **`0xBC` is the cursors**, a `CursorSet`, handed to `0x43D240`. Observed
+  (code).
 - All 51 fields are object references, and every one lands. Observed
   (files).
 
@@ -161,9 +173,49 @@ and builds each button with `0x431D30`.
 | `4` | layer | u16 | Observed (code): `0x425210` |
 | `6` | x, then y, of the top-left corner | two s16s | Observed (code): `0x419D80`. Each of Jinx's four menu buttons at rest equals the background at its (x, y), pixel for pixel |
 | `10` | the picture shown at rest | picture | Observed (code): the one `0x431D30` draws first |
-| `14` | a picture, the third state | picture | Observed (code): slot 2 |
-| `18` | a picture, the second state | picture | Observed (code): slot 1 |
-| `22` | passed to the mouse region (`0x4345B0`) | u32 | Observed (code). Read as the cursor over the button (Inferred): `0x9F` in Jinx, the constant `0x442F00` also passes |
+| `14` | the picture shown pressed, state 2 | picture | Observed (code): slot 2 |
+| `18` | the picture shown under the mouse, state 1 | picture | Observed (code): slot 1 |
+| `22` | the cursor's ID over the button | u32 | Observed (code): the mouse region's base (`0x4341B0`) takes it as its cursor. `0x9F` (159, `pawOpenCursor`) in Jinx |
+
+WP-151 named offsets 14 and 18 the other way round. WP-152 traced the
+states through the mouse region.
+
+**The mouse region** (`0x4345B0`, vtable `0x477FBC`) has three handlers:
+
+- **A mouse event over it** (`0x4346D0`). A press (event flag 2) marks it
+  pressed and shows state 2. While the button is held (flag 1) and it is
+  pressed, it stays in state 2. On the release, if pressed, it shows state 1
+  and calls the sprite's hit test with the point; a hit fires the click.
+  Any other event shows state 1.
+- **Enter** (`0x4346B0`) runs the region's enter callback (`+0x24`) and
+  clears the press. So a press dragged off and back on gives no click.
+- **Leave** (`0x434790`) shows state 0 and runs the leave callback (`+0x30`).
+
+**The hit test** (`0x425040`, slot 9 of the sprite's vtable `0x4778AC`):
+the point must be inside the picture, on a pixel whose transparency
+(`0x412E70`, byte 3 of the pixel: 0 opaque, `0xFF` clear) is at most the
+global at `0x4CD15C`, which is 0 in the file. So only fully opaque pixels
+hit. In the engine's decoded pictures, that is alpha 255. Observed (code).
+
+**The main menu's callbacks** (`SceneMainMenu`, `0x450BB0`):
+
+- **Rollover voices.** Through `0x4389D0` → `0x43C590`, the buttons with
+  IDs 2 and 3 get enter callbacks `0x44E600` and `0x44E610`. Each plays
+  one of the scene's sounds (offset 8, then 0xC) with `0x4352F0`. IDs 0
+  and 1 have none. Observed (code).
+- **Clicks.** The click handler `0x450AF0` switches on the button's ID and
+  stores the next scene's number (`0x402790` → `0x43CA30`, `this + 0x184`):
+  - ID 0, Play: the number the application keeps in its slot 2
+    (`0x430E50`), known only at run time;
+  - ID 1, Quit: 4;
+  - ID 2, New Mystery: 5;
+  - ID 3, Sound: 9.
+
+  The numbers resolve to scenes through the application's switch (see
+  `MummyApplication`). Then `0x43CB30` sets cursor 151 and the scene's
+  buttons are disabled. Observed (code).
+- **The background's cursor** is 100: `0x450BB0` passes it to `0x431890`,
+  which passes it to the region (`0x434240`). Observed (code).
 
 ### `Picture` (10 bytes)
 
@@ -181,10 +233,54 @@ Observed (code): `0x442F00`, and `SceneTitleScreen`'s constructor
 One sound a record. Observed (code): `0x4515E0`, a constructor of
 `MiniComputerGameScene`'s, reads every record of `mcIncorrectSounds` this way.
 
+### `CursorSet` (4 bytes)
+
+One cursor a record, an object reference to a `Cursor`. `0x43D240` reads
+every record in turn. Observed (code).
+
+### `Cursor` (20 bytes)
+
+One record, read by `0x43D240`.
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | the cursor's ID, the key in the application's map (`this + 0x12C`) | u32 | Observed (code): `0x419C50`, then `0x40F560` |
+| `4` | the hotspot: x, then y | two s16s | Observed (code): `0x43E050` → `0x419D80` |
+| `8` | the time between frames | u32 | Observed (code): `0x43E080`, read only for an animated cursor. 0 for Jinx's still cursors and 80 for the animated ones. Milliseconds is Inferred: the animated cursor hands it to a timer object (`0x423FE0`) |
+| `0xC` | the pictures, a `RawPicture` | object | Observed (code): `0x419DB0` |
+| `0x10` | handed to the animated cursor | u32 | Observed (code): `0x445CB0`'s fourth argument. `FFFFFFFF` in all but `helpCursor`, whose `0x271001F8` is `HD.MMA` member 504 (a sound, Inferred) |
+
+**Still or animated is decided by the ID:** below `0x97` (151) a still
+cursor (`0x425600`) shows the first picture only; from 151 an animated one
+(`0x445CB0`, `0x445AA0`) shows every picture in turn. Observed (code). In
+Jinx the IDs are 100–160 with no gap: 100–150 still, 151–160 animated.
+
+Activity Challenge numbers its direction cursors from 103 and *Case File #1*
+from 104, with frame time 80, so their games don't split at 151. Their code
+isn't traced here.
+
+### `RawPicture` (4 bytes)
+
+One picture a record, read with `0x419C50` for each. Observed (code). *Case
+File #1* calls the same 4-byte list `PictureList` (Observed, files: each
+cursor's field `0xC` names one).
+
 ### Every other type
 
 Read and size-checked only. Their fields are for the packets that need
 them.
+
+## The cursors on hand
+
+| Archive | Cursors | Still | With 4 frames | Pictures from |
+|---|---|---|---|---|
+| Jinx `Mummy.mms` | 61 | 51 | 10 | `HD.MMP`, and `Mummy.MMP` for the items |
+| Activity Challenge `Bonus.mms` | 13 | 3 | 10 | `BONUS.MMP` |
+| *Case File #1* `Museum.MMS` | 16 | 3 | 13 | `MuseumHD.MMP`, `MuseumCD.MMP` |
+
+Jinx's `arrowCursor` (100) is `GLBLcursorReArrow_0001`, 32×32, hotspot
+(8, 12). `pawOpenCursor` (159) is `GLBLcursorRePawOpen_0001`–`0004`, 32×32,
+hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
 
 ## Counts
 
@@ -254,6 +350,27 @@ Mummy.mms  0x032476  22 06 10 27 0C 00 00 00 C9 00   HD.MMP (0x2710) member 1,57
 Bonus.mms  0x0166A9  78 05 00 00 08 00 F6 FF C9 00   BONUS.MMP member 1,400, at (8, -10), layer 201
 ```
 
+The cursors (WP-152):
+
+```
+Mummy.mms   0x031775  64 00 00 00 08 00 0C 00 00 00 00 00 17 FF FF FF FF FF FF FF
+                      arrowCursor: ID 100; hotspot (8, 12); time 0; pictures -233 = object 233; none
+            0x031609  B0 05 10 27                       arrowPicture: HD.MMP member 1,456
+            0x031829  9F 00 00 00 0C 00 0B 00 50 00 00 00 0E FF FF FF FF FF FF FF
+                      pawOpenCursor: ID 159; hotspot (12, 11); time 80; object 242
+            0x03168D  D1 05 10 27 D2 05 10 27 D3 05 10 27 D4 05 10 27   pawOpenPictures: HD.MMP 1,489-1,492
+            0x031C39  DA FE FF FF D9 FE FF FF D8 FE FF FF ...           theGameCursors: objects 294, 295, 296, ...
+Bonus.mms   0x016079  64 00 00 00 08 00 0C 00 00 00 00 00 B8 FF FF FF FF FF FF FF
+                      arrowCursor: ID 100; hotspot (8, 12); -72 = object 73 (base 2)
+            0x01612D  6F 00 00 00 0C 00 0B 00 50 00 00 00 AF FF FF FF FF FF FF FF
+                      pawOpenCursor: ID 111; time 80
+Museum.MMS  0x00DEB9  64 00 00 00 08 00 0C 00 00 00 00 00 01 00 00 00 FF FF FF FF
+                      arrowCursor: ID 100; 1 = object 0, arrowPicture, a PictureList
+            0x00DDDD  72 06 00 00                       arrowPicture: MuseumHD.MMP (ID 0) member 1,650
+            0x00DF95  70 00 00 00 0C 00 0B 00 50 00 00 00 0C 00 00 00 FF FF FF FF
+                      pawOpenCursor: ID 112; time 80; 12 = object 11, pawOpenPictures
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -272,11 +389,24 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x431D30` | `ThreeStateButton`'s constructor |
 | `0x439F70`, `0x442F00` | read `Picture` records |
 | `0x4515E0` | reads a `Sound` object |
+| `0x43D240` | reads the `CursorSet` and each `Cursor` (WP-152) |
+| `0x425600`, `0x445CB0` | a still cursor, an animated one |
+| `0x4345B0` | `ThreeStateButton`'s mouse region (vtable `0x477FBC`: `0x4346D0` events, `0x4346B0` enter, `0x434790` leave) |
+| `0x425040` | the sprite's hit test, per pixel |
+| `0x450AF0` | `SceneMainMenu`'s click handler |
+| `0x44E600`, `0x44E610` | its rollover voices |
+| `0x402790` → `0x43CA30` | stores the next scene's number |
+| `0x402861` | the application's scene switch (table `0x403D30`) |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
-- The fields of every type but the five above.
+- The fields of every type but the eight above.
+- The frame time's unit (milliseconds is Inferred).
+- How Activity Challenge and *Case File #1* split still cursors from
+  animated ones.
+- Whether a rollover voice stops the one before it: not traced. The engine
+  plays one at a time.
 - Whether the strings' script is ever set: it isn't in any file on hand.
 
 ## References
@@ -284,6 +414,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-151](../work-packets/WP-151-mmfw-scripts.md) and its
   [pre-flight](../reference/pre-flight-WP-151-2026-12-11.md), where the
   fields were traced.
+- [WP-152](../work-packets/WP-152-jinx-input.md) and its
+  [pre-flight](../reference/pre-flight-WP-152-2026-12-11.md): the cursors,
+  the button and the menu's input.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

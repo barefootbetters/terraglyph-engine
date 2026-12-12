@@ -20,8 +20,12 @@ and every sound ([WP-150](../work-packets/WP-150-mmfw-sounds.md)) and logs
 each one's MD5. It reads every script object
 ([WP-151](../work-packets/WP-151-mmfw-scripts.md)), logs each one's MD5 and a
 `script check` line with the references followed, and logs `menu built` with
-the main menu's MD5. Then it logs `self-test done` and stops. A normal *Jinx*
-launch shows the main menu, built from the scripts, and stays open instead.
+the main menu's MD5. It decodes every cursor and logs each one with its
+frames' MD5s, then runs a scripted pass over the menu's buttons with no window
+([WP-152](../work-packets/WP-152-jinx-input.md): `cursor`, `cursor frame`,
+`cursor check` and `menu input` lines). Then it logs `self-test done` and
+stops. A normal *Jinx* launch shows the main menu, built from the scripts,
+with the game's cursors and working buttons, and stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
