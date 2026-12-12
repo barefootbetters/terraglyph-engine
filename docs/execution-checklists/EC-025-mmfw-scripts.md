@@ -8,7 +8,7 @@ title: "EC-025: WP-151 MMFW scripts run sheet"
 **Paired WP:** [WP-151](../work-packets/WP-151-mmfw-scripts.md)
 **Purpose:** Run WP-151 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** run 2026-12-11; the fork check and the merges open.
+**Status:** run 2026-12-11; all criteria met, the merges are Jeff's.
 
 Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
 it names it.
@@ -97,7 +97,7 @@ names no picture or sound, and the grep finds nothing.
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       Jinx line that changed is named. Jinx's run time recorded.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with Jinx only gaining
+- [x] Its `terraglyph-selftest` check is green, with Jinx only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run.
 - [ ] Jeff merged it.
@@ -110,7 +110,9 @@ added. *Jinx* (21 s, up from 19) has 0 removed or changed and 6,684 added:
 the scripts archive's open and member lines, the object lines, the script
 check and the menu line. Fork
 [barefootbetters/scummvm#131](https://github.com/barefootbetters/scummvm/pull/131)
-is opened; its check and Jeff's merges are open.
+is opened. Its check passed,
+[run 48887576145](https://github.com/barefootbetters/scummvm/actions/runs/48887576145):
+all three titles PASS, no accept run. Jeff's merges are open.
 
 ## Definition of done
 

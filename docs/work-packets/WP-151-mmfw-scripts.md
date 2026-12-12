@@ -5,7 +5,7 @@ title: "WP-151: The MMFW scripts (Gen 2)"
 
 # WP-151: The `MMFW` scripts, and Jinx's main menu built from them (Gen 2)
 
-**Status:** 🚧 Executed (2026-12-11), [Result](#result): the fork PR's check is open. D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-151-2026-12-11.md) 2026-12-11.
+**Status:** ✅ Done (2026-12-11), [Result](#result): all nine criteria met. D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-151-2026-12-11.md) 2026-12-11.
 **Phase:** 3 (resource loading; first Gen 2 scene data)
 **Depends on:** WP-148 ✅ (`MmfwArchive`), WP-149 ✅ (pictures and the Gen 2 window), WP-150 ✅ (sounds)
 **Unblocks:** every Gen 2 scene: the title screen, the menus, the rooms; the animation steps; *Case File #1*'s scripts, which use the same layout
@@ -268,8 +268,7 @@ Decided by Jeff on 2026-12-11 ("Yes, as recommended"), and logged in
 ## Result
 
 Executed 2026-12-11 per [EC-025](../execution-checklists/EC-025-mmfw-scripts.md),
-whose step outcomes carry the full evidence. Eight criteria are met. Still
-open: the fork PR's check (9).
+whose step outcomes carry the full evidence. All nine criteria are met.
 
 **PRs**
 - Fork [barefootbetters/scummvm#131](https://github.com/barefootbetters/scummvm/pull/131):
@@ -294,7 +293,7 @@ gate's baseline lines for them are unchanged.
 | 6 | `mms_list` and `mms_info` in Jinx; D1's launch; Jeff looks | ✅ | Jeff ran `mms_info theMainMenuScene`, `mms_list ThreeStateButton` (19 objects) and `mms_info theMainMenuButtons` in Jinx, 2026-12-11. The fields equal the probe's. Jeff on the launch: "yes the Jinx's main menu looks correct, just missing the mouse cursor". The cursor is a follow-up (below). |
 | 7 | No direct file API | ✅ | The grep finds nothing. |
 | 8 | 0 errors and 0 warnings in `engines/terraglyph/`; diff inside it | ✅ | Build exit 0, no warning. The 9 files changed are all in that folder. |
-| 9 | Fork check green; Gen 1 unchanged; Jinx only gains lines | 🚧 | Local gate against the `e258c1f81f` baseline, `-GameRoot C:\terraglyph-ci\games`: PASS. *Showdown* and *Phantom* 0 changed, 0 added. *Jinx* 0 removed or changed, 6,684 added. The fork PR's check is open. |
+| 9 | Fork check green; Gen 1 unchanged; Jinx only gains lines | ✅ | [run 48887576145](https://github.com/barefootbetters/scummvm/actions/runs/48887576145) on `1cc12dd0b3`, base `e258c1f81f`: *Showdown*, *Phantom* and *Jinx* PASS, no accept run. The same gate run locally against that baseline, `-GameRoot C:\terraglyph-ci\games`: *Showdown* and *Phantom* 0 changed, 0 added; *Jinx* 0 removed or changed, 6,684 added. |
 
 *Jinx*'s self-test takes 21 s on this machine, up from 19 s.
 
