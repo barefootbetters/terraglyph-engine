@@ -98,8 +98,11 @@ recur in the four runs after.
 - [x] The rollover sounds per D3; the click per D1.
 - [x] The scripted pass logs each button's states, cursors and click, and is
       shown to fail with a state's picture swapped.
-- [ ] `mms_info` shows the new types. Built, not yet run: the console
-      needs a window, so it is part of Jeff's check.
+- [x] `mms_info` shows the new types. Jeff ran it at a launch on
+      2026-12-12: `arrowCursor` (a `Cursor`: ID 100, still, hotspot (8, 12),
+      `arrowPicture` named), `pawOpenPictures` (a `RawPicture`: HD.MMP
+      1489–1492, named) and `theGameCursors` (a `CursorSet`: 61 cursors,
+      each named). Every value equals the probe's CSV.
 - [ ] Jeff at a normal launch: cursor, paw, states, sounds and click
       (WP criterion 6).
 - [x] The direct-file-API grep finds nothing.

@@ -265,5 +265,8 @@ whose step outcomes carry the full evidence. The WP stays 🚧: Jeff's look
   and the engine accept both names.
 - The SDL surface renderer crashed on ScummVM's 8-bit arrow over the 32-bit
   screen. The fallback arrow is converted to 32-bit.
+- `mms_info` at Jeff's launch (2026-12-12) shows `arrowCursor`,
+  `pawOpenPictures` and `theGameCursors` with every reference named, and
+  values equal to the probe's.
 - The engine's `script check` doesn't count the cursors' picture fields, so
   WP-151's baseline line stays as it was; the cursor check covers them.
