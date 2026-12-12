@@ -141,9 +141,9 @@ finds nothing (exit 1).
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       Jinx line that changed is named. Jinx's run time recorded.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with Jinx only gaining
+- [x] Its `terraglyph-selftest` check is green, with Jinx only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
-      accept run.
+      accept run. (Green, with no accept needed.)
 - [ ] Jeff merged it.
 - [ ] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
       this sheet. Jeff merged it.
@@ -154,7 +154,10 @@ PASS in 188 s. Showdown 82 s and Phantom 80 s, 0 changed, 0 added. Jinx 18 s,
 input` lines, and the reads of `HD.MMP` and `Mummy.MMP` for the cursors'
 frames. Fork PR
 [barefootbetters/scummvm#136](https://github.com/barefootbetters/scummvm/pull/136)
-(`7add6d3c41`) is open, its check pending.
+(`7add6d3c41`) is open. Its `terraglyph-selftest` check (run 48933576398)
+passed on 2026-12-12, once the self-hosted runner was online: Showdown 94 s
+and Phantom 79 s, 0 changed, 0 added; Jinx 20 s, 0 changed, 397 added, the
+same counts as the local gate. The merges are open.
 
 ## Definition of done
 
