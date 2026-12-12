@@ -8,7 +8,7 @@ title: "EC-025: WP-151 MMFW scripts run sheet"
 **Paired WP:** [WP-151](../work-packets/WP-151-mmfw-scripts.md)
 **Purpose:** Run WP-151 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** run 2026-12-11; Jeff's screen check and the merges open.
+**Status:** run 2026-12-11; the fork check and the merges open.
 
 Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
 it names it.
@@ -77,11 +77,14 @@ copies of the three archives: 65,970 opened, 24,030 refused, no finding.
 - [x] D1's launch. No picture or sound name left in the Gen 2 code.
 - [x] The self-test builds the menu off-screen and logs its line before
       `self-test done`, and still ends by itself.
-- [ ] Jeff runs `mms_info theMainMenuScene` in Jinx, and says whether the
+- [x] Jeff runs `mms_info theMainMenuScene` in Jinx, and says whether the
       launch screen looks right.
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** Done, but for Jeff's check. `menu built: theMainMenuScene from
+**Outcome:** Done. Jeff ran `mms_info theMainMenuScene`, `mms_list
+ThreeStateButton` and `mms_info theMainMenuButtons`, whose fields equal the
+probe's. On the launch: "yes the Jinx's main menu looks correct, just missing
+the mouse cursor" (2026-12-11). `menu built: theMainMenuScene from
 theMummyApplication: background Mummy.MMP 21 BKGD_MainMenu.PICT, 4 buttons`
 is logged before `self-test done`. Its MD5 equals the background's, as each
 button's picture at rest is the background under it. Drawing the second
@@ -123,3 +126,6 @@ Record anything tempting here as a one-line follow-up and move on.
 - The composed menu can't show a missing button in *Jinx*, as the buttons
   at rest equal the background. A later packet with hover is where the
   buttons first show.
+- No Gen 2 launch shows a mouse cursor (since WP-149). *Jinx*'s cursors are
+  `theGameCursors`, a `CursorSet` of 61 `Cursor` objects, unmapped. For the
+  packet that adds input and hover.
