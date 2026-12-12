@@ -5,7 +5,7 @@ title: "WP-153: Jinx's Quit scene and the animation steps (Gen 2)"
 
 # WP-153: *Jinx*'s Quit scene, and the animation steps (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
+**Status:** 🚧 Executing (2026-12-12): fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138) open; Jeff's launch check open. Drafted 2026-12-12. D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (first Gen 2 scene after the main menu)
 **Depends on:** WP-152 ✅ (cursors, buttons, the menu's clicks), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with an animation (all 134 of *Jinx*'s use the same step format); the Sound and Sign In scenes, which use the same scene switch
@@ -260,6 +260,45 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
   Quit scene, the checks and the console's new types.
 - Docs PR: `mmfw-scripts.md` and the probe updated, this WP's Result,
   WORK_INDEX and EC-027.
+
+## Result
+
+Executed 2026-12-12 per [EC-027](../execution-checklists/EC-027-jinx-quit.md),
+whose step outcomes carry the full evidence. Criteria 1–5, 7 and 8 are met.
+Criterion 6 waits for Jeff's launch, and criterion 9 for the fork PR's
+check. Fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138)
+is open.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): `QuitScene` and `Animation`, ops 5–11 by address and field, ops 12–15 from the code, `SceneQuit`'s callbacks and `SceneExitGame`; hex from *Jinx*, Activity Challenge and *Case File #1* |
+| 2 | Probe: 134, 52, 105 | Met | `Get-MmfwScript.ps1`: 134, 52 and 105 animations, 0 faults; it fails on both damaged copies with the step named |
+| 3 | Animation lines equal the probe's | Met | all 134 `animation` lines equal `Mummy.mms.animations.csv`; the compare fails on an edited log |
+| 4 | The scripted pass | Met | 8 events, 60 frames, 0 failed: labels 146 and 145 under Yes and No, 2 on leaving, the buttons locked after a click, No's line ending at step 154 to scene 8, Yes's at step 78 to scene 50; with labels 145 and 146 swapped it logs two `FAIL` lines |
+| 5 | Damaged copies | Met | bad-op and bad-pict: each warns `animation QUITscooby, step 12: …; the step is skipped` and runs the scene's pass to `self-test done`, exit 0 |
+| 6 | Jeff at a normal launch | Open | |
+| 7 | No direct file APIs | Met | a case-sensitive `git grep` finds nothing |
+| 8 | Build, scope | Met | 0 errors and 0 warnings in `engines/terraglyph/`; the diff is the ten files of the scope lock |
+| 9 | Gate | Open | Local gate against `ce74637244`: Showdown 87 s and Phantom 65 s, 0 changed, 0 added; Jinx 17 s, 0 changed, 304 added. Fork #138's check is running |
+
+**Found on the way.**
+
+- **D1's wording.** The decision says ScummVM goes back to its launcher
+  after Yes. It doesn't by default: after a clean `quitGame()` ScummVM
+  closes, unless the option to return to the launcher when leaving a game
+  is set (`base/main.cpp`). What Yes does is unchanged.
+- **`blendBlitFrom()` refused the pictures with alpha** (`only accepts
+  RGBA32!`), so Scooby's eyes and lips didn't draw. It takes only
+  `BlendBlit`'s own pixel format. The scenes now blend with their own
+  loop. WP-152's menu lines are unchanged, because its pictures are opaque.
+- **Activity Challenge's `CFTelevator`** jumps to label 1, which it lacks.
+  The game ends the animation there (`0x406C00`), so the probe notes it
+  and doesn't fail it.
+- **Yes's line** reaches its op 10 in the 18th frame (1.21 s at 67 ms),
+  against a 0.99 s sound; No's in the 30th (2.01 s), against 1.81 s.
+- `QuitScene` and `Animation` aren't added to the script check's
+  references, so WP-151's `script check` line stays as it was. The
+  animation check covers them.
 
 ## Notes
 
