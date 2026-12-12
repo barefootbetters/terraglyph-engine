@@ -5,11 +5,11 @@ title: "WP-153: Jinx's Quit scene and the animation steps (Gen 2)"
 
 # WP-153: *Jinx*'s Quit scene, and the animation steps (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1–D3 open.
+**Status:** 📝 Drafted (2026-12-12). D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (first Gen 2 scene after the main menu)
 **Depends on:** WP-152 ✅ (cursors, buttons, the menu's clicks), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with an animation (all 134 of *Jinx*'s use the same step format); the Sound and Sign In scenes, which use the same scene switch
-**Companion EC:** EC-027 (written with the pre-flight, once D1–D3 are decided)
+**Companion EC:** [EC-027](../execution-checklists/EC-027-jinx-quit.md)
 **Pre-flight:** Yes. The packet locks facts in `docs/formats/`, changes a tool script and adds code under `engines/terraglyph/`.
 **Targets generation(s):** Gen 2, *Jinx at the Sphinx*. Activity Challenge and *Case File #1* through the probe only, as in WP-151 and WP-152.
 **Estimated effort:** One session, about 6 hours.
@@ -106,11 +106,11 @@ runner:
 | 7 | a picture | `+0x40` (`0x407210`) | set the selected sprite's picture |
 | 8 | four values | `+0x44` (`0x407240`) | select a sound channel |
 | 9 | a sound | `+0x48` | play it on the channel |
-| 10 | one s16 | `+0x4C` | (pre-flight) |
+| 10 | a key | `+0x4C` | fire the callback registered under the key |
 | 11 | one s16 | `+0x58` | a jump: the step counter isn't advanced |
-| 12 | x, y | `+0x5C` | (pre-flight) |
-| 13 | a flag | `+0x54` | (pre-flight) |
-| 14, 15 | | `0x407020`, `0x407071` | (pre-flight) |
+| 12 | channel, label | `+0x5C` | go to the label if the channel is idle |
+| 13 | a flag | `+0x54` | sets the runner's `+0x35` |
+| 14, 15 | four s16s | `+0x60`, `+0x64` | nothing in this runner |
 
 **Labels.** A label is the first field of an op 5. Going to a label
 (`0x406C00`) finds the op 5 that carries it. 32767 marks the end.
@@ -126,7 +126,7 @@ runner:
 | 148 | 85 | No clicked: `HD.MMA` 396 `Quit_ButtonNo.AIF`, with the lip frames |
 | 32767 | 156 | the end |
 
-Every frame's time is 67. "Milliseconds" is Inferred, as for the cursors:
+Every frame's time is 67, except the frames that hold (−1). "Milliseconds" is Inferred, as for the cursors:
 the clock is the runner's timer, `0x4235F0`.
 
 **Every title uses the same ops.** Counted over every `Animation` on hand:
@@ -199,38 +199,30 @@ of a scene other than the menu.
 
 ## Decisions
 
-Open. Each one changes the code this packet writes.
+Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
+[DECISIONS.md](../ai/DECISIONS.md).
 
-- **D1. What Yes does when Scooby's line ends.**
-  - **(a) Recommended.** The game ends through ScummVM's own quit
-    (`quitGame()`). ScummVM goes back to its launcher, or closes if the game
-    was started from the command line. This is the game's own ending:
-    scene 50 asks the application to end.
-  - (b) Yes plays its line, then logs and warns that scene 50 isn't built,
-    and the Quit scene stays, as the menu's other buttons do.
-- **D2. How much of the step format the engine runs.**
-  - **(a) Recommended.** Ops 5–11, the set used by every animation in all
-    three titles, mapped from the code and run in the engine. Ops 12–15 are
-    mapped from the code only and warn if met. The engine's step lines are
-    checked against the probe for all 134 of *Jinx*'s animations. Later
-    scenes then need no change to the player.
-  - (b) Only what `QUITscooby` uses (5–10), with op 11 when a scene needs
-    it.
-  - (c) No player: Scooby's first frame as a still, the line played on a
-    click, and the scene changes when the sound ends.
-- **D3. How the engine moves between scenes.**
-  - **(a) Recommended.** By the game's scene numbers. The loop keeps the
-    next and the previous number, as the application does (`+0x184`,
-    `+0x188`), and builds each scene from its number, so later scenes are
-    one more entry each.
-  - (b) A direct link from the main menu to the Quit scene and back.
-
+- **D1. What Yes does: (a), the game ends.** When Scooby's line ends, the
+  engine calls ScummVM's own quit (`quitGame()`), as scene 50
+  (`SceneExitGame`) ends the program. ScummVM goes back to its launcher, or
+  closes if the game was started from the command line. *Not taken:* (b)
+  the line, then a warning, and the Quit scene stays.
+- **D2. The step format: (a), ops 5–11.** The set every animation on hand
+  uses, mapped from the code and run in the engine. Ops 12–15 are mapped
+  from the code only and warn if met. The engine's step lines are checked
+  against the probe for all 134 of *Jinx*'s animations. *Not taken:* (b)
+  only what `QUITscooby` uses (5–10); (c) no player, a still Scooby and his
+  line.
+- **D3. Moving between scenes: (a), by the game's scene numbers.** The loop
+  keeps the next and the previous number, as the application does
+  (`+0x184`, `+0x188`), and builds each scene from its number, so later
+  scenes are one more entry each. *Not taken:* (b) a direct link from the
+  menu to the Quit scene and back.
 ## Dependencies
 
 - *Jinx*'s data and `Scooby.exe` in `tools/exes/jinx/` (gitignored, on
   hand). Activity Challenge's and *Case File #1*'s scripts for the probe.
-- Ghidra (headless) for the pre-flight's traces of ops 10 and 12–15, and op
-  5's repeat fields.
+- Ghidra (headless), for the pre-flight's traces.
 - A fork worktree from `tools/New-ForkWorktree.ps1`, based on `ce74637244`
   or later, and the MSYS2 UCRT64 toolchain.
 - The self-hosted runner, for the gate.
