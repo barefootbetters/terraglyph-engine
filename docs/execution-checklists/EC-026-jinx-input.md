@@ -8,7 +8,7 @@ title: "EC-026: WP-152 Jinx input run sheet"
 **Paired WP:** [WP-152](../work-packets/WP-152-jinx-input.md)
 **Purpose:** Run WP-152 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** not run.
+**Status:** done 2026-12-12; all criteria met, both PRs merged.
 
 Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
 it names it.
@@ -144,11 +144,11 @@ finds nothing (exit 1).
 - [x] Its `terraglyph-selftest` check is green, with Jinx only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run. (Green, with no accept needed.)
-- [ ] Jeff merged it.
-- [ ] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
+- [x] Jeff merged it.
+- [x] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
       this sheet. Jeff merged it.
 
-**Outcome:** in progress. The local gate against the `33fc40c4e3` baseline:
+**Outcome:** done. The local gate against the `33fc40c4e3` baseline:
 PASS in 188 s. Showdown 82 s and Phantom 80 s, 0 changed, 0 added. Jinx 18 s,
 0 changed, 397 added: `MMFW: 61 cursors`, the `cursor`, `cursor frame`, `cursor check` and `menu
 input` lines, and the reads of `HD.MMP` and `Mummy.MMP` for the cursors'
@@ -157,7 +157,9 @@ frames. Fork PR
 (`7add6d3c41`) is open. Its `terraglyph-selftest` check (run 48933576398)
 passed on 2026-12-12, once the self-hosted runner was online: Showdown 94 s
 and Phantom 79 s, 0 changed, 0 added; Jinx 20 s, 0 changed, 397 added, the
-same counts as the local gate. The merges are open.
+same counts as the local gate. Jeff merged #136 (`ce74637244`) and
+docs [#426](https://github.com/barefootbetters/terraglyph-engine/pull/426)
+(`5bf8230`).
 
 ## Definition of done
 
