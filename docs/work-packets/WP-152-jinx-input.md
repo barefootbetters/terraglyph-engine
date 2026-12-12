@@ -5,7 +5,7 @@ title: "WP-152: Jinx's cursors and the main menu's input (Gen 2)"
 
 # WP-152: *Jinx*'s cursors, and input on the main menu (Gen 2)
 
-**Status:** 🚧 Executing (2026-12-11). D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-152-2026-12-11.md) 2026-12-11. Fork PR [barefootbetters/scummvm#136](https://github.com/barefootbetters/scummvm/pull/136) open, its CI green; Jeff's check passed 2026-12-12.
+**Status:** ✅ Done (2026-12-12). D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-152-2026-12-11.md) 2026-12-11. Fork [barefootbetters/scummvm#136](https://github.com/barefootbetters/scummvm/pull/136) merged (`ce74637244`), docs [barefootbetters/terraglyph-engine#426](https://github.com/barefootbetters/terraglyph-engine/pull/426) merged (`5bf8230`).
 **Phase:** 3 (first Gen 2 input)
 **Depends on:** WP-151 ✅ (the scripts, the main menu), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with buttons: the Sign In, level, sound and quit scenes; the rooms' cursors
@@ -245,8 +245,10 @@ Decided by Jeff on 2026-12-11 ("Yes, as recommended"), and logged in
 
 Executed 2026-12-11 per [EC-026](../execution-checklists/EC-026-jinx-input.md),
 whose step outcomes carry the full evidence. All nine criteria are
-met: Jeff's look passed on 2026-12-12, and so did the fork PR's CI. The WP
-stays 🚧 until both PRs are merged.
+met: Jeff's look passed on 2026-12-12, and so did the fork PR's CI. Both
+PRs are merged: fork [barefootbetters/scummvm#136](https://github.com/barefootbetters/scummvm/pull/136)
+as `ce74637244`, docs [barefootbetters/terraglyph-engine#426](https://github.com/barefootbetters/terraglyph-engine/pull/426)
+as `5bf8230`.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
