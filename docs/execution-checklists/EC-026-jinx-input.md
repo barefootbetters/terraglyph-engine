@@ -103,11 +103,16 @@ recur in the four runs after.
       `arrowPicture` named), `pawOpenPictures` (a `RawPicture`: HD.MMP
       1489–1492, named) and `theGameCursors` (a `CursorSet`: 61 cursors,
       each named). Every value equals the probe's CSV.
-- [ ] Jeff at a normal launch: cursor, paw, states, sounds and click
-      (WP criterion 6).
+- [x] Jeff at a normal launch: cursor, paw, states, sounds and click
+      (WP criterion 6). Jeff, 2026-12-12: "All looked right." His launch
+      log shows `cursor 100 arrowCursor shown` and `cursor 159
+      pawOpenCursor shown` as the mouse crossed the buttons, both rollover
+      voices playing, and two clicks, each with its warning, the menu
+      staying: button 0 (Play's run-time slot) and button 1
+      (`theQuitScene`).
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** the code and its checks are done; Jeff's look is open. The
+**Outcome:** done; Jeff's look passed on 2026-12-12. The
 scripted pass, for each button (Quit 1, Play 0, Sound 3, New Mystery 2):
 
 - under the mouse, state 1 (`MMquit_0003`, `MMplay_0003`, `MMsound_0003`,
