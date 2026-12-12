@@ -232,4 +232,5 @@ Record anything tempting here as a one-line follow-up and move on.
 
   One papercut: a full-path archive that opens still logs
   `MMFW: cannot open <path>` first, from `findMmfw()`'s search-path attempt
-  before its file-path one.
+  before its file-path one. The fix is fork
+  [#132](https://github.com/barefootbetters/scummvm/pull/132).
