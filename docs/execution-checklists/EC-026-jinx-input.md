@@ -19,16 +19,18 @@ it names it.
 
 - [ ] WP-152 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1–D3 decided by Jeff, recorded in the WP and
-      [DECISIONS.md](../ai/DECISIONS.md).
-- [ ] Pre-flight run, verdict READY. It records:
+- [x] D1–D3 decided by Jeff, recorded in the WP and
+      [DECISIONS.md](../ai/DECISIONS.md) (2026-12-11).
+- [x] Pre-flight run, verdict READY
+      ([pre-flight-WP-152-2026-12-11](../reference/pre-flight-WP-152-2026-12-11.md)).
+      It records:
   - the pin, and the hashes of `Scooby.exe`, `Mummy.mms` and `HD.MMP`;
   - `Cursor`'s fields and the still/animated split, read back from
     `0x43D240`;
   - the button's states and click rule, read back from `0x4346D0`;
   - which object each of the menu's click targets is;
   - the two damaged copies, byte by byte, both past byte 5,000.
-- [ ] At least 1 GB free on C:.
+- [ ] At least 1 GB free on C: (42 GB at the pre-flight; check again).
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs
       worktree, both pushed as the claim. `C:\dev\scummvm` is untouched.
 

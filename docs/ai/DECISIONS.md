@@ -11,6 +11,33 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-11 — WP-152 decisions (*Jinx*'s cursors and the main menu's input)
+
+**Context.** WP-152 gives Gen 2 its first input. Drafting traced the game's
+cursor set, the button's three states and click rule, and the main menu's
+rollover voices and click targets, so the open questions were what a click
+does, how the cursor is drawn, and whether the rollover voices play
+([WP-152](../work-packets/WP-152-jinx-input.md) §Decisions).
+
+**Decision (Jeff, 2026-12-11: "Yes, as recommended").**
+
+- **D1, what a click does:** the game's click rule (release while still
+  over the button), then a log line and a warning naming the scene the game
+  would go to. The menu stays, and ScummVM's own quit still works. The
+  scenes behind the buttons are their own packets. The options not taken
+  were Quit ending the game, which skips the game's yes/no scene, and
+  building the four scenes now.
+- **D2, how the cursor is drawn:** ScummVM's cursor (`CursorMan`), given
+  the game's 32-bit picture with its alpha and hotspot, and each frame in
+  turn for an animated cursor. The option not taken was a sprite drawn into
+  the scene, as Gen 1 does.
+- **D3, the rollover voices:** played, as the game does: New Mystery and
+  Sound say their names when the mouse enters them. A launch is silent until
+  the mouse moves. The option not taken was staying silent until the scenes
+  behind the buttons exist.
+
+---
+
 ## 2026-12-11 — WP-151 decisions (the `MMFW` scripts)
 
 **Context.** WP-151 reads Jinx's `Mummy.mms`. Drafting found it is a

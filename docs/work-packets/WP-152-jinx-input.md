@@ -5,7 +5,7 @@ title: "WP-152: Jinx's cursors and the main menu's input (Gen 2)"
 
 # WP-152: *Jinx*'s cursors, and input on the main menu (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-11). D1–D3 open.
+**Status:** 📝 Drafted (2026-12-11). D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-152-2026-12-11.md) 2026-12-11.
 **Phase:** 3 (first Gen 2 input)
 **Depends on:** WP-151 ✅ (the scripts, the main menu), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with buttons: the Sign In, level, sound and quit scenes; the rooms' cursors
@@ -80,7 +80,9 @@ three states through the button's `0x431FD0`, which shows picture slot
 | 2, pressed | the left button goes down on it, and while it is held | offset 14 (`MMquit_0002`) |
 
 The click is the release while still over the button (`0x4346D0` calls the
-region's own hit test, vtable `+0x24`). The button's last field is passed to
+sprite's hit test, `0x425040`). The hit test is per pixel: inside the
+picture's rectangle, and on a pixel that is fully opaque (`0x412E70` gives
+the pixel's transparency, and the threshold at `0x4CD15C` is 0). The button's last field is passed to
 the region as its cursor ID: `0x9F` is 159, `pawOpenCursor`. Entering the
 region runs its "enter" callback (`0x4346B0`).
 
@@ -97,21 +99,24 @@ Each plays the scene's sound at `+0x80` or `+0x84` (`0x4352F0`):
 - New Mystery says `MainMenu_NewMystery.AIF`;
 - Sound says `MainMenu_Sound.AIF`.
 
-Play and Quit say nothing. The background is drawn with cursor ID 100,
-`arrowCursor` (Inferred: the value `0x431890` is given).
+Play and Quit say nothing. The background's region is given cursor ID 100,
+`arrowCursor` (`0x450BB0` → `0x431890` → `0x434240`).
 
 A click goes to `0x450AF0`, which switches on the button's ID:
 
 | ID | Button | The game goes to |
 |---|---|---|
-| 0 | Play | the scene the application keeps for "play" (`0x430E50(…, 2)`) |
-| 1 | Quit | scene 4 (`theQuitButtons`: a yes/no scene) |
-| 2 | New Mystery | scene 5 |
-| 3 | Sound | scene 9 |
+| 0 | Play | the scene number the application keeps in its slot 2 (`0x430E50`), known only at run time |
+| 1 | Quit | scene 4, `theQuitScene` (root `0x9C`) |
+| 2 | New Mystery | scene 5, `theSignInScene` (root `0x94`) |
+| 3 | Sound | scene 9, `theSoundScene` (root `0x90`) |
 
-Then `0x43CB30` sets the cursor to 151 and the buttons are disabled until
-the next scene. Which object each scene number is (the root's fields after
-`0x88`) is the pre-flight's to trace.
+A scene number only marks the next scene (`0x402790` → `0x43CA30`). The
+application's loop builds it from a 52-way switch (`0x402861`, table at
+`0x403D30`), each case opening one root field
+([pre-flight](../reference/pre-flight-WP-152-2026-12-11.md) F4). Then
+`0x43CB30` sets the cursor to 151 and the buttons are disabled until the
+next scene.
 
 ### The engine today
 
@@ -139,9 +144,11 @@ beyond quit: `runGen2()`'s loop polls events and updates the screen.
    cursor 100 over the menu, and the one a button names while over it.
    Animated cursors cycle their frames.
 4. **The buttons.** A mouse region for each `ThreeStateButton` record, with
-   the game's three states and its click rule. The menu is redrawn when a
-   state changes.
-5. **The main menu's input.** The rollover sounds per D3. A click per D1.
+   the game's three states, its per-pixel hit test and its click rule. The
+   menu is redrawn when a state changes.
+5. **The main menu's input.** The rollover sounds per D3. A click per D1,
+   naming the scene by its root field (`theQuitScene`, `theSignInScene`,
+   `theSoundScene`, or Play's slot).
 6. **Checks.** At `resource` level 3, a line for each cursor (ID, name,
    hotspot, frames and the frames' MD5s). At `graphics` level 3, a scripted
    pass over the menu with no window: each button under the mouse, pressed
@@ -162,29 +169,23 @@ beyond quit: `runGen2()`'s loop polls events and updates the screen.
 
 ## Decisions
 
-Open. Each has a recommendation.
+Decided by Jeff on 2026-12-11 ("Yes, as recommended"), and logged in
+[DECISIONS.md](../ai/DECISIONS.md).
 
-- **D1. What a click does.**
-  - **(a) Recommended:** the game's click rule, then a log line and a
-    warning naming the scene it would go to. The menu stays. The next
-    scenes are their own packets, and ScummVM's own quit (Ctrl+Q, the
-    global menu) still works.
-  - (b) As (a), but Quit ends the game. The game itself goes to a yes/no
-    scene, so this skips a scene the game has.
-  - (c) Also build the scenes behind the four buttons. They are four scenes
-    of their own, each with its own types, so it is several packets.
-- **D2. How the cursor is drawn.**
-  - **(a) Recommended:** ScummVM's cursor (`CursorMan`), given the game's
-    32-bit picture with its alpha and hotspot, and each frame in turn for an
-    animated one. It moves at the system's rate, not the game's, and needs
-    no redraw of the scene to move.
-  - (b) A sprite on top of the scene, as Gen 1 does and as the game's own
-    `MMPlanarVisualCursor` does. The scene is redrawn on each move.
-- **D3. The rollover sounds.**
-  - **(a) Recommended:** play them, as the game does. New Mystery and Sound
-    say their names when the mouse enters them. A launch is no longer
-    silent (WP-151 D1) once the mouse moves.
-  - (b) Stay silent until the scenes behind the buttons exist.
+- **D1. What a click does: (a).** The game's click rule, then a log line and
+  a warning naming the scene the game would go to. The menu stays. The next
+  scenes are their own packets, and ScummVM's own quit (Ctrl+Q, the global
+  menu) still works. *Not taken:* (b) Quit ends the game, which skips the
+  game's yes/no scene; (c) building the scenes behind the four buttons.
+- **D2. How the cursor is drawn: (a), ScummVM's cursor.** `CursorMan` is
+  given the game's 32-bit picture with its alpha and hotspot, and each frame
+  in turn for an animated cursor. It moves at the system's rate and needs no
+  redraw of the scene. *Not taken:* (b) a sprite on top of the scene, as
+  Gen 1 and the game's own `MMPlanarVisualCursor` do.
+- **D3. The rollover sounds: (a), played.** New Mystery and Sound say their
+  names when the mouse enters them, as the game does. A launch is silent
+  until the mouse moves. *Not taken:* (b) silent until the scenes behind the
+  buttons exist.
 
 ## Dependencies
 
