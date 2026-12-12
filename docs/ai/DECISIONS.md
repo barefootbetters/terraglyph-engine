@@ -11,6 +11,34 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-12 — WP-153 decisions (*Jinx*'s Quit scene and the animation steps)
+
+**Context.** WP-153 builds the Quit scene the main menu's Quit button opens.
+Drafting traced `SceneQuit`, its Yes and No buttons and Scooby's animation,
+and the `Animation` step format every title shares (ops 0–3 and 5–11 in all
+291 animations on hand), so the open questions were what Yes does, how much
+of the step format the engine runs, and how the engine moves between scenes
+([WP-153](../work-packets/WP-153-jinx-quit.md) §Decisions).
+
+**Decision (Jeff, 2026-12-12: "Yes, as recommended").**
+
+- **D1, what Yes does:** when Scooby's line ends, the game ends through
+  ScummVM's own quit (`quitGame()`), as the game's scene 50
+  (`SceneExitGame`) ends the program. ScummVM goes back to its launcher, or
+  closes when the game was started from the command line. The option not
+  taken was playing the line, then warning and staying on the Quit scene.
+- **D2, the step format:** ops 5–11, the set every animation on hand uses,
+  mapped from the code and run in the engine, and checked against the probe
+  over all 134 of *Jinx*'s animations. Ops 12–15 are mapped from the code
+  only and warn if met. The options not taken were only the ops
+  `QUITscooby` uses, and no player at all (a still Scooby and his line).
+- **D3, moving between scenes:** by the game's scene numbers. The Gen 2
+  loop keeps the next and previous number, as the application does
+  (`+0x184`, `+0x188`), and builds each scene from its number: 8 the main
+  menu, 4 the Quit scene, 50 the end. The option not taken was a direct
+  link from the menu to the Quit scene and back.
+
+---
 ## 2026-12-11 — WP-152 decisions (*Jinx*'s cursors and the main menu's input)
 
 **Context.** WP-152 gives Gen 2 its first input. Drafting traced the game's
