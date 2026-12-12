@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws `BKGD_MainMenu.PICT` and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -241,6 +241,15 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **Arithmetic.** The codec works in double precision, so its samples are the probe's to the last bit. All 1,812 of *Jinx*'s sounds match `tools/Get-MmfwSound.ps1` (MD5 per sound), checked by the self-test.
 - **Volume.** `runGen2()` calls `syncSoundSettings()`, so the ScummVM sliders apply. A sound with lip sync plays as `kSpeechSoundType` and any other as `kSFXSoundType`. Which sounds are music is in the scripts.
 - **Console.** `snd_info` describes a sound, `snd_play` plays it and closes the console, which would pause it, and `snd_stop` stops it. A plain launch is silent (WP-150 D1).
+
+**Gen 2 (WP-151, 2026-12-11): the `MMFW` scripts.** *Jinx*'s `Mummy.mms` is a database of typed objects that the game's scenes are built from ([mmfw-scripts](formats/mmfw-scripts.md)).
+
+- **`Terraglyph::MmfwScripts`** (`engines/terraglyph/mmfw_script.{h,cpp}`) reads the block, every object and the references. It refuses the archive whole, with a warning naming the fault, if any check fails. Five types' fields are read: `MummyApplication`, `MainMenuScene`, `ThreeStateButton`, `Picture` and `Sound` (WP-151 D2).
+- **`MmfwArchive`** accepts the little-endian `II` header for the tag `Scripts` only, and names the members `#0000`, `#0001`, … as the archive has no names.
+- **The launch** builds the main menu from the scripts: `theMummyApplication` (object 0) at `0x88` gives `theMainMenuScene`, whose background and buttons are drawn by layer over black. The buttons are shown at rest. It is silent and takes no input (WP-151 D1). In *Jinx* each button at rest equals the background under it, so the screen matches `BKGD_MainMenu.PICT` alone.
+- **Self-test.** All 1,666 objects match `tools/Get-MmfwScript.ps1` (MD5 per object), and every reference in the five types is followed (`script check`). The menu is composed and its MD5 logged (`menu built`).
+- **Console.** `mms_list [type]` lists the objects, or one type's. `mms_info <object>` shows an object's records, with references named. Unmapped types are shown as 16-bit words.
+- *Activity Challenge* and *Case File #1* are read by the probe only (WP-151 D3).
 
 ---
 

@@ -17,8 +17,11 @@ For *Jinx* (Gen 2, [WP-148](../work-packets/WP-148-mmfw-archive.md)) the
 self-test opens each `MMFW` archive, lists its members and reads each one back.
 It decodes every picture ([WP-149](../work-packets/WP-149-mmfw-pictures.md))
 and every sound ([WP-150](../work-packets/WP-150-mmfw-sounds.md)) and logs
-each one's MD5, then logs `self-test done` and stops. A normal *Jinx* launch shows the main menu's background and stays
-open instead.
+each one's MD5. It reads every script object
+([WP-151](../work-packets/WP-151-mmfw-scripts.md)), logs each one's MD5 and a
+`script check` line with the references followed, and logs `menu built` with
+the main menu's MD5. Then it logs `self-test done` and stops. A normal *Jinx*
+launch shows the main menu, built from the scripts, and stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

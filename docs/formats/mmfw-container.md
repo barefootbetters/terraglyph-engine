@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Container"
 
 # Format Spec: `MMFW` Container (Gen 2/3 archive format)
 
-**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10), and the sounds' in [mmfw-sounds](mmfw-sounds.md) (WP-150, 2026-12-10). The films' and the scripts' are not.
+**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10), the sounds' in [mmfw-sounds](mmfw-sounds.md) (WP-150, 2026-12-10), and the scripts' in [mmfw-scripts](mmfw-scripts.md) (WP-151, 2026-12-11). The films' are not.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) and **Gen 3** (Case File #1 2002). Case File #2 (2003) runs a different engine with no `MMFW` ([WP-005](../work-packets/WP-005-engine-family-check.md)).
 **Sample files:** the 18 archives in the local, gitignored `tools/exes/{jinx,activity,casefile1}/` (table below).
 **Probe:** [`tools/Get-MmfwIndex.ps1`](../../tools/Get-MmfwIndex.ps1) lists each member (index, name, offset, size) and checks the index.
@@ -50,7 +50,7 @@ Offset              Size        Field                                   Evidence
                                                                         in mmfw-pictures, sounds' in
                                                                         mmfw-sounds, others Unknown
 "II" (scripts) archives:
-0x24 + 4(N+1)       to offset 0 the scripts' own block                  Observed (code), fields Unknown (D3)
+0x24 + 4(N+1)       to offset 0 the scripts' own block                  Observed (code): mmfw-scripts
 ```
 
 Member *i* is the bytes from offset *i* to offset *i*+1. All of it is
@@ -89,8 +89,11 @@ is Gen 2 only.
   `0x4CCE00`, from `FUN_00407D20` for films). It is also the key of the
   build-stamp check. Values in Jinx: `0x0000` (`Mummy.MMP`, `Mummy.MMA`,
   `Mummy_HD.MMF`, `Mummy.mms`), `0x03E8`, `0x07D0` and `0x0BB8` (the three
-  CD films), `0x2710` (`HD.MMA`, `HD.MMP`). **Inferred:** it is the base of
-  the archive's resource numbers.
+  CD films), `0x2710` (`HD.MMA`, `HD.MMP`). **Observed (code):** a resource
+  field in the scripts is a u32 with the archive's ID in the high 16 bits and
+  the member's index in the low 16 (`0x412CA0`; WP-151). `0x27100622` is
+  `HD.MMP` member 1,570. An object number in the scripts is built the same
+  way (`0x419AA0`). See [mmfw-scripts](mmfw-scripts.md#references).
 - **Build stamps (`0x1A`, `0x1E`).** Two u32s. `FUN_004241C0` formats
   `MM_TIMESTAMP_<ext>_<ID as %04X>`, finds it in the table at `0x4A5848`
   and accepts the archive if either stamp equals the table's value, else
@@ -166,7 +169,7 @@ the vtable targets; the trace created them in a read-only session.
 | `0x428E80` | reads the byte-order mark and sets the stream's order |
 | `0x4285C0`, `0x428580` | the checksum and its table |
 | `0x4184F0` | constructor of the class that adds the names and the u32 array; films, pictures and sounds derive from it |
-| `0x419EE0` | the scripts constructor: it derives from the base (`0x417A60`) directly, so the scripts archives have no names (D3) |
+| `0x419EE0` | the scripts constructor: it derives from the base (`0x417A60`) directly, so the scripts archives have no names (WP-148 D3). Their block is in [mmfw-scripts](mmfw-scripts.md) |
 
 The reader's errors are the class's base code plus 3 (tag, byte order or
 version), 4 (the zero u16), 5 (build stamp), 6 (checksum), 7 (read) or
@@ -250,13 +253,15 @@ reads a resource from is for the Gen 2 resource packets.
 
 | Hypothesis | Evidence | Confidence |
 |---|---|---|
-| The archive ID at `0x18` is the base of the archive's resource numbers, so a resource number picks the archive and the member index | The IDs are round (0, 1000, 2000, 3000 and 10000 in Jinx; 5000 and 15000 in *Case File #1*), the game registers each archive under its ID, and it has no lookup by name | Medium |
 | The u32 a member after the names is a Mac file date | Values like `B785E1C1` fall in mid-2001 counted from 1904 | Medium |
 | `.MMF`, `.MMA`, `.MMP` extensions encode content category and the tag is redundant | The extension and the tag agree in all 18 archives; the stamp check keys on the extension | Medium |
 
 The earlier hypotheses about the header are settled above: `MM 00 03` and
 `II 03 00` are a byte-order mark and version 3, and the header carries the
-count and the offset table. The pictures aren't compressed with
+count and the offset table. The archive ID is not a base added to a
+resource number: a resource number is the ID in its high 16 bits and the
+member in its low 16 ([mmfw-scripts](mmfw-scripts.md#references), WP-151).
+The pictures aren't compressed with
 `TGIFILE.ART`'s `F0` encoding: they use LZO1X, or nothing
 ([mmfw-pictures](mmfw-pictures.md#lzo1x)).
 
@@ -265,10 +270,9 @@ count and the offset table. The pictures aren't compressed with
 ## Unknowns
 
 - What the build stamps at `0x1A` and `0x1E` count.
-- The films' type block's fields, and the scripts archives' names and block
-  (D3).
-- The members' own formats (films, scripts).
-- How a resource number reaches an archive and a member.
+- The films' type block's fields. The scripts archives have no names; their
+  block is mapped in [mmfw-scripts](mmfw-scripts.md).
+- The films' own format.
 
 ## Investigation plan
 

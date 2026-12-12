@@ -1,0 +1,510 @@
+<#
+.SYNOPSIS
+    Read the objects of TerraGlyph Gen 2/3 MMFW Scripts archives (.mms) and
+    check each one (WP-151).
+
+.DESCRIPTION
+    Reads an archive's little-endian ("II") index and the scripts' block: the
+    schema of types and their record sizes, then each object's record count,
+    type and name. It checks, in this order, so that each fault is caught by
+    its own check:
+
+      1. the block's version (12);
+      2. each count and length against the block;
+      3. that the type names number the types, and the object names the
+         members;
+      4. that the block ends at the first member;
+      5. that base + count - 1, from the block's header, is the last object;
+      6. each object's type against the type count, then its member's size:
+         its record count times its type's size, plus, for Animation and
+         SceneSplashScreen only, whole NUL-ended strings;
+      7. the references in the five mapped types (MummyApplication,
+         MainMenuScene, ThreeStateButton, Picture, Sound). An object field
+         must land on an object of the expected type, and a picture or sound
+         field on a member of an archive in the same folder.
+
+    References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
+    field's 0 is none, a negative v is the object base + |v| - 1 and a
+    positive one v - 1, split into an archive ID (by 0x7FFF, plus the
+    header's ID offset) and an index. A picture or sound field's FFFFFFFF is
+    none; otherwise its high 16 bits are an archive ID and the low 16 the
+    member.
+
+    For each archive it writes <archive>.scripts.csv beside it (or in
+    -OutDir): Index, Name, Type, Records, Bytes, Strings, Md5, the MD5 of the
+    whole member. The engine's level-3 script check logs the same values, so
+    its log is compared with these CSVs.
+
+    Archives are game data and the CSVs quote their object names: keep both
+    local (tools/exes/ is gitignored).
+
+    Layout: docs/formats/mmfw-scripts.md.
+
+.PARAMETER Path
+    .mms archives, or folders whose *.mms files are probed.
+
+.PARAMETER OutDir
+    Where the CSVs go. Default: beside each archive.
+
+.PARAMETER NoCsv
+    Check and summarize only.
+
+.PARAMETER Name
+    Print one object (its name, any case): its row, and for a mapped type
+    its fields with each reference named. Any other type's records are shown
+    as hex. Writes no CSV. Needs one archive that holds it.
+
+.EXAMPLE
+    pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx tools\exes\activity tools\exes\casefile1
+
+.EXAMPLE
+    pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Name theMainMenuScene
+
+.NOTES
+    Exit codes: 0 every object passed, 1 at least one fault, 2 no archive or
+    no such object.
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true, Position = 0, ValueFromRemainingArguments = $true)]
+    [string[]]$Path,
+
+    [string]$OutDir,
+
+    [switch]$NoCsv,
+
+    [string]$Name
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+
+namespace TerraGlyph151 {
+
+public class ScriptFault : Exception {
+    public ScriptFault(string message) : base(message) { }
+}
+
+public class ScriptObject {
+    public int Index;
+    public string Name;
+    public string Type;
+    public int TypeIndex;
+    public uint Records;
+    public int Start, Bytes;
+    public int Strings;
+    public string Md5 = "";
+    public string Fault = "";
+}
+
+// Another archive in the folder, for the resource references.
+public class Neighbour {
+    public string File, Tag;
+    public int Id, Count;
+
+    public static Neighbour Read(string path) {
+        byte[] h = new byte[0x24];
+        using (FileStream f = System.IO.File.OpenRead(path)) {
+            if (f.Read(h, 0, h.Length) != h.Length)
+                return null;
+        }
+        string tag = Encoding.ASCII.GetString(h, 0, 16).TrimEnd('\0');
+        if (!tag.StartsWith("MMFW "))
+            return null;
+        bool le = h[0x10] == 'I';
+        Func<int, int> u16 = p => le ? h[p] | h[p + 1] << 8 : h[p] << 8 | h[p + 1];
+        return new Neighbour { File = Path.GetFileName(path), Tag = tag.Substring(5), Id = u16(0x18), Count = u16(0x22) };
+    }
+}
+
+public class ScriptArchive {
+    const int HeaderSize = 0x24;
+
+    readonly byte[] _data;
+    readonly int[] _offsets;
+    public readonly int ArchiveId;
+    public int Version, StringScript, Unknown, IdOffset;
+    public uint Base, Reach;
+    public string[] TypeNames;
+    public int[] TypeSizes;
+    public readonly ScriptObject[] Objects;
+    readonly Dictionary<string, int> _byName = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+    public int Landed, None, BadRefs;
+
+    int U16(int p) { return _data[p] | _data[p + 1] << 8; }
+    uint U32(int p) { return (uint)(_data[p] | _data[p + 1] << 8 | _data[p + 2] << 16 | _data[p + 3] << 24); }
+
+    public ScriptArchive(string path) {
+        _data = System.IO.File.ReadAllBytes(path);
+        if (_data.Length < HeaderSize || Encoding.ASCII.GetString(_data, 0, 16) != "MMFW Scripts\0\0\0\0")
+            throw new ScriptFault("not an MMFW Scripts archive");
+        if (_data[0x10] != 'I' || _data[0x11] != 'I' || U16(0x12) != 3)
+            throw new ScriptFault("the marker at 0x10 is not II 03 00");
+        ArchiveId = U16(0x18);
+        int n = U16(0x22);
+        long tableEnd = HeaderSize + 4L * (n + 1);
+        if (tableEnd > _data.Length)
+            throw new ScriptFault("the offset table runs past the file's end");
+        _offsets = new int[n + 1];
+        for (int i = 0; i <= n; i++) {
+            uint o = U32(HeaderSize + 4 * i);
+            if (o > _data.Length || (i > 0 && o < _offsets[i - 1]))
+                throw new ScriptFault("offset " + i + " is out of order or past the file's end");
+            _offsets[i] = (int)o;
+        }
+        if (_offsets[n] != _data.Length)
+            throw new ScriptFault("the last offset is not the file size");
+        if (n == 0 || _offsets[0] < tableEnd)
+            throw new ScriptFault("no members, or member 0 starts inside the offset table");
+
+        Objects = new ScriptObject[n];
+        ReadBlock((int)tableEnd, _offsets[0], n);
+    }
+
+    void ReadBlock(int p, int end, int n) {
+        Func<int, int> need = k => {
+            if ((long)p + k > end)
+                throw new ScriptFault("the block's field at 0x" + p.ToString("X") + " runs past its end 0x" + end.ToString("X"));
+            return p;
+        };
+        need(2); Version = U16(p); p += 2;
+        if (Version != 12)
+            throw new ScriptFault("the block's version is " + Version + ", not 12");
+        need(16);
+        StringScript = (short)U16(p); Unknown = U16(p + 2);
+        Base = U32(p + 4); Reach = U32(p + 8); IdOffset = U16(p + 12);
+        int types = U16(p + 14);
+        p += 16;
+        need(2 * types);
+        TypeSizes = new int[types];
+        for (int t = 0; t < types; t++) { TypeSizes[t] = U16(p); p += 2; }
+        TypeNames = ReadNames(ref p, end, "type");
+        if (TypeNames.Length != types)
+            throw new ScriptFault(TypeNames.Length + " type names for " + types + " types");
+        need(4 * n);
+        int counts = p; p += 4 * n;
+        need(2 * n);
+        int kinds = p; p += 2 * n;
+        string[] names = ReadNames(ref p, end, "object");
+        if (names.Length != n)
+            throw new ScriptFault(names.Length + " object names for " + n + " members");
+        if (p != end)
+            throw new ScriptFault("the block ends at 0x" + p.ToString("X") + ", not at the first member 0x" + end.ToString("X"));
+        if (Base + (long)Reach - 1 != n - 1)
+            throw new ScriptFault("references reach objects " + Base + " to " + (Base + (long)Reach - 1) + ", but the last object is " + (n - 1));
+
+        for (int i = 0; i < n; i++) {
+            ScriptObject o = new ScriptObject {
+                Index = i, Name = names[i], Records = U32(counts + 4 * i), TypeIndex = U16(kinds + 2 * i),
+                Start = _offsets[i], Bytes = _offsets[i + 1] - _offsets[i]
+            };
+            Objects[i] = o;
+            if (!_byName.ContainsKey(o.Name))
+                _byName[o.Name] = i;
+        }
+        // Each object's type, for every object, before any size.
+        foreach (ScriptObject o in Objects) {
+            if (o.TypeIndex >= types)
+                throw new ScriptFault("object " + o.Index + " (" + o.Name + ") has type " + o.TypeIndex + ", past the " + types + " types");
+            o.Type = TypeNames[o.TypeIndex];
+        }
+    }
+
+    string[] ReadNames(ref int p, int end, string what) {
+        if ((long)p + 6 > end)
+            throw new ScriptFault("the " + what + " names' header at 0x" + p.ToString("X") + " runs past the block");
+        int count = U16(p);
+        uint length = U32(p + 2);
+        p += 6;
+        if ((long)p + 4L * count + length > end)
+            throw new ScriptFault("the " + count + " " + what + " names (" + length + " bytes) run past the block");
+        int table = p, text = p + 4 * count;
+        string[] r = new string[count];
+        for (int i = 0; i < count; i++) {
+            uint o = U32(table + 4 * i);
+            int z = o < length ? Array.IndexOf(_data, (byte)0, text + (int)o, (int)(length - o)) : -1;
+            if (z < 0)
+                throw new ScriptFault(what + " name " + i + " at offset " + o + " doesn't end inside the names");
+            r[i] = Encoding.Latin1.GetString(_data, text + (int)o, z - text - (int)o);
+        }
+        p = text + (int)length;
+        return r;
+    }
+
+    // Check every member's size and strings, and hash it.
+    public void CheckSizes() {
+        foreach (ScriptObject o in Objects) {
+            long records = (long)o.Records * TypeSizes[o.TypeIndex];
+            if (records > o.Bytes) {
+                o.Fault = o.Records + " records of " + TypeSizes[o.TypeIndex] + " bytes don't fit its " + o.Bytes + " bytes";
+            } else if (records < o.Bytes) {
+                if (o.Type != "Animation" && o.Type != "SceneSplashScreen")
+                    o.Fault = (o.Bytes - records) + " bytes after its records, which a " + o.Type + " doesn't have";
+                else
+                    o.Strings = CountStrings(o.Start + (int)records, o.Start + o.Bytes, o);
+                if (o.Fault == "" && o.Type == "Animation" && o.Strings != 1)
+                    o.Fault = o.Strings + " strings after an Animation's records, not 1";
+            } else if (o.Type == "Animation") {
+                o.Fault = "an Animation without its name";
+            }
+            o.Md5 = Convert.ToHexString(MD5.HashData(new ReadOnlySpan<byte>(_data, o.Start, o.Bytes))).ToLowerInvariant();
+        }
+    }
+
+    int CountStrings(int p, int end, ScriptObject o) {
+        int n = 0;
+        while (p < end) {
+            int z = Array.IndexOf(_data, (byte)0, p, end - p);
+            if (z < 0) { o.Fault = "a string after its records isn't NUL-ended"; return n; }
+            if (z == p) { o.Fault = "an empty string after its records"; return n; }
+            n++;
+            p = z + 1;
+        }
+        return n;
+    }
+
+    public int Find(string name) {
+        int i;
+        return _byName.TryGetValue(name, out i) ? i : -1;
+    }
+
+    public byte[] Member(ScriptObject o) {
+        byte[] b = new byte[o.Bytes];
+        Array.Copy(_data, o.Start, b, 0, o.Bytes);
+        return b;
+    }
+
+    // The mapped types: field offset, kind ("obj:<Type>" or "obj:", "pict",
+    // "snd") for each reference. MummyApplication's 51 are all objects.
+    public static readonly Dictionary<string, string[]> Refs = new Dictionary<string, string[]> {
+        { "MainMenuScene", new[] { "0:pict", "4:snd", "8:snd", "12:snd", "16:obj:ThreeStateButton" } },
+        { "ThreeStateButton", new[] { "10:pict", "14:pict", "18:pict" } },
+        { "Picture", new[] { "0:pict" } },
+        { "Sound", new[] { "0:snd" } },
+    };
+
+    public static string[] RefsOf(string type) {
+        if (type == "MummyApplication") {
+            string[] r = new string[51];
+            for (int k = 0; k < 51; k++)
+                r[k] = (4 * k) + (k == 0x88 / 4 ? ":obj:MainMenuScene" : ":obj:");
+            return r;
+        }
+        string[] v;
+        return Refs.TryGetValue(type, out v) ? v : null;
+    }
+
+    // What a reference names, or "" for none; a fault throws.
+    public string Resolve(int v, string kind, List<Neighbour> near) {
+        if (kind.StartsWith("obj")) {
+            if (v == 0)
+                return "";
+            long g = v < 0 ? Base + (long)-(long)v - 1 : (long)v - 1;
+            long id = g / 0x7FFF + IdOffset, index = g % 0x7FFF;
+            if (id != ArchiveId)
+                throw new ScriptFault("reference " + v + " is to archive ID " + id + ", not this one's " + ArchiveId);
+            if (index >= Objects.Length)
+                throw new ScriptFault("reference " + v + " is object " + index + ", past the last object " + (Objects.Length - 1));
+            string want = kind.Substring(4);
+            ScriptObject o = Objects[index];
+            if (want != "" && o.Type != want)
+                throw new ScriptFault("reference " + v + " is object " + index + ", a " + o.Type + ", not a " + want);
+            return "object " + index + " " + o.Name;
+        }
+        uint u = (uint)v;
+        if (u == 0xFFFFFFFF)
+            return "";
+        int aid = (int)(u >> 16), member = (int)(u & 0xFFFF);
+        string tag = kind == "pict" ? "Pictures" : "Sounds";
+        foreach (Neighbour a in near)
+            if (a.Tag == tag && a.Id == aid) {
+                if (member >= a.Count)
+                    throw new ScriptFault("resource 0x" + u.ToString("X8") + " is member " + member + " of " + a.File + ", which has " + a.Count);
+                return a.File + " " + member;
+            }
+        throw new ScriptFault("resource 0x" + u.ToString("X8") + ": no " + tag + " archive with ID " + aid + " in the folder");
+    }
+
+    public int Field(ScriptObject o, int record, int offset) {
+        return (int)U32(o.Start + record * TypeSizes[o.TypeIndex] + offset);
+    }
+
+    public int Field16(ScriptObject o, int record, int offset) {
+        return (short)U16(o.Start + record * TypeSizes[o.TypeIndex] + offset);
+    }
+
+    // Check the references of every mapped object, after CheckSizes().
+    public void CheckRefs(List<Neighbour> near) {
+        foreach (ScriptObject o in Objects) {
+            string[] refs = RefsOf(o.Type);
+            if (refs == null || o.Fault != "")
+                continue;
+            for (int r = 0; r < o.Records && o.Fault == ""; r++)
+                foreach (string f in refs) {
+                    int colon = f.IndexOf(':');
+                    int off = int.Parse(f.Substring(0, colon));
+                    try {
+                        if (Resolve(Field(o, r, off), f.Substring(colon + 1), near) == "") None++; else Landed++;
+                    } catch (ScriptFault e) {
+                        o.Fault = "record " + r + " at " + off + ": " + e.Message;
+                        BadRefs++;
+                        break;
+                    }
+                }
+        }
+    }
+}
+
+}
+'@
+
+function Get-ScriptFiles([string[]]$paths) {
+    foreach ($p in $paths) {
+        $item = Get-Item -LiteralPath $p
+        if ($item.PSIsContainer) {
+            Get-ChildItem -LiteralPath $item.FullName -File | Where-Object Extension -EQ '.mms' | Sort-Object Name
+        } else {
+            $item
+        }
+    }
+}
+
+function Get-Neighbours($file) {
+    $list = [System.Collections.Generic.List[TerraGlyph151.Neighbour]]::new()
+    foreach ($f in Get-ChildItem -LiteralPath $file.DirectoryName -File | Where-Object { $_.Extension -match '^\.mm[apf]$' }) {
+        $n = [TerraGlyph151.Neighbour]::Read($f.FullName)
+        if ($n) { $list.Add($n) }
+    }
+    , $list
+}
+
+function Format-Object($o) {
+    [pscustomobject]@{
+        Index   = $o.Index
+        Name    = $o.Name
+        Type    = $o.Type
+        Records = $o.Records
+        Bytes   = $o.Bytes
+        Strings = $o.Strings
+        Md5     = if ($o.Fault) { 'FAIL' } else { $o.Md5 }
+    }
+}
+
+function Show-Fields($a, $o, $near) {
+    $name = { param($v, $kind) try { $r = $a.Resolve($v, $kind, $near); if ($r) { $r } else { 'none' } } catch { "BAD: $($_.Exception.InnerException.Message)" } }
+    for ($r = 0; $r -lt $o.Records; $r++) {
+        if ($o.Records -gt 1) { Write-Host "record ${r}:" }
+        switch ($o.Type) {
+            'MummyApplication' {
+                for ($k = 0; $k -lt 51; $k++) {
+                    $v = $a.Field($o, $r, 4 * $k)
+                    Write-Host ('  0x{0:X2}  {1,6}  {2}' -f (4 * $k), $v, (& $name $v 'obj:'))
+                }
+            }
+            'MainMenuScene' {
+                Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
+                Write-Host "  music       $(& $name ($a.Field($o, $r, 4)) 'snd')"
+                Write-Host "  sound       $(& $name ($a.Field($o, $r, 8)) 'snd')"
+                Write-Host "  sound       $(& $name ($a.Field($o, $r, 12)) 'snd')"
+                Write-Host "  buttons     $(& $name ($a.Field($o, $r, 16)) 'obj:ThreeStateButton')"
+            }
+            'ThreeStateButton' {
+                Write-Host ('  id {0}  layer {1}  at ({2}, {3})  cursor 0x{4:X}' -f $a.Field($o, $r, 0), ($a.Field16($o, $r, 4) -band 0xFFFF),
+                    $a.Field16($o, $r, 6), $a.Field16($o, $r, 8), $a.Field($o, $r, 22))
+                Write-Host "  at rest     $(& $name ($a.Field($o, $r, 10)) 'pict')"
+                Write-Host "  state 2     $(& $name ($a.Field($o, $r, 14)) 'pict')"
+                Write-Host "  state 1     $(& $name ($a.Field($o, $r, 18)) 'pict')"
+            }
+            'Picture' {
+                Write-Host ('  {0}  at ({1}, {2})  layer {3}' -f (& $name ($a.Field($o, $r, 0)) 'pict'), $a.Field16($o, $r, 4),
+                    $a.Field16($o, $r, 6), ($a.Field16($o, $r, 8) -band 0xFFFF))
+            }
+            'Sound' {
+                Write-Host "  $(& $name ($a.Field($o, $r, 0)) 'snd')"
+            }
+            default {
+                $size = $a.TypeSizes[$o.TypeIndex]
+                $bytes = $a.Member($o)
+                Write-Host ('  ' + (($bytes[($r * $size)..($r * $size + $size - 1)] | ForEach-Object { '{0:x2}' -f $_ }) -join ' '))
+            }
+        }
+    }
+}
+
+$files = @(Get-ScriptFiles $Path)
+if ($files.Count -eq 0) {
+    Write-Error 'No MMFW Scripts archive (*.mms) found.' -ErrorAction Continue
+    exit 2
+}
+
+if ($Name) {
+    foreach ($f in $files) {
+        $a = [TerraGlyph151.ScriptArchive]::new($f.FullName)
+        $i = $a.Find($Name)
+        if ($i -lt 0) { continue }
+        $near = Get-Neighbours $f
+        $a.CheckSizes()
+        $a.CheckRefs($near)
+        $o = $a.Objects[$i]
+        Write-Host "$($f.Name):"
+        Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+        if ($o.Fault) {
+            Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)"
+            exit 1
+        }
+        Show-Fields $a $o $near
+        exit 0
+    }
+    Write-Error "No object named $Name." -ErrorAction Continue
+    exit 2
+}
+
+if ($OutDir -and -not $NoCsv) { New-Item -ItemType Directory -Force -Path $OutDir | Out-Null }
+$bad = 0
+$rows = foreach ($f in $files) {
+    $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    try {
+        $a = [TerraGlyph151.ScriptArchive]::new($f.FullName)
+    } catch {
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        Write-Host "FAIL $($f.Name): $($e.Message)"
+        $bad++
+        continue
+    }
+    $a.CheckSizes()
+    $a.CheckRefs((Get-Neighbours $f))
+    $sw.Stop()
+    $failed = @($a.Objects | Where-Object Fault)
+    foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
+    $bad += $failed.Count
+    if (-not $NoCsv) {
+        $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
+        $a.Objects | ForEach-Object { Format-Object $_ } |
+            Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.scripts.csv')) -NoTypeInformation -Encoding utf8
+    }
+    $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
+    [pscustomobject]@{
+        Archive  = $f.Name
+        Objects  = $a.Objects.Count
+        Types    = $a.TypeNames.Count
+        Used     = $used
+        Base     = $a.Base
+        Strings  = @($a.Objects | Where-Object Strings -GT 0).Count
+        Landed   = $a.Landed
+        None     = $a.None
+        Failed   = $failed.Count
+        Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
+    }
+}
+$rows | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+Write-Host "$($files.Count) archive(s), $bad fault(s)"
+if ($bad -gt 0) { exit 1 }
+exit 0
