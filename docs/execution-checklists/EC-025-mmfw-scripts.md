@@ -8,7 +8,7 @@ title: "EC-025: WP-151 MMFW scripts run sheet"
 **Paired WP:** [WP-151](../work-packets/WP-151-mmfw-scripts.md)
 **Purpose:** Run WP-151 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** run 2026-12-11; all criteria met, the merges are Jeff's.
+**Status:** done 2026-12-11; all criteria met, both PRs merged.
 
 Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
 it names it.
@@ -100,8 +100,8 @@ names no picture or sound, and the grep finds nothing.
 - [x] Its `terraglyph-selftest` check is green, with Jinx only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run.
-- [ ] Jeff merged it.
-- [ ] Docs PR: the format pages, the probe, the WP's Result, WORK_INDEX and
+- [x] Jeff merged it.
+- [x] Docs PR: the format pages, the probe, the WP's Result, WORK_INDEX and
       this sheet. Jeff merged it.
 
 **Outcome:** In progress. The local gate against the `e258c1f81f` baseline
@@ -112,7 +112,9 @@ check and the menu line. Fork
 [barefootbetters/scummvm#131](https://github.com/barefootbetters/scummvm/pull/131)
 is opened. Its check passed,
 [run 48887576145](https://github.com/barefootbetters/scummvm/actions/runs/48887576145):
-all three titles PASS, no accept run. Jeff's merges are open.
+all three titles PASS, no accept run. Jeff merged #131 (`666aefa538`) and
+docs [#423](https://github.com/barefootbetters/terraglyph-engine/pull/423)
+(`cd23d1e`).
 
 ## Definition of done
 

@@ -268,14 +268,16 @@ Decided by Jeff on 2026-12-11 ("Yes, as recommended"), and logged in
 ## Result
 
 Executed 2026-12-11 per [EC-025](../execution-checklists/EC-025-mmfw-scripts.md),
-whose step outcomes carry the full evidence. All nine criteria are met.
+whose step outcomes carry the full evidence. All nine criteria are met and
+both PRs are merged.
 
 **PRs**
-- Fork [barefootbetters/scummvm#131](https://github.com/barefootbetters/scummvm/pull/131):
-  `MmfwScripts`, D2's types, the checks, the console commands and D1's
-  launch.
-- Docs: the format pages, the probe, Integration, the self-test page and this
-  Result.
+- Fork [barefootbetters/scummvm#131](https://github.com/barefootbetters/scummvm/pull/131),
+  merged as `666aefa538`: `MmfwScripts`, D2's types, the checks, the console
+  commands and D1's launch.
+- Docs [barefootbetters/terraglyph-engine#423](https://github.com/barefootbetters/terraglyph-engine/pull/423),
+  merged as `cd23d1e`: the format pages, the probe, Integration, the
+  self-test page and this Result.
 
 **Deviation from the scope lock.** `engines/terraglyph/mmfw_archive.{h,cpp}`
 changed too. `MmfwArchive` refused every `II` archive since WP-148. It now
