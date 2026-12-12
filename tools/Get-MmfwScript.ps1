@@ -1,7 +1,7 @@
 <#
 .SYNOPSIS
     Read the objects of TerraGlyph Gen 2/3 MMFW Scripts archives (.mms) and
-    check each one (WP-151).
+    check each one (WP-151; the cursors since WP-152).
 
 .DESCRIPTION
     Reads an archive's little-endian ("II") index and the scripts' block: the
@@ -18,10 +18,11 @@
       6. each object's type against the type count, then its member's size:
          its record count times its type's size, plus, for Animation and
          SceneSplashScreen only, whole NUL-ended strings;
-      7. the references in the five mapped types (MummyApplication,
-         MainMenuScene, ThreeStateButton, Picture, Sound). An object field
-         must land on an object of the expected type, and a picture or sound
-         field on a member of an archive in the same folder.
+      7. the references in the mapped types (MummyApplication,
+         MainMenuScene, ThreeStateButton, Picture, Sound; CursorSet, Cursor
+         and RawPicture, PictureList in Case File #1, since WP-152). An object field must land on an
+         object of the expected type, and a picture or sound field on a
+         member of an archive in the same folder.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -34,6 +35,10 @@
     -OutDir): Index, Name, Type, Records, Bytes, Strings, Md5, the MD5 of the
     whole member. The engine's level-3 script check logs the same values, so
     its log is compared with these CSVs.
+
+    It also writes <archive>.cursors.csv: one row for each record of each
+    CursorSet (WP-152): Set, Id, Object, Name, HotX, HotY, Time, Field10,
+    Frames and Pictures, the frames as "<archive> <member>" joined by "|".
 
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
@@ -288,13 +293,17 @@ public class ScriptArchive {
         { "ThreeStateButton", new[] { "10:pict", "14:pict", "18:pict" } },
         { "Picture", new[] { "0:pict" } },
         { "Sound", new[] { "0:snd" } },
+        { "CursorSet", new[] { "0:obj:Cursor" } },
+        { "Cursor", new[] { "12:obj:RawPicture/PictureList" } },
+        { "RawPicture", new[] { "0:pict" } },
+        { "PictureList", new[] { "0:pict" } },
     };
 
     public static string[] RefsOf(string type) {
         if (type == "MummyApplication") {
             string[] r = new string[51];
             for (int k = 0; k < 51; k++)
-                r[k] = (4 * k) + (k == 0x88 / 4 ? ":obj:MainMenuScene" : ":obj:");
+                r[k] = (4 * k) + (k == 0x88 / 4 ? ":obj:MainMenuScene" : k == 0xBC / 4 ? ":obj:CursorSet" : ":obj:");
             return r;
         }
         string[] v;
@@ -314,7 +323,8 @@ public class ScriptArchive {
                 throw new ScriptFault("reference " + v + " is object " + index + ", past the last object " + (Objects.Length - 1));
             string want = kind.Substring(4);
             ScriptObject o = Objects[index];
-            if (want != "" && o.Type != want)
+            // "A/B": either type. Case File #1 names the cursors' frames PictureList.
+            if (want != "" && Array.IndexOf(want.Split('/'), o.Type) < 0)
                 throw new ScriptFault("reference " + v + " is object " + index + ", a " + o.Type + ", not a " + want);
             return "object " + index + " " + o.Name;
         }
@@ -338,6 +348,39 @@ public class ScriptArchive {
 
     public int Field16(ScriptObject o, int record, int offset) {
         return (short)U16(o.Start + record * TypeSizes[o.TypeIndex] + offset);
+    }
+
+    // The object a reference names, or -1 for none (call after CheckRefs()).
+    public int ObjectOf(int v) {
+        if (v == 0)
+            return -1;
+        long g = v < 0 ? Base + (long)-(long)v - 1 : (long)v - 1;
+        return (int)(g % 0x7FFF);
+    }
+
+    // One row for each record of each CursorSet: the cursor's fields and its
+    // frames (WP-152). Faulted objects are skipped; their fault is reported.
+    public List<string[]> CursorRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        foreach (ScriptObject set in Objects) {
+            if (set.Type != "CursorSet" || set.Fault != "")
+                continue;
+            for (int r = 0; r < set.Records; r++) {
+                int ci = ObjectOf(Field(set, r, 0));
+                if (ci < 0 || Objects[ci].Fault != "")
+                    continue;
+                ScriptObject c = Objects[ci];
+                int fi = ObjectOf(Field(c, 0, 12));
+                List<string> frames = new List<string>();
+                if (fi >= 0 && Objects[fi].Fault == "")
+                    for (int k = 0; k < Objects[fi].Records; k++)
+                        frames.Add(Resolve(Field(Objects[fi], k, 0), "pict", near));
+                rows.Add(new string[] { set.Name, Field(c, 0, 0).ToString(), ci.ToString(), c.Name,
+                    Field16(c, 0, 4).ToString(), Field16(c, 0, 6).ToString(), Field(c, 0, 8).ToString(),
+                    "0x" + ((uint)Field(c, 0, 16)).ToString("X8"), frames.Count.ToString(), string.Join("|", frames) });
+            }
+        }
+        return rows;
     }
 
     // Check the references of every mapped object, after CheckSizes().
@@ -419,8 +462,8 @@ function Show-Fields($a, $o, $near) {
                 Write-Host ('  id {0}  layer {1}  at ({2}, {3})  cursor 0x{4:X}' -f $a.Field($o, $r, 0), ($a.Field16($o, $r, 4) -band 0xFFFF),
                     $a.Field16($o, $r, 6), $a.Field16($o, $r, 8), $a.Field($o, $r, 22))
                 Write-Host "  at rest     $(& $name ($a.Field($o, $r, 10)) 'pict')"
-                Write-Host "  state 2     $(& $name ($a.Field($o, $r, 14)) 'pict')"
-                Write-Host "  state 1     $(& $name ($a.Field($o, $r, 18)) 'pict')"
+                Write-Host "  pressed     $(& $name ($a.Field($o, $r, 14)) 'pict')"
+                Write-Host "  under mouse $(& $name ($a.Field($o, $r, 18)) 'pict')"
             }
             'Picture' {
                 Write-Host ('  {0}  at ({1}, {2})  layer {3}' -f (& $name ($a.Field($o, $r, 0)) 'pict'), $a.Field16($o, $r, 4),
@@ -428,6 +471,17 @@ function Show-Fields($a, $o, $near) {
             }
             'Sound' {
                 Write-Host "  $(& $name ($a.Field($o, $r, 0)) 'snd')"
+            }
+            'CursorSet' {
+                Write-Host "  $(& $name ($a.Field($o, $r, 0)) 'obj:Cursor')"
+            }
+            'Cursor' {
+                Write-Host ('  id {0}  hotspot ({1}, {2})  frame time {3}  0x10 0x{4:X8}' -f $a.Field($o, $r, 0), $a.Field16($o, $r, 4),
+                    $a.Field16($o, $r, 6), $a.Field($o, $r, 8), $a.Field($o, $r, 16))
+                Write-Host "  pictures    $(& $name ($a.Field($o, $r, 12)) 'obj:RawPicture/PictureList')"
+            }
+            { $_ -in 'RawPicture', 'PictureList' } {
+                Write-Host "  $(& $name ($a.Field($o, $r, 0)) 'pict')"
             }
             default {
                 $size = $a.TypeSizes[$o.TypeIndex]
@@ -479,8 +533,10 @@ $rows = foreach ($f in $files) {
         $bad++
         continue
     }
+    $near = Get-Neighbours $f
     $a.CheckSizes()
-    $a.CheckRefs((Get-Neighbours $f))
+    $a.CheckRefs($near)
+    $cursors = $a.CursorRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -489,6 +545,10 @@ $rows = foreach ($f in $files) {
         $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
         $a.Objects | ForEach-Object { Format-Object $_ } |
             Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.scripts.csv')) -NoTypeInformation -Encoding utf8
+        $cursors | ForEach-Object {
+            [pscustomobject]@{ Set = $_[0]; Id = [int]$_[1]; Object = [int]$_[2]; Name = $_[3]; HotX = [int]$_[4]; HotY = [int]$_[5]
+                Time = [int]$_[6]; Field10 = $_[7]; Frames = [int]$_[8]; Pictures = $_[9] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.cursors.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -501,6 +561,7 @@ $rows = foreach ($f in $files) {
         Landed   = $a.Landed
         None     = $a.None
         Failed   = $failed.Count
+        Cursors  = $cursors.Count
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }

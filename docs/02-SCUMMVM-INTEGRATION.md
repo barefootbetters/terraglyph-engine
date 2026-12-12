@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws the main menu (since WP-151, built from the scripts; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -246,10 +246,19 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 
 - **`Terraglyph::MmfwScripts`** (`engines/terraglyph/mmfw_script.{h,cpp}`) reads the block, every object and the references. It refuses the archive whole, with a warning naming the fault, if any check fails. Five types' fields are read: `MummyApplication`, `MainMenuScene`, `ThreeStateButton`, `Picture` and `Sound` (WP-151 D2).
 - **`MmfwArchive`** accepts the little-endian `II` header for the tag `Scripts` only, and names the members `#0000`, `#0001`, … as the archive has no names.
-- **The launch** builds the main menu from the scripts: `theMummyApplication` (object 0) at `0x88` gives `theMainMenuScene`, whose background and buttons are drawn by layer over black. The buttons are shown at rest. It is silent and takes no input (WP-151 D1). In *Jinx* each button at rest equals the background under it, so the screen matches `BKGD_MainMenu.PICT` alone.
+- **The launch** builds the main menu from the scripts: `theMummyApplication` (object 0) at `0x88` gives `theMainMenuScene`, whose background and buttons are drawn by layer over black. The buttons are shown at rest. WP-151 left it silent and without input (WP-151 D1); WP-152 adds both (below). In *Jinx* each button at rest equals the background under it, so the screen matches `BKGD_MainMenu.PICT` alone.
 - **Self-test.** All 1,666 objects match `tools/Get-MmfwScript.ps1` (MD5 per object), and every reference in the five types is followed (`script check`). The menu is composed and its MD5 logged (`menu built`).
 - **Console.** `mms_list [type]` lists the objects, or one type's. `mms_info <object>` shows an object's records, with references named. Unmapped types are shown as 16-bit words.
 - *Activity Challenge* and *Case File #1* are read by the probe only (WP-151 D3).
+
+**Gen 2 (WP-152, 2026-12-11): the cursors and the main menu's input.**
+
+- **`Terraglyph::MmfwCursors`** (`engines/terraglyph/mmfw_input.{h,cpp}`) reads `theGameCursors` (the application's `0xBC`) and decodes each cursor's frames: still below ID 151, every frame from 151 on, as *Jinx*'s code splits them. A cursor that fails is left out, with a warning naming it.
+- **The cursor** is ScummVM's (`CursorMan`), given the game's 32-bit picture with its alpha and hotspot (WP-152 D2). An animated cursor steps through its frames at its frame time (milliseconds, Inferred). If a cursor is missing, or the backend lacks `kFeatureCursorAlpha`, ScummVM's Windows arrow is shown, made 32-bit, with a warning once per cursor.
+- **`Terraglyph::MmfwMainMenu`** builds the menu and runs its buttons as the game's mouse region does: state 1 under the mouse (offset 18), state 2 pressed (offset 14), state 0 on leaving. The hit test is per pixel: only opaque pixels hit. A click is a release over the button after a press on it, and entering clears the press. The cursor is the button's (`pawOpenCursor`) over a button, else 100 (`arrowCursor`).
+- **What the menu does.** New Mystery and Sound say their names when the mouse enters them (D3). A click is logged, with a warning naming the scene the game would open (`theQuitScene`, `theSignInScene`, `theSoundScene`, or Play's run-time slot), and the menu stays (D1). ScummVM's own quit still works.
+- **Self-test.** A `cursor` line for each of the 61 cursors, a `cursor frame` line with each frame's MD5, and a `cursor check` line at `resource` level 3. At `graphics` level 3, a scripted pass over the menu with no window: each button under the mouse, pressed, released and left, with the state's picture, the menu's MD5, the cursor and the click (`menu input`).
+- **Console.** `mms_info` shows `CursorSet`, `Cursor` and `RawPicture` with references named.
 
 ---
 

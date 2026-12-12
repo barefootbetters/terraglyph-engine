@@ -5,7 +5,7 @@ title: "WP-152: Jinx's cursors and the main menu's input (Gen 2)"
 
 # WP-152: *Jinx*'s cursors, and input on the main menu (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-11). D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-152-2026-12-11.md) 2026-12-11.
+**Status:** 🚧 Executing (2026-12-11). D1–D3 [decided](#decisions) 2026-12-11. Pre-flight [READY](../reference/pre-flight-WP-152-2026-12-11.md) 2026-12-11. Fork PR [barefootbetters/scummvm#136](https://github.com/barefootbetters/scummvm/pull/136) open; Jeff's check open.
 **Phase:** 3 (first Gen 2 input)
 **Depends on:** WP-151 ✅ (the scripts, the main menu), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with buttons: the Sign In, level, sound and quit scenes; the rooms' cursors
@@ -240,3 +240,30 @@ Decided by Jeff on 2026-12-11 ("Yes, as recommended"), and logged in
   system's mouse.
 - **Hand-off.** The scenes behind the buttons follow, starting with the one
   D1 leaves the clearest: Quit's yes/no scene, or Sound's.
+
+## Result
+
+Executed 2026-12-11 per [EC-026](../execution-checklists/EC-026-jinx-input.md),
+whose step outcomes carry the full evidence. The WP stays 🚧: Jeff's look
+(criterion 6), the fork PR's CI (9) and both merges are open.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): `CursorSet`, `Cursor`, `RawPicture` (and *Case File #1*'s `PictureList`), the region's handlers, the hit test, the callbacks and the click targets, each with its address; hex from all three archives |
+| 2 | Probe: 61, 13, 16 | Met | `Get-MmfwScript.ps1`: 61, 13 and 16 cursors, 0 faults; it fails on the bad-frame copy |
+| 3 | Cursor lines equal the probe's | Met | 61 `cursor` lines and 91 frame MD5s equal the probes' CSVs; the compare fails on an edited log |
+| 4 | The scripted pass | Met | 4 buttons, 4 clicks, 0 failed; each button's state-1 and state-2 pictures, `pawOpenCursor` over it, 100 off it, the click with its ID; the compare against the probe fails on all 8 pictures with offsets 14 and 18 swapped |
+| 5 | Damaged copies | Met | no-arrow and bad-frame: each warns naming cursor 100, shows ScummVM's arrow, and runs, in the self-test and at a launch (SDL dummy driver) |
+| 6 | Jeff at a normal launch | Open | |
+| 7 | No direct file APIs | Met | the grep finds nothing |
+| 8 | Build, scope | Met | 0 warnings in `engines/terraglyph/`; the diff is inside it |
+| 9 | Gate | Local pass; CI pending | `Invoke-SelfTest.ps1` against `33fc40c4e3`: Showdown 82 s and Phantom 80 s, 0 changed, 0 added; Jinx 18 s, 0 changed, 397 added. Fork #136's check: pending |
+
+**Found on the way.**
+
+- *Case File #1* names its cursors' frame lists `PictureList`; the probe
+  and the engine accept both names.
+- The SDL surface renderer crashed on ScummVM's 8-bit arrow over the 32-bit
+  screen. The fallback arrow is converted to 32-bit.
+- The engine's `script check` doesn't count the cursors' picture fields, so
+  WP-151's baseline line stays as it was; the cursor check covers them.
