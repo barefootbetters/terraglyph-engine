@@ -5,10 +5,10 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
-**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, and checks the Sound scene's objects.
+**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, and checks the Sound and Sign In scenes' objects.
 **Container:** [`mmfw-container.md`](mmfw-container.md): the header and offsets. The scripts archive is the one little-endian (`II`) archive, and it has no member names.
 
 The scripts are not a language. The game's scenes are C++ classes in the
@@ -113,13 +113,14 @@ whether it names a picture or a sound. In Jinx the main menu's background is
 
 | Title | References landed | None | Bad |
 |---|---|---|---|
-| Jinx | 558 | 25 | 0 |
-| Activity Challenge | 340 | 1 | 0 |
+| Jinx | 658 | 25 | 0 |
+| Activity Challenge | 440 | 1 | 0 |
 | *Case File #1* | 274 | 0 | 0 |
 
-These are the probe's counts with WP-154's types. Before them they were
-547, 329 and 274: each Gen 2 title gains its Sound scene's eight fields and
-its three knobs.
+These are the probe's counts with WP-155's types. Before them they were
+558, 340 and 274: each Gen 2 title gains 100, its Sign In scene's 13
+fields, its two fonts' 74 letters, its name's font and its four list rows'
+12 fields. With WP-154's types they were 547, 329 and 274 before that.
 
 ## The mapped types
 
@@ -430,6 +431,186 @@ ScummVM's default 192 (value 768) puts the knob at 455.
 *Case File #1*'s sound dialog uses other types (`SMSoundDialogChildScene`,
 `SMSliderMolecule` of 26 bytes); they aren't mapped.
 
+### `SignInScene` (56 bytes)
+
+Read by `SceneSignIn`'s constructor, `0x44E870`. Scene 5 builds it from the
+application's `0x94` (WP-155). The main menu's New Mystery (button 2) goes
+there.
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | background picture; its region gets cursor 100 | picture | Observed (code) |
+| `4` | the music, played on the first Sign In since the game started (`0x43CB90(app, field, 1)` when the application's `+0x508` is set) | sound | Observed (code). That it loops is Inferred |
+| `8` | the buttons, to the scene base | object, a `ThreeStateButton` | Observed (code) |
+| `0xC` | the typed name's display (`0x432100`), kept at `+0x80` | object, a `TextDisplay` | Observed (code) |
+| `0x10` | the player list (`0x44F480`) | object, a `SelectableTextDisplay` | Observed (code) |
+| `0x14` | the letter map, read into two maps: character to ID (`+0x98`) and ID to character (`+0xA8`) | object, a `CharacterToLetterMap` | Observed (code) |
+| `0x18` | the click, kept at `+0x1D0` | sound | Observed (code) |
+| `0x1C` | the opening line (`+0x1B8`), played when the scene opens | sound | Observed (code) |
+| `0x20` | the name prompt (`+0x1BC`) | sound | Observed (code) |
+| `0x24` | the done prompt (`+0x1C0`) | sound | Observed (code) |
+| `0x28` | the saved-game prompt (`+0x1C4`) | sound | Observed (code) |
+| `0x2C` | Play's line (`+0x1C8`) | sound | Observed (code) |
+| `0x30` | Quit's line (`+0x1CC`) | sound | Observed (code) |
+| `0x34` | the idle time, in ms (`0x433670`) | u32 | Observed (code): 30,000 in *Jinx*, 12,000 in Activity Challenge |
+
+Jinx's `theSignInButtons` has 42: Play (ID 0) at (505, 222), Quit (1) at
+(4, 232), up (2) and down (3) at (443, 156) and (441, 280), backspace (4)
+and space (5) at (427, 434) and (527, 434), and a button for each letter
+and digit, IDs 6 to 41. No button has ID 42, the space's letter.
+
+**The buttons** (`0x44F9D0`). Observed (code):
+
+- **A letter, backspace or space** (IDs 6–1000, 4, 5): the click plays
+  (`0x44F040`), the idle timer restarts (`0x4336A0`), a selected row is
+  deselected, and the name is edited (`0x44E6E0`):
+  - a letter is added while the name has fewer than 10, but a space
+    (ID 42) not first and not after a space;
+  - backspace takes the last off;
+  - button 5 adds a space by the same rule, **at any length**: the game
+    doesn't check the length there. The engine does the same.
+- **Play** (0) runs `0x44EE70`, below.
+- **Quit** (1) plays Quit's line with the scene change: scene 4 when it ends
+  (`0x435140`).
+- **Up and down** (2, 3): with a row selected and room to move, the
+  selection moves a row; otherwise the list scrolls one player, with no
+  bound check. Then the arrows are set (`0x44F860`).
+
+Each click plays on the first of the scene's click channels (`+0x1D4`)
+that is idle, or on a new one, so clicks overlap. The lines play on the
+scene's one player, each stopping the one before.
+
+**The keys** (`0x44F120`). A character is lower-cased (`0x46B0D7`) and,
+if the map has it, typed as its button. Backspace is button 4. Delete
+deletes the selected player: its save (`0x43CE70`), its list entry, and the
+selection. Enter queues a callback bound at run time (`0x40DE80`), which
+wasn't settled; **the engine takes it as Play: Inferred.**
+
+**Play** (`0x44EE70`). Observed (code):
+
+1. The idle timer restarts, and the signed-in player is saved (`0x43CED0`).
+2. The name is the selected row's player, else the typed letters.
+3. If a player has it, they are loaded (`0x43CF80`), the next scene is
+   their slot 2 (`0x430E50`), the music volume is set from slot 4, and
+   Play's line plays with the scene change.
+4. Otherwise, with nothing typed, the name prompt plays if no line is
+   playing (`+0x5C`'s flags `+4` and `+0x10`).
+5. Otherwise the letters go through the map to characters (`+0xA8`), a
+   player is made (`0x43CC70`), the next scene is 3, `theLevelScene`
+   (the application's `0x98`), and Play's line plays with the scene change.
+
+The engine doesn't set the music volume from slot 4: ScummVM's volumes are
+the player's (WP-154 D1).
+
+**The idle timer** (`0x44FD10`). When it fires: the done prompt if a name
+is typed; otherwise a draw of 0 or 1 (`0x42B950`): 0 the name prompt, 1
+the opening line with no players or the saved-game prompt. It then
+restarts. The list, the arrows and Quit don't restart it.
+
+**A player's save** (`0x4311F0`, then the subclass's `0x401370`; read back
+by `0x430F60` and `0x401300`). The file is `<name>.sav`, the name in
+characters. All u32s, little-endian:
+
+| # | Field | Read back as |
+|---|---|---|
+| 1 | `6`, the version | anything else fails |
+| 2 | the name's length, then each letter ID as a u16 | at most 10 |
+| 3 | `91`, then 91 bytes | at most 91 |
+| 4 | `26`, then 26 slots | at most 26 |
+| 5 | a count, then that many values | at most 4 |
+| 6 | `52`, then 52 bytes | at most 52 |
+| 7 | a count, then that many values | at most 5 |
+| 8 | `0xDEADDEAD` | anything else fails |
+| 9 | the subclass's count, then that many values | at most 5 |
+
+A new player's state (`0x401130` over `0x430BE0`) has slot 0 = 1, slot 2
+= 12 (the scene to resume at), slots 4–6 = 921, 1024 and 1024, the rest 0,
+and five subclass values of −1. The list is the folder's `.sav` files that
+load (`0x43D420`), in the order `FindFirstFile` gives them, by name
+ignoring case on NTFS. In ScummVM a player is a save named after them that
+holds these bytes behind the engine's header (WP-155 D1), listed by name
+ignoring case: Inferred.
+
+### `Letter` (8 bytes)
+
+A font: one record a letter. The `TextDisplay` builds a map from ID to
+picture from it (`0x432100`).
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | the letter's ID | u32 | Observed (code) |
+| `4` | its picture | picture | Observed (code) |
+
+Each title has two: `theSignInScrollFont` and
+`theSignInScrollHighlightFont`, 37 letters each, IDs 6 to 42. In Activity
+Challenge the two have the same pictures.
+
+**Drawing** (`0x432440`): left to right from the display's point, each
+letter a sprite at the current x, at the display's y and layer; x then grows
+by the letter picture's width (`0x412D30`). There is no centring and no
+spacing. A letter the font lacks is skipped and doesn't move x. Observed
+(code).
+
+### `TextDisplay` (10 bytes)
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | layer | u16 | Observed (code): `0x432100` |
+| `2` | x, y | two s16s | Observed (code) |
+| `6` | the font | object, a `Letter` | Observed (code) |
+
+Jinx's `theSignInTextDiplay` (the game's spelling): layer 201, at (219,
+111), in `theSignInScrollFont`.
+
+### `SelectableTextDisplay` (22 bytes)
+
+One record a list row (`0x432650`).
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | layer | u16 | Observed (code) |
+| `2` | x, y of the text | two s16s | Observed (code) |
+| `6` | the font | object, a `Letter` | Observed (code) |
+| `0xA` | the highlight font | object, a `Letter` | Observed (code) |
+| `0xE` | the selection's yellow picture | picture | Observed (code) |
+| `0x12` | x, y of that picture | two s16s | Observed (code) |
+
+A row is two `TextDisplay`s at its point, one in each font, and the yellow
+picture as a sprite at the row's layer − 5, hidden until the row is
+selected (`0x432DB0`, `0x432DC0`). A mouse region over the yellow
+picture's bounds, at the row's layer + 10, belongs to the row. A row's text
+goes into one display and empties the other (`0x432C60`); its region swaps
+them (`0x432A70`). **That the highlight font is the one under the mouse is
+Inferred**, from the fonts' names.
+
+Each title has four rows. Jinx's first is at (188, 169), its yellow
+picture `Mummy.MMP` 1632 at (174, 168).
+
+**The list** (`0x44F480`; the selected row `+0x2C` is counted from the top
+of the list as shown, or −1; the first player shown is `+0x28`). Observed
+(code):
+
+- **Shown** (`0x44F860`): each row shows the player at the first shown plus
+  the row, if there is one. Both arrows are enabled, then: with nothing
+  selected, up is disabled at the top and down when the last player shows;
+  with a row selected, up is disabled when the top row of the top is
+  selected, and down when the last player shows and the bottom row is
+  selected, or when there are fewer players than rows and the last one is
+  selected.
+- **One press** on a row (`0x44FBD0`) selects it, if a player shows there.
+  **Two** select it and press Play (`0x44FC60`). The engine counts two
+  presses on one row within 500 ms as two: Inferred.
+
+### `CharacterToLetterMap` (6 bytes)
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | the character | byte | Observed (code): `0x44E870` |
+| `1` | the same character in every record on hand | byte | Unknown: not read |
+| `2` | its letter ID | u32 | Observed (code) |
+
+Both titles map `a`–`z` to 6–31, `0`–`9` to 32–41 and the space to 42.
+
 ### `Animation` (10-byte steps)
 
 A list of steps, then the object's name as a string. Read by the player
@@ -598,6 +779,24 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   and runs the scene with the other two sliders to `self-test done`.
 - **The volumes** were checked against a pass with the dialog and effects
   volumes swapped in the engine: the self-test logs `13 failed`.
+- **The Sign In scene** (WP-155). The probe checks the references of each
+  `SignInScene`, `Letter`, `TextDisplay` and `SelectableTextDisplay`, and
+  that every letter a scene's map types has a button (but the space) and a
+  picture in each of its fonts: 6 of 6 objects in *Jinx* and in Activity
+  Challenge, 0 faults; *Case File #1* has none of the five types. It writes
+  `<archive>.signin.csv`. The engine logs one `sign in` line for each at
+  `resource` level 3, every letter's picture decoded. All 6 of *Jinx*'s
+  lines equal the probe's CSV.
+- **Two damaged copies** of `Mummy.mms`, each 2 bytes from the game's (a
+  letter of `theSignInScrollFont` set to `Mummy.MMP` member 2,091, one past
+  the last; `theSignInScrollWindowTextDisplays`' first row's font set to
+  object 1494, `theSignInButtons`), are each failed by the probe and by the
+  engine's `sign in` line with the object named. The engine warns, opens the
+  scene without letter `a` or without the first row, and runs its pass to
+  `self-test done`.
+- **The letters** were checked against a pass with `b` and `c` swapped in
+  the scene's map in the engine: the self-test logs `2 failed`, the typed
+  name and the save's name against the pass's own table of IDs.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -705,6 +904,25 @@ Bonus.mms  0x027377  39 01 00 00 3C 01 00 00 E5 00 00 00 BE 00 00 00 AE FE FF FF
                      theSoundButtons: ID 0; at (587, 4); BONUS.MMP 1281, 1280, 1280; 0x6D
 ```
 
+The Sign In scene and its objects (WP-155):
+
+```
+Mummy.mms  0x0BBE34  21 00 00 00 78 04 00 00 2A FA FF FF 28 FA FF FF 27 FA FF FF 29 FA FF FF 06 05 00 00
+                     BE 03 00 00 BF 03 00 00 BD 03 00 00 C0 03 00 00 BC 03 00 00 C1 03 00 00 30 75 00 00
+                     theSignInScene: background 33; music Mummy.MMA 1144; -1494 theSignInButtons;
+                     -1496 the name; -1497 the list; -1495 the map; click 1286;
+                     lines 958, 959, 957, 960, 956, 961; idle 30,000
+           0x0BBDD2  C9 00 DB 00 6F 00 7C FE FF FF   theSignInTextDiplay: layer 201; at (219, 111); -388 the font
+           0x0BBDDC  C9 00 BC 00 A9 00 7C FE FF FF 7B FE FF FF 60 06 00 00 AE 00 A8 00
+                     row 0: layer 201; at (188, 169); fonts -388, -389; yellow Mummy.MMP 1632 at (174, 168)
+           0x0BBCF4  61 61 06 00 00 00 62 62 07 00 00 00 63 63 08 00 00 00   theLetterMap: a 6, b 7, c 8
+           0x032720  06 00 00 00 10 07 00 00 07 00 00 00 11 07 00 00         theSignInScrollFont: 6 Mummy.MMP 1808, 7 1809
+Bonus.mms  0x0272EF  38 01 00 00 3C 01 00 00 B3 FE FF FF B1 FE FF FF B0 FE FF FF B2 FE FF FF DF 00 00 00
+                     E2 00 00 00 E3 00 00 00 E1 00 00 00 E2 00 00 00 E0 00 00 00 E5 00 00 00 E0 2E 00 00
+                     theSignInScene: background 312; music 316; objects 334, 336, 337, 335 (base 2);
+                     click 223; lines 226, 227, 225, 226, 224, 229; idle 12,000
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -743,11 +961,28 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x4352F0` | plays a sample on the scene's player at the dialog or effects volume |
 | `0x433150` | `SliderMolecule`'s constructor: `0x4333E0` press, `0x433420` move, `0x433480` release, `0x4334C0` value, `0x433520` knob from a value, `0x4334A0` range |
 | `0x430BE0`, `0x430E50`, `0x430E20` | the game state: its constructor, a slot's read, a slot's write |
+| `0x44E870` | `SceneSignIn`'s constructor (WP-155) |
+| `0x44F9D0`, `0x44F120` | its click handler and its key handler |
+| `0x44E6E0` | edits the typed name |
+| `0x44EE70` | Play: a player loaded or made |
+| `0x44FD10` | the idle timer's prompt; `0x433670`, `0x4336A0` start and restart the timer |
+| `0x44F480`, `0x44F860` | the player list, and its rows and arrows shown |
+| `0x44FBD0`, `0x44FC60`, `0x44F810`, `0x44F840` | a row pressed once, twice; deselect; the selected player |
+| `0x432100`, `0x432440` | `TextDisplay`: its constructor, its drawing |
+| `0x432650` | a list row |
+| `0x4311F0`, `0x401370`; `0x430F60`, `0x401300` | a player's save written; read back |
+| `0x43CC70`, `0x43CF80`, `0x43CED0`, `0x43CE70` | a player made, loaded, saved, deleted |
+| `0x43D420` | the players listed |
+| `0x4117D0` | a button enabled or disabled |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
-- The fields of every type but the ten above.
+- The fields of every type but the fifteen above.
+- What Enter calls in the Sign In scene (`0x40DE80` calls a function bound
+  at run time). The engine takes it as Play.
+- `CharacterToLetterMap`'s byte 1, the same character in every record.
+- Whether the Sign In music loops. The engine loops it.
 - `SoundScene`'s offset 4, and `Slider`'s offset 0 (201 in every one): the
   code reads neither.
 - The knob's mouse region (`0x441230`): whether it hits on the knob's
@@ -756,7 +991,8 @@ All Gen 2, Jinx `Scooby.exe`.
 - The cursors' frame time's unit, and the animations' (milliseconds is
   Inferred for both).
 - What disabling a button (`0x4117D0`) does to its picture. The engine
-  leaves the pictures as they are and shows cursor 100.
+  leaves the pictures as they are and shows cursor 100; since WP-155 a
+  disabled button under the mouse goes back to rest, and takes no input.
 - `QuitScene`'s offset 4, and the header's ops 0 and 3.
 - Op 9's flag, and the extra calls `0x407290` makes on channel 0 when
   `+0x34` is set.
@@ -780,6 +1016,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-154](../work-packets/WP-154-jinx-sound.md) and its
   [pre-flight](../reference/pre-flight-WP-154-2026-12-12.md): the Sound
   scene and the slider.
+- [WP-155](../work-packets/WP-155-jinx-signin.md) and its
+  [pre-flight](../reference/pre-flight-WP-155-2026-12-12.md): the Sign In
+  scene, its text and list, and a player's save.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

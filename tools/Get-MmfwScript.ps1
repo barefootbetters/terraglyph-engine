@@ -21,10 +21,14 @@
       7. the references in the mapped types (MummyApplication,
          MainMenuScene, ThreeStateButton, Picture, Sound; CursorSet, Cursor
          and RawPicture, PictureList in Case File #1, since WP-152; SoundScene
-         and Slider since WP-154). An object field must land on an object of
-         the expected type, and a picture or sound field on a member of an
-         archive in the same folder;
-      8. each Slider's groove: level, and running left to right (WP-154).
+         and Slider since WP-154; SignInScene, Letter, TextDisplay and
+         SelectableTextDisplay since WP-155). An object field must land on
+         an object of the expected type, and a picture or sound field on a
+         member of an archive in the same folder;
+      8. each Slider's groove: level, and running left to right (WP-154);
+      9. each SignInScene's letters: every one its map types has a button
+         (but the space, which button 5 types), and a picture in its name's
+         font and each list row's two fonts (WP-155).
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -46,6 +50,13 @@
     for each SoundScene and Slider that passes, its fields with each
     reference named. The engine's level-3 "slider" and "sound scene" lines
     give the same text.
+
+    And <archive>.signin.csv (WP-155): Index, Name, Type and Fields, one row
+    for each SignInScene, Letter, TextDisplay, SelectableTextDisplay and
+    CharacterToLetterMap that passes. A Letter's row gives its count, its
+    lowest and highest IDs and the MD5 of its "<id> <archive> <member>"
+    lines; a map's, its count and the MD5 of its "<character> <id>" lines.
+    The engine's level-3 "sign in" lines give the same text.
 
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
@@ -308,6 +319,11 @@ public class ScriptArchive {
         { "SoundScene", new[] { "0:pict", "4:snd", "8:snd", "12:snd", "16:obj:ThreeStateButton", "20:obj:Slider", "24:obj:Slider",
             "28:obj:Slider" } },
         { "Slider", new[] { "10:pict" } },
+        { "SignInScene", new[] { "0:pict", "4:snd", "8:obj:ThreeStateButton", "12:obj:TextDisplay", "16:obj:SelectableTextDisplay",
+            "20:obj:CharacterToLetterMap", "24:snd", "28:snd", "32:snd", "36:snd", "40:snd", "44:snd", "48:snd" } },
+        { "Letter", new[] { "4:pict" } },
+        { "TextDisplay", new[] { "6:obj:Letter" } },
+        { "SelectableTextDisplay", new[] { "6:obj:Letter", "10:obj:Letter", "14:pict" } },
     };
 
     public static string[] RefsOf(string type) {
@@ -488,7 +504,124 @@ public class ScriptArchive {
     // The record sizes the readers of the Sound scene's types assume (WP-154).
     public static readonly Dictionary<string, int> Sizes = new Dictionary<string, int> {
         { "SoundScene", 32 }, { "Slider", 18 },
+        // And the Sign In scene's (WP-155).
+        { "SignInScene", 56 }, { "Letter", 8 }, { "TextDisplay", 10 }, { "SelectableTextDisplay", 22 }, { "CharacterToLetterMap", 6 },
     };
+
+    static string Md5Of(string text) {
+        return Convert.ToHexString(MD5.HashData(Encoding.ASCII.GetBytes(text))).ToLowerInvariant();
+    }
+
+    // Whether Letter object fi has a record for letter id; a font that isn't
+    // a passing Letter has its own fault, so it is skipped.
+    bool FontHas(int fi, uint id) {
+        if (fi < 0 || Objects[fi].Type != "Letter" || Objects[fi].Fault != "")
+            return true;
+        for (int r = 0; r < Objects[fi].Records; r++)
+            if ((uint)Field(Objects[fi], r, 0) == id)
+                return true;
+        return false;
+    }
+
+    // One line for each SignInScene, Letter, TextDisplay, SelectableTextDisplay
+    // and CharacterToLetterMap (WP-155), after CheckRefs(), as the engine logs
+    // it at resource level 3: "<Index> <Name> <Type> <fields>". A scene whose
+    // map types a letter with no button (the space aside, which button 5
+    // types), or one a font of its name or list lacks, gets a fault. Faulted
+    // objects get no line.
+    public List<string[]> SignInRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "")
+                continue;
+            string text;
+            if (o.Type == "Letter") {
+                if (o.Records == 0) {
+                    o.Fault = "no letters";
+                    continue;
+                }
+                List<string> lines = new List<string>();
+                uint low = uint.MaxValue, high = 0;
+                for (int r = 0; r < o.Records; r++) {
+                    uint id = (uint)Field(o, r, 0);
+                    lines.Add(id + " " + Named(Field(o, r, 4), "pict", near));
+                    low = Math.Min(low, id);
+                    high = Math.Max(high, id);
+                }
+                text = o.Records + " letters, IDs " + low + " to " + high + ", md5 " + Md5Of(string.Join("\n", lines));
+            } else if (o.Type == "TextDisplay") {
+                if (o.Records != 1) {
+                    o.Fault = o.Records + " records, not 1";
+                    continue;
+                }
+                text = "layer " + (Field16(o, 0, 0) & 0xFFFF) + " at (" + Field16(o, 0, 2) + ", " + Field16(o, 0, 4) + ") font " +
+                    Named(Field(o, 0, 6), "obj:Letter", near);
+            } else if (o.Type == "SelectableTextDisplay") {
+                text = o.Records + " rows";
+                for (int r = 0; r < o.Records; r++)
+                    text += (r > 0 ? ";" : ":") + " layer " + (Field16(o, r, 0) & 0xFFFF) + " at (" + Field16(o, r, 2) + ", " + Field16(o, r, 4) +
+                        ") font " + Named(Field(o, r, 6), "obj:Letter", near) + " highlight " + Named(Field(o, r, 10), "obj:Letter", near) +
+                        " bar " + Named(Field(o, r, 14), "pict", near) + " at (" + Field16(o, r, 18) + ", " + Field16(o, r, 20) + ")";
+            } else if (o.Type == "CharacterToLetterMap") {
+                List<string> lines = new List<string>();
+                for (int r = 0; r < o.Records; r++)
+                    lines.Add(Member(o)[r * 6] + " " + (uint)Field(o, r, 2));
+                text = o.Records + " characters, md5 " + Md5Of(string.Join("\n", lines));
+            } else if (o.Type == "SignInScene") {
+                if (o.Records != 1) {
+                    o.Fault = o.Records + " records, not 1";
+                    continue;
+                }
+                // Each letter the map types: a button, and a picture in each font.
+                int bi = ObjectOf(Field(o, 0, 8)), ni = ObjectOf(Field(o, 0, 12)), li = ObjectOf(Field(o, 0, 16)), mi = ObjectOf(Field(o, 0, 20));
+                List<uint> buttonIds = new List<uint>();
+                if (bi >= 0)
+                    for (int r = 0; r < Objects[bi].Records; r++)
+                        buttonIds.Add((uint)Field(Objects[bi], r, 0));
+                List<int> fonts = new List<int>();
+                List<string> fontNames = new List<string>();
+                if (ni >= 0 && Objects[ni].Fault == "") {
+                    fonts.Add(ObjectOf(Field(Objects[ni], 0, 6)));
+                    fontNames.Add("the name's font");
+                }
+                if (li >= 0 && Objects[li].Fault == "")
+                    for (int r = 0; r < Objects[li].Records; r++) {
+                        fonts.Add(ObjectOf(Field(Objects[li], r, 6)));
+                        fontNames.Add("list row " + r + "'s fonts");
+                        fonts.Add(ObjectOf(Field(Objects[li], r, 10)));
+                        fontNames.Add("list row " + r + "'s fonts");
+                    }
+                string fault = "";
+                if (mi >= 0)
+                    for (int r = 0; r < Objects[mi].Records && fault == ""; r++) {
+                        byte c = Member(Objects[mi])[r * 6];
+                        uint id = (uint)Field(Objects[mi], r, 2);
+                        string letter = "character " + c + ", letter " + id + ",";
+                        if (id != 42 && !buttonIds.Contains(id))
+                            fault = letter + " has no button";
+                        for (int k = 0; k < fonts.Count && fault == ""; k++)
+                            if (!FontHas(fonts[k], id))
+                                fault = letter + " isn't in " + fontNames[k];
+                    }
+                if (fault != "") {
+                    o.Fault = fault;
+                    continue;
+                }
+                List<string> lines = new List<string>();
+                for (int k = 0; k < 6; k++)
+                    lines.Add(Named(Field(o, 0, 28 + 4 * k), "snd", near));
+                text = "background " + Named(Field(o, 0, 0), "pict", near) + " music " + Named(Field(o, 0, 4), "snd", near) +
+                    " buttons " + Named(Field(o, 0, 8), "obj:ThreeStateButton", near) + " name " + Named(Field(o, 0, 12), "obj:TextDisplay", near) +
+                    " list " + Named(Field(o, 0, 16), "obj:SelectableTextDisplay", near) + " letters " +
+                    Named(Field(o, 0, 20), "obj:CharacterToLetterMap", near) + " click " + Named(Field(o, 0, 24), "snd", near) +
+                    " lines " + string.Join(", ", lines) + " idle " + (uint)Field(o, 0, 52);
+            } else {
+                continue;
+            }
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, text });
+        }
+        return rows;
+    }
 
     // A reference as a line names it: "none", or what Resolve() gives.
     string Named(int v, string kind, List<Neighbour> near) {
@@ -669,6 +802,37 @@ function Show-Fields($a, $o, $near) {
                     $a.Field16($o, $r, 2), $a.Field16($o, $r, 4), $a.Field16($o, $r, 6), $a.Field16($o, $r, 8), $a.Field($o, $r, 14))
                 Write-Host "  knob        $(& $name ($a.Field($o, $r, 10)) 'pict')"
             }
+            'SignInScene' {
+                $lineNames = 'opening line', 'name prompt', 'done prompt', 'saved-game prompt', "Play's line", "Quit's line"
+                Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
+                Write-Host "  music       $(& $name ($a.Field($o, $r, 4)) 'snd') (on the first Sign In)"
+                Write-Host "  buttons     $(& $name ($a.Field($o, $r, 8)) 'obj:ThreeStateButton')"
+                Write-Host "  name        $(& $name ($a.Field($o, $r, 12)) 'obj:TextDisplay')"
+                Write-Host "  list        $(& $name ($a.Field($o, $r, 16)) 'obj:SelectableTextDisplay')"
+                Write-Host "  letters     $(& $name ($a.Field($o, $r, 20)) 'obj:CharacterToLetterMap')"
+                Write-Host "  click       $(& $name ($a.Field($o, $r, 24)) 'snd')"
+                for ($k = 0; $k -lt 6; $k++) {
+                    Write-Host ('  0x{0:X2}        {1}, {2}' -f (28 + 4 * $k), (& $name ($a.Field($o, $r, 28 + 4 * $k)) 'snd'), $lineNames[$k])
+                }
+                Write-Host "  idle        $([uint32]$a.Field($o, $r, 52)) ms"
+            }
+            'Letter' {
+                Write-Host "  letter $([uint32]$a.Field($o, $r, 0))  $(& $name ($a.Field($o, $r, 4)) 'pict')"
+            }
+            'TextDisplay' {
+                Write-Host ('  layer {0}  at ({1}, {2})  font {3}' -f ($a.Field16($o, $r, 0) -band 0xFFFF), $a.Field16($o, $r, 2), $a.Field16($o, $r, 4),
+                    (& $name ($a.Field($o, $r, 6)) 'obj:Letter'))
+            }
+            'SelectableTextDisplay' {
+                Write-Host ('  layer {0}  at ({1}, {2})' -f ($a.Field16($o, $r, 0) -band 0xFFFF), $a.Field16($o, $r, 2), $a.Field16($o, $r, 4))
+                Write-Host "  font        $(& $name ($a.Field($o, $r, 6)) 'obj:Letter')"
+                Write-Host "  highlight   $(& $name ($a.Field($o, $r, 10)) 'obj:Letter')"
+                Write-Host ('  bar         {0}  at ({1}, {2})' -f (& $name ($a.Field($o, $r, 14)) 'pict'), $a.Field16($o, $r, 18), $a.Field16($o, $r, 20))
+            }
+            'CharacterToLetterMap' {
+                $c = $a.Member($o)[$r * 6]
+                Write-Host ("  '{0}' ({1})  letter {2}  byte 1 {3} (not read)" -f [char]$c, $c, [uint32]$a.Field($o, $r, 2), $a.Member($o)[$r * 6 + 1])
+            }
             'QuitScene' {
                 Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
                 Write-Host "  0x04        $(& $name ($a.Field($o, $r, 4)) 'snd') (not read)"
@@ -685,6 +849,7 @@ function Show-Fields($a, $o, $near) {
     }
 }
 
+$signInTypes = 'SignInScene', 'Letter', 'TextDisplay', 'SelectableTextDisplay', 'CharacterToLetterMap'
 $files = @(Get-ScriptFiles $Path)
 if ($files.Count -eq 0) {
     Write-Error 'No MMFW Scripts archive (*.mms) found.' -ErrorAction Continue
@@ -700,6 +865,7 @@ if ($Name) {
         $a.CheckSizes()
         $a.CheckRefs($near)
         $null = $a.SoundRows($near)
+        $null = $a.SignInRows($near)
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -734,6 +900,7 @@ $rows = foreach ($f in $files) {
     $cursors = $a.CursorRows($near)
     $anims = $a.AnimationRows($near)
     $sound = $a.SoundRows($near)
+    $signIn = $a.SignInRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -755,6 +922,9 @@ $rows = foreach ($f in $files) {
         $sound | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.sound.csv')) -NoTypeInformation -Encoding utf8
+        $signIn | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.signin.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -770,6 +940,7 @@ $rows = foreach ($f in $files) {
         Cursors  = $cursors.Count
         Anims    = "$($anims.Count)/$(@($a.Objects | Where-Object Type -EQ 'Animation').Count)"
         Sound    = "$($sound.Count)/$(@($a.Objects | Where-Object { $_.Type -in 'Slider', 'SoundScene' }).Count)"
+        SignIn   = "$($signIn.Count)/$(@($a.Objects | Where-Object { $_.Type -in $signInTypes }).Count)"
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
