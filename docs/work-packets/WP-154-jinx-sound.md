@@ -5,11 +5,11 @@ title: "WP-154: Jinx's Sound scene and the sliders (Gen 2)"
 
 # WP-154: *Jinx*'s Sound scene, and the sliders (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1 and D2 open for Jeff.
+**Status:** 📝 Drafted (2026-12-12). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (the second Gen 2 scene after the main menu)
 **Depends on:** WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene that sets a volume; the in-game options, which use the same game state's volume slots
-**Companion EC:** EC-028, written once D1 and D2 are decided
+**Companion EC:** [EC-028](../execution-checklists/EC-028-jinx-sound.md)
 **Pre-flight:** Yes. The packet locks facts in `docs/formats/`, changes a tool script and adds code under `engines/terraglyph/`.
 **Targets generation(s):** Gen 2, *Jinx at the Sphinx*. Activity Challenge's copy of the scene is read by the probe only. *Case File #1*'s sound dialog is another type (`SMSliderMolecule`) and is out of scope.
 **Estimated effort:** One session, about 5 hours.
@@ -94,9 +94,8 @@ state (`0x433520`).
   main menu. Any click then shows the animated cursor 151 (`0x43CB30`) and
   locks the buttons, as in the Quit scene.
 
-Which callback runs on a move and which on release is read from the
-arguments' order to `0x433150`. That is Inferred until the pre-flight
-traces it (F2 below): music on each move, dialog and effects on release.
+The pre-flight traced which callback runs when (its F2): music on each
+move, dialog and effects on release.
 
 **Activity Challenge** has the same four objects (340–343), with its own
 pictures and the same field layout. Its music slider's groove is (117, 233)
@@ -154,31 +153,23 @@ between.
 
 ## Decisions
 
-Open for Jeff. Each lists the options and a recommendation.
+Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
+[DECISIONS.md](../ai/DECISIONS.md).
 
-- **D1. Where the three volumes go.**
-  - **(a) ScummVM's own volumes** *(recommended)*. Music maps to
-    `music_volume`, dialog to `speech_volume`, effects to `sfx_volume`,
-    scaled 0–1024 to 0–256. The sliders start from ScummVM's values, and a
-    slider writes its value to the game's settings and calls
-    `syncSoundSettings()`. ScummVM's options dialog and the game's sliders
-    then agree, and the values outlast a restart, as a player's would in
-    the game. *Jinx*'s sounds are already played as music, speech or
-    effects by type, so each slider reaches the right sounds.
-  - **(b) The game's own volumes.** The engine keeps slots 4–6 (0–1024,
-    starting at 921, 1024, 1024) and scales each sound by them, on top of
-    ScummVM's mixer. Closer to the game's code, but the values are lost on
-    quit until players exist, and two sets of volumes stack.
-- **D2. The music field (`4`, `GameCenter.aif`).** *Jinx*'s main menu has no
-  music, and the scene's constructor doesn't read field 4.
-  - **(a) As the code does** *(recommended)*. The pre-flight traces whether
-    anything plays field 4 when the scene opens. If something does, the
-    engine plays it as the scene's music, looping, at the music volume. If
-    nothing does, the engine plays no music, and the music slider sets the
-    volume only.
-  - **(b) Always play it** while the scene is open, so the music slider can
-    be heard, whatever the code does.
-
+- **D1. Where the three volumes go: (a), ScummVM's own volumes.** Music
+  maps to `music_volume`, dialog to `speech_volume`, effects to
+  `sfx_volume`, scaled 0–1024 to 0–256. The sliders start from ScummVM's
+  values, and a slider writes its value to the game's settings and calls
+  `syncSoundSettings()`. ScummVM's options dialog and the game's sliders
+  then agree, and the values outlast a restart, as a player's would in the
+  game. *Not taken:* (b) the game's own volumes, kept by the engine and
+  applied on top of ScummVM's mixer.
+- **D2. The music field (`4`, `GameCenter.aif`): (a), as the code does.**
+  The pre-flight traces whether anything plays field 4 when the scene
+  opens. If something does, the engine plays it as the scene's music,
+  looping, at the music volume. If nothing does, the engine plays no music,
+  and the music slider sets the volume only. *Not taken:* (b) always play
+  it while the scene is open.
 ## Dependencies
 
 - *Jinx*'s data and `Scooby.exe` in `tools/exes/jinx/` (gitignored, on
@@ -227,14 +218,10 @@ Open for Jeff. Each lists the options and a recommendation.
 
 ## Notes
 
-- **For the pre-flight.**
-  - F1: `SoundScene`'s fields, and whether field 4 or the slider's offset 0
-    is read anywhere.
-  - F2: which callback runs on a move and which on release.
-  - F3: the value's rounding at the ends.
-  - F4: what `0x4352F0`'s kind 0 and 1 mean for the mixer.
-  - F5: the scene's MD5s at the pin.
-  - F6: two damaged copies past byte 5,000.
+- **The pre-flight** settled the open points: field 4 is read by nothing,
+  so no music plays (F1); the callbacks' timing (F2); the value's
+  truncation (F3); each sample's mixer type (F4); and two damaged copies
+  (F7).
 - **Generation discipline.** The slider is written against *Jinx*'s code.
   Activity Challenge shares the type, but stays in the probe.
 - **Copyright posture.** No picture or sound goes into either repo.

@@ -11,7 +11,34 @@ the ones specific to this engine.
 
 ---
 
-## 2026-12-12 — WP-153 decisions (*Jinx*'s Quit scene and the animation steps)
+## 2026-12-12 — WP-154 decisions (*Jinx*'s Sound scene and the sliders)
+
+**Context.** WP-154 builds the Sound scene the main menu's Sound button
+opens. Drafting traced `SceneSoundMenu`, its three `Slider`s, and the
+volumes as slots 4–6 of the game's state object, which the game keeps with
+the signed-in player. The open questions were where the engine keeps the
+three volumes, and what to do with the scene's music field, which the
+scene's constructor doesn't read
+([WP-154](../work-packets/WP-154-jinx-sound.md) §Decisions).
+
+**Decision (Jeff, 2026-12-12: "Yes, as recommended").**
+
+- **D1, where the volumes go:** ScummVM's own volumes. Music maps to
+  `music_volume`, dialog to `speech_volume` and effects to `sfx_volume`,
+  scaled from the game's 0–1024 to ScummVM's 0–256. The sliders start from
+  ScummVM's values; a slider writes its value to the game's settings and
+  calls `syncSoundSettings()`, so ScummVM's options and the game's sliders
+  agree and the values outlast a restart. The option not taken was the
+  game's own three values, applied on top of ScummVM's mixer and lost on
+  quit until players exist.
+- **D2, the scene's music field (`4`):** as the code does. The pre-flight
+  traces whether anything plays it when the scene opens; if something
+  does, the engine plays it as the scene's music, looping, at the music
+  volume, and if nothing does, the engine plays no music and the music
+  slider sets the volume only. The option not taken was always playing it
+  while the scene is open.
+
+---## 2026-12-12 — WP-153 decisions (*Jinx*'s Quit scene and the animation steps)
 
 **Context.** WP-153 builds the Quit scene the main menu's Quit button opens.
 Drafting traced `SceneQuit`, its Yes and No buttons and Scooby's animation,
