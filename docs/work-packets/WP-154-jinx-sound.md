@@ -5,7 +5,7 @@ title: "WP-154: Jinx's Sound scene and the sliders (Gen 2)"
 
 # WP-154: *Jinx*'s Sound scene, and the sliders (Gen 2)
 
-**Status:** 🚧 Executed 2026-12-12: all nine criteria met; waiting on the two merges ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
+**Status:** ✅ Done 2026-12-12: all nine criteria met; both PRs merged ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (the second Gen 2 scene after the main menu)
 **Depends on:** WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene that sets a volume; the in-game options, which use the same game state's volume slots
@@ -219,10 +219,11 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
 ## Result
 
 Executed 2026-12-12 per [EC-028](../execution-checklists/EC-028-jinx-sound.md),
-whose step outcomes carry the full evidence. All nine criteria are met;
-WP-154 waits on the two merges. Fork PR
-[barefootbetters/scummvm#139](https://github.com/barefootbetters/scummvm/pull/139),
-commit `3b0813a353`.
+whose step outcomes carry the full evidence. All nine criteria are met.
+Fork PR [barefootbetters/scummvm#139](https://github.com/barefootbetters/scummvm/pull/139)
+merged (`f1edfebee5`), docs PR
+[barefootbetters/terraglyph-engine#433](https://github.com/barefootbetters/terraglyph-engine/pull/433)
+merged (`adae6f8`).
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|

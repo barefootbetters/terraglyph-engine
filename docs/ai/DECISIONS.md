@@ -11,6 +11,30 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-12 — WP-155 decisions (*Jinx*'s Sign In scene and the players)
+
+**Context.** WP-155 builds the Sign In scene the main menu's New Mystery
+opens. Drafting traced `SceneSignIn`: its on-screen keyboard, the player
+list, Shaggy's prompts, and Play, which makes or loads a player and goes to
+scene 3 (a new player) or the player's slot 2 (a saved one). The game keeps
+each player as `<name>.sav`. The open questions were where the engine keeps
+players, and where Play leads while those scenes aren't built
+([WP-155](../work-packets/WP-155-jinx-signin.md) §Decisions).
+
+**Decision (Jeff, 2026-12-12: "Yes, as recommended").**
+
+- **D1, where players live:** ScummVM saves, as Gen 1 does (WP-028). A
+  player is a save whose description is their name, one slot each, holding
+  the game state as the game's `.sav` does. Players show in ScummVM's own
+  save list. The option not taken was the game's own `<name>.sav` files in
+  a folder under ScummVM's save path.
+- **D2, where Play leads while the next scenes aren't built:** back to the
+  main menu, signed in. After Play's line, a warning names the scene the
+  game would open, and the menu opens with the player signed in. The option
+  not taken was staying on Sign In.
+
+---
+
 ## 2026-12-12 — WP-154 decisions (*Jinx*'s Sound scene and the sliders)
 
 **Context.** WP-154 builds the Sound scene the main menu's Sound button
@@ -38,7 +62,9 @@ scene's constructor doesn't read
   slider sets the volume only. The option not taken was always playing it
   while the scene is open.
 
----## 2026-12-12 — WP-153 decisions (*Jinx*'s Quit scene and the animation steps)
+---
+
+## 2026-12-12 — WP-153 decisions (*Jinx*'s Quit scene and the animation steps)
 
 **Context.** WP-153 builds the Quit scene the main menu's Quit button opens.
 Drafting traced `SceneQuit`, its Yes and No buttons and Scooby's animation,
