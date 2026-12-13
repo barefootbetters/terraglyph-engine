@@ -46,10 +46,21 @@ failed`). The pass refuses a save folder that already holds players and
 deletes every player it makes. `Invoke-SelfTest.ps1` gives *Jinx* an empty
 save folder of its own for it; Gen 1 uses ScummVM's default folder, whose
 saves its baseline counts.
+After that, it logs one `level` line for each object of the Level scene's
+five types, each equal to the probe's `level.csv` row, and a `level check`
+line. Then a scripted pass of the Level scene: new players' Play opens
+scene 3, each button's voice under the mouse, a mystery drawn at each
+level and with each of the five `culprit` names, each checked against the
+game's rules and read back from the save, and a second click refused
+([WP-156](../work-packets/WP-156-jinx-level.md): `mystery:` and `level
+scene` lines, ending with `level scene: closed, 0 saved players; …
+events, … failed`). Each `mystery:` line gives its seeds, so the probe's
+`-Mystery` can draw it again. The pass deletes every player it makes.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
-New Mystery the Sign In scene, and it stays open instead.
+New Mystery the Sign In scene, whose Play takes a new player to the Level
+scene, and it stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

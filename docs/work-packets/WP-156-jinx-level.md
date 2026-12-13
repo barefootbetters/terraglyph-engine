@@ -5,7 +5,7 @@ title: "WP-156: Jinx's Level scene and the new mystery (Gen 2)"
 
 # WP-156: *Jinx*'s Level scene, and the new mystery (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-13). D1 and D2 [decided](#decisions) 2026-12-13. Pre-flight [READY](../reference/pre-flight-WP-156-2026-12-13.md) 2026-12-13, once WP-155's fork PR is merged.
+**Status:** ✅ Done 2026-12-13: all nine criteria met but one item, the console's `mystery` at a launch; two deviations named; both PRs merged ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-13. Pre-flight [READY](../reference/pre-flight-WP-156-2026-12-13.md) 2026-12-13.
 **Phase:** 3 (the second Gen 2 scene on the way into the game)
 **Depends on:** WP-155 (Sign In, Gen 2 players), WP-154 ✅ (the volumes, D1), WP-153 ✅ (scenes by number, the button scene), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** the Game Center (scene 12), where every new and saved player goes next
@@ -253,6 +253,55 @@ Decided by Jeff on 2026-12-13 (the recommended option on both), and logged in
   the console.
 - Docs PR: `mmfw-scripts.md` and the probe updated, this WP's Result,
   WORK_INDEX and EC-030.
+
+## Result
+
+Executed 2026-12-13 per [EC-030](../execution-checklists/EC-030-jinx-level.md),
+whose step outcomes carry the full evidence. All nine criteria are met but
+one item: criterion 7's `mystery` wasn't run in the console at a launch.
+Two deviations are named below. Fork PR
+[barefootbetters/scummvm#141](https://github.com/barefootbetters/scummvm/pull/141)
+merged (`112987aba5`), docs PR
+[barefootbetters/terraglyph-engine#438](https://github.com/barefootbetters/terraglyph-engine/pull/438)
+merged (`8e4b953`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): `LevelScene`, `ClueList`, `SuspectList`, `ClueInformation` and `SuspectInformation` field by field with addresses; scene 3's buttons, voices and click; [The mystery](../formats/mmfw-scripts.md#the-mystery): its steps and slots, the generator, the decks, the seeds and the `culprit` key. Hex from *Jinx* (`theLevelScene`, `theClues`, three clues, `helmutSuspect`) and Activity Challenge's `LevelScene` |
+| 2 | Probe | Met, one deviation | `Get-MmfwScript.ps1`: 37 of 37 Level objects in *Jinx* and 1 of 1 in Activity Challenge, 0 faults on all three titles (references landed: 727, 446 and 274). bad-voice fails with "theLevelScene: record 0 at 8: resource 0x00000519 is member 1305 of Mummy.MMA, which has 1305"; bad-clue with "theClues: record 0 at 2: reference -1432 is object 1432, a Picture, not a ClueInformation". Exit 1 for each. **Deviation:** seven clues' sounds don't land (below); the probe and the engine note them instead of failing them |
+| 3 | Lines equal the probe's | Met | 37 of 37 `level` lines equal `Mummy.mms.level.csv`: `level check Mummy.mms: 37 objects, 0 failed` |
+| 4 | The scripted pass | Met | `level scene: closed, 0 saved players; 18 events, 0 failed`. Three new players' Play opens `scene 3, previous 5`; voices 497, 495 and 496 under buttons 0–2; a mystery at each level that keeps every rule; a second click refused; each save read back equal. With the level rule reversed it logs "clue 21's level rule 2 isn't allowed at level 0" and "clue 18's level rule 1 isn't allowed at level 1", `2 failed` |
+| 5 | Replays and culprits | Met | The probe's `-Mystery` recomputes all nine of the pass's mysteries from their logged seeds, 0 differ, and both of Jeff's launch mysteries exactly. `culprit` `SUSPECT_HELMUT`, `_STARRY`, `_ISHMAEL`, `_JOSEPH` and `_TURNBUCKLES` give culprits 0–4, "(set)"; `SUSPECT_helmut` gives a drawn one, since the game matches the case |
+| 6 | Damaged voice or clue | Met | bad-voice warns "theLevelScene's Spooky voice, 0x00000519, is in no open sounds archive; the button is silent!", opens the scene with 2 of 3 voices, and the pass counts the silent voice as its 1 failure. bad-clue warns that clue 0, object 1432, a Picture, "is left out", and the pass draws from the rest with 0 failed. Both log `level check Mummy.mms: 37 objects, 1 failed` and reach `self-test done` |
+| 7 | Jeff at a normal launch | Met but the console | Jeff, 2026-12-13: "level scene opened and voices played", with a screenshot of the scene. His log: new players `fred` and `cat`, each Play to `scene 3, previous 5` with `3 of 3 voices`; `Level_Spooky`, `Level_Spookier` and `Level_Spooktacular` each played under the mouse; each click showed cursor 151, drew the mystery (fred: Spooky, Starry; cat: Spookier, Helmut), saved the player, warned naming scene 12, the Game Center, and the menu came back signed in. `mystery` and `mms_info` weren't run |
+| 8 | No direct file APIs; build; scope | Met, one deviation | The grep finds nothing in `engines/terraglyph/`. TerraGlyph-only build: `make exit 0`, no error or warning lines. The diff is eleven files, all in `engines/terraglyph/`. **Deviation:** `console.h` isn't on the scope lock; it declares `Cmd_mystery` |
+| 9 | Gate | Met | Local gate against WP-155's run: Showdown 72 s and Phantom 71 s, 0 changed, 0 added; *Jinx* 18 s, 10 changed, exactly F8's, and 1,391 added. Jeff's accept run (49128418231) recorded them; fork #141's push run (49128152730) passed with the same line counts: Showdown 202,509, Phantom 200,183, *Jinx* 45,937 |
+
+**Deviations.**
+
+- **Seven clue sounds aren't in the game.** `hatFeatherClue`,
+  `luggageTagClue`, `photoClue`, `starChartClue`, `topekaPhoneClue`,
+  `tornTagClue` and `tShirtClue` name `Mummy.MMA` members 1305–1311; its
+  last is 1304. §Scope 2 asked that every reference land. These are the
+  game's own file, so the probe and the engine note them and go on. They
+  matter only to the scenes that play a clue's sound.
+- **`console.h`** declares the new `mystery` command; the scope lock named
+  only `console.cpp`.
+
+**Found on the way.**
+
+- **A saved player's Play goes to scene 12.** Jeff's first two launches
+  chose an existing player and never reached scene 3. The check needs a
+  new name.
+- **`--logfile` is overwritten at each launch**, so a launch the log
+  doesn't show can't be checked later. Ask for the run's log, or its
+  console output, before the next launch.
+- **The base had no baseline.** `scooby-engine`'s push run for #140's merge
+  (`0356b15fbd`) failed on a network reset at checkout, so #141's run
+  built and ran the base first.
+- **Most added lines are the archive layer's.** Of *Jinx*'s 1,391, 645 are
+  `Mummy.MMP` opens from the pass's scene loads; the rest are `level` and
+  `level scene` lines and the players' saves.
 
 ## Notes
 
