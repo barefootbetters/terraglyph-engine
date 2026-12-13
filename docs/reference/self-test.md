@@ -25,13 +25,21 @@ frames' MD5s, then runs a scripted pass over the menu's buttons with no window
 ([WP-152](../work-packets/WP-152-jinx-input.md): `cursor`, `cursor frame`,
 `cursor check` and `menu input` lines). It checks every animation's steps
 and logs one `animation` line each, which equals the probe's
-`animations.csv` row, then an `animation check` line. Last, it runs a
-scripted pass of the Quit scene with the animation stepped by frame count
+`animations.csv` row, then an `animation check` line. It runs a scripted
+pass of the Quit scene with the animation stepped by frame count
 ([WP-153](../work-packets/WP-153-jinx-quit.md): `quit scene` lines, ending
-with `quit scene: … events, … frames, … failed`). Then it logs
-`self-test done` and stops. A normal *Jinx* launch shows the main menu, built
-from the scripts, with the game's cursors and working buttons. Its Quit
-opens the Quit scene, and it stays open instead.
+with `quit scene: … events, … frames, … failed`). Last, it logs one `slider`
+or `sound scene` line for each of the Sound scene's objects, each equal to
+the probe's `sound.csv` row, and a `sound check` line, then runs a scripted
+pass of the Sound scene: each knob dragged past both ends and let go, the
+volumes and samples at each step, then the vase
+([WP-154](../work-packets/WP-154-jinx-sound.md): `sound scene` lines, ending
+with `sound scene: volumes put back; … events, … failed`). The pass sets
+ScummVM's three volumes to 192, 128 and 64 and puts them back at its end.
+Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
+main menu, built from the scripts, with the game's cursors and working
+buttons. Its Quit opens the Quit scene and its Sound the Sound scene, and
+it stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

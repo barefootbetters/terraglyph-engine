@@ -5,7 +5,7 @@ title: "WP-154: Jinx's Sound scene and the sliders (Gen 2)"
 
 # WP-154: *Jinx*'s Sound scene, and the sliders (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
+**Status:** 🚧 Executed 2026-12-12: all nine criteria met; waiting on the two merges ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (the second Gen 2 scene after the main menu)
 **Depends on:** WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene that sets a volume; the in-game options, which use the same game state's volume slots
@@ -215,6 +215,43 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
   the console's new types.
 - Docs PR: `mmfw-scripts.md` and the probe updated, this WP's Result,
   WORK_INDEX and EC-028.
+
+## Result
+
+Executed 2026-12-12 per [EC-028](../execution-checklists/EC-028-jinx-sound.md),
+whose step outcomes carry the full evidence. All nine criteria are met;
+WP-154 waits on the two merges. Fork PR
+[barefootbetters/scummvm#139](https://github.com/barefootbetters/scummvm/pull/139),
+commit `3b0813a353`.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): `SoundScene` and `Slider` field by field with addresses; the drag, the value and its rounding; `SceneSoundMenu`'s callbacks and the vase; the game state's volume slots and defaults; hex from *Jinx* and Activity Challenge |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 4 of 4 Sound objects in *Jinx* and in Activity Challenge, 0 faults on all three titles. bad-groove fails with "the groove from (505, 281) to (305, 281) isn't level and left to right"; bad-knob with "resource 0x0000082B is member 2091 of Mummy.MMP, which has 2091". Exit 1 for each |
+| 3 | Scene and slider lines equal the probe's | Met | 4 of 4 `slider` and `sound scene` lines equal `Mummy.mms.sound.csv`; the comparison fails on a log with one knob member edited |
+| 4 | The scripted pass | Met | `sound scene: volumes put back; 23 events, 0 failed`. Each knob reads value 0 at (305, y) past the left end and 1024 at (505, y) past the right, and stays at its groove's y when dragged 40 below. Music's volume follows each move (0, 256, 64, 96); dialog's and effects' stay put until release, then read 96. `Level_Spooky.AIF` plays as speech and `RGbuttonHit.AIF` as an effect, each at mixer volume 96. The vase clicks to scene 8 (previous 9), cursor 151 `down45LCursor`, the buttons locked. With dialog and effects swapped in the engine's volume table it logs `13 failed` |
+| 5 | Damaged sliders | Met | bad-groove and bad-knob each warn `the Sound scene's music slider, theMusicSlider: …; it is left out`, open the scene with 2 of 3 sliders, and run to `self-test done`, exit 0 |
+| 6 | Jeff at a normal launch | Met | Jeff, 2026-12-12: "the sound scene worked". His log: the menu's Sound to scene 9 (previous 8), 3 of 3 sliders; the music knob followed from 762 down to 573 and up to 1018, its volume with it; effects let go at 573 (volume 143) with `RGbuttonHit.AIF` as an effect; dialog let go at 512 and 665 (volumes 128, 166) with `Level_Spooky.AIF` as speech; the vase's cursor 157, then cursor 151 and scene 8 (previous 9). The scratch config then held `music_volume=213`, `speech_volume=166`, `sfx_volume=143`, the last values set. He heard no music from the music slider, as D2 has it. `mms_info` wasn't run |
+| 7 | No direct file APIs | Met | a case-sensitive `git grep` finds nothing |
+| 8 | Build, scope | Met | TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. The diff is seven files of the scope lock, all in `engines/terraglyph/` |
+| 9 | Gate | Met | Fork #139's `terraglyph-selftest` passed (run 49059452301). Local `Invoke-SelfTest.ps1`, `-GameRoot C:\terraglyph-ci\games`: PASS; Showdown (78 s) and Phantom (73 s) 0 changed, 0 added; Jinx 18 s. Against WP-153's run, Jinx keeps every line in order and adds 81 |
+
+**Found on the way.**
+
+- **The added lines aren't all `sound` lines.** 23 of *Jinx*'s 81 are the
+  archive layer's `Opening hashed` and `createReadStreamForMember` lines,
+  logged by the new pass's picture reads (20 of `Mummy.MMP`, 3 of
+  `HD.MMP`).
+- **`SoundScene` and `Slider` aren't added to the engine's script check's
+  references**, so WP-151's `script check` line stays as it was. The
+  probe's reference counts grow by 11 in each Gen 2 title. The sound check
+  covers them.
+- **The knob's hit test** uses the buttons' per-pixel rule; the game's knob
+  region (`0x441230`) isn't traced that far. It's marked Inferred on the
+  format page.
+- **The volumes go to disk** when the scene closes, if one changed, so
+  ScummVM's options and a restart see them. The self-test pass writes
+  nothing to disk.
 
 ## Notes
 

@@ -5,10 +5,10 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
-**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, and checks every animation's steps.
+**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, and checks the Sound scene's objects.
 **Container:** [`mmfw-container.md`](mmfw-container.md): the header and offsets. The scripts archive is the one little-endian (`II`) archive, and it has no member names.
 
 The scripts are not a language. The game's scenes are C++ classes in the
@@ -113,9 +113,13 @@ whether it names a picture or a sound. In Jinx the main menu's background is
 
 | Title | References landed | None | Bad |
 |---|---|---|---|
-| Jinx | 334 | 25 | 0 |
-| Activity Challenge | 240 | 1 | 0 |
-| *Case File #1* | 86 | 0 | 0 |
+| Jinx | 558 | 25 | 0 |
+| Activity Challenge | 340 | 1 | 0 |
+| *Case File #1* | 274 | 0 | 0 |
+
+These are the probe's counts with WP-154's types. Before them they were
+547, 329 and 274: each Gen 2 title gains its Sound scene's eight fields and
+its three knobs.
 
 ## The mapped types
 
@@ -141,7 +145,7 @@ The classes were found from their RTTI names: `SceneMainMenu`'s vtable is
   |---|---|---|---|---|
   | 4 | `0x4038F8` | `0x9C` | `0x403F30` | `theQuitScene`, object 1508 |
   | 5 | `0x403848` | `0x94` | `0x403EF0` | `theSignInScene`, object 1498 |
-  | 9 | `0x4038B3` | `0x90` | `0x403ED0` | `theSoundScene`, object 1505 |
+  | 9 | `0x4038B3` | `0x90` | `0x403ED0` | `theSoundScene`, object 1505 (WP-154) |
   | 8 | `0x403604` | `0x88` | `0x403E90` | `theMainMenuScene` (WP-153) |
   | 50 | `0x403C3A` | none | | `SceneExitGame`: the game ends (WP-153) |
 
@@ -322,6 +326,110 @@ and jumps through `0x403D30` by the number. Observed (code):
 | 8 | `0x403604` | `SceneMainMenu` (`0x450BB0`), from `0x88` (`0x403E90` at `0x40362A`) |
 | 50 | `0x403C3A` | `SceneExitGame` (`0x43AA10`, RTTI `.?AVSceneExitGame@@` at `0x4A6D00`, vtable `0x4783A4`). It reads no object and asks the application to end (`0x41FE30`) |
 
+### `SoundScene` (32 bytes)
+
+Read by `SceneSoundMenu`'s constructor, `0x45A840` (RTTI
+`.?AVSceneSoundMenu@@`, `0x94` bytes). Scene 9 builds it from the
+application's `0x90` (case `0x4038B3`, accessor `0x403ED0`) (WP-154). The
+constructor gets the object by value and releases it at its end
+(`0x419B20`), so the scene keeps no copy of it.
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | background picture; its region gets cursor 100 (`0x431890`), kept at `+0x60` | picture | Observed (code): `0x419C50` |
+| `4` | a sound: music, by analogy with `MainMenuScene` | — | Unknown: the code doesn't read it, and nothing in the scene sets the music (`0x43CB90`). So no music plays in the scene |
+| `8` | the effects sample, kept at `+0x8C` | sound | Observed (code): `0x419C50` |
+| `0xC` | the dialog sample, kept at `+0x90` | sound | Observed (code): `0x419C50` |
+| `0x10` | the buttons, to the scene base (`0x438B30`) | object, a `ThreeStateButton` | Observed (code): `0x419DB0` |
+| `0x14` | the music slider, kept at `+0x80` | object, a `Slider` | Observed (code): `0x419DB0` → `SliderMolecule` (`0x433150`) |
+| `0x18` | the dialog slider, kept at `+0x84` | object, a `Slider` | Observed (code), as `0x14` |
+| `0x1C` | the effects slider, kept at `+0x88` | object, a `Slider` | Observed (code), as `0x14` |
+
+Jinx's one button, `theSoundButtons`: ID 0, the back vase, at (587, 4),
+layer 201, cursor `0x9D` (157, `up45RCursor`), `HD.MMP` 1454 at rest and
+1453 pressed and under the mouse. Activity Challenge's is at the same place
+with cursor `0x6D`.
+
+**The sliders' callbacks.** `0x45A840` gives each `SliderMolecule` a move
+callback (`+0x14`) and a release callback (`+0x20`); `0x40EA10` is an empty
+one. Observed (code):
+
+| Slider | Move | Release |
+|---|---|---|
+| Music | `0x45ADE0` (through `0x423CA0`) | empty |
+| Dialog | empty | `0x45AE20` |
+| Effects | empty | `0x45AE70` |
+
+- `0x45ADE0` writes the knob's value to the game state's slot 4
+  (`0x430E20`) and sets the application's music player's volume
+  (`0x43D820`, `+0x198`).
+- `0x45AE20` writes slot 5, then plays the dialog sample with `0x4352F0`,
+  kind 0.
+- `0x45AE70` writes slot 6, then plays the effects sample, kind 1.
+- `0x4352F0(sample, kind)` sets the scene's one sound player (`+0x5C`) to
+  the volume in slot 5 for kind 0, or slot 6 for kind 1, then plays the
+  sample on it (`0x41C9C0`), stopping what it was playing.
+
+So the music volume follows its knob as it moves, and the dialog and effects
+volumes are set, and their samples played, once, when the knob is let go.
+
+**The game state's volumes.** The game state object (constructor
+`0x430BE0`, read by `0x430E50`, written by `0x430E20`) holds them in slots 4
+(music), 5 (dialog) and 6 (effects), from 921, 1024 and 1024
+(`0x399`, `0x400`, `0x400`). It holds the player's progress too, so the
+volumes are kept with the signed-in player. Observed (code). The engine
+uses ScummVM's own volumes instead (WP-154 D1): a knob's value is ScummVM's
+volume × 4, and the volume the value / 4, truncated.
+
+**The vase** (click handler `0x45A7E0`, in the vtable `0x47A210`): button
+0 goes to scene 8 (the application's `+0x6C`). Any click then shows the
+animated cursor 151 (`down45LCursor`, `0x43CB30`) and locks the buttons
+(`0x4117D0(1)`), as in the Quit scene. Observed (code).
+
+### `Slider` (18 bytes)
+
+Read by `SliderMolecule`'s constructor, `0x433150` (`0x5C` bytes).
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | 201 in every slider on hand | u16 | Unknown: not read. The knob's sprite is made with 0 in `0x425270`'s fourth argument. The engine draws the knob at this layer, as the buttons are drawn: Inferred |
+| `2` | the groove's left end, kept at `+0x34` | two s16s | Observed (code): `0x419D80` |
+| `6` | its right end, kept at `+0x3C` | two s16s | Observed (code): `0x419D80` |
+| `0xA` | the knob's picture | picture | Observed (code): `0x412CA0` |
+| `0xE` | the cursor over the knob | u32 | Observed (code): the knob's mouse region (`0x441230`). 100 in every slider on hand |
+
+**The drag.** The knob is a sprite whose top-left corner sits on the
+groove. Its region has three handlers. Observed (code):
+
+- **Press** (`0x4333E0`): keeps the knob's offset from the mouse.
+- **Move** (`0x433420`): the knob's x is the mouse's x plus that offset,
+  held between the groove's ends (`+0x4C`, `+0x50`); its y is the left
+  end's (`+0x38`). It then runs the move callback, if one is set
+  (`0x40EAA0`).
+- **Release** (`0x433480`): runs the release callback, if one is set.
+
+**The value.** The range is set to 0–1024 for all three sliders
+(`0x4334A0`). Both directions truncate toward zero (`__ftol`, `0x46AA60`).
+Observed (code):
+
+- knob to value (`0x4334C0`): *v* = trunc((*x* − *x0*) / (*x1* − *x0*) ×
+  1024);
+- value to knob (`0x433520`): *x* = trunc(*v* / 1024 × (*x1* − *x0*)) +
+  *x0*.
+
+The ends are exact. In between, a round trip can lose a little: the game's
+default music value 921 puts the knob at 484, which reads back as 916. So
+the engine writes a volume only from a callback, never on opening the scene.
+ScummVM's default 192 (value 768) puts the knob at 455.
+
+| Title | Music | Dialog | Effects | Knob |
+|---|---|---|---|---|
+| Jinx | (305, 281)–(505, 281) | (305, 421)–(505, 421) | (305, 351)–(505, 351) | `Mummy.MMP` 1834, `SOscarabSlider.PICT`, 30×41 |
+| Activity Challenge | (117, 233)–(250, 233) | (117, 352)–(250, 352) | (117, 294)–(250, 294) | `BONUS.MMP` 2413 |
+
+*Case File #1*'s sound dialog uses other types (`SMSoundDialogChildScene`,
+`SMSliderMolecule` of 26 bytes); they aren't mapped.
+
 ### `Animation` (10-byte steps)
 
 A list of steps, then the object's name as a string. Read by the player
@@ -476,6 +584,20 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
 - **The Quit scene's labels** were checked against a pass with labels 145
   and 146 swapped in the engine: the self-test logs two `quit scene: FAIL`
   lines and `2 failed`.
+- **The Sound scene** (WP-154). The probe checks each `SoundScene`'s and
+  `Slider`'s references, and that each groove is level and runs left to
+  right, 4 of 4 objects in *Jinx* and in Activity Challenge with 0 faults.
+  It writes `<archive>.sound.csv` with each object's fields as text. The
+  engine logs one `slider` or `sound scene` line for each at `resource`
+  level 3, its knob decoded. All 4 of *Jinx*'s lines equal the probe's
+  CSV, and the comparison fails when one knob member in the log is edited.
+- **Two damaged copies** of `Mummy.mms`, each with one change to
+  `theMusicSlider` (the groove's ends swapped; the knob set to `Mummy.MMP`
+  member 2,091, one past the last), are each failed by the probe with the
+  fault named. The engine warns naming `theMusicSlider`, leaves it out,
+  and runs the scene with the other two sliders to `self-test done`.
+- **The volumes** were checked against a pass with the dialog and effects
+  volumes swapped in the engine: the self-test logs `13 failed`.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -563,6 +685,26 @@ Museum.MMS  0x01A33A  02 00 02 00 00 00 00 00 00 00   ICtestCone step 2: 2 chann
             0x01A7AE  05 00 00 00 53 00 01 00 FF FF   step 116: a frame of 83, repeated every frame until channel 0 is idle
 ```
 
+The Sound scene and its sliders (WP-154):
+
+```
+Mummy.mms  0x0BBF22  23 00 00 00 78 04 00 00 DB 04 00 00 F1 01 00 00 23 FA FF FF 22 FA FF FF 21 FA FF FF 20 FA FF FF
+                     theSoundScene: background 35; Mummy.MMA 1144 (not read); effects 1243; dialog 497;
+                     -1501 theSoundButtons; -1502, -1503, -1504 the music, dialog and effects sliders
+           0x0BBEEC  C9 00 31 01 19 01 F9 01 19 01 2A 07 00 00 64 00 00 00
+                     theMusicSlider: 201; (305, 281) to (505, 281); knob Mummy.MMP 1834; cursor 100
+           0x0BBEFE  C9 00 31 01 A5 01 F9 01 A5 01 2A 07 00 00 64 00 00 00   theDialogSlider: y 421
+           0x0BBF10  C9 00 31 01 5F 01 F9 01 5F 01 2A 07 00 00 64 00 00 00   theEffectsSlider: y 351
+           0x0BBED2  00 00 00 00 C9 00 4B 02 04 00 AE 05 10 27 AD 05 10 27 AD 05 10 27 9D 00 00 00
+                     theSoundButtons: ID 0; layer 201; at (587, 4); HD.MMP 1454, 1453, 1453; 0x9D
+Bonus.mms  0x027377  39 01 00 00 3C 01 00 00 E5 00 00 00 BE 00 00 00 AE FE FF FF AD FE FF FF AC FE FF FF AB FE FF FF
+                     theSoundScene: background 313; BONUS.MMA 316; effects 229; dialog 190; -338 = object 339 (base 2); 340, 341, 342
+           0x027341  C9 00 75 00 E9 00 FA 00 E9 00 6D 09 00 00 64 00 00 00
+                     theMusicSlider: 201; (117, 233) to (250, 233); knob BONUS.MMP 2413; cursor 100
+           0x027327  00 00 00 00 C9 00 4B 02 04 00 01 05 00 00 00 05 00 00 00 05 00 00 6D 00 00 00
+                     theSoundButtons: ID 0; at (587, 4); BONUS.MMP 1281, 1280, 1280; 0x6D
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -596,11 +738,21 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x4066B0` | the runner (vtable `0x4746F0`): `0x406CB0` a frame, `0x406DA0` a step, `0x406C00` going to a label, `0x407470` the repeat |
 | `0x407100`–`0x4073E0` | the ops' handlers (table `0x4070CC`) |
 | `0x406290` | registers a callback under a key |
+| `0x45A840` | `SceneSoundMenu`'s constructor (WP-154) |
+| `0x45A7E0` | its click handler; `0x45ADE0`, `0x45AE20`, `0x45AE70` the music, dialog and effects callbacks |
+| `0x4352F0` | plays a sample on the scene's player at the dialog or effects volume |
+| `0x433150` | `SliderMolecule`'s constructor: `0x4333E0` press, `0x433420` move, `0x433480` release, `0x4334C0` value, `0x433520` knob from a value, `0x4334A0` range |
+| `0x430BE0`, `0x430E50`, `0x430E20` | the game state: its constructor, a slot's read, a slot's write |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
-- The fields of every type but the eight above.
+- The fields of every type but the ten above.
+- `SoundScene`'s offset 4, and `Slider`'s offset 0 (201 in every one): the
+  code reads neither.
+- The knob's mouse region (`0x441230`): whether it hits on the knob's
+  opaque pixels or its whole picture. The engine uses the buttons' per-pixel
+  test.
 - The cursors' frame time's unit, and the animations' (milliseconds is
   Inferred for both).
 - What disabling a button (`0x4117D0`) does to its picture. The engine
@@ -625,6 +777,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-153](../work-packets/WP-153-jinx-quit.md) and its
   [pre-flight](../reference/pre-flight-WP-153-2026-12-12.md): the Quit
   scene and the animation steps.
+- [WP-154](../work-packets/WP-154-jinx-sound.md) and its
+  [pre-flight](../reference/pre-flight-WP-154-2026-12-12.md): the Sound
+  scene and the slider.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

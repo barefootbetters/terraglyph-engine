@@ -20,9 +20,11 @@
          SceneSplashScreen only, whole NUL-ended strings;
       7. the references in the mapped types (MummyApplication,
          MainMenuScene, ThreeStateButton, Picture, Sound; CursorSet, Cursor
-         and RawPicture, PictureList in Case File #1, since WP-152). An object field must land on an
-         object of the expected type, and a picture or sound field on a
-         member of an archive in the same folder.
+         and RawPicture, PictureList in Case File #1, since WP-152; SoundScene
+         and Slider since WP-154). An object field must land on an object of
+         the expected type, and a picture or sound field on a member of an
+         archive in the same folder;
+      8. each Slider's groove: level, and running left to right (WP-154).
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -39,6 +41,11 @@
     It also writes <archive>.cursors.csv: one row for each record of each
     CursorSet (WP-152): Set, Id, Object, Name, HotX, HotY, Time, Field10,
     Frames and Pictures, the frames as "<archive> <member>" joined by "|".
+
+    And <archive>.sound.csv (WP-154): Index, Name, Type and Fields, one row
+    for each SoundScene and Slider that passes, its fields with each
+    reference named. The engine's level-3 "slider" and "sound scene" lines
+    give the same text.
 
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
@@ -298,6 +305,9 @@ public class ScriptArchive {
         { "Cursor", new[] { "12:obj:RawPicture/PictureList" } },
         { "RawPicture", new[] { "0:pict" } },
         { "PictureList", new[] { "0:pict" } },
+        { "SoundScene", new[] { "0:pict", "4:snd", "8:snd", "12:snd", "16:obj:ThreeStateButton", "20:obj:Slider", "24:obj:Slider",
+            "28:obj:Slider" } },
+        { "Slider", new[] { "10:pict" } },
     };
 
     public static string[] RefsOf(string type) {
@@ -475,12 +485,64 @@ public class ScriptArchive {
         return rows;
     }
 
+    // The record sizes the readers of the Sound scene's types assume (WP-154).
+    public static readonly Dictionary<string, int> Sizes = new Dictionary<string, int> {
+        { "SoundScene", 32 }, { "Slider", 18 },
+    };
+
+    // A reference as a line names it: "none", or what Resolve() gives.
+    string Named(int v, string kind, List<Neighbour> near) {
+        string r = Resolve(v, kind, near);
+        return r == "" ? "none" : r;
+    }
+
+    // One line for each SoundScene and Slider (WP-154), after CheckRefs(),
+    // as the engine logs it at resource level 3: "<Index> <Name> <fields>".
+    // A slider's groove must be level and run left to right (0x433420 holds
+    // the knob between its ends, and 0x4334C0 divides by their distance);
+    // one that isn't gets a fault. Faulted objects get no line.
+    public List<string[]> SoundRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        foreach (ScriptObject o in Objects) {
+            if ((o.Type != "Slider" && o.Type != "SoundScene") || o.Fault != "")
+                continue;
+            if (o.Records != 1) {
+                o.Fault = o.Records + " records, not 1";
+                continue;
+            }
+            string text;
+            if (o.Type == "Slider") {
+                int x0 = Field16(o, 0, 2), y0 = Field16(o, 0, 4), x1 = Field16(o, 0, 6), y1 = Field16(o, 0, 8);
+                if (y0 != y1 || x1 <= x0) {
+                    o.Fault = "the groove from (" + x0 + ", " + y0 + ") to (" + x1 + ", " + y1 + ") isn't level and left to right";
+                    continue;
+                }
+                text = "layer " + (Field16(o, 0, 0) & 0xFFFF) + " from (" + x0 + ", " + y0 + ") to (" + x1 + ", " + y1 + ") knob " +
+                    Named(Field(o, 0, 10), "pict", near) + " cursor " + (uint)Field(o, 0, 14);
+            } else {
+                text = "background " + Named(Field(o, 0, 0), "pict", near) + " music " + Named(Field(o, 0, 4), "snd", near) +
+                    " effects " + Named(Field(o, 0, 8), "snd", near) + " dialog " + Named(Field(o, 0, 12), "snd", near) +
+                    " buttons " + Named(Field(o, 0, 16), "obj:ThreeStateButton", near) + " sliders " +
+                    Named(Field(o, 0, 20), "obj:Slider", near) + ", " + Named(Field(o, 0, 24), "obj:Slider", near) + ", " +
+                    Named(Field(o, 0, 28), "obj:Slider", near);
+            }
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, text });
+        }
+        return rows;
+    }
+
     // Check the references of every mapped object, after CheckSizes().
     public void CheckRefs(List<Neighbour> near) {
         foreach (ScriptObject o in Objects) {
             string[] refs = RefsOf(o.Type);
             if (refs == null || o.Fault != "")
                 continue;
+            int size;
+            if (Sizes.TryGetValue(o.Type, out size) && TypeSizes[o.TypeIndex] != size) {
+                o.Fault = "a " + o.Type + " of " + TypeSizes[o.TypeIndex] + " bytes, not " + size;
+                BadRefs++;
+                continue;
+            }
             for (int r = 0; r < o.Records && o.Fault == ""; r++)
                 foreach (string f in refs) {
                     int colon = f.IndexOf(':');
@@ -592,6 +654,21 @@ function Show-Fields($a, $o, $near) {
             { $_ -in 'RawPicture', 'PictureList' } {
                 Write-Host "  $(& $name ($a.Field($o, $r, 0)) 'pict')"
             }
+            'SoundScene' {
+                Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
+                Write-Host "  0x04        $(& $name ($a.Field($o, $r, 4)) 'snd') (not read: music by analogy, none plays)"
+                Write-Host "  effects     $(& $name ($a.Field($o, $r, 8)) 'snd')"
+                Write-Host "  dialog      $(& $name ($a.Field($o, $r, 12)) 'snd')"
+                Write-Host "  buttons     $(& $name ($a.Field($o, $r, 16)) 'obj:ThreeStateButton')"
+                Write-Host "  music       $(& $name ($a.Field($o, $r, 20)) 'obj:Slider')"
+                Write-Host "  dialog      $(& $name ($a.Field($o, $r, 24)) 'obj:Slider')"
+                Write-Host "  effects     $(& $name ($a.Field($o, $r, 28)) 'obj:Slider')"
+            }
+            'Slider' {
+                Write-Host ('  layer {0} (not read)  groove ({1}, {2}) to ({3}, {4})  cursor {5}' -f ($a.Field16($o, $r, 0) -band 0xFFFF),
+                    $a.Field16($o, $r, 2), $a.Field16($o, $r, 4), $a.Field16($o, $r, 6), $a.Field16($o, $r, 8), $a.Field($o, $r, 14))
+                Write-Host "  knob        $(& $name ($a.Field($o, $r, 10)) 'pict')"
+            }
             'QuitScene' {
                 Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
                 Write-Host "  0x04        $(& $name ($a.Field($o, $r, 4)) 'snd') (not read)"
@@ -622,6 +699,7 @@ if ($Name) {
         $near = Get-Neighbours $f
         $a.CheckSizes()
         $a.CheckRefs($near)
+        $null = $a.SoundRows($near)
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -655,6 +733,7 @@ $rows = foreach ($f in $files) {
     $a.CheckRefs($near)
     $cursors = $a.CursorRows($near)
     $anims = $a.AnimationRows($near)
+    $sound = $a.SoundRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -673,6 +752,9 @@ $rows = foreach ($f in $files) {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Steps = [int]$_[2]; Sprites = [int]$_[3]; Channels = [int]$_[4]
                 Labels = $_[5]; Md5 = $_[6] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.animations.csv')) -NoTypeInformation -Encoding utf8
+        $sound | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.sound.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -687,6 +769,7 @@ $rows = foreach ($f in $files) {
         Failed   = $failed.Count
         Cursors  = $cursors.Count
         Anims    = "$($anims.Count)/$(@($a.Objects | Where-Object Type -EQ 'Animation').Count)"
+        Sound    = "$($sound.Count)/$(@($a.Objects | Where-Object { $_.Type -in 'Slider', 'SoundScene' }).Count)"
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
