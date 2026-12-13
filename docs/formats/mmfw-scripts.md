@@ -5,10 +5,10 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
-**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, and checks the Sound and Sign In scenes' objects.
+**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In and Level scenes' objects, and replays a mystery from its seeds.
 **Container:** [`mmfw-container.md`](mmfw-container.md): the header and offsets. The scripts archive is the one little-endian (`II`) archive, and it has no member names.
 
 The scripts are not a language. The game's scenes are C++ classes in the
@@ -113,14 +113,18 @@ whether it names a picture or a sound. In Jinx the main menu's background is
 
 | Title | References landed | None | Bad |
 |---|---|---|---|
-| Jinx | 658 | 25 | 0 |
-| Activity Challenge | 440 | 1 | 0 |
+| Jinx | 727 | 25 | 0 |
+| Activity Challenge | 446 | 1 | 0 |
 | *Case File #1* | 274 | 0 | 0 |
 
-These are the probe's counts with WP-155's types. Before them they were
-558, 340 and 274: each Gen 2 title gains 100, its Sign In scene's 13
-fields, its two fonts' 74 letters, its name's font and its four list rows'
-12 fields. With WP-154's types they were 547, 329 and 274 before that.
+These are the probe's counts with WP-156's types. Before them they were
+658, 440 and 274: *Jinx* gains 69, its Level scene's 6 fields, its 34 clue
+and suspect list records and its 29 clues' pictures; Activity Challenge
+gains its Level scene's 6. The clues' sounds aren't counted (see
+`ClueInformation`). WP-155's types added 100 to each Gen 2 title, from 558
+and 340: its Sign In scene's 13 fields, its two fonts' 74 letters, its
+name's font and its four list rows' 12 fields. With WP-154's types they
+were 547, 329 and 274 before that.
 
 ## The mapped types
 
@@ -147,11 +151,14 @@ The classes were found from their RTTI names: `SceneMainMenu`'s vtable is
   | 4 | `0x4038F8` | `0x9C` | `0x403F30` | `theQuitScene`, object 1508 |
   | 5 | `0x403848` | `0x94` | `0x403EF0` | `theSignInScene`, object 1498 |
   | 9 | `0x4038B3` | `0x90` | `0x403ED0` | `theSoundScene`, object 1505 (WP-154) |
+  | 3 | `0x40393E` | `0x98` | `0x403F10` | `theLevelScene`, object 1500 (WP-156) |
+  | 12 | `0x40291D` | `0` | | `theGameCenterScene`, object 500: where a level's click leads (WP-156) |
   | 8 | `0x403604` | `0x88` | `0x403E90` | `theMainMenuScene` (WP-153) |
   | 50 | `0x403C3A` | none | | `SceneExitGame`: the game ends (WP-153) |
 
-  Scene 2 opens `0xB4` (`theTitleScene`) and scene 3 `0x98`
-  (`theLevelScene`).
+  Scene 2 opens `0xB4` (`theTitleScene`).
+- **`0xC8` is the clues**, a `ClueList` (`theClues`, object 1490), read by
+  the mystery `0x4013E0` (WP-156). Observed (code).
 - **`0xBC` is the cursors**, a `CursorSet`, handed to `0x43D240`. Observed
   (code).
 - All 51 fields are object references, and every one lands. Observed
@@ -611,6 +618,138 @@ of the list as shown, or −1; the first player shown is `+0x28`). Observed
 
 Both titles map `a`–`z` to 6–31, `0`–`9` to 32–41 and the space to 42.
 
+### `LevelScene` (24 bytes)
+
+Read by `SceneLevelChooser`'s constructor, `0x44E330` (WP-156). Scene 3.
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | background picture, at layer 100 (`0x431890`) | picture | Observed (code) |
+| `4` | music | sound | Unknown: not read. *Jinx*'s is `Mummy.MMA` 1144, Activity Challenge's `BONUS.MMA` 316 |
+| `8` | button 0's voice, kept at `+0x80` | sound | Observed (code): played by `0x44E600` |
+| `0xC` | button 1's voice, `+0x84` | sound | Observed (code): `0x44E610` |
+| `0x10` | button 2's voice, `+0x88` | sound | Observed (code): `0x44E620` |
+| `0x14` | the buttons | object, a `ThreeStateButton` | Observed (code): passed to the button scene, `0x438B30` |
+
+- **The buttons.** *Jinx*'s `theLevelButtons` (1499) has IDs 0, 1 and 2:
+  Spooky, Spookier and Spooktacular. Each speaks its own voice as the mouse
+  enters it (`0x4352F0`, at the dialog volume): `Level_Spooky.AIF` (497),
+  `Level_Spookier.AIF` (495) and `Level_Spooktacular.AIF` (496).
+- **The music.** The scene neither starts nor stops music; it sets the
+  music volume from slot 4 (`0x43D820`). Sign In's music plays on.
+- **A click** (`0x44E270`, the input's slot 6, vtable `0x4795C8`). In
+  order, Observed (code):
+  1. slot 3 = the button's ID, the level (`0x430E20`);
+  2. cursor 151, the wait cursor (`0x43CB30`);
+  3. the button scene's blocker on (`0x4117D0(+0x74, 1)`). It sits at layer
+     `0x7FFF`; that it stops further clicks is Inferred;
+  4. the mystery, the game state's `+0xC`, `0x4013E0` (below);
+  5. the player saved (`0x43CED0`);
+  6. scene 12, `theGameCenterScene` (`0x402790` with `0x403F70`).
+- **Activity Challenge** has a `LevelScene` (330) of the same shape:
+  background 308, music 316, voices 190, 188 and 189, buttons 329. It has
+  no clue or suspect types.
+
+### `ClueList` and `SuspectList` (10 bytes)
+
+A list: each record a u16 (0 in every record on hand), an object reference
+at offset 2, and a u32 (0). `0x4013E0` reads offset 2 of `ClueList`'s
+records (`0x401BA0`, `0x419DB0`). Observed (code). Nothing found reads
+`SuspectList`.
+
+- **`theClues`** (1490): 29 records, each a `ClueInformation`, in the order
+  of their IDs (0–28).
+- **`theSuspects`** (1431): 5 records, each a `SuspectInformation`.
+
+### `ClueInformation` (32 bytes)
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | the clue's ID, the value the mystery stores | u32 | Observed (code): `0x4013E0` |
+| `4` | its suspect: 0–4, or 5 for the final clue | u32 | Observed (code) |
+| `8`, `0xC`, `0x10` | a sound each; the same sound three times in every *Jinx* clue | sound | Inferred (files): not read by the mystery |
+| `0x14` | its picture, a `Picture` (*`<clue>`*`Text`) | object | Inferred (files): not read by the mystery |
+| `0x18` | 183–279 in 28 clues; `0x271001E1` in the final clue | u32 | Unknown: not read by the mystery |
+| `0x1C` | the level rule: 0 any level, 1 Spooky only, 2 any but Spooky | u32 | Observed (code) |
+
+- **The suspects** in *Jinx*: 0 Helmut, 1 Starry, 2 Ishmael, 3 Joseph and
+  4 Turnbuckles, by the culprit table (`0x4A2128`). 5 is
+  `finalTreasureClue`, the one clue no suspect owns.
+- **The rules.** Two clues are Spooky only (`archaeBrushClue`,
+  `photoClue`), two are not at Spooky (`invitationClue`, `sextantClue`),
+  and the rest are at every level.
+- **The sounds.** Seven clues' sounds are past `Mummy.MMA`'s last member
+  (1,304): `hatFeatherClue`, `luggageTagClue`, `photoClue`,
+  `starChartClue`, `topekaPhoneClue`, `tornTagClue` and `tShirtClue` name
+  1,305–1,311. The other 22 name short click sounds (`archaeBrushClue`:
+  1,282, `SIclickHead.aif`). The mystery doesn't read them, so the probe
+  notes the seven rather than failing them, and leaves the sounds to the
+  packet whose scene plays a clue.
+- **Enough clues.** The culprit's clues allowed at each level, for
+  suspects 0–4: Spooky 5, 5, 4, 6, 6 (4 needed); Spookier and Spooktacular
+  5, 5, 5, 6, 5 (3 needed). Each level also leaves enough of the others'.
+
+### `SuspectInformation` (12 bytes)
+
+The suspect's ID (0–4), then two u32s: 1–5, and 156–164. Nothing found
+reads them. Unknown.
+
+## The mystery
+
+`0x4013E0`, called by the Level scene's click with the level L (0 Spooky,
+1 Spookier, 2 Spooktacular) in slot 3. Observed (code). It writes slots
+7–18 and 20 of the game state, which the save holds.
+
+1. **Left out.** Slots 16 and 17 = 3 and 4 at L 0, 4 and 5 at L 1, 5 and 5
+   at L 2.
+2. **Slot 15.** A deck of 4: draw; if the card is slot 16 or 17, draw again;
+   if that one is too, draw once more.
+3. **The culprit.** A generator is seeded. `0x445730` reads `Culprit` from
+   `[Preferences]` in `Scooby.ini` (path from `0x445690`), default
+   `INVALID`. If `0x445760` finds it in the table at `0x4A2128`
+   (`SUSPECT_HELMUT`, `SUSPECT_STARRY`, `SUSPECT_ISHMAEL`, `SUSPECT_JOSEPH`,
+   `SUSPECT_TURNBUCKLES`, as 0–4), that is the culprit. The comparison is
+   `CompareStringA` with no flags, so it has case. Otherwise the culprit is
+   a draw from 0 to 4. Slot 7 = the culprit, slot 8 = 5.
+4. **The clues.** Each `ClueList` record's clue, if its rule allows L,
+   goes to the culprit's list (its suspect is the culprit) or to the
+   others' (any suspect but 5). The suspect-5 clue is the final clue,
+   whatever its rule. Allowed: rule 0, or rule 1 at L 0, or rule 2 at
+   L 1 or 2.
+5. **Red herrings.** A deck of 5: L 0 draws one position, L 1 and 2 two.
+6. **Dealing.** A deck over each list. Positions 0–4: a herring position
+   takes the others' next card, the rest the culprit's.
+7. **The slots.** 9–13 = the five clues' IDs, 14 = 8, 18 and 20 = L + 2.
+
+So at Spooky the player has four of the culprit's clues and one red
+herring; at Spookier and Spooktacular, three and two.
+
+**The generator** (`0x42B800` seeds, `0x42B950(lo, hi)` draws).
+Park–Miller, *y* = 16,807 *y* mod (2³¹ − 1) by Schrage's method, with a
+32-entry shuffle table. Seeding: a negative seed gets 2³¹ − 1 added, 0
+becomes 1; 8 steps, then 33 more filling the table from `+0x84` down to
+`+4`, then `+0x84` = `+4`. A draw: *j* = `+0x84` / 2²⁶; `+0x84` = table[*j*];
+one step; table[*j*] = the step's value. The result is `+0x84` mod (hi −
+lo + 1) + lo. Observed (code).
+
+**A deck** (`0x42BA60(n)`, `0x42BAB0` draws). The first draw fills 0 to
+n − 1 (`0x42BB80`) and shuffles (`0x42BB00`). A draw past the end shuffles
+again, without putting the cards back in order. The shuffle seeds a new
+generator and swaps each card *k* with card `draw(0, n − 1)`; if the deck
+was drawn from before and its first card is the last one drawn, it swaps
+the first and the last. A deck of 0 cards draws past its end for ever.
+Observed (code).
+
+**The seeds.** The game seeds each generator from the clock (`0x405EB0`:
+`timeGetTime()` since the first call, plus 1,000). They are taken in this
+order: the slot-15 deck's shuffle, the culprit's generator (taken even when
+the setting names the culprit), the herring deck's shuffle, then the
+culprit's deck and the others' deck at their first draws, and again at any
+later shuffle. Five in all when no deck runs out. The engine takes each
+seed from its `RandomSource` (D1), so a self-test run with `random_seed`
+draws the same mysteries; the probe's `-Mystery` replays a mystery from
+its logged seeds. The `Culprit` setting is the ScummVM key `culprit` (D2).
+
 ### `Animation` (10-byte steps)
 
 A list of steps, then the object's name as a string. Read by the player
@@ -797,6 +936,26 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
 - **The letters** were checked against a pass with `b` and `c` swapped in
   the scene's map in the engine: the self-test logs `2 failed`, the typed
   name and the save's name against the pass's own table of IDs.
+- **The Level scene** (WP-156). The probe checks the references of each
+  `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and
+  `SuspectInformation`, and that every level leaves the culprit and the
+  others enough clues: 37 of 37 objects in *Jinx*, 1 of 1 in Activity
+  Challenge, 0 faults. It writes `<archive>.level.csv`. The engine logs one
+  `level` line for each at `resource` level 3. All 37 of *Jinx*'s lines
+  equal the probe's CSV.
+- **The mysteries.** The self-test draws nine: one at each level by a click,
+  then one with the culprit set to each suspect in turn and one in the
+  wrong case. The pass checks each against the rules above, kept apart from
+  the engine's mystery code, and reads each click's save back. The probe's
+  `-Mystery` replays all nine from their logged seeds and gets the same
+  line. The pass was checked against a build with the level rule reversed:
+  it logs `2 failed`, naming the clue and its rule.
+- **Two damaged copies** of `Mummy.mms` (Spooky's voice set to
+  `Mummy.MMA` member 1,305, one past the last; `theClues`' first record set
+  to object 1432, a `Picture`) are each failed by the probe and by the
+  engine's `level` line with the object named. The engine warns: Spooky is
+  silent, or the mystery draws from the other 28 clues. Both run the pass to
+  `self-test done`.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -923,6 +1082,24 @@ Bonus.mms  0x0272EF  38 01 00 00 3C 01 00 00 B3 FE FF FF B1 FE FF FF B0 FE FF FF
                      click 223; lines 226, 227, 225, 226, 224, 229; idle 12,000
 ```
 
+The Level scene, its clues and suspects (WP-156):
+
+```
+Mummy.mms  0x0BBEBA  14 00 00 00 78 04 00 00 F1 01 00 00 EF 01 00 00 F0 01 00 00 25 FA FF FF
+                     theLevelScene: background 20; Mummy.MMA 1144 (not read); voices 497, 495, 496;
+                     -1499 theLevelButtons
+           0x0BB762  00 00 4B FA FF FF 00 00 00 00   theClues record 0: -1461 alienKeyChainClue
+           0x0BB3C2  00 00 00 00 01 00 00 00 14 05 00 00 14 05 00 00 14 05 00 00 68 FA FF FF E4 00 00 00 00 00 00 00
+                     alienKeyChainClue: ID 0; suspect 1; sounds 1300 (x3); -1432 alienKeyChainText; 228; rule 0
+           0x0BB522  0B 00 00 00 04 00 00 00 1A 05 00 00 1A 05 00 00 1A 05 00 00 5D FA FF FF E7 00 00 00 00 00 00 00
+                     hatFeatherClue: ID 11; suspect 4; sounds Mummy.MMA 1306, past the last
+           0x0BB4C2  08 00 00 00 05 00 00 00 01 05 00 00 01 05 00 00 01 05 00 00 60 FA FF FF E1 01 10 27 00 00 00 00
+                     finalTreasureClue: ID 8; suspect 5; sounds 1281; -1440; 0x271001E1; rule 0
+           0x0BB232  00 00 00 00 01 00 00 00 A0 00 00 00   helmutSuspect: ID 0; 1; 160
+Bonus.mms  0x026643  34 01 00 00 3C 01 00 00 BE 00 00 00 BC 00 00 00 BD 00 00 00 B8 FE FF FF
+                     theLevelScene: background 308; BONUS.MMA 316; voices 190, 188, 189; -328 = object 329 (base 2)
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -974,6 +1151,13 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x43CC70`, `0x43CF80`, `0x43CED0`, `0x43CE70` | a player made, loaded, saved, deleted |
 | `0x43D420` | the players listed |
 | `0x4117D0` | a button enabled or disabled |
+| `0x44E330` | `SceneLevelChooser`'s constructor (WP-156) |
+| `0x44E270` | its click handler; `0x44E600`, `0x44E610`, `0x44E620` its voices |
+| `0x4013E0` | the mystery (the game state's `+0xC`, vtable `0x474384`) |
+| `0x42B800`, `0x42B950` | the generator: seeded, a draw |
+| `0x42BA60`, `0x42BAB0`, `0x42BB00`, `0x42BB80` | a deck: made, a draw, the shuffle, the refill |
+| `0x445730`, `0x445760` | the `Culprit` setting read, and found in the table at `0x4A2128` |
+| `0x405EB0` | the clock |
 
 ## Unknowns
 
@@ -1001,6 +1185,14 @@ All Gen 2, Jinx `Scooby.exe`.
 - Whether a rollover voice stops the one before it: not traced. The engine
   plays one at a time.
 - Whether the strings' script is ever set: it isn't in any file on hand.
+- `ClueInformation`'s offset `0x18`, and whether its sounds and picture are
+  what a later scene shows: the mystery reads neither. Read as a resource,
+  the final clue's `0x271001E1` is member 481 of archive `0x2710`.
+- Which sound the seven clues past `Mummy.MMA`'s end should play.
+- `SuspectInformation`'s two u32s, and the lists' u16 and last u32.
+- `LevelScene`'s offset 4: the code doesn't read it.
+- What the Level scene's blocker does beyond its layer (Inferred: it stops
+  clicks). The engine takes no click after the first.
 
 ## References
 
@@ -1019,6 +1211,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-155](../work-packets/WP-155-jinx-signin.md) and its
   [pre-flight](../reference/pre-flight-WP-155-2026-12-12.md): the Sign In
   scene, its text and list, and a player's save.
+- [WP-156](../work-packets/WP-156-jinx-level.md) and its
+  [pre-flight](../reference/pre-flight-WP-156-2026-12-13.md): the Level
+  scene, the clues and suspects, and the mystery.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

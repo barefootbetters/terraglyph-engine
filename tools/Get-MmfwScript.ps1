@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
     Read the objects of TerraGlyph Gen 2/3 MMFW Scripts archives (.mms) and
-    check each one (WP-151; the cursors since WP-152).
+    check each one (WP-151; the cursors since WP-152). Replays a mystery
+    from its seeds (WP-156).
 
 .DESCRIPTION
     Reads an archive's little-endian ("II") index and the scripts' block: the
@@ -22,13 +23,21 @@
          MainMenuScene, ThreeStateButton, Picture, Sound; CursorSet, Cursor
          and RawPicture, PictureList in Case File #1, since WP-152; SoundScene
          and Slider since WP-154; SignInScene, Letter, TextDisplay and
-         SelectableTextDisplay since WP-155). An object field must land on
-         an object of the expected type, and a picture or sound field on a
-         member of an archive in the same folder;
+         SelectableTextDisplay since WP-155; LevelScene, ClueList,
+         ClueInformation and SuspectList since WP-156). An object field must
+         land on an object of the expected type, and a picture or sound
+         field on a member of an archive in the same folder. A clue's three
+         sounds are the exception: the mystery doesn't read them, and seven
+         of Jinx's are past Mummy.MMA's end, so a sound that lands nowhere is
+         noted, not failed;
       8. each Slider's groove: level, and running left to right (WP-154);
       9. each SignInScene's letters: every one its map types has a button
          (but the space, which button 5 types), and a picture in its name's
-         font and each list row's two fonts (WP-155).
+         font and each list row's two fonts (WP-155);
+     10. each ClueList (WP-156): every clue checks, every suspect has a
+         SuspectInformation, there is one final clue (suspect 5), and at
+         each level every suspect has enough clues of its own (4 at Spooky,
+         3 above) and of the others (the rest of the 5).
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -58,6 +67,17 @@
     lines; a map's, its count and the MD5 of its "<character> <id>" lines.
     The engine's level-3 "sign in" lines give the same text.
 
+    And <archive>.level.csv (WP-156): Index, Name, Type and Fields, one row
+    for each LevelScene, ClueList, ClueInformation, SuspectList and
+    SuspectInformation that passes. A list's row gives its count and the MD5
+    of its records' fields as text; a ClueList's also names its final clue.
+    The engine's level-3 "level" lines give the same text.
+
+    -Mystery replays the mystery Jinx's 0x4013E0 draws for a level, from the
+    seeds the engine logged, and prints the engine's "mystery:" line:
+    the culprit, the herring positions, the five clues, the final clue and
+    slots 7-18 and 20. A wrong replay names the step that differs.
+
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
 
@@ -77,11 +97,29 @@
     its fields with each reference named. Any other type's records are shown
     as hex. Writes no CSV. Needs one archive that holds it.
 
+.PARAMETER Mystery
+    Replay a mystery at this level (0 Spooky, 1 Spookier, 2 Spooktacular)
+    and print its line. Needs one archive with a ClueList, and -Seeds.
+    Writes no CSV.
+
+.PARAMETER Seeds
+    The seeds, in the order the engine took them, separated by commas or
+    spaces, as its "mystery:" line logs them. Too few is a fault; any left
+    over are noted.
+
+.PARAMETER Culprit
+    The culprit setting, as the engine's "culprit" key: SUSPECT_HELMUT,
+    SUSPECT_STARRY, SUSPECT_ISHMAEL, SUSPECT_JOSEPH or SUSPECT_TURNBUCKLES,
+    with case. Anything else, or none, draws the culprit.
+
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx tools\exes\activity tools\exes\casefile1
 
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Name theMainMenuScene
+
+.EXAMPLE
+    pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mystery 1 -Seeds "11,22,33,44,55" -Culprit SUSPECT_JOSEPH
 
 .NOTES
     Exit codes: 0 every object passed, 1 at least one fault, 2 no archive or
@@ -96,7 +134,14 @@ param(
 
     [switch]$NoCsv,
 
-    [string]$Name
+    [string]$Name,
+
+    [ValidateRange(0, 2)]
+    [int]$Mystery = -1,
+
+    [string]$Seeds,
+
+    [string]$Culprit = ''
 )
 
 Set-StrictMode -Version Latest
@@ -324,6 +369,14 @@ public class ScriptArchive {
         { "Letter", new[] { "4:pict" } },
         { "TextDisplay", new[] { "6:obj:Letter" } },
         { "SelectableTextDisplay", new[] { "6:obj:Letter", "10:obj:Letter", "14:pict" } },
+        // The Level scene and the mystery's tables (WP-156).
+        { "LevelScene", new[] { "0:pict", "4:snd", "8:snd", "12:snd", "16:snd", "20:obj:ThreeStateButton" } },
+        { "ClueList", new[] { "2:obj:ClueInformation" } },
+        // A clue's three sounds (8, 0xC, 0x10) are read by later scenes, not
+        // the mystery; seven of Jinx's name no member, so LevelRows() notes them.
+        { "ClueInformation", new[] { "20:obj:Picture" } },
+        { "SuspectList", new[] { "2:obj:SuspectInformation" } },
+        { "SuspectInformation", new string[0] },
     };
 
     public static string[] RefsOf(string type) {
@@ -506,6 +559,8 @@ public class ScriptArchive {
         { "SoundScene", 32 }, { "Slider", 18 },
         // And the Sign In scene's (WP-155).
         { "SignInScene", 56 }, { "Letter", 8 }, { "TextDisplay", 10 }, { "SelectableTextDisplay", 22 }, { "CharacterToLetterMap", 6 },
+        // And the Level scene's and the mystery's (WP-156).
+        { "LevelScene", 24 }, { "ClueList", 10 }, { "ClueInformation", 32 }, { "SuspectList", 10 }, { "SuspectInformation", 12 },
     };
 
     static string Md5Of(string text) {
@@ -623,6 +678,208 @@ public class ScriptArchive {
         return rows;
     }
 
+    public static readonly string[] LevelNames = { "Spooky", "Spookier", "Spooktacular" };
+
+    // Whether a clue's level rule allows it at level L (0x4013E0): 0 any
+    // level, 1 Spooky only, 2 any but Spooky.
+    public static bool Allowed(int rule, int level) {
+        return rule == 0 || (rule == 1 ? level == 0 : level != 0);
+    }
+
+    // One line for each LevelScene, ClueList, ClueInformation, SuspectList and
+    // SuspectInformation (WP-156), after CheckRefs(), as the engine logs it at
+    // resource level 3. A Level scene needs buttons with IDs 0, 1 and 2 (the
+    // voices are bound to them, 0x44E330); a clue's suspect is 0-5 and its
+    // level rule 0-2; a suspect's ID is 0-4. A ClueList needs a suspect for
+    // each clue, one final clue (suspect 5), and, at each level, enough of
+    // every suspect's clues to deal the culprit's (Spooky 4, the others 3).
+    // Faulted objects get no line.
+    public List<string> LevelNotes = new List<string>();
+    public List<string[]> LevelRows(List<Neighbour> near) {
+        List<int> suspects = new List<int>();
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || (o.Type != "ClueInformation" && o.Type != "SuspectInformation"))
+                continue;
+            if (o.Records != 1) {
+                o.Fault = o.Records + " records, not 1";
+                continue;
+            }
+            if (o.Type == "SuspectInformation") {
+                int id = Field(o, 0, 0);
+                if (id < 0 || id > 4)
+                    o.Fault = "suspect ID " + id + ", not 0-4";
+                else
+                    suspects.Add(id);
+            } else {
+                int s = Field(o, 0, 4), r = Field(o, 0, 28);
+                if (s < 0 || s > 5)
+                    o.Fault = "suspect " + s + ", not 0-5";
+                else if (r < 0 || r > 2)
+                    o.Fault = "level rule " + r + ", not 0-2";
+            }
+        }
+        List<string[]> rows = new List<string[]>();
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "")
+                continue;
+            string text;
+            if (o.Type == "LevelScene") {
+                if (o.Records != 1) {
+                    o.Fault = o.Records + " records, not 1";
+                    continue;
+                }
+                int bi = ObjectOf(Field(o, 0, 20));
+                string fault = "";
+                for (int id = 0; id < 3 && fault == "" && bi >= 0; id++) {
+                    bool found = false;
+                    for (int r = 0; r < Objects[bi].Records; r++)
+                        if (Field(Objects[bi], r, 0) == id)
+                            found = true;
+                    if (!found)
+                        fault = "its buttons have no ID " + id + ", " + LevelNames[id];
+                }
+                if (fault != "") {
+                    o.Fault = fault;
+                    continue;
+                }
+                text = "background " + Named(Field(o, 0, 0), "pict", near) + " music " + Named(Field(o, 0, 4), "snd", near) +
+                    " voices " + Named(Field(o, 0, 8), "snd", near) + ", " + Named(Field(o, 0, 12), "snd", near) + ", " +
+                    Named(Field(o, 0, 16), "snd", near) + " buttons " + Named(Field(o, 0, 20), "obj:ThreeStateButton", near);
+            } else if (o.Type == "ClueInformation") {
+                List<string> sounds = new List<string>();
+                for (int k = 0; k < 3; k++) {
+                    int v = Field(o, 0, 8 + 4 * k);
+                    try {
+                        sounds.Add(Named(v, "snd", near));
+                    } catch (ScriptFault e) {
+                        sounds.Add("missing 0x" + ((uint)v).ToString("X8"));
+                        LevelNotes.Add(o.Index + " " + o.Name + ": the sound at " + (8 + 4 * k) + ", " + e.Message + "; read by later scenes, not the mystery");
+                    }
+                }
+                text = "clue " + Field(o, 0, 0) + " suspect " + Field(o, 0, 4) + " rule " + Field(o, 0, 28) + " sounds " +
+                    string.Join(", ", sounds) + " picture " + Named(Field(o, 0, 20), "obj:Picture", near) + " number " + (uint)Field(o, 0, 24);
+            } else if (o.Type == "SuspectInformation") {
+                text = "suspect " + Field(o, 0, 0) + " fields " + Field(o, 0, 4) + " " + Field(o, 0, 8);
+            } else if (o.Type == "SuspectList") {
+                List<string> lines = new List<string>();
+                for (int r = 0; r < o.Records; r++)
+                    lines.Add(Named(Field(o, r, 2), "obj:SuspectInformation", near));
+                text = o.Records + " suspects, md5 " + Md5Of(string.Join("\n", lines));
+            } else if (o.Type == "ClueList") {
+                List<string> lines = new List<string>();
+                List<int[]> clues = new List<int[]>();
+                string fault = "", final = "";
+                int finals = 0;
+                for (int r = 0; r < o.Records; r++) {
+                    lines.Add(Named(Field(o, r, 2), "obj:ClueInformation", near));
+                    int ci = ObjectOf(Field(o, r, 2));
+                    if (ci < 0 || Objects[ci].Fault != "") {
+                        fault = "clue " + r + " is object " + ci + ", which fails its own check";
+                        break;
+                    }
+                    int s = Field(Objects[ci], 0, 4);
+                    if (s == 5) {
+                        finals++;
+                        final = "object " + ci + " " + Objects[ci].Name;
+                    } else if (!suspects.Contains(s)) {
+                        fault = "clue " + r + "'s suspect " + s + " has no SuspectInformation";
+                        break;
+                    }
+                    clues.Add(new[] { Field(Objects[ci], 0, 0), s, Field(Objects[ci], 0, 28) });
+                }
+                if (fault == "" && finals != 1)
+                    fault = finals + " final clues (suspect 5), not 1";
+                for (int level = 0; level < 3 && fault == ""; level++) {
+                    int need = level == 0 ? 4 : 3;
+                    foreach (int s in suspects) {
+                        int mine = 0, others = 0;
+                        foreach (int[] c in clues)
+                            if (c[1] != 5 && Allowed(c[2], level)) {
+                                if (c[1] == s) mine++; else others++;
+                            }
+                        if (mine < need) {
+                            fault = "suspect " + s + " has " + mine + " clues at " + LevelNames[level] + ", fewer than " + need;
+                            break;
+                        }
+                        if (others < 5 - need) {
+                            fault = "suspect " + s + " has " + others + " other suspects' clues at " + LevelNames[level] + ", fewer than " + (5 - need);
+                            break;
+                        }
+                    }
+                }
+                if (fault != "") {
+                    o.Fault = fault;
+                    continue;
+                }
+                text = o.Records + " clues, final " + final + ", md5 " + Md5Of(string.Join("\n", lines));
+            } else {
+                continue;
+            }
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, text });
+        }
+        return rows;
+    }
+
+    // Replay Jinx's mystery (0x4013E0) at a level from the seeds the engine
+    // logged, in the order it used them, and give the line it logs (WP-156).
+    // culprit is the culprit setting's name, or "" for a draw.
+    public string Mystery(int level, Queue<int> seeds, string culprit) {
+        int list = -1;
+        foreach (ScriptObject o in Objects)
+            if (o.Type == "ClueList" && o.Fault == "") { list = o.Index; break; }
+        if (list < 0)
+            throw new ScriptFault("no ClueList that passes");
+        List<int> used = new List<int>();
+        Func<int> seed = () => {
+            if (seeds.Count == 0)
+                throw new ScriptFault("the mystery needs more seeds than the " + used.Count + " given");
+            used.Add(seeds.Peek());
+            return seeds.Dequeue();
+        };
+        int a = 5, b = 5;
+        if (level == 0) { a = 3; b = 4; } else if (level == 1) { a = 4; }
+        Deck d15 = new Deck(4, seed);
+        int s15 = d15.Draw();
+        if (s15 == a || s15 == b) {
+            s15 = d15.Draw();
+            if (s15 == a || s15 == b)
+                s15 = d15.Draw();
+        }
+        Generator g = new Generator(seed());
+        int c = Array.IndexOf(CulpritNames, culprit);
+        string how = "set";
+        if (c < 0) { c = g.Draw(0, 4); how = "drawn"; }
+        List<int> mine = new List<int>(), others = new List<int>();
+        int final = -1;
+        ScriptObject cl = Objects[list];
+        for (int r = 0; r < cl.Records; r++) {
+            int ci = ObjectOf(Field(cl, r, 2));
+            int s = Field(Objects[ci], 0, 4), rule = Field(Objects[ci], 0, 28), id = Field(Objects[ci], 0, 0);
+            if (s == c) { if (Allowed(rule, level)) mine.Add(id); }
+            else if (s != 5) { if (Allowed(rule, level)) others.Add(id); }
+            else final = id;
+        }
+        Deck dMine = new Deck(mine.Count, seed), dOthers = new Deck(others.Count, seed), dHerring = new Deck(5, seed);
+        int h1 = -1, h2 = -1;
+        if (level == 0) h1 = dHerring.Draw();
+        else if (level == 1 || level == 2) { h1 = dHerring.Draw(); h2 = dHerring.Draw(); }
+        int[] clues = new int[5];
+        for (int k = 0; k < 5; k++)
+            clues[k] = k == h1 || k == h2 ? others[dOthers.Draw()] : mine[dMine.Draw()];
+        int t = level == 0 ? 2 : level == 1 ? 3 : 4;
+        int[] slots = { c, 5, clues[0], clues[1], clues[2], clues[3], clues[4], 8, s15, a, b, t };
+        List<int> herrings = new List<int>();
+        foreach (int h in new[] { h1, h2 })
+            if (h >= 0) herrings.Add(h);
+        herrings.Sort();
+        return "mystery: level " + level + " " + LevelNames[level] + ", culprit " + c + " " + SuspectNames[c] + " (" + how + "), herrings at " +
+            string.Join(" ", herrings) + ", clues " + string.Join(" ", clues) + ", final " + final + "; slots 7-18 " + string.Join(" ", slots) +
+            ", 20 " + t + "; seeds " + string.Join(" ", used);
+    }
+
+    public static readonly string[] CulpritNames = { "SUSPECT_HELMUT", "SUSPECT_STARRY", "SUSPECT_ISHMAEL", "SUSPECT_JOSEPH", "SUSPECT_TURNBUCKLES" };
+    public static readonly string[] SuspectNames = { "Helmut", "Starry", "Ishmael", "Joseph", "Turnbuckles" };
+
     // A reference as a line names it: "none", or what Resolve() gives.
     string Named(int v, string kind, List<Neighbour> near) {
         string r = Resolve(v, kind, near);
@@ -689,6 +946,85 @@ public class ScriptArchive {
                     }
                 }
         }
+    }
+}
+
+// Jinx's generator (0x42B800 seeds, 0x42B950 draws): Park-Miller, 16807 y
+// mod 2^31 - 1 by Schrage's method, behind a 32-entry shuffle table (WP-156).
+public class Generator {
+    int _y, _out;
+    int[] _table = new int[32];
+
+    static int Step(int y) {
+        y = 16807 * (y % 127773) - 2836 * (y / 127773);
+        return y < 0 ? y + 2147483647 : y;
+    }
+
+    public Generator(int seed) {
+        if (seed < 0) seed += 2147483647;
+        if (seed == 0) seed = 1;
+        _y = seed;
+        for (int k = 0; k < 8; k++)
+            _y = Step(_y);
+        // 33 values, to +0x84 (the output) and then down the table to +4.
+        _y = Step(_y);
+        _out = _y;
+        for (int k = 31; k >= 0; k--) {
+            _y = Step(_y);
+            _table[k] = _y;
+        }
+        _out = _table[0];
+    }
+
+    public int Draw(int lo, int hi) {
+        int j = _out >> 26;
+        _out = _table[j];
+        _y = Step(_y);
+        _table[j] = _y;
+        return hi - lo == 2147483647 ? _out + lo : _out % (hi - lo + 1) + lo;
+    }
+}
+
+// Jinx's deck (0x42BA60 makes it, 0x42BAB0 draws): 0 to n - 1, refilled and
+// shuffled (0x42BB80, 0x42BB00) at the first draw and past the end. Only the
+// first fill sets 0 to n - 1; later shuffles start from the last order. Each
+// shuffle seeds a new generator; it never starts with the card drawn last.
+public class Deck {
+    int _n, _next;
+    int _last;
+    bool _started;
+    int[] _cards;
+    Func<int> _seed;
+
+    public Deck(int n, Func<int> seed) {
+        _n = n;
+        _seed = seed;
+    }
+
+    public int Draw() {
+        if (_n == 0)
+            throw new ScriptFault("a deck of no cards");
+        if (_started && ++_next < _n) {
+            _last = _cards[_next];
+            return _last;
+        }
+        if (!_started) {
+            _cards = new int[_n];
+            for (int k = 0; k < _n; k++)
+                _cards[k] = k;
+        }
+        Generator g = new Generator(_seed());
+        for (int k = 0; k < _n; k++) {
+            int j = g.Draw(0, _n - 1);
+            int t = _cards[k]; _cards[k] = _cards[j]; _cards[j] = t;
+        }
+        if (_started && _cards[0] == _last) {
+            int t = _cards[0]; _cards[0] = _cards[_n - 1]; _cards[_n - 1] = t;
+        }
+        _next = 0;
+        _started = true;
+        _last = _cards[0];
+        return _last;
     }
 }
 
@@ -833,6 +1169,33 @@ function Show-Fields($a, $o, $near) {
                 $c = $a.Member($o)[$r * 6]
                 Write-Host ("  '{0}' ({1})  letter {2}  byte 1 {3} (not read)" -f [char]$c, $c, [uint32]$a.Field($o, $r, 2), $a.Member($o)[$r * 6 + 1])
             }
+            'LevelScene' {
+                Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict') (layer 100)"
+                Write-Host "  0x04        $(& $name ($a.Field($o, $r, 4)) 'snd') (not read: music by analogy; Sign In's keeps playing)"
+                for ($k = 0; $k -lt 3; $k++) {
+                    Write-Host ('  0x{0:X2}        {1}, button {2}''s voice ({3})' -f (8 + 4 * $k), (& $name ($a.Field($o, $r, 8 + 4 * $k)) 'snd'), $k,
+                        [TerraGlyph151.ScriptArchive]::LevelNames[$k])
+                }
+                Write-Host "  buttons     $(& $name ($a.Field($o, $r, 20)) 'obj:ThreeStateButton')"
+            }
+            { $_ -in 'ClueList', 'SuspectList' } {
+                $want = if ($o.Type -eq 'ClueList') { 'obj:ClueInformation' } else { 'obj:SuspectInformation' }
+                Write-Host ('  {0,2}  {1}' -f $r, (& $name ($a.Field($o, $r, 2)) $want))
+            }
+            'ClueInformation' {
+                $rules = 'any level', 'Spooky only', 'not Spooky'
+                $rule = $a.Field($o, $r, 28)
+                $s = $a.Field($o, $r, 4)
+                $who = if ($s -eq 5) { 'the final clue' } elseif ($s -ge 0 -and $s -le 4) { [TerraGlyph151.ScriptArchive]::SuspectNames[$s] } else { '?' }
+                Write-Host "  clue $($a.Field($o, $r, 0))  suspect $s ($who)  rule $rule ($(if ($rule -ge 0 -and $rule -le 2) { $rules[$rule] } else { '?' }))"
+                for ($k = 0; $k -lt 3; $k++) { Write-Host ('  0x{0:X2}        {1} (read by later scenes)' -f (8 + 4 * $k), ((& $name ($a.Field($o, $r, 8 + 4 * $k)) 'snd') -replace '^BAD: ', 'missing: ')) }
+                Write-Host "  picture     $(& $name ($a.Field($o, $r, 20)) 'obj:Picture') (read by later scenes)"
+                Write-Host ('  0x18        {0} (0x{0:X8}, read by later scenes)' -f [uint32]$a.Field($o, $r, 24))
+            }
+            'SuspectInformation' {
+                $s = $a.Field($o, $r, 0)
+                Write-Host "  suspect $s ($(if ($s -ge 0 -and $s -le 4) { [TerraGlyph151.ScriptArchive]::SuspectNames[$s] } else { '?' }))  fields $($a.Field($o, $r, 4)) $([uint32]$a.Field($o, $r, 8)) (not read by the mystery)"
+            }
             'QuitScene' {
                 Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
                 Write-Host "  0x04        $(& $name ($a.Field($o, $r, 4)) 'snd') (not read)"
@@ -850,10 +1213,35 @@ function Show-Fields($a, $o, $near) {
 }
 
 $signInTypes = 'SignInScene', 'Letter', 'TextDisplay', 'SelectableTextDisplay', 'CharacterToLetterMap'
+$levelTypes = 'LevelScene', 'ClueList', 'ClueInformation', 'SuspectList', 'SuspectInformation'
 $files = @(Get-ScriptFiles $Path)
 if ($files.Count -eq 0) {
     Write-Error 'No MMFW Scripts archive (*.mms) found.' -ErrorAction Continue
     exit 2
+}
+
+if ($Mystery -ge 0) {
+    if ($files.Count -ne 1 -or -not $Seeds) {
+        Write-Error '-Mystery needs one archive and -Seeds.' -ErrorAction Continue
+        exit 2
+    }
+    $a = [TerraGlyph151.ScriptArchive]::new($files[0].FullName)
+    $near = Get-Neighbours $files[0]
+    $a.CheckSizes()
+    $a.CheckRefs($near)
+    $null = $a.LevelRows($near)
+    $queue = [System.Collections.Generic.Queue[int]]::new()
+    foreach ($s in ($Seeds -split '[,\s]+' | Where-Object { $_ })) { $queue.Enqueue([int]$s) }
+    try {
+        Write-Host $a.Mystery($Mystery, $queue, $Culprit)
+    } catch {
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        Write-Host "FAIL: $($e.Message)"
+        exit 1
+    }
+    if ($queue.Count -gt 0) { Write-Host "note: $($queue.Count) seed(s) left over" }
+    exit 0
 }
 
 if ($Name) {
@@ -866,6 +1254,7 @@ if ($Name) {
         $a.CheckRefs($near)
         $null = $a.SoundRows($near)
         $null = $a.SignInRows($near)
+        $null = $a.LevelRows($near)
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -901,11 +1290,13 @@ $rows = foreach ($f in $files) {
     $anims = $a.AnimationRows($near)
     $sound = $a.SoundRows($near)
     $signIn = $a.SignInRows($near)
+    $level = $a.LevelRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
     foreach ($x in $a.AnimFaults) { Write-Host "FAIL $($f.Name) $x" }
     foreach ($x in $a.EndJumps) { Write-Host "note $($f.Name) $x, which no frame has, so the animation ends there" }
+    foreach ($x in $a.LevelNotes) { Write-Host "note $($f.Name) $x" }
     $bad += $failed.Count + $a.AnimFaults.Count
     if (-not $NoCsv) {
         $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
@@ -925,6 +1316,9 @@ $rows = foreach ($f in $files) {
         $signIn | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.signin.csv')) -NoTypeInformation -Encoding utf8
+        $level | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.level.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -941,6 +1335,7 @@ $rows = foreach ($f in $files) {
         Anims    = "$($anims.Count)/$(@($a.Objects | Where-Object Type -EQ 'Animation').Count)"
         Sound    = "$($sound.Count)/$(@($a.Objects | Where-Object { $_.Type -in 'Slider', 'SoundScene' }).Count)"
         SignIn   = "$($signIn.Count)/$(@($a.Objects | Where-Object { $_.Type -in $signInTypes }).Count)"
+        Level    = "$($level.Count)/$(@($a.Objects | Where-Object { $_.Type -in $levelTypes }).Count)"
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
