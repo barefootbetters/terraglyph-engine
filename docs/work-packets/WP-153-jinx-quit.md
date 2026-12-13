@@ -5,7 +5,7 @@ title: "WP-153: Jinx's Quit scene and the animation steps (Gen 2)"
 
 # WP-153: *Jinx*'s Quit scene, and the animation steps (Gen 2)
 
-**Status:** 🚧 Executing (2026-12-12): all nine criteria met; fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138) and docs #429 open for Jeff's merge. Drafted 2026-12-12. D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
+**Status:** ✅ Done (2026-12-12): all nine criteria met; fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138) merged (`a07ca78e13`), docs [barefootbetters/terraglyph-engine#429](https://github.com/barefootbetters/terraglyph-engine/pull/429) merged (`b2198f3`). Drafted 2026-12-12. D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (first Gen 2 scene after the main menu)
 **Depends on:** WP-152 ✅ (cursors, buttons, the menu's clicks), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with an animation (all 134 of *Jinx*'s use the same step format); the Sound and Sign In scenes, which use the same scene switch
@@ -265,9 +265,10 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
 
 Executed 2026-12-12 per [EC-027](../execution-checklists/EC-027-jinx-quit.md),
 whose step outcomes carry the full evidence. All nine criteria are met:
-Jeff's launch passed on 2026-12-12, and so did the fork PR's CI. Fork
-[barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138)
-is open for Jeff's merge.
+Jeff's launch passed on 2026-12-12, and so did the fork PR's CI. Both
+PRs are merged: fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138)
+as `a07ca78e13`, docs [barefootbetters/terraglyph-engine#429](https://github.com/barefootbetters/terraglyph-engine/pull/429)
+as `b2198f3`.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
