@@ -5,13 +5,13 @@ title: "WP-155: Jinx's Sign In scene and the players (Gen 2)"
 
 # WP-155: *Jinx*'s Sign In scene, and the players (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1 and D2 [open](#decisions). Pre-flight to follow the decisions.
+**Status:** 📝 Drafted (2026-12-12). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-155-2026-12-12.md) 2026-12-12, once WP-154's fork PR is merged.
 **Phase:** 3 (the first Gen 2 scene on the way into the game)
 **Depends on:** WP-154 (the volumes, D1), WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** the Level scene (scene 3) and every scene a signed-in player resumes at; the save step WP-153 skips
-**Companion EC:** EC-029, written at pre-flight
+**Companion EC:** [EC-029](../execution-checklists/EC-029-jinx-signin.md)
 **Pre-flight:** Yes. The packet locks facts in `docs/formats/`, changes a tool script and adds code under `engines/terraglyph/`.
-**Targets generation(s):** Gen 2, *Jinx at the Sphinx*. Other Gen 2 titles' Sign In scenes are read by the probe only, where they have one.
+**Targets generation(s):** Gen 2, *Jinx at the Sphinx*. Activity Challenge's copy of the scene is read by the probe only. *Case File #1* has none of the five types.
 **Estimated effort:** Two sessions, about 8 hours.
 
 ---
@@ -147,15 +147,16 @@ save step is skipped. Text has never been drawn in Gen 2.
    `Letter`, `TextDisplay` and `SelectableTextDisplay` mapped, each field
    with its evidence and address. The scene's buttons, keys, list, idle
    prompts and exits. The game state's layout as a `.sav` holds it. Hex
-   from *Jinx* and one more archive that has the types.
-2. `tools/Get-MmfwScript.ps1`: the five types with `-Name`. Every reference
-   lands, every letter in a map has a button and a picture in each font,
-   and every row's highlight decodes.
+   from *Jinx* and Activity Challenge.
+2. `tools/Get-MmfwScript.ps1`: the five types with `-Name`, in both titles.
+   Every reference lands and names the right type, every letter in a map
+   has a button and a picture in each font, and every row's highlight
+   decodes.
 
 **B. The engine (fork, `engines/terraglyph/` only).**
 
 3. **Text.** A line of letters drawn from a `Letter` font, as the game
-   places them.
+   places them (pre-flight F1), in a new `mmfw_text.{h,cpp}`.
 4. **Players**, per D1: listed, created, loaded, deleted and saved. The
    Quit scene's save step saves the signed-in player.
 5. **The Sign In scene** as scene 5: the background, the 42 buttons, the
@@ -173,6 +174,8 @@ save step is skipped. Text has never been drawn in Gen 2.
      Play, making a new player, then D2; reopened, the player listed,
      selected, played and loaded; the idle prompt; the player deleted;
      Quit to scene 4. The typed name's and list's MD5s at each step.
+   - `tools/Invoke-SelfTest.ps1` gives each title an empty `savepath`
+     (pre-flight F8), so the pass never touches real saves.
 7. **Console:** `mms_info` shows the five types.
 
 ### Out of scope
@@ -187,26 +190,20 @@ save step is skipped. Text has never been drawn in Gen 2.
 
 ## Decisions
 
-Open. Each is Jeff's call.
+Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
+[DECISIONS.md](../ai/DECISIONS.md).
 
-- **D1. Where players live.**
-  - **(a) Recommended: ScummVM saves, as Gen 1 does (WP-028).** A player
-    is a save whose description is their name, in ScummVM's save folder,
-    one slot each. The save holds the game state as the game's `.sav`
-    does. Players show in ScummVM's own save list and can be deleted
-    there.
-  - **(b) The game's own files.** `<name>.sav`, byte for byte, in a
-    folder under ScummVM's save path. A player from an original install
-    could be copied in. Players don't show in ScummVM's lists.
-- **D2. Where Play leads while the next scenes aren't built.** A new
-  player goes to scene 3 and a saved one to their slot 2, and neither is
-  built yet.
-  - **(a) Recommended: back to the main menu, signed in.** After Play's
-    line, a warning names the scene, and the menu opens with the player
-    signed in. The menu's Play then warns as it does now.
-  - **(b) Stay on Sign In.** After Play's line, the warning, and the
-    scene stays open.
-
+- **D1. Where players live: (a), ScummVM saves, as Gen 1 does (WP-028).**
+  A player is a save whose description is their name, in ScummVM's save
+  folder, one slot each. The save holds the game state as the game's
+  `.sav` does. Players show in ScummVM's own save list and can be deleted
+  there. *Not taken:* (b) the game's own `<name>.sav` files, byte for
+  byte, in a folder under ScummVM's save path.
+- **D2. Where Play leads while the next scenes aren't built: (a), back to
+  the main menu, signed in.** After Play's line, a warning names the scene
+  the game would open, and the menu opens with the player signed in. The
+  menu's Play then warns as it does now. *Not taken:* (b) staying on Sign
+  In.
 ## Dependencies
 
 - *Jinx*'s data and `Scooby.exe` in `tools/exes/jinx/` (gitignored, on
@@ -221,8 +218,8 @@ Open. Each is Jeff's call.
 1. `mmfw-scripts.md` maps the five types, the scene's buttons, keys, list,
    prompts and exits, and the game state's `.sav` layout, each with an
    address and hex.
-2. `Get-MmfwScript.ps1` checks the Sign In objects in *Jinx* with 0 faults,
-   and fails on two damaged copies.
+2. `Get-MmfwScript.ps1` checks the Sign In objects in *Jinx* and Activity
+   Challenge with 0 faults, and fails on two damaged copies.
 3. The engine's lines for the five types equal the probe's.
 4. The scripted pass types, plays, makes, lists, loads and deletes a
    player as the game does, and ends at scene 4. It is shown to fail if
@@ -254,21 +251,11 @@ Open. Each is Jeff's call.
 
 ## Notes
 
-- **For the pre-flight to settle:**
-  - **F1, text layout:** how `TextDisplay` (`0x432440`) and a list row
-    (`0x432650`, `0x432C60`) place their letters: the advance, the
-    alignment, and what the highlight font changes.
-  - **F2, the `.sav` layout:** what the game state writes (`0x401370`) and
-    reads (`0x401300`).
-  - **F3, the list:** its order (`0x429CC0`), and the hover and
-    highlight.
-  - **F4, the keys:** which keys send events 0, 1, 2 and 6, and what 6
-    does (`0x44F120`).
-  - **F5, the idle timer:** when it restarts and stops.
-  - **F6, the random prompt:** how the engine's random source stands in
-    for `0x42B950`, so that the self-test is the same each run.
-  - **F7, two damaged copies** for the checks.
-- **Generation discipline.** Written against *Jinx*'s code. Other Gen 2
+- **The pre-flight** settled the open points: the text layout (F1); the
+  `.sav` layout (F2); the list's order, hover and clicks (F3); the keys
+  (F4); the idle timer (F5); a repeatable random draw (F6); two damaged
+  copies (F7); and an empty save folder for the self-test (F8). The hover
+  font and Enter are Inferred, for Jeff's check to settle.- **Generation discipline.** Written against *Jinx*'s code. Other Gen 2
   titles stay in the probe.
 - **Copyright posture.** No picture, sound or save goes into either repo.
 - **Hand-off.** The Level scene (scene 3) is next. Its three level buttons
