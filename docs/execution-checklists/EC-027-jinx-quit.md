@@ -8,7 +8,7 @@ title: "EC-027: WP-153 Jinx Quit scene run sheet"
 **Paired WP:** [WP-153](../work-packets/WP-153-jinx-quit.md)
 **Purpose:** Run WP-153 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Steps 1–3 run, 2026-12-12; Jeff's launch and the PRs open.
+**Status:** Steps 1–4 run, 2026-12-12; the PRs open for Jeff's merge.
 
 Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
 it names it.
@@ -128,10 +128,16 @@ it names it.
       is shown to fail with two labels swapped.
 - [ ] `mms_info` shows `QuitScene` and `Animation`. Run at Jeff's launch,
       since the console needs a window.
-- [ ] Jeff at a normal launch (WP criterion 6).
+- [x] Jeff at a normal launch (WP criterion 6).
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** done but for Jeff's launch, 2026-12-12.
+**Outcome:** done, 2026-12-12, but for `mms_info` at a launch.
+
+- **Jeff's launch**, two runs: "yes the quit worked" and "No worked too,
+  menu came back". The logs show the menu's Quit to scene 4, label 146
+  over Yes and 145 over No, Yes's line to key 0 at step 79 and scene 50
+  (the log closed a second later), and No's to key 0 at step 155 and back
+  to scene 8. `mms_info` wasn't run at either launch.
 
 - **The pass** (`quit scene` lines, after WP-152's): opened from the menu's
   button 1 (Quit) to scene 4, previous 8. Off the buttons, label 0 and
@@ -160,7 +166,7 @@ it names it.
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named. *Jinx*'s run time recorded.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run. The self-hosted runner must be online.
 - [ ] Jeff merged it.
@@ -174,8 +180,9 @@ it names it.
   304 added: the 134 `animation` lines, `animation check`, the `quit
   scene` lines and the player's sound and key lines.
 - **Fork PR** [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138),
-  commit `48f2a21318`, its `terraglyph-selftest` check running on the
-  self-hosted runner.
+  commit `48f2a21318`. Its `terraglyph-selftest` passed (run
+  49025345288): Showdown 83 s, Phantom 69 s, Jinx 18 s, with the same line
+  counts as the local gate.
 
 ## Definition of done
 

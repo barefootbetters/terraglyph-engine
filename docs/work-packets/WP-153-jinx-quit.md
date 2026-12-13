@@ -5,7 +5,7 @@ title: "WP-153: Jinx's Quit scene and the animation steps (Gen 2)"
 
 # WP-153: *Jinx*'s Quit scene, and the animation steps (Gen 2)
 
-**Status:** 🚧 Executing (2026-12-12): fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138) open; Jeff's launch check open. Drafted 2026-12-12. D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
+**Status:** 🚧 Executing (2026-12-12): all nine criteria met; fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138) and docs #429 open for Jeff's merge. Drafted 2026-12-12. D1–D3 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-153-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (first Gen 2 scene after the main menu)
 **Depends on:** WP-152 ✅ (cursors, buttons, the menu's clicks), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene with an animation (all 134 of *Jinx*'s use the same step format); the Sound and Sign In scenes, which use the same scene switch
@@ -264,10 +264,10 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
 ## Result
 
 Executed 2026-12-12 per [EC-027](../execution-checklists/EC-027-jinx-quit.md),
-whose step outcomes carry the full evidence. Criteria 1–5, 7 and 8 are met.
-Criterion 6 waits for Jeff's launch, and criterion 9 for the fork PR's
-check. Fork [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138)
-is open.
+whose step outcomes carry the full evidence. All nine criteria are met:
+Jeff's launch passed on 2026-12-12, and so did the fork PR's CI. Fork
+[barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138)
+is open for Jeff's merge.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
@@ -276,10 +276,10 @@ is open.
 | 3 | Animation lines equal the probe's | Met | all 134 `animation` lines equal `Mummy.mms.animations.csv`; the compare fails on an edited log |
 | 4 | The scripted pass | Met | 8 events, 60 frames, 0 failed: labels 146 and 145 under Yes and No, 2 on leaving, the buttons locked after a click, No's line ending at step 154 to scene 8, Yes's at step 78 to scene 50; with labels 145 and 146 swapped it logs two `FAIL` lines |
 | 5 | Damaged copies | Met | bad-op and bad-pict: each warns `animation QUITscooby, step 12: …; the step is skipped` and runs the scene's pass to `self-test done`, exit 0 |
-| 6 | Jeff at a normal launch | Open | |
+| 6 | Jeff at a normal launch | Met | Jeff, 2026-12-12: "yes the quit worked" and "No worked too, menu came back". His logs: the menu's Quit to scene 4; label 146 over Yes and 145 over No; Yes's click to label 147, `Quit_ButtonYes.AIF`, key 0 at step 79, scene 50, and the log closed a second later; No's click to label 148, `Quit_ButtonNo.AIF`, key 0 at step 155, and the menu back (scene 8, previous 4) |
 | 7 | No direct file APIs | Met | a case-sensitive `git grep` finds nothing |
 | 8 | Build, scope | Met | 0 errors and 0 warnings in `engines/terraglyph/`; the diff is the ten files of the scope lock |
-| 9 | Gate | Open | Local gate against `ce74637244`: Showdown 87 s and Phantom 65 s, 0 changed, 0 added; Jinx 17 s, 0 changed, 304 added. Fork #138's check is running |
+| 9 | Gate | Met | Fork #138's `terraglyph-selftest` (run 49025345288), PASS against the base's baseline: Showdown 83 s, Phantom 69 s, Jinx 18 s, with the same line counts as the local gate against `ce74637244` (Showdown and Phantom 0 changed, 0 added; Jinx 0 changed, 304 added) |
 
 **Found on the way.**
 
