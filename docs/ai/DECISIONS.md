@@ -11,6 +11,32 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-13 — WP-156 decisions (*Jinx*'s Level scene and the new mystery)
+
+**Context.** WP-156 builds the Level scene a new player's Play opens.
+Drafting traced `SceneLevelChooser`: three level buttons, and a click that
+sets the level, draws the mystery (the culprit and five clues, one or two
+of them red herrings) and saves the player. The game draws with its own
+Park–Miller generator and shuffled decks, seeded from the clock, and lets
+`Scooby.ini`'s `Culprit` key force the culprit. The open questions were how
+the engine makes the draws, and whether it keeps the `Culprit` key
+([WP-156](../work-packets/WP-156-jinx-level.md) §Decisions).
+
+**Decision (Jeff, 2026-12-13: the recommended option on both).**
+
+- **D1, how the mystery's draws are made:** the game's own generator and
+  decks, in the game's order, with every seed the game takes from the clock
+  taken from the engine's `RandomSource`. The self-test's `random_seed`
+  makes the mysteries repeatable, and the probe recomputes a mystery from
+  its seeds. The option not taken was ScummVM's `RandomSource` for every
+  draw, keeping the decks' rules.
+- **D2, the `Culprit` key:** a `culprit` setting in the game's ScummVM
+  config, taking the game's five names and not shown in ScummVM's options.
+  An unknown name means a draw, as in the game. The option not taken was
+  leaving it out.
+
+---
+
 ## 2026-12-12 — WP-155 decisions (*Jinx*'s Sign In scene and the players)
 
 **Context.** WP-155 builds the Sign In scene the main menu's New Mystery
