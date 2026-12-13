@@ -23,9 +23,15 @@ each one's MD5. It reads every script object
 the main menu's MD5. It decodes every cursor and logs each one with its
 frames' MD5s, then runs a scripted pass over the menu's buttons with no window
 ([WP-152](../work-packets/WP-152-jinx-input.md): `cursor`, `cursor frame`,
-`cursor check` and `menu input` lines). Then it logs `self-test done` and
-stops. A normal *Jinx* launch shows the main menu, built from the scripts,
-with the game's cursors and working buttons, and stays open instead.
+`cursor check` and `menu input` lines). It checks every animation's steps
+and logs one `animation` line each, which equals the probe's
+`animations.csv` row, then an `animation check` line. Last, it runs a
+scripted pass of the Quit scene with the animation stepped by frame count
+([WP-153](../work-packets/WP-153-jinx-quit.md): `quit scene` lines, ending
+with `quit scene: … events, … frames, … failed`). Then it logs
+`self-test done` and stops. A normal *Jinx* launch shows the main menu, built
+from the scripts, with the game's cursors and working buttons. Its Quit
+opens the Quit scene, and it stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

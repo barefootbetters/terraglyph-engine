@@ -5,10 +5,10 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
-**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each.
+**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, and checks every animation's steps.
 **Container:** [`mmfw-container.md`](mmfw-container.md): the header and offsets. The scripts archive is the one little-endian (`II`) archive, and it has no member names.
 
 The scripts are not a language. The game's scenes are C++ classes in the
@@ -142,6 +142,8 @@ The classes were found from their RTTI names: `SceneMainMenu`'s vtable is
   | 4 | `0x4038F8` | `0x9C` | `0x403F30` | `theQuitScene`, object 1508 |
   | 5 | `0x403848` | `0x94` | `0x403EF0` | `theSignInScene`, object 1498 |
   | 9 | `0x4038B3` | `0x90` | `0x403ED0` | `theSoundScene`, object 1505 |
+  | 8 | `0x403604` | `0x88` | `0x403E90` | `theMainMenuScene` (WP-153) |
+  | 50 | `0x403C3A` | none | | `SceneExitGame`: the game ends (WP-153) |
 
   Scene 2 opens `0xB4` (`theTitleScene`) and scene 3 `0x98`
   (`theLevelScene`).
@@ -265,6 +267,156 @@ One picture a record, read with `0x419C50` for each. Observed (code). *Case
 File #1* calls the same 4-byte list `PictureList` (Observed, files: each
 cursor's field `0xC` names one).
 
+### `QuitScene` (20 bytes)
+
+Read by `SceneQuit`'s constructor, `0x455A60` (RTTI `.?AVSceneQuit@@`,
+vtable `0x479C9C`, `0x98` bytes). Scene 4 builds it from the application's
+`0x9C` (WP-153).
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | background picture; its region gets cursor 100 (`0x431890`) | picture | Observed (code) |
+| `4` | `FFFFFFFF` in Jinx | — | Unknown: the code doesn't read it. Music by analogy with `MainMenuScene` |
+| `8` | the buttons, to the scene base (`0x438B30`) | object, a `ThreeStateButton` | Observed (code) |
+| `0xC` | the animation, run at layer 201 from label 2 | object, an `Animation` | Observed (code): `0x455F10` → `0x419DB0`; the player `0x405F10` kept at `+0x8C`; layer `0x406250`, label `0x4064C0` |
+| `0x10` | the scene Yes leads to, kept at `+0x94` | u32 | Observed (code). 50 in Jinx |
+
+Jinx's buttons, `theQuitButtons`: ID 0 Yes at (23, 181), ID 1 No at
+(529, 182), both layer 201 and cursor `0x9F`.
+
+**The callbacks.** `0x4389D0` sets a button region's enter callback
+(`+0x24`), and `0x438A80` → `0x43C5F0` its leave callback (`+0x30`).
+Observed (code):
+
+| Button | Enter | Leave |
+|---|---|---|
+| Yes (ID 0) | `0x455E40`: label 146 (`0x92`) | `0x455E80`: label 2 |
+| No (ID 1) | `0x455E60`: label 145 (`0x91`) | `0x455E80`: label 2 |
+
+Each does nothing once a button has been clicked (the flag at `+0x90`).
+
+**The click** (`0x455920`). Observed (code):
+
+- Yes: `0x455DE0` is registered on the animation under key 0 (`0x406290`),
+  then label 147 (`0x93`).
+- No: `0x455E10` under key 0, then label 148 (`0x94`).
+- Then `+0x90` is set and the buttons are disabled (`0x4117D0`, a virtual
+  call on each region, not traced further).
+
+Op 10 with key 0, at the end of each line, runs the callback:
+
+- `0x455DE0` calls `0x43CED0`, then the application's `+0x6C` with `+0x94`
+  (50). `0x43CED0` saves through the application's `+0x180`, and only when
+  a player name is set at `+0x1D0`.
+- `0x455E10` calls `+0x6C` with the application's `+0x188`, the previous
+  scene.
+
+**The scene switch.** `+0x6C` is `0x402790` → `0x43CA30`:
+`+0x188 = +0x184; +0x184 = n; +0x164 = 1`. So `+0x184` is the next scene
+and `+0x188` the one before. The loop at `0x402861` checks `cmp eax, 0x33`
+and jumps through `0x403D30` by the number. Observed (code):
+
+| Scene | Case | Builds |
+|---|---|---|
+| 4 | `0x4038F8` | `SceneQuit`, from `0x9C` |
+| 8 | `0x403604` | `SceneMainMenu` (`0x450BB0`), from `0x88` (`0x403E90` at `0x40362A`) |
+| 50 | `0x403C3A` | `SceneExitGame` (`0x43AA10`, RTTI `.?AVSceneExitGame@@` at `0x4A6D00`, vtable `0x4783A4`). It reads no object and asks the application to end (`0x41FE30`) |
+
+### `Animation` (10-byte steps)
+
+A list of steps, then the object's name as a string. Read by the player
+`0x405F10`, whose header reader is `0x406570`, and run by the runner
+`0x4066B0` (vtable `0x4746F0`). Each step is a u16 op, then 8 bytes the op
+reads either as four s16s (`0x419D40`, at offset 2) or as one u32
+(`0x419C50`, offset 2). Observed (code).
+
+**The header.** Steps 0–3 are ops 0, 1, 2 and 3 in every animation on hand
+(Observed, files).
+
+- Op 1's first value is the number of sprites. Sprite *i* is created at
+  layer *i* + 1, hidden (`0x406900` → `0x425210`, then `0x424A40(0)`).
+  Observed (code).
+- Op 2's first value is the number of sound channels (`0x41C8A0` each).
+  Observed (code).
+- Ops 0 and 3 carry nothing in Jinx or Activity Challenge. 31 op-3 records
+  in *Case File #1* do. Unknown.
+
+**A frame** (`0x406CB0`, runner slot `+0x30`). Observed (code):
+
+1. It clears the selected sprite and channel.
+2. It runs the steps from the counter (`+0x20`) through `0x406DA0`, until
+   the step at the counter is an op 5. The op 5 the frame starts at is the
+   first step it runs.
+3. It applies a repeat (`0x407470`).
+4. It waits the frame's time. A time held at `0x7FFFFFFF` waits for ever.
+
+Past the last step the runner stops (`0x406A30`) and calls `+0x50`
+(`0x407320`).
+
+**The ops** (`0x406DA0` jumps through the table at `0x4070CC` by op − 5,
+with no bounds check). Observed (code):
+
+| Op | Fields | Slot | Effect |
+|---|---|---|---|
+| 5 | label, time, after, count | `+0x38` `0x407100` | A frame. A time below 1 holds the frame (`0x7FFFFFFF`). If count ≠ 0 and no repeat is running, a repeat starts here: every *after* frames, back to this step, *count* times in all. A negative count repeats until channel −count − 1 is idle (`0x407470`). Label 0 is no label |
+| 6 | sprite, layer, x, y | `+0x3C` `0x407150` | Select the sprite (`+0x24`) and move it to (`+0x70` + x, `+0x74` + y). Layer −1 hides it. Layer 0 or more shows it, at the player's layer (`+0x78`) plus this one |
+| 7 | picture (u32) | `+0x40` `0x407210` | Set the selected sprite's picture, if it changed (`0x425000`) |
+| 8 | channel, keep, flag, — | `+0x44` `0x407240` | Select the channel (`+0x28`) and keep the flag (`+0x2C`). The channel is stopped first (`0x41C410`), unless *keep* is set and it is idle |
+| 9 | sound (u32) | `+0x48` `0x407290` | Play it on the selected channel with the flag (`0x41C9C0`) |
+| 10 | key (u32) | `+0x4C` `0x4072E0` | Run the callback registered under the key (`+0x60` map, `0x40EF00`), if any, and set `+0x35`. It stays registered |
+| 11 | label | `+0x58` `0x4073A0` | Go to the label. The counter isn't advanced |
+| 12 | channel, label | `+0x5C` `0x4073B0` | Go to the label if the channel is idle |
+| 13 | flag | `+0x54` `0x407380` | Set `+0x35` |
+| 14 | — | `+0x60` `0x4073E0` | Nothing in this runner: the slot returns 0 |
+| 15 | — | `+0x64` `0x4043F0` | Nothing: an empty function |
+
+**Going to a label** (`0x406C00`) finds the first op 5 that carries it. A
+label no frame has leaves the counter past the last step, so the animation
+ends. −1 goes to the end. It clears any repeat. Observed (code).
+
+**Labels.** 32767 is the last label of every animation on hand (Observed,
+files). Each scene starts the labels it needs; `QUITscooby`'s are below.
+
+**The time** is in milliseconds: Inferred. The runner's clock is a timer
+object (`0x4235F0`), as for the cursors. It fits the Quit lines: at 67 a
+frame, each line's sound has ended before its op 10.
+
+| Line | Sound | Frames to op 10 at 67 |
+|---|---|---|
+| Yes | `HD.MMA` 397, 21,722 samples at 22,050 Hz: 0.99 s | 18: 1.21 s |
+| No | `HD.MMA` 396, 39,936 samples: 1.81 s | 30: 2.01 s |
+
+**`QUITscooby`** (object 1506, 159 steps, 2 sprites, 1 channel). Every
+frame is 67, except the ones that hold.
+
+| Label | Steps | Does |
+|---|---|---|
+| 1 | 4–9 | hides both sprites; four frames. No scene starts it |
+| 2 | 10–18 | sprite 0 at (425, 284), layer +1, `QUITeyes_01` (`Mummy.MMP` 955), then holds |
+| 145 | 19–27 | the same with `QUITeyes_03` (957) |
+| 146 | 28–36 | the same with `QUITeyes_02` (956) |
+| 147 | 37–84 | channel 0 plays `Quit_ButtonYes.AIF` (`HD.MMA` 397); sprite 0 shows `BKGD_QuitMask` (971) at (360, 256); sprite 1, layer +2, cycles `ScbLip01`–`07` (964–970) near (364, 275); op 10 key 0 at step 79, in the 18th frame |
+| 148 | 85–155 | the same with `Quit_ButtonNo.AIF` (396); op 10 key 0 at step 155, in the 30th frame |
+| 32767 | 156–158 | hides both |
+
+After step 79 the steps run on into label 148's, but by then the scene has
+changed.
+
+**What the animations on hand use.** Observed (files), by the probe:
+
+| Title | Animations | Op 5 | Op 6 | Op 7 | Op 8 | Op 9 | Op 10 | Op 11 | Ops 4, 12–15 |
+|---|---|---|---|---|---|---|---|---|---|
+| Jinx | 134 | 18,175 | 37,445 | 16,811 | 410 | 406 | 410 | 196 | 0 |
+| Activity Challenge | 52 | 8,275 | 10,948 | 6,208 | 181 | 177 | 255 | 66 | 0 |
+| *Case File #1* | 105 | 20,612 | 29,350 | 14,229 | 647 | 643 | 363 | 289 | 0 |
+
+- Sprites: 1–87 in Jinx, 1–38 in Activity Challenge, 1–98 in *Case File #1*.
+- Channels: 0–4, 0–3 and 0–3.
+- No op 5 repeats in Jinx or Activity Challenge. *Case File #1* has 19,
+  each "after 1, count −1": a frame repeated until channel 0 is idle.
+- One jump goes to a label no frame has: Activity Challenge's `CFTelevator`
+  (object 152), step 41, label 1. By `0x406C00` that ends the animation.
+
 ### Every other type
 
 Read and size-checked only. Their fields are for the packets that need
@@ -308,6 +460,22 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   in WSL and run over 90,000 damaged copies of the three archives: one to
   four bytes, u16s or u32s set to random or edge values, in the block or the
   members. 65,970 opened and 24,030 were refused, with no finding.
+- **The animations** (WP-153). The probe checks every `Animation`'s steps,
+  134 in *Jinx*, 52 in *Activity Challenge* and 105 in *Case File #1*, with
+  0 faults. It writes `<archive>.animations.csv` with each one's steps,
+  sprites, channels, labels and the MD5 of its steps as text. The engine
+  (`engines/terraglyph/mmfw_anim.cpp`) logs one `animation` line for each
+  at `resource` level 3. All 134 of *Jinx*'s lines equal the probe's
+  CSV, and the comparison fails when one MD5 in the log is edited.
+- **Two damaged copies** of `Mummy.mms`, each with one step of
+  `QUITscooby` changed (step 12's op set to 16; step 12's picture set past
+  `Mummy.MMP`'s last member), are each failed by the probe with the step
+  named. The engine logs the same fault on its `animation` line, warns
+  when the Quit scene loads (`animation QUITscooby, step 12: …; the step is
+  skipped`) and runs the scene to its end without a crash.
+- **The Quit scene's labels** were checked against a pass with labels 145
+  and 146 swapped in the engine: the self-test logs two `quit scene: FAIL`
+  lines and `2 failed`.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -371,6 +539,30 @@ Museum.MMS  0x00DEB9  64 00 00 00 08 00 0C 00 00 00 00 00 01 00 00 00 FF FF FF F
                       pawOpenCursor: ID 112; time 80; 12 = object 11, pawOpenPictures
 ```
 
+The Quit scene and its animation (WP-153):
+
+```
+Mummy.mms   0x0BC5B7  1D 00 00 00 FF FF FF FF 1D FA FF FF 1E FA FF FF 32 00 00 00
+                      theQuitScene: background 29; none; -1507 theQuitButtons; -1506 QUITscooby; 50
+            0x0BC583  00 00 00 00 C9 00 17 00 B5 00 C1 03 00 00 C2 03 00 00 C3 03 00 00 9F 00 00 00
+                      Yes: ID 0; layer 201; at (23, 181); pictures 961, 962, 963; 0x9F
+            0x0BBF42  00 00 00 00 00 00 00 00 00 00   QUITscooby step 0: op 0
+            0x0BBF4C  01 00 02 00 00 00 00 00 00 00   step 1: op 1, 2 sprites
+            0x0BBF56  02 00 01 00 00 00 00 00 00 00   step 2: op 2, 1 channel
+            0x0BBF6A  05 00 01 00 43 00 00 00 00 00   step 4: a frame, label 1, time 67
+            0x0BBFB0  06 00 00 00 01 00 A9 01 1C 01   step 11: sprite 0, layer +1, at (425, 284)
+            0x0BBFBA  07 00 BB 03 00 00 00 00 00 00   step 12: picture Mummy.MMP 955
+            0x0BC0BE  08 00 00 00 01 00 00 00 00 00   step 38: channel 0, keep
+            0x0BC0C8  09 00 8D 01 10 27 00 00 00 00   step 39: sound HD.MMA (0x2710) 397
+            0x0BC550  0A 00 00 00 00 00 00 00 00 00   step 155: key 0
+            0x0BC55A  05 00 FF 7F 43 00 00 00 00 00   step 156: a frame, label 32767
+Bonus.mms   0x003713  01 00 0B 00 00 00 00 00 00 00   Bonus_Daphne step 1: 11 sprites
+            0x00371D  02 00 01 00 00 00 00 00 00 00   step 2: 1 channel
+            0x003781  07 00 AD 01 00 00 00 00 00 00   step 12: picture BONUS.MMP 429
+Museum.MMS  0x01A33A  02 00 02 00 00 00 00 00 00 00   ICtestCone step 2: 2 channels
+            0x01A7AE  05 00 00 00 53 00 01 00 FF FF   step 116: a frame of 83, repeated every frame until channel 0 is idle
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -397,12 +589,25 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x44E600`, `0x44E610` | its rollover voices |
 | `0x402790` → `0x43CA30` | stores the next scene's number |
 | `0x402861` | the application's scene switch (table `0x403D30`) |
+| `0x455A60` | `SceneQuit`'s constructor (WP-153) |
+| `0x455920` | its click handler; `0x455E40`, `0x455E60`, `0x455E80` its enter and leave callbacks; `0x455DE0`, `0x455E10` the lines' end callbacks |
+| `0x43AA10` | `SceneExitGame`'s constructor |
+| `0x405F10`, `0x406570` | the animation player, its header |
+| `0x4066B0` | the runner (vtable `0x4746F0`): `0x406CB0` a frame, `0x406DA0` a step, `0x406C00` going to a label, `0x407470` the repeat |
+| `0x407100`–`0x4073E0` | the ops' handlers (table `0x4070CC`) |
+| `0x406290` | registers a callback under a key |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the eight above.
-- The frame time's unit (milliseconds is Inferred).
+- The cursors' frame time's unit, and the animations' (milliseconds is
+  Inferred for both).
+- What disabling a button (`0x4117D0`) does to its picture. The engine
+  leaves the pictures as they are and shows cursor 100.
+- `QuitScene`'s offset 4, and the header's ops 0 and 3.
+- Op 9's flag, and the extra calls `0x407290` makes on channel 0 when
+  `+0x34` is set.
 - How Activity Challenge and *Case File #1* split still cursors from
   animated ones.
 - Whether a rollover voice stops the one before it: not traced. The engine
@@ -417,6 +622,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-152](../work-packets/WP-152-jinx-input.md) and its
   [pre-flight](../reference/pre-flight-WP-152-2026-12-11.md): the cursors,
   the button and the menu's input.
+- [WP-153](../work-packets/WP-153-jinx-quit.md) and its
+  [pre-flight](../reference/pre-flight-WP-153-2026-12-12.md): the Quit
+  scene and the animation steps.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

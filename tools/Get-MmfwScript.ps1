@@ -82,6 +82,7 @@ param(
 )
 
 Set-StrictMode -Version Latest
+$script:AnimFault = $false
 $ErrorActionPreference = 'Stop'
 
 Add-Type -TypeDefinition @'
@@ -383,6 +384,97 @@ public class ScriptArchive {
         return rows;
     }
 
+    // An Animation's steps as text, one a step (WP-153): op 7 and op 9 name
+    // their picture or sound "<archive> <member>", op 10 gives its key, and
+    // every other op its four s16s. The MD5 is of these lines joined by \n.
+    public string[] StepLines(ScriptObject o, List<Neighbour> near) {
+        string[] lines = new string[o.Records];
+        for (int k = 0; k < o.Records; k++) {
+            int op = Field16(o, k, 0) & 0xFFFF;
+            if (op == 7 || op == 9) {
+                string r;
+                try { r = Resolve(Field(o, k, 2), op == 7 ? "pict" : "snd", near); }
+                catch (ScriptFault) { r = "0x" + ((uint)Field(o, k, 2)).ToString("X8"); }
+                lines[k] = op + " " + (r == "" ? "none" : r);
+            } else if (op == 10) {
+                lines[k] = op + " " + Field(o, k, 2);
+            } else {
+                lines[k] = op + " " + Field16(o, k, 2) + " " + Field16(o, k, 4) + " " + Field16(o, k, 6) + " " + Field16(o, k, 8);
+            }
+        }
+        return lines;
+    }
+
+    // Check an Animation's steps as Jinx's player reads them (0x406570) and
+    // its runner runs them (0x406DA0). Returns what is wrong, or "".
+    public string CheckAnimation(ScriptObject o, List<Neighbour> near, out int sprites, out int channels, out List<int> labels) {
+        sprites = channels = 0;
+        labels = new List<int>();
+        if (TypeSizes[o.TypeIndex] != 10)
+            return "an Animation's steps are " + TypeSizes[o.TypeIndex] + " bytes, not 10";
+        if (o.Records < 4)
+            return o.Records + " steps, fewer than the 4 of the header";
+        for (int k = 0; k < 4; k++)
+            if ((Field16(o, k, 0) & 0xFFFF) != k)
+                return "step " + k + " is op " + (Field16(o, k, 0) & 0xFFFF) + ", not the header's op " + k;
+        sprites = Field16(o, 1, 2);
+        channels = Field16(o, 2, 2);
+        if (sprites < 0 || sprites > 255 || channels < 0 || channels > 16)
+            return "the header's " + sprites + " sprites and " + channels + " channels are out of range";
+        for (int k = 4; k < o.Records; k++)
+            if ((Field16(o, k, 0) & 0xFFFF) == 5 && Field16(o, k, 2) != 0 && !labels.Contains(Field16(o, k, 2)))
+                labels.Add(Field16(o, k, 2));
+        for (int k = 4; k < o.Records; k++) {
+            int op = Field16(o, k, 0) & 0xFFFF;
+            int a = Field16(o, k, 2), b = Field16(o, k, 4), d = Field16(o, k, 8);
+            string at = "step " + k + ": ";
+            if (op < 5 || op > 15)
+                return at + "op " + op + ", which the runner doesn't have (5-15)";
+            if (op == 5 && d < 0 && -d - 1 >= channels)
+                return at + "a frame repeated until channel " + (-d - 1) + " stops, but there are " + channels + " channels";
+            if (op == 6 && (a < 0 || a >= sprites))
+                return at + "sprite " + a + ", but there are " + sprites;
+            if ((op == 8 || op == 12) && (a < 0 || a >= channels))
+                return at + "channel " + a + ", but there are " + channels;
+            if (op == 7 || op == 9) {
+                try { Resolve(Field(o, k, 2), op == 7 ? "pict" : "snd", near); }
+                catch (ScriptFault e) { return at + e.Message; }
+            }
+            // A jump to a label no frame has isn't a fault: the search
+            // (0x406C00) runs past the last step, so the animation ends.
+            int target = op == 11 ? a : op == 12 ? b : 0;
+            if ((op == 11 || op == 12) && target != -1 && !labels.Contains(target))
+                EndJumps.Add(o.Index + " " + o.Name + " step " + k + ": label " + target);
+        }
+        if (!labels.Contains(32767))
+            return "no frame has the end label 32767";
+        return "";
+    }
+
+    // One row for each Animation that passes (WP-153); each one that fails
+    // is added to AnimFaults.
+    public List<string> AnimFaults = new List<string>();
+    public List<string> EndJumps = new List<string>();
+    public List<string[]> AnimationRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        foreach (ScriptObject o in Objects) {
+            if (o.Type != "Animation" || o.Fault != "")
+                continue;
+            int sprites, channels;
+            List<int> labels;
+            string fault = CheckAnimation(o, near, out sprites, out channels, out labels);
+            if (fault != "") {
+                AnimFaults.Add(o.Index + " " + o.Name + ": " + fault);
+                continue;
+            }
+            string text = string.Join("\n", StepLines(o, near));
+            string md5 = Convert.ToHexString(MD5.HashData(Encoding.ASCII.GetBytes(text))).ToLowerInvariant();
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Records.ToString(), sprites.ToString(), channels.ToString(),
+                string.Join("|", labels), md5 });
+        }
+        return rows;
+    }
+
     // Check the references of every mapped object, after CheckSizes().
     public void CheckRefs(List<Neighbour> near) {
         foreach (ScriptObject o in Objects) {
@@ -442,6 +534,23 @@ function Format-Object($o) {
 
 function Show-Fields($a, $o, $near) {
     $name = { param($v, $kind) try { $r = $a.Resolve($v, $kind, $near); if ($r) { $r } else { 'none' } } catch { "BAD: $($_.Exception.InnerException.Message)" } }
+    if ($o.Type -eq 'Animation') {
+        # The steps as the runner reads them, each frame with its label (WP-153).
+        $sprites = 0; $channels = 0; $labels = $null
+        $fault = $a.CheckAnimation($o, $near, [ref]$sprites, [ref]$channels, [ref]$labels)
+        Write-Host "  $($o.Records) steps, $sprites sprites, $channels channels; labels $($labels -join ', ')"
+        if ($fault) { Write-Host "  FAIL: $fault"; $script:AnimFault = $true }
+        $opNames = @{ 0 = 'header'; 1 = 'sprites'; 2 = 'channels'; 3 = 'header'; 5 = 'frame'; 6 = 'sprite'; 7 = 'picture'; 8 = 'channel'
+            9 = 'sound'; 10 = 'key'; 11 = 'goto'; 12 = 'goto if idle'; 13 = 'flag'; 14 = 'nothing'; 15 = 'nothing' }
+        $lines = $a.StepLines($o, $near)
+        for ($k = 0; $k -lt $lines.Count; $k++) {
+            $op = $a.Field16($o, $k, 0) -band 0xFFFF
+            $label = if ($op -eq 5 -and $a.Field16($o, $k, 2) -ne 0) { "label $($a.Field16($o, $k, 2))" } else { '' }
+            $what = if ($opNames.ContainsKey($op)) { $opNames[$op] } else { 'UNKNOWN' }
+            Write-Host ('  {0,4}  {1,-12} {2,-28} {3}' -f $k, $what, $lines[$k], $label)
+        }
+        return
+    }
     for ($r = 0; $r -lt $o.Records; $r++) {
         if ($o.Records -gt 1) { Write-Host "record ${r}:" }
         switch ($o.Type) {
@@ -483,6 +592,13 @@ function Show-Fields($a, $o, $near) {
             { $_ -in 'RawPicture', 'PictureList' } {
                 Write-Host "  $(& $name ($a.Field($o, $r, 0)) 'pict')"
             }
+            'QuitScene' {
+                Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
+                Write-Host "  0x04        $(& $name ($a.Field($o, $r, 4)) 'snd') (not read)"
+                Write-Host "  buttons     $(& $name ($a.Field($o, $r, 8)) 'obj:ThreeStateButton')"
+                Write-Host "  animation   $(& $name ($a.Field($o, $r, 12)) 'obj:Animation')"
+                Write-Host "  Yes goes to scene $($a.Field($o, $r, 16))"
+            }
             default {
                 $size = $a.TypeSizes[$o.TypeIndex]
                 $bytes = $a.Member($o)
@@ -514,6 +630,7 @@ if ($Name) {
             exit 1
         }
         Show-Fields $a $o $near
+        if ($script:AnimFault) { exit 1 }
         exit 0
     }
     Write-Error "No object named $Name." -ErrorAction Continue
@@ -537,10 +654,13 @@ $rows = foreach ($f in $files) {
     $a.CheckSizes()
     $a.CheckRefs($near)
     $cursors = $a.CursorRows($near)
+    $anims = $a.AnimationRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
-    $bad += $failed.Count
+    foreach ($x in $a.AnimFaults) { Write-Host "FAIL $($f.Name) $x" }
+    foreach ($x in $a.EndJumps) { Write-Host "note $($f.Name) $x, which no frame has, so the animation ends there" }
+    $bad += $failed.Count + $a.AnimFaults.Count
     if (-not $NoCsv) {
         $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
         $a.Objects | ForEach-Object { Format-Object $_ } |
@@ -549,6 +669,10 @@ $rows = foreach ($f in $files) {
             [pscustomobject]@{ Set = $_[0]; Id = [int]$_[1]; Object = [int]$_[2]; Name = $_[3]; HotX = [int]$_[4]; HotY = [int]$_[5]
                 Time = [int]$_[6]; Field10 = $_[7]; Frames = [int]$_[8]; Pictures = $_[9] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.cursors.csv')) -NoTypeInformation -Encoding utf8
+        $anims | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Steps = [int]$_[2]; Sprites = [int]$_[3]; Channels = [int]$_[4]
+                Labels = $_[5]; Md5 = $_[6] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.animations.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -562,10 +686,11 @@ $rows = foreach ($f in $files) {
         None     = $a.None
         Failed   = $failed.Count
         Cursors  = $cursors.Count
+        Anims    = "$($anims.Count)/$(@($a.Objects | Where-Object Type -EQ 'Animation').Count)"
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
-$rows | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
+$rows | Format-Table -Property * -AutoSize | Out-String -Width 200 | Write-Host
 Write-Host "$($files.Count) archive(s), $bad fault(s)"
 if ($bad -gt 0) { exit 1 }
 exit 0
