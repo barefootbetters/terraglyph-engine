@@ -7,7 +7,10 @@
 .DESCRIPTION
     For each title the script writes a temporary ScummVM config:
     [scummvm] with enable_unsupported_game_warning=false and random_seed, and
-    a game domain with the title's path and test_script=quit. It launches the
+    a game domain with the title's path, for Jinx an empty save folder of
+    the run's own (savepath, since WP-155), and test_script=quit. Gen 1 uses
+    ScummVM's default save folder, and its baseline counts the players saved
+    there. It launches the
     exe through the MSYS2 UCRT64 login shell (so the UCRT/SDL DLLs resolve)
     with --config, --debuglevel=11 and --logfile, under coreutils `timeout`,
     which kills only the process it started. --debuglevel=11 turns on every
@@ -100,7 +103,7 @@ $ErrorActionPreference = 'Stop'
 $Titles = [ordered]@{
     showdown = @{ GameId = 'showdown';      Folder = 'showdown' }
     phantom  = @{ GameId = 'phantomknight'; Folder = 'phantom' }
-    jinx     = @{ GameId = 'jinxsphinx';    Folder = 'jinx' }
+    jinx     = @{ GameId = 'jinxsphinx';    Folder = 'jinx'; OwnSaves = $true }
 }
 
 $EndMarker = 'self-test done'
@@ -207,6 +210,12 @@ try {
         $rawLog = Join-Path $OutDir "$t.raw.log"
         $normLog = Join-Path $OutDir "$t.normalized.log"
         Remove-Item -LiteralPath $rawLog, $normLog -ErrorAction SilentlyContinue
+        # An empty save folder of the run's own for Jinx (WP-155): its Sign In
+        # pass makes and deletes players, and must not see or touch real saves.
+        # Gen 1 keeps ScummVM's default folder: its baseline lines count the
+        # players saved there.
+        $saves = if ($info.ContainsKey('OwnSaves')) { Join-Path $work "$t.saves" } else { $null }
+        if ($saves) { New-Item -ItemType Directory -Force -Path $saves | Out-Null }
 
         @(
             '[scummvm]'
@@ -219,6 +228,7 @@ try {
             'language=en'
             'platform=windows'
             "path=$gamePath"
+            if ($saves) { "savepath=$saves" }
             'test_script=quit'
         ) | Set-Content -LiteralPath $ini -Encoding utf8NoBOM
 
