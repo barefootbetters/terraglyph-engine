@@ -5,7 +5,7 @@ title: "WP-155: Jinx's Sign In scene and the players (Gen 2)"
 
 # WP-155: *Jinx*'s Sign In scene, and the players (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-155-2026-12-12.md) 2026-12-12, once WP-154's fork PR is merged.
+**Status:** 📝 Drafted (2026-12-12). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-155-2026-12-12.md) 2026-12-12; WP-154 is merged.
 **Phase:** 3 (the first Gen 2 scene on the way into the game)
 **Depends on:** WP-154 (the volumes, D1), WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** the Level scene (scene 3) and every scene a signed-in player resumes at; the save step WP-153 skips

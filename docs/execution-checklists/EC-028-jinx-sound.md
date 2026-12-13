@@ -8,7 +8,7 @@ title: "EC-028: WP-154 Jinx Sound scene run sheet"
 **Paired WP:** [WP-154](../work-packets/WP-154-jinx-sound.md)
 **Purpose:** Run WP-154 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** run 2026-12-12. Steps 1–3 done; Step 4 waits on the merges. `mms_info` wasn't run at Jeff's launch.
+**Status:** run 2026-12-12. All four steps done. `mms_info` wasn't run at Jeff's launch.
 
 Decisions D1 and D2 are the WP's, not this sheet's. Where a step depends on
 one, it names it.
@@ -133,16 +133,19 @@ which runs at his launch.
 - [x] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run. The self-hosted runner must be online.
-- [ ] Jeff merged it.
-- [ ] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
+- [x] Jeff merged it.
+- [x] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
       this sheet. Jeff merged it.
 
-**Outcome:** in progress.
+**Outcome:** done.
 
 - Local gate: PASS. Showdown (78 s) and Phantom (73 s): 0 changed, 0
   added. *Jinx*: 18 s.
 - Fork PR [barefootbetters/scummvm#139](https://github.com/barefootbetters/scummvm/pull/139)
-  is open. Its `terraglyph-selftest` check passed (run 49059452301).
+  passed its `terraglyph-selftest` check (run 49059452301) and is merged
+  (`f1edfebee5`). Docs PR
+  [barefootbetters/terraglyph-engine#433](https://github.com/barefootbetters/terraglyph-engine/pull/433)
+  merged (`adae6f8`).
 
 ## Definition of done
 
