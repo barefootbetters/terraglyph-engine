@@ -5,7 +5,7 @@ title: "WP-154: Jinx's Sound scene and the sliders (Gen 2)"
 
 # WP-154: *Jinx*'s Sound scene, and the sliders (Gen 2)
 
-**Status:** 🚧 Executed 2026-12-12: seven of nine criteria met; Jeff's launch check and the fork PR's CI are open ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
+**Status:** 🚧 Executed 2026-12-12: eight of nine criteria met; Jeff's launch check is open ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-154-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (the second Gen 2 scene after the main menu)
 **Depends on:** WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** every Gen 2 scene that sets a volume; the in-game options, which use the same game state's volume slots
@@ -219,9 +219,8 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
 ## Result
 
 Executed 2026-12-12 per [EC-028](../execution-checklists/EC-028-jinx-sound.md),
-whose step outcomes carry the full evidence. Seven of the nine criteria are
-met. Jeff's launch check (6) and the fork PR's CI (9) are open: the
-self-hosted runner was off when the PR opened. Fork PR
+whose step outcomes carry the full evidence. Eight of the nine criteria are
+met. Jeff's launch check (6) is open. Fork PR
 [barefootbetters/scummvm#139](https://github.com/barefootbetters/scummvm/pull/139),
 commit `3b0813a353`.
 
@@ -235,7 +234,7 @@ commit `3b0813a353`.
 | 6 | Jeff at a normal launch | Open | Waiting on Jeff's check |
 | 7 | No direct file APIs | Met | a case-sensitive `git grep` finds nothing |
 | 8 | Build, scope | Met | TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. The diff is seven files of the scope lock, all in `engines/terraglyph/` |
-| 9 | Gate | Open | Local `Invoke-SelfTest.ps1`, `-GameRoot C:\terraglyph-ci\games`: PASS; Showdown (78 s) and Phantom (73 s) 0 changed, 0 added; Jinx 18 s. Against WP-153's run, Jinx keeps every line in order and adds 81. Fork #139's own check waits on the runner |
+| 9 | Gate | Met | Fork #139's `terraglyph-selftest` passed (run 49059452301). Local `Invoke-SelfTest.ps1`, `-GameRoot C:\terraglyph-ci\games`: PASS; Showdown (78 s) and Phantom (73 s) 0 changed, 0 added; Jinx 18 s. Against WP-153's run, Jinx keeps every line in order and adds 81 |
 
 **Found on the way.**
 

@@ -130,7 +130,7 @@ which runs at his launch.
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named. *Jinx*'s run time recorded.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run. The self-hosted runner must be online.
 - [ ] Jeff merged it.
@@ -142,7 +142,7 @@ which runs at his launch.
 - Local gate: PASS. Showdown (78 s) and Phantom (73 s): 0 changed, 0
   added. *Jinx*: 18 s.
 - Fork PR [barefootbetters/scummvm#139](https://github.com/barefootbetters/scummvm/pull/139)
-  is open. Its check is queued: the self-hosted runner was off.
+  is open. Its `terraglyph-selftest` check passed (run 49059452301).
 
 ## Definition of done
 
