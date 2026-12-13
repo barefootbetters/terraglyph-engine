@@ -5,7 +5,7 @@ title: "WP-155: Jinx's Sign In scene and the players (Gen 2)"
 
 # WP-155: *Jinx*'s Sign In scene, and the players (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-12). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-155-2026-12-12.md) 2026-12-12; WP-154 is merged.
+**Status:** ✅ Done 2026-12-13: all nine criteria met, criterion 6 with two items checked by the scripted pass instead of at a launch; both PRs merged ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-12. Pre-flight [READY](../reference/pre-flight-WP-155-2026-12-12.md) 2026-12-12.
 **Phase:** 3 (the first Gen 2 scene on the way into the game)
 **Depends on:** WP-154 (the volumes, D1), WP-153 ✅ (scenes by number, the button scene, sounds by channel), WP-152 ✅ (cursors and buttons), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** the Level scene (scene 3) and every scene a signed-in player resumes at; the save step WP-153 skips
@@ -204,6 +204,7 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
   the game would open, and the menu opens with the player signed in. The
   menu's Play then warns as it does now. *Not taken:* (b) staying on Sign
   In.
+
 ## Dependencies
 
 - *Jinx*'s data and `Scooby.exe` in `tools/exes/jinx/` (gitignored, on
@@ -249,13 +250,52 @@ Decided by Jeff on 2026-12-12 ("Yes, as recommended"), and logged in
 - Docs PR: `mmfw-scripts.md` and the probe updated, this WP's Result,
   WORK_INDEX and EC-029.
 
-## Notes
+## Result
 
+Executed 2026-12-13 per [EC-029](../execution-checklists/EC-029-jinx-signin.md),
+whose step outcomes carry the full evidence. All nine criteria are met;
+criterion 6's Delete and Enter were checked by the scripted pass, not at a
+launch. Fork PR [barefootbetters/scummvm#140](https://github.com/barefootbetters/scummvm/pull/140)
+merged (`0356b15fbd`), docs PR
+[barefootbetters/terraglyph-engine#435](https://github.com/barefootbetters/terraglyph-engine/pull/435)
+merged (`9722e1c`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap` field by field with addresses; the 42 buttons, the keys, Play, the idle prompts, the list and arrows; a player's `.sav` layout; hex from *Jinx* and Activity Challenge |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 6 of 6 Sign In objects in *Jinx* and in Activity Challenge, 0 faults on all three titles. bad-font fails with "theSignInScrollFont: record 0 at 4: resource 0x0000082B is member 2091 of Mummy.MMP, which has 2091"; bad-row with "reference -1494 is object 1494, a ThreeStateButton, not a Letter". Exit 1 for each |
+| 3 | Lines equal the probe's | Met | 6 of 6 `sign in` lines equal `Mummy.mms.signin.csv`: `sign in check Mummy.mms: 6 objects, 0 failed` |
+| 4 | The scripted pass | Met | `sign in scene: closed, 0 saved players; 72 events, 0 failed`, twice, identical but for the build stamp. It types `scooby doo` by key and button (IDs `24 8 20 20 7 30 42 9 20 20`), refuses a leading and a double space and an 11th letter (the space button, as the game's, checks no length, so it can add an 11th character), makes five players by Play and Enter, lists them by name ignoring case, scrolls with the arrows (the down arrow disabled at the end), loads one by two presses (scene slot 12), deletes all five, plays the name prompt for an empty Play, and Quits to scene 4 (previous 5). With `b` and `c` swapped in the scene's map, it logs `2 failed` |
+| 5 | Damaged font or row | Met | bad-font warns naming `theSignInScrollFont` and letter 6, and the pass runs with 0 failed; bad-row warns once naming row 0, and the pass runs with 3 rows, `63 events, 0 failed`. Each logs `sign in check Mummy.mms: 6 objects, 1 failed`, reaches `self-test done`, and leaves no save |
+| 6 | Jeff at a normal launch | Met, two items by the pass | Jeff, 2026-12-13: "it works", with a screenshot of the scene and his player. His logs: New Mystery to scene 5 with `SignIn_Intro.AIF` and `GameCenter.aif` looping; `j`, then `h123456789` typed (10 letters) and backspaced; Play made `j` in slot 1, warned of scene 3 and returned to the menu signed in; reopened, `1 players`, the saved-game and done prompts after 30 s idle; a click on row 0 loaded `j` and Play warned of scene 12; Quit's line, then scene 4, whose Yes saved `j`. `scummvm --list-saves --game=jinx` on his config lists slot 1, `j`. Delete and Enter weren't tried at a launch; the pass deletes five players and makes four by Enter. Jeff didn't remark on the hover font, so it and Enter stay Inferred. `mms_info` wasn't run |
+| 7 | No direct file APIs | Met | `grep -E '(fopen\|std::ifstream\|CreateFile[AW]?)'` finds nothing in `engines/terraglyph/` |
+| 8 | Build, scope | Met | TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. The diff is eleven files of the scope lock, all in `engines/terraglyph/` |
+| 9 | Gate | Met | Fork #140's `terraglyph-selftest` passed (run 49079449461): Showdown and Phantom 0 changed, 0 added; Jinx 0 changed, 3,557 added, 20 s. The local gate agreed: Showdown 67 s and Phantom 68 s unchanged, Jinx 18 s |
+
+**Found on the way.**
+
+- **Gen 1's baseline counts Jeff's saves.** The pre-flight's F8 gave every
+  title an empty save folder. That changed 24 of Showdown's lines: its
+  Sign In checks count the players in ScummVM's default folder (two
+  Showdown saves today), and "NEWBIE" took slot 1 instead of 3. So only
+  *Jinx* gets its own folder. Making Gen 1 hermetic needs its baselines
+  accepted again, and is a change of its own.
+- **Pushing a fork branch runs the self-test** with `main`'s tools. The
+  first run of `wp-155-jinx-signin` would have used no save folder; it was
+  cancelled while queued, and run again once #435 had merged.
+- **Most added lines are the archive layer's.** Of *Jinx*'s 3,557, 3,464
+  are `Opening hashed` and `createReadStreamForMember('Mummy.MMP')`, from
+  the scene's letter pictures; 93 are `sign in` and `player` lines.
+- **The runner was down** from 21:17 on 2026-12-12 until Jeff started it
+  at 14:21 the next day; #140's run waited in the queue.
+
+## Notes
 - **The pre-flight** settled the open points: the text layout (F1); the
   `.sav` layout (F2); the list's order, hover and clicks (F3); the keys
   (F4); the idle timer (F5); a repeatable random draw (F6); two damaged
   copies (F7); and an empty save folder for the self-test (F8). The hover
-  font and Enter are Inferred, for Jeff's check to settle.- **Generation discipline.** Written against *Jinx*'s code. Other Gen 2
+  font and Enter are Inferred, for Jeff's check to settle.
+- **Generation discipline.** Written against *Jinx*'s code. Other Gen 2
   titles stay in the probe.
 - **Copyright posture.** No picture, sound or save goes into either repo.
 - **Hand-off.** The Level scene (scene 3) is next. Its three level buttons
