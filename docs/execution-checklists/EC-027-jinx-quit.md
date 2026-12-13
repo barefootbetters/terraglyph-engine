@@ -8,7 +8,7 @@ title: "EC-027: WP-153 Jinx Quit scene run sheet"
 **Paired WP:** [WP-153](../work-packets/WP-153-jinx-quit.md)
 **Purpose:** Run WP-153 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Steps 1–4 run, 2026-12-12; the PRs open for Jeff's merge.
+**Status:** done, 2026-12-12. Both PRs merged.
 
 Decisions D1–D3 are the WP's, not this sheet's. Where a step depends on one,
 it names it.
@@ -169,11 +169,11 @@ it names it.
 - [x] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
       lines. If a baseline line changed anyway, Jeff accepted it with an
       accept run. The self-hosted runner must be online.
-- [ ] Jeff merged it.
-- [ ] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
+- [x] Jeff merged it.
+- [x] Docs PR: the format page, the probe, the WP's Result, WORK_INDEX and
       this sheet. Jeff merged it.
 
-**Outcome:** in progress, 2026-12-12.
+**Outcome:** done, 2026-12-12.
 
 - **Local gate** against the base's baseline (`ce74637244`): *Showdown*
   87 s and *Phantom* 65 s, 0 changed, 0 added. *Jinx* 17 s, 0 changed,
@@ -182,7 +182,8 @@ it names it.
 - **Fork PR** [barefootbetters/scummvm#138](https://github.com/barefootbetters/scummvm/pull/138),
   commit `48f2a21318`. Its `terraglyph-selftest` passed (run
   49025345288): Showdown 83 s, Phantom 69 s, Jinx 18 s, with the same line
-  counts as the local gate.
+  counts as the local gate. Jeff merged it as `a07ca78e13`.
+- **Docs PR** [barefootbetters/terraglyph-engine#429](https://github.com/barefootbetters/terraglyph-engine/pull/429), merged by Jeff as `b2198f3`.
 
 ## Definition of done
 
