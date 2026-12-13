@@ -8,7 +8,7 @@ title: "EC-028: WP-154 Jinx Sound scene run sheet"
 **Paired WP:** [WP-154](../work-packets/WP-154-jinx-sound.md)
 **Purpose:** Run WP-154 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** run 2026-12-12. Steps 1–3 are done except Jeff's launch check; Step 4 waits on the runner and the merges.
+**Status:** run 2026-12-12. Steps 1–3 done; Step 4 waits on the merges. `mms_info` wasn't run at Jeff's launch.
 
 Decisions D1 and D2 are the WP's, not this sheet's. Where a step depends on
 one, it names it.
@@ -97,7 +97,7 @@ the scope lock allows. The build's two warnings are upstream's
 - [x] WP-152's and WP-153's lines unchanged (F5).
 - [ ] `mms_info` shows `SoundScene` and `Slider`. Run at Jeff's launch,
       since the console needs a window.
-- [ ] Jeff at a normal launch (WP criterion 6).
+- [x] Jeff at a normal launch (WP criterion 6): "the sound scene worked"; his log and the saved volumes agree.
 - [x] The direct-file-API grep finds nothing.
 
 **Outcome:** done 2026-12-12, except Jeff's launch check and `mms_info`,
