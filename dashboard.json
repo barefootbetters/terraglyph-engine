@@ -31,8 +31,8 @@
   },
   "focus": {
     "label": "Where it stands",
-    "headline": "Generation 1 is done: Showdown in Ghost Town and Phantom of the Knight play through in ScummVM. The Google TV app moved to its own product, Barefoot Betters Classics (WP-144).",
-    "updated": "2026-12-06"
+    "headline": "Generation 1 is done: Showdown in Ghost Town and Phantom of the Knight play through in ScummVM. Jinx at the Sphinx (generation 2) is under way: its archives, pictures, sounds and scripts are read, and it starts to a working main menu (WP-148 to WP-153). The Google TV app moved to its own product, Barefoot Betters Classics (WP-144).",
+    "updated": "2026-12-12"
   },
   "workstreams": [
     { "id": "engine", "label": "Engine" }
@@ -95,8 +95,9 @@
       "phase": 5,
       "workstream": "engine",
       "title": "Jinx at the Sphinx (generation 2)",
-      "status": "later",
-      "doneWhen": "The second-generation archive container is read and the game plays."
+      "status": "active",
+      "doneWhen": "The second-generation archive container is read and the game plays.",
+      "note": "The MMFW archives, pictures, sounds and scripts are read (WP-148 to WP-151). Jinx starts as ADGF_UNSTABLE to its main menu, with cursors, buttons and the Quit scene (WP-152, WP-153). The Sound scene is next (WP-154)."
     },
     {
       "id": "case-file-1",

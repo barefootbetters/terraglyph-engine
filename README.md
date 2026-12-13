@@ -108,7 +108,7 @@ The point isn't a single old Scooby game running — it's a working commercial
 loop where authorized sales actually reach the rightsholders and demonstrate
 demand, so a successful release can justify bringing the next game back too.
 
-***Showdown in Ghost Town* is playable in preview; *Phantom of the Knight* is in development.** · [Progress site →][pages]
+***Showdown in Ghost Town* and *Phantom of the Knight* are playable in preview; *Jinx at the Sphinx* is in development.** · [Progress site →][pages]
 
 [mobygames]: https://www.mobygames.com/game/scooby-doo-showdown-in-ghost-town/
 [pages]: https://github.barefootbetters.com/terraglyph-engine/
@@ -129,8 +129,8 @@ These games came from
 | Title | Year | Developer | Status |
 |---|---|---|---|
 | *Scooby-Doo! Showdown in Ghost Town* | 2000 | TerraGlyph | ✅ Playable (preview, `ADGF_TESTING`) — complete, start to credits |
-| *Scooby-Doo! Phantom of the Knight* | 2001 | TerraGlyph | 🚧 In development (Gen 1, same engine) — most rooms ported |
-| *Scooby-Doo! Jinx at the Sphinx* | 2001 | TerraGlyph | 🔎 Detected only (Gen 2, `MMFW` archives not yet read) |
+| *Scooby-Doo! Phantom of the Knight* | 2001 | TerraGlyph | ✅ Playable (preview, `ADGF_TESTING`) — complete, start to credits, with save and load |
+| *Scooby-Doo! Jinx at the Sphinx* | 2001 | TerraGlyph | 🚧 In development (Gen 2, `ADGF_UNSTABLE`) — archives, pictures, sounds and scripts read; starts to a working main menu |
 | *Scooby-Doo! Case File #1: The Glowing Bug Man* | 2002 | ImageBuilder Software | 🔎 Detected only (Gen 3, inherited TerraGlyph code) |
 | *Scooby-Doo! Case File #2: The Scary Stone Dragon* | 2003 | Unknown | ❌ Excluded: a different engine, shared with a *Powerpuff Girls* title (WP-005) |
 
@@ -141,8 +141,9 @@ Per-title status moves as the work does; the
 
 ## Status
 
-*Showdown in Ghost Town* is ported end to end and reaches the end credits on a
-testing build; *Phantom of the Knight* is most of the way through its room port.
+*Showdown in Ghost Town* and *Phantom of the Knight* are ported end to end and
+reach the end credits on a testing build. *Jinx at the Sphinx*, the first
+generation-2 title, reads its `MMFW` archives and starts to its main menu.
 The engine reads the original discs directly — graphics, audio and the Bink
 cutscenes all play through ScummVM, with no original runtime required — and it is
 distributed as a **fork** of ScummVM rather than upstreamed
@@ -198,8 +199,8 @@ decoded ([art](docs/formats/tgifile-art.md), [audio](docs/formats/audio-archives
 - Phase 1 — Format Research ✅
 - Phase 2 — ScummVM Engine Scaffold ✅
 - Phase 3 — Resource Loading ✅
-- Phase 4 — Game Logic — ✅ *Showdown* · 🚧 *Phantom*
-- Phase 5 — Polish & distribution (as a fork) — *Showdown* closeout complete
+- Phase 4 — Game Logic — ✅ *Showdown* · ✅ *Phantom* · 🚧 *Jinx*
+- Phase 5 — Polish & distribution (as a fork) — *Showdown* and *Phantom* closeouts complete
 
 See [docs/01-VISION.md](docs/01-VISION.md) for full phase exit criteria, and
 [Why the engine is a ScummVM fork](docs/reference/why-forked-scummvm.md) for the

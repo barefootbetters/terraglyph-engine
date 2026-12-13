@@ -11,8 +11,9 @@ title: "ScummVM wiki page — Terraglyph (draft)"
 > with the upstream-PR WP ([WP-079 §Out of scope](../work-packets/WP-079-showdown-closeout.md)).
 > Produced by [WP-079](../work-packets/WP-079-showdown-closeout.md) /
 > [EC-006 Step 4](../execution-checklists/EC-006-showdown-playthrough.md).
-> Generation discipline: everything playable here is **Gen 1**; Gen 2/3 are
-> detected but not yet supported.
+> Generation discipline: everything playable here is **Gen 1**; *Jinx* (Gen 2)
+> is in development, and the other Gen 2/3 titles are detected but not yet
+> supported.
 
 ---
 
@@ -39,14 +40,15 @@ for how the rooms connect, built from the engine's real exits.
 |---|---|---|---|
 | Scooby-Doo! Showdown in Ghost Town | `showdown` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; the suspect/clue-board soft-lock is **fixed** (WP-080, fork PR #5 merged 2026-11-21); full release-verification playthrough on the fixed build in progress |
 | Scooby-Doo! Phantom of the Knight | `phantomknight` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; played from an unmodified disc to the end credits, with save and load, on 2026-12-02 (WP-087) |
-| Scooby-Doo! Jinx at the Sphinx | `jinxsphinx` | Gen 2 | Detected only — unsupported (MMFW archive reader not implemented) |
+| Scooby-Doo! Jinx at the Sphinx | `jinxsphinx` | Gen 2 | **Unstable** (`ADGF_UNSTABLE`) — in development: the `MMFW` archives, pictures, sounds and scripts are read (WP-148 to WP-151); it starts to the main menu, with cursors, buttons and the Quit scene (WP-152, WP-153). Not yet playable past the menu |
 | Scooby-Doo! Case File #1: The Glowing Bug Man | `casefile1` | Gen 3 | Detected only — unsupported |
 | Scooby-Doo! Activity Challenge | `activitychallenge` | Gen 2 | Detected only — unsupported |
 
-Only **Gen 1** (Showdown, Phantom) is playable. Gen 2 and Gen 3 titles are
-recognised by the launcher but refuse to start — their archive formats
-(MMFW) do not have readers yet. Case File #2 runs a different engine and is
-not detected.
+Only **Gen 1** (Showdown, Phantom) is playable. *Jinx* (Gen 2) starts after
+ScummVM's "not yet fully supported" warning and reaches its main menu.
+*Activity Challenge* (Gen 2) and *Case File #1* (Gen 3) are recognised by the
+launcher but refuse to start; their `MMFW` archives decode through the probe
+scripts only. Case File #2 runs a different engine and is not detected.
 
 ## Required game-data files
 
@@ -91,8 +93,9 @@ pauses while a scene or an exit transition is playing).
 
 ## Known limitations
 
-- **Gen 1 only.** Gen 2 (Jinx, Activity Challenge) and Gen 3 (Case File #1)
-  are detected but unsupported.
+- **Gen 1 only, so far.** *Jinx* (Gen 2) is `ADGF_UNSTABLE` and stops at its
+  main menu; *Activity Challenge* (Gen 2) and *Case File #1* (Gen 3) are
+  detected but unsupported.
 - **No horizontal scrolling yet.** Rooms wider than the 640×480 screen
   (e.g. 1,920-pixel rooms) currently show only their left 640 pixels.
 - **Testing status.** *Showdown* is `ADGF_TESTING` — believed complete and
