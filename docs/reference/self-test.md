@@ -36,10 +36,20 @@ volumes and samples at each step, then the vase
 ([WP-154](../work-packets/WP-154-jinx-sound.md): `sound scene` lines, ending
 with `sound scene: volumes put back; … events, … failed`). The pass sets
 ScummVM's three volumes to 192, 128 and 64 and puts them back at its end.
+Last, it logs one `sign in` line for each object of the Sign In scene's five
+types, each equal to the probe's `signin.csv` row, and a `sign in check`
+line, then runs a scripted pass of the Sign In scene: typing by key and by
+button, Play making players, the list, its arrows and clicks, Delete, and
+Quit ([WP-155](../work-packets/WP-155-jinx-signin.md): `sign in scene`
+lines, ending with `sign in scene: closed, 0 saved players; … events, …
+failed`). The pass refuses a save folder that already holds players and
+deletes every player it makes. `Invoke-SelfTest.ps1` gives *Jinx* an empty
+save folder of its own for it; Gen 1 uses ScummVM's default folder, whose
+saves its baseline counts.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
-buttons. Its Quit opens the Quit scene and its Sound the Sound scene, and
-it stays open instead.
+buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
+New Mystery the Sign In scene, and it stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
