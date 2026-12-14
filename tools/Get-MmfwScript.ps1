@@ -43,7 +43,13 @@
          and its value, the sequences' value ops after their ops, the
          avatars' tags, mouths, rest label and mouth sprite, the logic
          statements' comparisons, and each room's sequence IDs in its sets
-         and its sequences' avatars among those it places.
+         and its sequences' avatars among those it places;
+     12. the clicks' (WP-158): each Dialog's sounds land; each
+         CharacterWithSound's sound lands and its avatar is placed in each
+         room that names it; ops 13's and 14's IDs are a still picture or
+         animation of a room whose sets hold the sequence (one that some of
+         those rooms lack is noted); an exit with no sequences in its
+         room's exit set is noted, as it leaves at once.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -84,6 +90,9 @@
     md5 <md5>", the MD5 of its records as -Name prints them, joined by
     newlines. The engine's level-3 "room" lines give the same text.
 
+    And <archive>.clicks.csv (WP-158): the same for each CharacterWithSound
+    that passes. The engine's level-3 "clicks" lines give the same text.
+
     -Mystery replays the mystery Jinx's 0x4013E0 draws for a level, from the
     seeds the engine logged, and prints the engine's "mystery:" line:
     the culprit, the herring positions, the five clues, the final clue and
@@ -94,6 +103,11 @@
     mmfw-sounds.md: "mouths <avatar> <archive> <member>: <ms> ms, <n>
     lip-sync bytes, <t> ticks of <tick> ms, <mouths>", one digit a tick. The
     engine's level-3 "mouths" lines give the same text.
+
+    -Idle prints a room's idle timer ticks (0x42FF30) from a generator seeded
+    with the given seed, every avatar taken as free: "idle tick <k>: fidget
+    <avatar>", "<avatar> says <archive> <member>" or "sequence <id>". The
+    engine's level-3 "idle tick" lines give the same text.
 
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
@@ -146,8 +160,15 @@
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mouths fredAAvatar -Line 0x000001C0
 
+.PARAMETER Idle
+    "<seed>,<ticks>": print the idle timer's ticks for the room -Name names.
+    Needs one archive. Writes no CSV.
+
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mystery 1 -Seeds "11,22,33,44,55" -Culprit SUSPECT_JOSEPH
+
+.EXAMPLE
+    pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Name theGenterCommonInfo -Idle 147,10
 
 .NOTES
     Exit codes: 0 every object passed, 1 at least one fault, 2 no archive or
@@ -173,7 +194,9 @@ param(
 
     [string]$Mouths,
 
-    [string]$Line
+    [string]$Line,
+
+    [string]$Idle
 )
 
 Set-StrictMode -Version Latest
@@ -1109,6 +1132,13 @@ public class ScriptArchive {
                 return "its animation has no label " + AvatarValue(o, 2) + " (tag 2, at rest)";
             if (AvatarValue(o, 3) < 0 || AvatarValue(o, 3) >= sprites)
                 return "its mouth sprite " + AvatarValue(o, 3) + ", but the animation has " + sprites;
+        } else if (o.Type == "Dialog") {
+            // 0x42E980 keeps each sound but -1 for the avatar's lines (WP-158).
+            for (int r = 0; r < o.Records; r++)
+                if (Field(o, r, 4) != -1) {
+                    try { Resolve(Field(o, r, 4), "snd", near); }
+                    catch (ScriptFault e) { return "record " + r + ": " + e.Message; }
+                }
         } else if (o.Type == "LogicStatement") {
             int results = 0;
             for (int r = 0; r < o.Records; r++) {
@@ -1216,6 +1246,25 @@ public class ScriptArchive {
                 placed.Add(AvatarValue(a, 0));
             }
         }
+        // The IDs ops 13 and 14 may name: its still pictures and animations.
+        HashSet<int> shown = new HashSet<int>();
+        foreach (int tag in new[] { 10, 11 })
+            foreach (ScriptObject p in TagObjects(room, tag)) {
+                if (p.Fault != "")
+                    return "tag " + tag + "'s " + p.Index + " fails its own check";
+                for (int r = 0; r < p.Records; r++)
+                    shown.Add(Field(p, r, 0));
+            }
+        // Its lines' avatars (tags 12, 14, 16; WP-158).
+        foreach (int tag in new[] { 12, 14, 16 })
+            foreach (ScriptObject s in TagObjects(room, tag)) {
+                if (s.Fault != "")
+                    return "tag " + tag + "'s " + s.Index + " fails its own check";
+                for (int r = 0; r < s.Records; r++)
+                    if (!placed.Contains(Field(s, r, 0)))
+                        SeqFaults[s.Index] = "record " + r + ": avatar " + Field(s, r, 0) + ", which room " + room.Index + " " + room.Name +
+                            " doesn't place";
+            }
         Func<int, string, string> want = (id, what) => sets.ContainsKey(id) ? "" : what + " names sequence " + id + ", which its sets don't have";
         string f = "";
         for (int r = 0; r < room.Records && f == ""; r++)
@@ -1228,6 +1277,20 @@ public class ScriptArchive {
                 for (int r = 0; r < s.Records && f == ""; r++)
                     f = want(Field(s, r, s.Type == "ExitSequenceSet" ? 4 : 0), "tag " + tag + "'s " + s.Name);
             }
+        // An exit's scene with no sequences in the exit set leaves at once
+        // (0x43E3F0, when 0x437AC0 gives -1): noted, not failed (WP-158).
+        HashSet<int> leaving = new HashSet<int>();
+        foreach (ScriptObject s in TagObjects(room, 5))
+            for (int r = 0; r < s.Records; r++)
+                leaving.Add(Field(s, r, 0));
+        foreach (ScriptObject e in TagObjects(room, 2)) {
+            if (e.Fault != "")
+                return "its exits " + e.Index + " fail their own check";
+            for (int r = 0; r < e.Records; r++)
+                if (!leaving.Contains(Field(e, r, 0)))
+                    RoomNotes.Add(room.Index + " " + room.Name + ": its exit to scene " + Field(e, r, 0) +
+                        " has no sequences in its exit set (tag 5), so it leaves at once");
+        }
         foreach (int tag in new[] { 19, 20 })
             foreach (ScriptObject pool in TagObjects(room, tag)) {
                 if (pool.Fault != "")
@@ -1250,14 +1313,26 @@ public class ScriptArchive {
             ScriptObject s = Objects[si];
             if (s.Fault != "")
                 continue;
-            for (int r = 0; r < s.Records; r++)
+            for (int r = 0; r < s.Records; r++) {
                 if ((Tag(s, r) == 0 || Tag(s, r) == 2) && !placed.Contains(Field(s, r, 2)) && SeqFaults != null)
                     SeqFaults[si] = "step " + r + ": op " + Tag(s, r) + " names avatar " + Field(s, r, 2) + ", which room " +
                         room.Index + " " + room.Name + " doesn't place";
+                // Ops 13 and 14 (0x437F30; WP-158): each ID, by the rooms
+                // whose sets hold the sequence.
+                if (Tag(s, r) == 13 || Tag(s, r) == 14) {
+                    string key = si + " " + r;
+                    if (!HideRooms.ContainsKey(key))
+                        HideRooms[key] = new List<string[]>();
+                    HideRooms[key].Add(new[] { shown.Contains(Field(s, r, 2)) ? "1" : "0", room.Index + " " + room.Name });
+                }
+            }
         }
         return "";
     }
     Dictionary<int, string> SeqFaults;
+    // For each op 13 or 14 ("<sequence> <step>"), each room that may play it
+    // and whether it has the ID ("1" or "0").
+    Dictionary<string, List<string[]>> HideRooms;
     public List<string> RoomNotes = new List<string>();
 
     // One line for each object of the room types (WP-157), after CheckRefs(),
@@ -1296,21 +1371,150 @@ public class ScriptArchive {
                 if (f != "")
                     o.Fault = f;
             }
+        // CharacterWithSound (WP-158): an avatar's ID and a sound.
+        Dictionary<int, string> clickMd5 = new Dictionary<int, string>();
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || o.Type != "CharacterWithSound")
+                continue;
+            if (TypeSizes[o.TypeIndex] != 8) {
+                o.Fault = "a CharacterWithSound of " + TypeSizes[o.TypeIndex] + " bytes, not 8";
+                continue;
+            }
+            if (o.Records == 0) {
+                o.Fault = "no records";
+                continue;
+            }
+            List<string> lines = new List<string>();
+            try {
+                for (int r = 0; r < o.Records; r++) {
+                    try { lines.Add(ClickLine(o, r, near)); }
+                    catch (ScriptFault e) { throw new ScriptFault("record " + r + ": " + e.Message); }
+                }
+            } catch (ScriptFault e) {
+                o.Fault = e.Message;
+                continue;
+            }
+            clickMd5[o.Index] = Md5Of(string.Join("\n", lines));
+        }
         // Then each room, which may fault a sequence it plays.
         SeqFaults = new Dictionary<int, string>();
+        HideRooms = new Dictionary<string, List<string[]>>();
         foreach (ScriptObject o in Objects)
             if (o.Fault == "" && o.Type == "CommonInteractionScene" && md5.ContainsKey(o.Index)) {
                 string f = RoomCheck(o);
                 if (f != "")
                     o.Fault = f;
             }
+        // An op 13 or 14 whose ID no room that may play it has is a fault;
+        // one that only some lack is noted: 0x437F30 then does nothing.
+        foreach (KeyValuePair<string, List<string[]>> p in HideRooms) {
+            string[] at = p.Key.Split(' ');
+            int si = int.Parse(at[0]), r = int.Parse(at[1]);
+            ScriptObject s = Objects[si];
+            List<string> lacking = new List<string>();
+            foreach (string[] x in p.Value)
+                if (x[0] == "0")
+                    lacking.Add(x[1]);
+            string what = "step " + r + ": op " + Tag(s, r) + " names ID " + Field(s, r, 2);
+            if (lacking.Count == p.Value.Count) {
+                if (!SeqFaults.ContainsKey(si))
+                    SeqFaults[si] = what + ", which no room that plays it has as a still picture or animation";
+            } else if (lacking.Count > 0) {
+                RoomNotes.Add(si + " " + s.Name + ": " + what + ", which " + string.Join(", ", lacking) + " lacks, so there it does nothing");
+            }
+        }
         foreach (KeyValuePair<int, string> p in SeqFaults)
             if (Objects[p.Key].Fault == "")
                 Objects[p.Key].Fault = p.Value;
         foreach (ScriptObject o in Objects)
             if (o.Fault == "" && md5.ContainsKey(o.Index))
                 rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, o.Records + " records, md5 " + md5[o.Index] });
+        ClickRows = new List<string[]>();
+        foreach (ScriptObject o in Objects)
+            if (o.Fault == "" && clickMd5.ContainsKey(o.Index))
+                ClickRows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, o.Records + " records, md5 " + clickMd5[o.Index] });
         return rows;
+    }
+    // The CharacterWithSound rows RoomRows() made (WP-158).
+    public List<string[]> ClickRows = new List<string[]>();
+
+    // Record r of a CharacterWithSound as text.
+    public string ClickLine(ScriptObject o, int r, List<Neighbour> near) {
+        return "avatar " + Field(o, r, 0) + " " + Named(Field(o, r, 4), "snd", near);
+    }
+
+    // A room's idle timer (0x42FF30) for some ticks, from a generator seeded
+    // with seed, after RoomRows(); every avatar is taken as free (WP-158).
+    public List<string> IdleTicks(ScriptObject room, int seed, int ticks, List<Neighbour> near) {
+        List<string> avatars = new List<string>();
+        List<bool> fidgets = new List<bool>();
+        Dictionary<int, string> byId = new Dictionary<int, string>();
+        foreach (ScriptObject list in TagObjects(room, 3))
+            for (int r = 0; r < list.Records; r++) {
+                ScriptObject a = Objects[ObjectOf(Field(list, r, 0))];
+                int sprites, channels;
+                List<int> labels;
+                CheckAnimation(Objects[ObjectOf(AvatarValue(a, 1))], near, out sprites, out channels, out labels);
+                avatars.Add(a.Name);
+                // 0x42EF70: its animation has label 3, 4 or 5.
+                fidgets.Add(labels.Contains(3) || labels.Contains(4) || labels.Contains(5));
+                byId[AvatarValue(a, 0)] = a.Name;
+            }
+        // Tags 16 and 14's lines, and 17 and 15's sequences, each in order.
+        Func<int, List<int[]>> lines = tag => {
+            List<int[]> l = new List<int[]>();
+            foreach (ScriptObject s in TagObjects(room, tag))
+                for (int r = 0; r < s.Records; r++)
+                    l.Add(new[] { Field(s, r, 0), Field(s, r, 4) });
+            return l;
+        };
+        Func<int, List<int>> ids = tag => {
+            List<int> l = new List<int>();
+            foreach (ScriptObject s in TagObjects(room, tag))
+                for (int r = 0; r < s.Records; r++)
+                    l.Add(Field(s, r, 0));
+            return l;
+        };
+        List<int[]> l16 = lines(16), l14 = lines(14);
+        List<int> s17 = ids(17), s15 = ids(15);
+        Func<int[], string> says = p => (byId.ContainsKey(p[0]) ? byId[p[0]] : "avatar " + p[0]) + " says " + Named(p[1], "snd", near);
+        Generator g = new Generator(seed);
+        List<string> output = new List<string>();
+        int fidgetCount = 0, timeouts = 0;
+        for (int k = 1; k <= ticks; k++) {
+            string what;
+            if (avatars.Count == 0) {
+                what = "no avatars";
+            } else if (fidgetCount < 4) {
+                int i = g.Draw(0, avatars.Count - 1);
+                what = fidgets[i] ? "fidget " + avatars[i] : avatars[i] + " has no fidgets";
+                fidgetCount++;
+            } else {
+                if (timeouts == 0 && l16.Count > 0) {
+                    what = says(l16[0]);
+                } else if (g.Draw(0, 1) == 0) {
+                    int n = l16.Count + l14.Count;
+                    if (n == 0) {
+                        what = "no lines";
+                    } else {
+                        int j = g.Draw(0, n - 1);
+                        what = says(j < l16.Count ? l16[j] : l14[j - l16.Count]);
+                    }
+                } else {
+                    int n = s17.Count + s15.Count;
+                    if (n == 0) {
+                        what = "no sequences";
+                    } else {
+                        int j = g.Draw(0, n - 1);
+                        what = "sequence " + (j < s17.Count ? s17[j] : s15[j - s17.Count]);
+                    }
+                }
+                fidgetCount = 0;
+                timeouts++;
+            }
+            output.Add("idle tick " + k + ": " + what);
+        }
+        return output;
     }
 
     // Check the references of every mapped object, after CheckSizes().
@@ -1475,7 +1679,7 @@ function Show-Fields($a, $o, $near) {
         return
     }
     for ($r = 0; $r -lt $o.Records; $r++) {
-        if ($o.Records -gt 1 -and $o.Type -notin [TerraGlyph151.ScriptArchive]::RoomTypes) { Write-Host "record ${r}:" }
+        if ($o.Records -gt 1 -and $o.Type -notin [TerraGlyph151.ScriptArchive]::RoomTypes -and $o.Type -ne 'CharacterWithSound') { Write-Host "record ${r}:" }
         switch ($o.Type) {
             'MummyApplication' {
                 for ($k = 0; $k -lt 51; $k++) {
@@ -1599,6 +1803,10 @@ function Show-Fields($a, $o, $near) {
                 # The room types (WP-157): each record as the rooms' line hashes it.
                 Write-Host ('  {0,3}  {1}' -f $r, $a.RoomLine($o, $r, $near))
             }
+            { $_ -eq 'CharacterWithSound' -and $a.IsGen2() } {
+                # WP-158: each record as the clicks' line hashes it.
+                Write-Host ('  {0,3}  {1}' -f $r, $a.ClickLine($o, $r, $near))
+            }
             default {
                 $size = $a.TypeSizes[$o.TypeIndex]
                 $bytes = $a.Member($o)
@@ -1702,6 +1910,39 @@ if ($Mouths) {
     exit 0
 }
 
+if ($Idle) {
+    # A room's idle timer (WP-158), from a seed.
+    $parts = @($Idle -split '[,\s]+' | Where-Object { $_ })
+    if ($files.Count -ne 1 -or -not $Name -or $parts.Count -ne 2) {
+        Write-Error '-Idle needs one archive, "<seed>,<ticks>" and -Name, a room.' -ErrorAction Continue
+        exit 2
+    }
+    $a = [TerraGlyph151.ScriptArchive]::new($files[0].FullName)
+    $near = Get-Neighbours $files[0]
+    $a.CheckSizes()
+    $a.CheckRefs($near)
+    $null = $a.RoomRows($near)
+    $i = $a.Find($Name)
+    if ($i -lt 0 -or $a.Objects[$i].Type -ne 'CommonInteractionScene') {
+        Write-Host "FAIL: there is no room $Name"
+        exit 1
+    }
+    $o = $a.Objects[$i]
+    if ($o.Fault) {
+        Write-Host "FAIL $($o.Index) $($o.Name): $($o.Fault)"
+        exit 1
+    }
+    try {
+        foreach ($x in $a.IdleTicks($o, [int]$parts[0], [int]$parts[1], $near)) { Write-Host $x }
+    } catch {
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        Write-Host "FAIL $($o.Index) $($o.Name): $($e.Message)"
+        exit 1
+    }
+    exit 0
+}
+
 if ($Name) {
     foreach ($f in $files) {
         $a = [TerraGlyph151.ScriptArchive]::new($f.FullName)
@@ -1751,6 +1992,7 @@ $rows = foreach ($f in $files) {
     $signIn = $a.SignInRows($near)
     $level = $a.LevelRows($near)
     $room = $a.RoomRows($near)
+    $clicks = $a.ClickRows
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -1783,6 +2025,9 @@ $rows = foreach ($f in $files) {
         $room | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.rooms.csv')) -NoTypeInformation -Encoding utf8
+        $clicks | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.clicks.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -1801,6 +2046,7 @@ $rows = foreach ($f in $files) {
         SignIn   = "$($signIn.Count)/$(@($a.Objects | Where-Object { $_.Type -in $signInTypes }).Count)"
         Level    = "$($level.Count)/$(@($a.Objects | Where-Object { $_.Type -in $levelTypes }).Count)"
         Rooms    = if ($a.IsGen2()) { "$($room.Count)/$(@($a.Objects | Where-Object { $_.Type -in [TerraGlyph151.ScriptArchive]::RoomTypes }).Count)" } else { 'Gen 3' }
+        Clicks   = if ($a.IsGen2()) { "$($clicks.Count)/$(@($a.Objects | Where-Object Type -EQ 'CharacterWithSound').Count)" } else { 'Gen 3' }
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
