@@ -11,6 +11,31 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-13 — WP-157 decisions (*Jinx*'s Game Center and the room engine)
+
+**Context.** WP-157 builds scene 12, the Game Center, the first of the
+game's 30 rooms. Drafting found that every room runs on one engine: a room
+record, a sequence player, avatars that lip-sync, clickables and exits.
+Jeff scoped the packet to the room and its arrival, with the clicks, the
+logic, the exits, the toolbar and the inventory left for later packets.
+The first arrival plays six films in the game's own codec, which nobody
+has mapped, and the room's clicks aren't in scope. The open questions were
+what to do with the films and what the room does after the arrival
+([WP-157](../work-packets/WP-157-jinx-gamecenter.md) §Decisions).
+
+**Decision (Jeff, 2026-12-13: the recommended option on both).**
+
+- **D1, the films in the arrival:** skipped for now. Each film the
+  sequence plays is logged and warned of by name, and the sequence goes on
+  as if it had ended. The films get a packet of their own, which can run
+  alongside this one. The option not taken was a films packet first, with
+  this one waiting for it.
+- **D2, after the arrival:** the room stays. The gang stand, the music
+  plays, and a click on the gang, a clickable or an exit is logged naming
+  what it would run. The option not taken was a warning and the main menu.
+
+---
+
 ## 2026-12-13 — WP-156 decisions (*Jinx*'s Level scene and the new mystery)
 
 **Context.** WP-156 builds the Level scene a new player's Play opens.
