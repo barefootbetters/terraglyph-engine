@@ -37,7 +37,13 @@
      10. each ClueList (WP-156): every clue checks, every suspect has a
          SuspectInformation, there is one final clue (suspect 5), and at
          each level every suspect has enough clues of its own (4 at Spooky,
-         3 above) and of the others (the rest of the 5).
+         3 above) and of the others (the rest of the 5);
+     11. the rooms' 17 types (WP-157), in Jinx and Activity Challenge only
+         (Case File #1 lays them out its own way): each record's tag or op
+         and its value, the sequences' value ops after their ops, the
+         avatars' tags, mouths, rest label and mouth sprite, the logic
+         statements' comparisons, and each room's sequence IDs in its sets
+         and its sequences' avatars among those it places.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -73,10 +79,21 @@
     of its records' fields as text; a ClueList's also names its final clue.
     The engine's level-3 "level" lines give the same text.
 
+    And <archive>.rooms.csv (WP-157): Index, Name, Type and Fields, one row
+    for each object of the room types that passes, its Fields "<n> records,
+    md5 <md5>", the MD5 of its records as -Name prints them, joined by
+    newlines. The engine's level-3 "room" lines give the same text.
+
     -Mystery replays the mystery Jinx's 0x4013E0 draws for a level, from the
     seeds the engine logged, and prints the engine's "mystery:" line:
     the culprit, the herring positions, the five clues, the final clue and
     slots 7-18 and 20. A wrong replay names the step that differs.
+
+    -Mouths prints the mouth an Avatar shows at each lip-sync tick over a
+    line (-Line), from the sound's own lip-sync bytes and the rule in
+    mmfw-sounds.md: "mouths <avatar> <archive> <member>: <ms> ms, <n>
+    lip-sync bytes, <t> ticks of <tick> ms, <mouths>", one digit a tick. The
+    engine's level-3 "mouths" lines give the same text.
 
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
@@ -112,11 +129,22 @@
     SUSPECT_STARRY, SUSPECT_ISHMAEL, SUSPECT_JOSEPH or SUSPECT_TURNBUCKLES,
     with case. Anything else, or none, draws the culprit.
 
+.PARAMETER Mouths
+    An Avatar's name: print its mouths over -Line. Needs one archive, with
+    the line's sounds archive in its folder. Writes no CSV.
+
+.PARAMETER Line
+    The line, a sound field in hex as a Sequence's op 1 holds it
+    (0x000001C0 is Mummy.MMA 448 in Jinx).
+
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx tools\exes\activity tools\exes\casefile1
 
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Name theMainMenuScene
+
+.EXAMPLE
+    pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mouths fredAAvatar -Line 0x000001C0
 
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mystery 1 -Seeds "11,22,33,44,55" -Culprit SUSPECT_JOSEPH
@@ -141,7 +169,11 @@ param(
 
     [string]$Seeds,
 
-    [string]$Culprit = ''
+    [string]$Culprit = '',
+
+    [string]$Mouths,
+
+    [string]$Line
 )
 
 Set-StrictMode -Version Latest
@@ -412,7 +444,7 @@ public class ScriptArchive {
         if (u == 0xFFFFFFFF)
             return "";
         int aid = (int)(u >> 16), member = (int)(u & 0xFFFF);
-        string tag = kind == "pict" ? "Pictures" : "Sounds";
+        string tag = kind == "pict" ? "Pictures" : kind == "film" ? "Films" : "Sounds";
         foreach (Neighbour a in near)
             if (a.Tag == tag && a.Id == aid) {
                 if (member >= a.Count)
@@ -561,6 +593,11 @@ public class ScriptArchive {
         { "SignInScene", 56 }, { "Letter", 8 }, { "TextDisplay", 10 }, { "SelectableTextDisplay", 22 }, { "CharacterToLetterMap", 6 },
         // And the Level scene's and the mystery's (WP-156).
         { "LevelScene", 24 }, { "ClueList", 10 }, { "ClueInformation", 32 }, { "SuspectList", 10 }, { "SuspectInformation", 12 },
+        // And the rooms' (WP-157).
+        { "GameCenterScene", 4 }, { "CommonInteractionScene", 10 }, { "Sequence", 10 }, { "SequenceSet", 8 }, { "ExitSequenceSet", 8 },
+        { "SceneAndGameState", 8 }, { "Avatar", 10 }, { "AvatarInstance", 14 }, { "LipsPicture", 6 }, { "Dialog", 8 },
+        { "LogicStatementPool", 4 }, { "LogicStatement", 10 }, { "AnimationObject", 14 }, { "PictureObject", 22 }, { "Clickable", 12 },
+        { "ExitMolecule", 22 }, { "SequenceIDs", 4 },
     };
 
     static string Md5Of(string text) {
@@ -921,6 +958,361 @@ public class ScriptArchive {
         return rows;
     }
 
+    // The rooms' types (WP-157), as Jinx reads them: the room record
+    // (CommonInteractionScene, 0x4353C0, its tags by the switch at 0x436CE0),
+    // the sequence player (0x440490), the avatars (0x42E980) and the logic
+    // (0x437550). Gen 2 only, an archive whose application is Jinx's or
+    // Activity Challenge's (MummyApplication, BonusApplication): Case File #1
+    // (Gen 3, SMApplication) lays these
+    // types out its own way, so its objects of them are listed, not checked.
+    public static readonly string[] RoomTypes = { "GameCenterScene", "CommonInteractionScene", "Sequence", "SequenceSet",
+        "ExitSequenceSet", "SceneAndGameState", "Avatar", "AvatarInstance", "LipsPicture", "Dialog", "LogicStatementPool",
+        "LogicStatement", "AnimationObject", "PictureObject", "Clickable", "ExitMolecule", "SequenceIDs" };
+
+    public static readonly string[] Gen2Applications = { "MummyApplication", "BonusApplication" };
+    public bool IsGen2() {
+        foreach (string t in TypeNames)
+            if (Array.IndexOf(Gen2Applications, t) >= 0)
+                return true;
+        return false;
+    }
+
+    // What each tag's value is: "pict", "snd", "film", "obj:<Type>" or "num".
+    public static readonly Dictionary<int, string> RoomTags = new Dictionary<int, string> {
+        { 0, "pict" }, { 1, "snd" }, { 2, "obj:ExitMolecule" }, { 3, "obj:AvatarInstance" }, { 4, "obj:ExitSequenceSet" },
+        { 5, "obj:ExitSequenceSet" }, { 6, "num" }, { 7, "num" }, { 8, "obj:Clickable" }, { 9, "obj:ToolbarScene" },
+        { 10, "obj:PictureObject" }, { 11, "obj:AnimationObject" }, { 12, "obj:CharacterWithSound" }, { 14, "obj:CharacterWithSound" },
+        { 15, "obj:SequenceIDs" }, { 16, "obj:CharacterWithSound" }, { 17, "obj:SequenceIDs" }, { 19, "obj:LogicStatementPool" },
+        { 20, "obj:LogicStatementPool" }, { 21, "obj:SceneAndGameState" }, { 22, "obj:SceneAndGameState" }, { 23, "obj:SequenceSet" },
+    };
+    public static readonly Dictionary<int, string> AvatarTags = new Dictionary<int, string> {
+        { 0, "num" }, { 1, "obj:Animation" }, { 2, "num" }, { 3, "num" }, { 4, "num" }, { 5, "num" }, { 6, "obj:LipsPicture" }, { 7, "pict" },
+    };
+    // The player's cases (0x440490): ops 1, 3, 30 and 32 are the values of
+    // the op before them; every other op it has is here.
+    public static readonly Dictionary<int, string> SequenceOps = new Dictionary<int, string> {
+        { 0, "num" }, { 1, "snd" }, { 2, "num" }, { 3, "num" }, { 4, "film" }, { 5, "obj:Animation" }, { 6, "num" }, { 7, "num" },
+        { 8, "num" }, { 9, "num" }, { 10, "num" }, { 11, "num" }, { 12, "num" }, { 13, "num" }, { 14, "num" }, { 15, "num" },
+        { 16, "num" }, { 17, "num" }, { 18, "num" }, { 19, "num" }, { 21, "num" }, { 23, "num" }, { 24, "num" }, { 25, "num" },
+        { 26, "num" }, { 27, "num" }, { 28, "obj:PictureObject" }, { 29, "num" }, { 30, "num" }, { 31, "num" }, { 32, "num" },
+        { 33, "num" }, { 34, "num" },
+    };
+    // The op each value op follows: 1 after 0, 3 after 2 or 6, 30 after 29, 32 after 31.
+    static readonly Dictionary<int, int[]> ValueOps = new Dictionary<int, int[]> {
+        { 1, new[] { 0 } }, { 3, new[] { 2, 6 } }, { 30, new[] { 29 } }, { 32, new[] { 31 } },
+    };
+
+    int Tag(ScriptObject o, int r) { return Field16(o, r, 0) & 0xFFFF; }
+    int U16At(ScriptObject o, int r, int off) { return Field16(o, r, off) & 0xFFFF; }
+
+    string Value(int v, string kind, List<Neighbour> near) {
+        return kind == "num" ? v.ToString() : Named(v, kind, near);
+    }
+
+    // Record r of a room type as text; a reference that doesn't land throws.
+    public string RoomLine(ScriptObject o, int r, List<Neighbour> near) {
+        switch (o.Type) {
+        case "GameCenterScene":
+            return "room " + Named(Field(o, r, 0), "obj:CommonInteractionScene", near);
+        case "CommonInteractionScene":
+        case "Sequence":
+        case "Avatar":
+        case "LogicStatement": {
+            int tag = Tag(o, r);
+            Dictionary<int, string> kinds = o.Type == "CommonInteractionScene" ? RoomTags : o.Type == "Sequence" ? SequenceOps :
+                o.Type == "Avatar" ? AvatarTags : null;
+            string kind = "num";
+            if (kinds != null && !kinds.TryGetValue(tag, out kind))
+                throw new ScriptFault((o.Type == "Sequence" ? "op " : "tag ") + tag + ", which Jinx's reader doesn't have");
+            if (o.Type == "LogicStatement" && tag > 14)
+                throw new ScriptFault("tag " + tag + ", which Jinx's reader doesn't have");
+            return tag + " " + Value(Field(o, r, 2), kind, near);
+        }
+        case "SequenceSet":
+            return Field(o, r, 0) + " " + Named(Field(o, r, 4), "obj:Sequence", near);
+        case "ExitSequenceSet":
+            return "scene " + Field(o, r, 0) + " sequence " + Field(o, r, 4);
+        case "SceneAndGameState":
+            if (Field(o, r, 4) < 0 || Field(o, r, 4) >= 91)
+                throw new ScriptFault("flag " + Field(o, r, 4) + ", past the game state's 91");
+            return "scene " + Field(o, r, 0) + " flag " + Field(o, r, 4);
+        case "AvatarInstance":
+            return Named(Field(o, r, 0), "obj:Avatar", near) + " at (" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ") layer " +
+                U16At(o, r, 8) + " dialog " + Named(Field(o, r, 10), "obj:Dialog", near);
+        case "LipsPicture": {
+            byte[] m = Member(o);
+            return Named(Field(o, r, 0), "pict", near) + " " + m[r * 6 + 4] + " " + m[r * 6 + 5];
+        }
+        case "Dialog":
+            return Field(o, r, 0) + " " + Field(o, r, 4);
+        case "LogicStatementPool":
+            return Named(Field(o, r, 0), "obj:LogicStatement", near);
+        case "AnimationObject":
+            return "id " + Field(o, r, 0) + " layer " + U16At(o, r, 4) + " " + Named(Field(o, r, 6), "obj:Animation", near) +
+                " cursor " + Field(o, r, 10);
+        case "PictureObject":
+            return "id " + Field(o, r, 0) + " " + Named(Field(o, r, 4), "pict", near) + " layer " + U16At(o, r, 8) + " at (" +
+                Field16(o, r, 10) + ", " + Field16(o, r, 12) + ") " + Named(Field(o, r, 14), "pict", near) + " cursor " + Field(o, r, 18);
+        case "Clickable":
+            return "id " + Field(o, r, 0) + " layer " + U16At(o, r, 4) + " " + U16At(o, r, 6) + " " +
+                Named(Field(o, r, 8), "obj:Animation", near);
+        case "ExitMolecule":
+            return "scene " + Field(o, r, 0) + " (" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ")-(" + Field16(o, r, 8) + ", " +
+                Field16(o, r, 10) + ") layer " + U16At(o, r, 12) + " " + Named(Field(o, r, 14), "pict", near) + " cursor " + Field(o, r, 18);
+        case "SequenceIDs":
+            return Field(o, r, 0).ToString();
+        }
+        throw new ScriptFault("not a room type");
+    }
+
+    // What is wrong with a room object's records as a whole, or "".
+    string RoomFault(ScriptObject o, List<Neighbour> near) {
+        if (o.Records == 0)
+            return "no records";
+        if (o.Type == "Sequence") {
+            for (int r = 0; r < o.Records; r++) {
+                int op = Tag(o, r), v = Field(o, r, 2);
+                string at = "step " + r + ": ";
+                int[] after;
+                if (ValueOps.TryGetValue(op, out after) && (r == 0 || Array.IndexOf(after, Tag(o, r - 1)) < 0))
+                    return at + "op " + op + " isn't after op " + string.Join(" or ", after);
+                foreach (KeyValuePair<int, int[]> p in ValueOps)
+                    if (Array.IndexOf(p.Value, op) >= 0 && (r + 1 >= o.Records || Tag(o, r + 1) != p.Key))
+                        return at + "op " + op + " isn't followed by op " + p.Key;
+                if (op == 29 && (v < 0 || v >= 26))
+                    return at + "slot " + v + ", past the game state's 26";
+                if (op == 31 && (v < 0 || v >= 91))
+                    return at + "flag " + v + ", past the game state's 91";
+                if (op == 32 && v != 0 && v != 1)
+                    return at + "flag value " + v + ", not 0 or 1";
+                if (op == 34 && v <= 0)
+                    return at + "a wait of " + v + " ms";
+            }
+        } else if (o.Type == "Avatar") {
+            int[] seen = new int[8];
+            for (int r = 0; r < o.Records; r++)
+                seen[Tag(o, r)]++;
+            for (int t = 0; t < 6; t++)
+                if (seen[t] != 1)
+                    return "tag " + t + " " + seen[t] + " times, not once";
+            if (seen[6] == 0)
+                return "no mouths (tag 6)";
+            if (seen[7] > 1)
+                return "tag 7 " + seen[7] + " times";
+            int ai = ObjectOf(AvatarValue(o, 1)), sprites, channels;
+            List<int> labels;
+            if (ai < 0 || CheckAnimation(Objects[ai], near, out sprites, out channels, out labels) != "")
+                return "its animation " + ai + " fails its own check";
+            // Its rest label; the talking label, 6 (0x440575), is gone to only
+            // when it speaks, and Activity Challenge's skier has none.
+            if (!labels.Contains(AvatarValue(o, 2)))
+                return "its animation has no label " + AvatarValue(o, 2) + " (tag 2, at rest)";
+            if (AvatarValue(o, 3) < 0 || AvatarValue(o, 3) >= sprites)
+                return "its mouth sprite " + AvatarValue(o, 3) + ", but the animation has " + sprites;
+        } else if (o.Type == "LogicStatement") {
+            int results = 0;
+            for (int r = 0; r < o.Records; r++) {
+                int tag = Tag(o, r);
+                string at = "record " + r + ": ";
+                if (tag == 8) {
+                    int op = Field(o, r, 2);
+                    if (op < 0 || op > 5)
+                        return at + "comparison " + op + ", not 0-5 (0x437A08)";
+                    for (int k = 1; k <= 2; k++)
+                        if (r + k >= o.Records || Tag(o, r + k) < 9 || Tag(o, r + k) > 13)
+                            return at + "a comparison not followed by two operands (tags 9-13)";
+                    r += 2;
+                } else if (tag >= 9 && tag <= 13) {
+                    return at + "an operand (tag " + tag + ") with no comparison before it";
+                } else if (tag == 14) {
+                    results++;
+                    if (r != o.Records - 1)
+                        return at + "its sequence (tag 14) isn't the last record";
+                }
+            }
+            if (results != 1)
+                return results + " sequences (tag 14), not 1";
+        }
+        return "";
+    }
+
+    public int AvatarValue(ScriptObject o, int tag) {
+        for (int r = 0; r < o.Records; r++)
+            if (Tag(o, r) == tag)
+                return Field(o, r, 2);
+        return 0;
+    }
+
+    // An avatar's mouth at each lip-sync tick over a line (LipsThread's
+    // 0x441C70): the tick every tag 4 ms from 0 while the sound plays; the
+    // level, the sound's lip-sync byte at place / 40 as a signed char, or 0
+    // past its end (0x4116D0); the first mouth (tag 6, in order) whose
+    // threshold is above the level, compared unsigned, else the last; held
+    // within one of the tick before, from mouth 0. Returns the mouths as
+    // digits. The engine's "mouths" line gives the same.
+    public string Mouths(ScriptObject avatar, byte[] lip, long lengthMs, out int tick) {
+        tick = AvatarValue(avatar, 4);
+        if (tick <= 0)
+            throw new ScriptFault("its lip-sync tick (tag 4) is " + tick + " ms");
+        List<uint> thresholds = new List<uint>();
+        for (int r = 0; r < avatar.Records; r++)
+            if (Tag(avatar, r) == 6) {
+                int li = ObjectOf(Field(avatar, r, 2));
+                if (li < 0 || Objects[li].Type != "LipsPicture")
+                    throw new ScriptFault("record " + r + " isn't a LipsPicture");
+                byte[] m = Member(Objects[li]);
+                thresholds.Add(m[4]);
+            }
+        if (thresholds.Count == 0)
+            throw new ScriptFault("no mouths (tag 6)");
+        StringBuilder sb = new StringBuilder();
+        int prev = 0;
+        for (long t = 0; t < lengthMs; t += tick) {
+            long at = t / 40;
+            uint level = at < lip.Length ? (uint)(int)(sbyte)lip[at] : 0;
+            int mouth = thresholds.Count - 1;
+            for (int k = 0; k < thresholds.Count; k++)
+                if (level < thresholds[k]) {
+                    mouth = k;
+                    break;
+                }
+            mouth = Math.Max(prev - 1, Math.Min(prev + 1, mouth));
+            prev = mouth;
+            sb.Append("0123456789abcdefghijklmnopqrstuvwxyz"[Math.Min(mouth, 35)]);
+        }
+        return sb.ToString();
+    }
+
+    // The objects a room's records name with a tag, that pass.
+    List<ScriptObject> TagObjects(ScriptObject room, int tag) {
+        List<ScriptObject> list = new List<ScriptObject>();
+        for (int r = 0; r < room.Records; r++)
+            if (Tag(room, r) == tag) {
+                int i = ObjectOf(Field(room, r, 2));
+                if (i >= 0)
+                    list.Add(Objects[i]);
+            }
+        return list;
+    }
+
+    // A room's checks across its objects: every sequence ID it names is in
+    // its sequence sets, and every sequence there names only avatars it places.
+    string RoomCheck(ScriptObject room) {
+        Dictionary<int, int> sets = new Dictionary<int, int>();
+        foreach (ScriptObject s in TagObjects(room, 23)) {
+            if (s.Fault != "")
+                return "its sequence set " + s.Index + " fails its own check";
+            for (int r = 0; r < s.Records; r++)
+                sets[Field(s, r, 0)] = ObjectOf(Field(s, r, 4));
+        }
+        HashSet<int> placed = new HashSet<int>();
+        foreach (ScriptObject list in TagObjects(room, 3)) {
+            if (list.Fault != "")
+                return "its avatars " + list.Index + " fail their own check";
+            for (int r = 0; r < list.Records; r++) {
+                ScriptObject a = Objects[ObjectOf(Field(list, r, 0))];
+                if (a.Fault != "")
+                    return "its avatar " + a.Index + " fails its own check";
+                placed.Add(AvatarValue(a, 0));
+            }
+        }
+        Func<int, string, string> want = (id, what) => sets.ContainsKey(id) ? "" : what + " names sequence " + id + ", which its sets don't have";
+        string f = "";
+        for (int r = 0; r < room.Records && f == ""; r++)
+            if (Tag(room, r) == 6)
+                f = want(Field(room, r, 2), "tag 6");
+        foreach (int tag in new[] { 4, 5, 15, 17 })
+            foreach (ScriptObject s in TagObjects(room, tag)) {
+                if (s.Fault != "")
+                    return "tag " + tag + "'s " + s.Index + " fails its own check";
+                for (int r = 0; r < s.Records && f == ""; r++)
+                    f = want(Field(s, r, s.Type == "ExitSequenceSet" ? 4 : 0), "tag " + tag + "'s " + s.Name);
+            }
+        foreach (int tag in new[] { 19, 20 })
+            foreach (ScriptObject pool in TagObjects(room, tag)) {
+                if (pool.Fault != "")
+                    return "tag " + tag + "'s " + pool.Index + " fails its own check";
+                for (int r = 0; r < pool.Records && f == ""; r++) {
+                    ScriptObject st = Objects[ObjectOf(Field(pool, r, 0))];
+                    if (st.Fault != "")
+                        return "statement " + st.Index + " fails its own check";
+                    // A statement whose sequence the room's sets lack is noted:
+                    // Jinx's pizzeria without Turnbuckles names one (107).
+                    int id = Field(st, (int)st.Records - 1, 2);
+                    if (!sets.ContainsKey(id))
+                        RoomNotes.Add(room.Index + " " + room.Name + ": statement " + st.Name + " names sequence " + id + ", which its sets don't have");
+                }
+            }
+        if (f != "")
+            return f;
+        // Each sequence's speakers and players (ops 0 and 2, found by 0x437A20).
+        foreach (int si in sets.Values) {
+            ScriptObject s = Objects[si];
+            if (s.Fault != "")
+                continue;
+            for (int r = 0; r < s.Records; r++)
+                if ((Tag(s, r) == 0 || Tag(s, r) == 2) && !placed.Contains(Field(s, r, 2)) && SeqFaults != null)
+                    SeqFaults[si] = "step " + r + ": op " + Tag(s, r) + " names avatar " + Field(s, r, 2) + ", which room " +
+                        room.Index + " " + room.Name + " doesn't place";
+        }
+        return "";
+    }
+    Dictionary<int, string> SeqFaults;
+    public List<string> RoomNotes = new List<string>();
+
+    // One line for each object of the room types (WP-157), after CheckRefs(),
+    // as the engine logs it at resource level 3: "<Index> <Name> <Type> <n>
+    // records, md5 <md5>", the MD5 of its records as RoomLine() gives them,
+    // joined by "\n". Faulted objects get no line.
+    public List<string[]> RoomRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        if (!IsGen2())
+            return rows;
+        Dictionary<int, string> md5 = new Dictionary<int, string>();
+        // Each object on its own, the avatars' and statements' parts first.
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || Array.IndexOf(RoomTypes, o.Type) < 0)
+                continue;
+            int size;
+            if (Sizes.TryGetValue(o.Type, out size) && TypeSizes[o.TypeIndex] != size) {
+                o.Fault = "a " + o.Type + " of " + TypeSizes[o.TypeIndex] + " bytes, not " + size;
+                continue;
+            }
+            List<string> lines = new List<string>();
+            try {
+                for (int r = 0; r < o.Records; r++) {
+                    try { lines.Add(RoomLine(o, r, near)); }
+                    catch (ScriptFault e) { throw new ScriptFault("record " + r + ": " + e.Message); }
+                }
+            } catch (ScriptFault e) {
+                o.Fault = e.Message;
+                continue;
+            }
+            md5[o.Index] = Md5Of(string.Join("\n", lines));
+        }
+        foreach (ScriptObject o in Objects)
+            if (o.Fault == "" && md5.ContainsKey(o.Index) && o.Type != "CommonInteractionScene") {
+                string f = RoomFault(o, near);
+                if (f != "")
+                    o.Fault = f;
+            }
+        // Then each room, which may fault a sequence it plays.
+        SeqFaults = new Dictionary<int, string>();
+        foreach (ScriptObject o in Objects)
+            if (o.Fault == "" && o.Type == "CommonInteractionScene" && md5.ContainsKey(o.Index)) {
+                string f = RoomCheck(o);
+                if (f != "")
+                    o.Fault = f;
+            }
+        foreach (KeyValuePair<int, string> p in SeqFaults)
+            if (Objects[p.Key].Fault == "")
+                Objects[p.Key].Fault = p.Value;
+        foreach (ScriptObject o in Objects)
+            if (o.Fault == "" && md5.ContainsKey(o.Index))
+                rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, o.Records + " records, md5 " + md5[o.Index] });
+        return rows;
+    }
+
     // Check the references of every mapped object, after CheckSizes().
     public void CheckRefs(List<Neighbour> near) {
         foreach (ScriptObject o in Objects) {
@@ -1083,7 +1475,7 @@ function Show-Fields($a, $o, $near) {
         return
     }
     for ($r = 0; $r -lt $o.Records; $r++) {
-        if ($o.Records -gt 1) { Write-Host "record ${r}:" }
+        if ($o.Records -gt 1 -and $o.Type -notin [TerraGlyph151.ScriptArchive]::RoomTypes) { Write-Host "record ${r}:" }
         switch ($o.Type) {
             'MummyApplication' {
                 for ($k = 0; $k -lt 51; $k++) {
@@ -1203,6 +1595,10 @@ function Show-Fields($a, $o, $near) {
                 Write-Host "  animation   $(& $name ($a.Field($o, $r, 12)) 'obj:Animation')"
                 Write-Host "  Yes goes to scene $($a.Field($o, $r, 16))"
             }
+            { $_ -in [TerraGlyph151.ScriptArchive]::RoomTypes -and $a.IsGen2() } {
+                # The room types (WP-157): each record as the rooms' line hashes it.
+                Write-Host ('  {0,3}  {1}' -f $r, $a.RoomLine($o, $r, $near))
+            }
             default {
                 $size = $a.TypeSizes[$o.TypeIndex]
                 $bytes = $a.Member($o)
@@ -1244,6 +1640,68 @@ if ($Mystery -ge 0) {
     exit 0
 }
 
+if ($Mouths) {
+    # An avatar's mouths over a line (WP-157): the sound's lip-sync bytes and
+    # length from its sounds archive in the same folder (mmfw-sounds.md).
+    if ($files.Count -ne 1 -or -not $Line) {
+        Write-Error '-Mouths needs one archive and -Line.' -ErrorAction Continue
+        exit 2
+    }
+    $a = [TerraGlyph151.ScriptArchive]::new($files[0].FullName)
+    $near = Get-Neighbours $files[0]
+    $a.CheckSizes()
+    $a.CheckRefs($near)
+    $null = $a.RoomRows($near)
+    $i = $a.Find($Mouths)
+    if ($i -lt 0 -or $a.Objects[$i].Type -ne 'Avatar') {
+        Write-Host "FAIL: there is no Avatar $Mouths"
+        exit 1
+    }
+    $o = $a.Objects[$i]
+    if ($o.Fault) {
+        Write-Host "FAIL $($o.Index) $($o.Name): $($o.Fault)"
+        exit 1
+    }
+    $value = [uint32]0
+    if (-not [uint32]::TryParse(($Line -replace '^0x', ''), [System.Globalization.NumberStyles]::HexNumber, $null, [ref]$value)) {
+        Write-Host "FAIL: -Line $Line isn't a sound field in hex"
+        exit 1
+    }
+    $id = [int]($value -shr 16)
+    $member = [int]($value -band 0xFFFF)
+    $archive = $near | Where-Object { $_.Tag -eq 'Sounds' -and $_.Id -eq $id } | Select-Object -First 1
+    if (-not $archive -or $member -ge $archive.Count) {
+        Write-Host "FAIL: -Line $Line lands in no sounds archive in the folder"
+        exit 1
+    }
+    $bytes = [System.IO.File]::ReadAllBytes((Join-Path $files[0].DirectoryName $archive.File))
+    $u16 = { param($p) [int]$bytes[$p] -shl 8 -bor $bytes[$p + 1] }
+    $u32 = { param($p) [long](& $u16 $p) * 65536 + (& $u16 ($p + 2)) }
+    $n = & $u16 0x22
+    $block = 0x2A + 40 * $n
+    $flags = $bytes[$block + 2 + $member]
+    $lipCount = & $u32 ($block + 2 + 2 * $n + 4 * $member)
+    $size = & $u32 ($block + 2 + 6 * $n + 4 * $member)
+    $start = & $u32 (0x24 + 4 * $member)
+    $rate = switch ($flags -band 3) { 0 { 11025 } 1 { 22050 } default { 44100 } }
+    $channels = if ($flags -band 8) { 2 } else { 1 }
+    $lengthMs = [long][math]::Floor(($size / (2 * $channels)) * 1000 / $rate)
+    $lip = [byte[]]::new($lipCount)
+    if ($lipCount -gt 0) { [Array]::Copy($bytes, $start, $lip, 0, $lipCount) }
+    $tick = 0
+    try {
+        $digits = $a.Mouths($o, $lip, $lengthMs, [ref]$tick)
+    } catch {
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        Write-Host "FAIL $($o.Index) $($o.Name): $($e.Message)"
+        exit 1
+    }
+    Write-Host ('mouths {0} {1} {2}: {3} ms, {4} lip-sync bytes, {5} ticks of {6} ms, {7}' -f $o.Name, $archive.File, $member, $lengthMs,
+        $lipCount, $digits.Length, $tick, $digits)
+    exit 0
+}
+
 if ($Name) {
     foreach ($f in $files) {
         $a = [TerraGlyph151.ScriptArchive]::new($f.FullName)
@@ -1255,6 +1713,7 @@ if ($Name) {
         $null = $a.SoundRows($near)
         $null = $a.SignInRows($near)
         $null = $a.LevelRows($near)
+        $null = $a.RoomRows($near)
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -1291,12 +1750,14 @@ $rows = foreach ($f in $files) {
     $sound = $a.SoundRows($near)
     $signIn = $a.SignInRows($near)
     $level = $a.LevelRows($near)
+    $room = $a.RoomRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
     foreach ($x in $a.AnimFaults) { Write-Host "FAIL $($f.Name) $x" }
     foreach ($x in $a.EndJumps) { Write-Host "note $($f.Name) $x, which no frame has, so the animation ends there" }
     foreach ($x in $a.LevelNotes) { Write-Host "note $($f.Name) $x" }
+    foreach ($x in $a.RoomNotes) { Write-Host "note $($f.Name) $x" }
     $bad += $failed.Count + $a.AnimFaults.Count
     if (-not $NoCsv) {
         $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
@@ -1319,6 +1780,9 @@ $rows = foreach ($f in $files) {
         $level | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.level.csv')) -NoTypeInformation -Encoding utf8
+        $room | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.rooms.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -1336,6 +1800,7 @@ $rows = foreach ($f in $files) {
         Sound    = "$($sound.Count)/$(@($a.Objects | Where-Object { $_.Type -in 'Slider', 'SoundScene' }).Count)"
         SignIn   = "$($signIn.Count)/$(@($a.Objects | Where-Object { $_.Type -in $signInTypes }).Count)"
         Level    = "$($level.Count)/$(@($a.Objects | Where-Object { $_.Type -in $levelTypes }).Count)"
+        Rooms    = if ($a.IsGen2()) { "$($room.Count)/$(@($a.Objects | Where-Object { $_.Type -in [TerraGlyph151.ScriptArchive]::RoomTypes }).Count)" } else { 'Gen 3' }
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }

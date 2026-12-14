@@ -694,6 +694,257 @@ records (`0x401BA0`, `0x419DB0`). Observed (code). Nothing found reads
 The suspect's ID (0–4), then two u32s: 1–5, and 156–164. Nothing found
 reads them. Unknown.
 
+## The rooms
+
+Traced for WP-157 in *Jinx*'s `Scooby.exe`. *Jinx* has 30 rooms and
+Activity Challenge 3, each a `CommonInteractionScene`; *Case File #1*'s
+12 use the same type names with other tags (its rooms have tags 25 and 26,
+and its `Avatar`s name a `ThreeStateButton`), so it is Gen 3's layout and
+isn't mapped here.
+
+Four of the types are **tagged records**: 10 bytes, a u16 tag and a u32
+value at offset 2 (the last 4 bytes 0 in every record on hand). The reader
+switches on the tag and reads the value as the tag says.
+
+### `GameCenterScene` (4 bytes)
+
+Scene 12 (case `0x40291D`) makes a `SceneGameCenter` (`0x228` bytes, vtable
+`0x47943C`, constructor `0x44DD50`). It opens `theGameCenterScene` (500),
+whose one field is its room, `theGenterCommonInfo` (499), and passes it to
+the room base with scene number 12. Observed (code).
+
+### `CommonInteractionScene` (10-byte tagged records)
+
+The room base, `CommonInteractionScene` (constructor `0x4353C0`, vtable
+`0x47816C`). It writes its scene number to `+0x1F8` and to slot 2, then
+reads each record by its tag (jump table `0x436CE0`). Observed (code),
+unless the table says files.
+
+| Tag | Handler | Value | What the room does with it | Evidence |
+|---|---|---|---|---|
+| 0 | `0x4355EE` | picture | the background, at layer 100 (`0x431890`) | code |
+| 1 | `0x4356AF` | sound | the music: plays, looping, unless it already is (`0x43CB90`); −1 stops it | code |
+| 2 | `0x435701` | `ExitMolecule` | the exits | code, files |
+| 3 | `0x4358A3` | `AvatarInstance` | the gang: each one built (below), kept in `+0x7C` | code |
+| 4 | `0x435B75` | `ExitSequenceSet` | the entrances, by the scene before (`+0x94`) | code |
+| 5 | `0x435D4D` | `ExitSequenceSet` | the exits' sequences | files |
+| 6 | `0x435E37` | number | the first arrival's sequence ID (`+0xC4`) | code |
+| 7 | `0x436937` | number | stored at `+0xC8`. In 3 rooms. Unknown | code |
+| 8 | `0x435EA3` | `Clickable` | the clickables | files |
+| 9 | `0x436020` | `ToolbarScene` | the toolbar | files |
+| 10 | `0x4360B1` | `PictureObject` | still pictures | files |
+| 11 | `0x4362A8` | `AnimationObject` | animations | files |
+| 12, 14, 16 | `0x436565`, `0x4365A9`, `0x436642` | `CharacterWithSound` | lines kept at `+0xF4`, `+0x100`, `+0x118`; 12's with a random draw (`+0x140`) | code |
+| 15, 17 | `0x4365BF`, `0x43666B` | `SequenceIDs` | the timeout sequences | code, files |
+| 18 | `0x4366EE` | an object list | no room on hand has it | code |
+| 19 | `0x436787` | `LogicStatementPool` | the logic pool (`+0x20C`) | code |
+| 20 | `0x436861` | `LogicStatementPool` | the startup pool (`+0x218`) | code |
+| 21 | `0x435C15` | `SceneAndGameState` | the first-time entrance set (`+0xA0`) | code |
+| 22 | `0x435CB1` | `SceneAndGameState` | the first-time exit set | files |
+| 23 | `0x435ABD` | `SequenceSet` | the room's sequences, by ID (`+0x88`); a room may have several | code |
+
+Tag 13's entry in the table is 0; no room has it. *Jinx*'s 442 records use 22 tags, and
+Activity Challenge's 22 records 11 of them.
+
+`theGenterCommonInfo` (499), 21 records: background `Mummy.MMP` 16
+(`BKGD_GameCenter.PICT`), music `Mummy.MMA` 1144 (`GameCenter.aif`), exits
+453, gang 454, sets 495 and 442, clickables 496, entrances 490, exit
+sequences 493, first arrival 50, toolbar 387, pictures 498, animations 497,
+lines 399 and 405, timeouts 437 and 494, logic 488, startup 489, first-time
+sets 491 and 492.
+
+### The arrival
+
+`0x437230`, at the end of the constructor, picks how the room starts.
+Observed (code).
+
+1. If the player's mark for the room's scene (`gamestate+0x38`,
+   `0x430F50`) is 0 and tag 6 is set, it plays tag 6's sequence: the
+   **first arrival**.
+2. Otherwise the logic pool (tag 19): the first statement whose conditions
+   hold (`0x437550`, below) names the sequence, with the context (3, 3, …),
+   its sixth value the scene before (the application's `+0x188`).
+3. Otherwise the entrance set (tag 4) by the scene before:
+   - `0x437AF0` looks the scene up in the first-time set (tag 21): not
+     listed, 2; listed with its flag 0, 0, and the flag is set; else 1.
+   - `0x437BB0` takes the set's sequences for that scene, n of them: for 0,
+     the first; for 1, one at random in 1 to n − 1 (none if n is 1); for 2,
+     any at random. The random draw is the room's generator (`+0x140`,
+     `0x42B950`).
+4. Then each statement of the startup pool (tag 20) whose conditions hold,
+   with the context (5, 3, …), runs its sequence silently, for its state
+   changes (`0x440120` with its third argument 1).
+5. The room's destructor (`0x436D60`) sets the mark (`0x430F30`). The mark
+   is the save's field 6 (52 bytes), the flags its field 3 (91 bytes).
+
+A sequence ID is found in the room's sets (tag 23). The Game Center's
+entrance set (490) lists scenes 21, 14 and 34, seven sequences each, and
+its first-time set (491) gives them flags 9, 10 and 11. A player arriving
+from Sign In (9) or the Level scene (3) gets no entrance.
+
+### `Sequence` (10-byte tagged records)
+
+The sequence player (`0x440490`) runs a sequence's steps until one has to
+wait: while its talk count (`+0x34`) is above 0, or its flags `+0x38`
+(a delay), `+0x39` (op 33), `+0x3A` (a film) or `+0x3B` (an animation) are
+set, it returns. At the end it calls the room (`0x434DC0`). Silently
+(`+0x4A`), ops 0, 2, 4, 5, 33 and 34 are skipped. Ops 1, 3, 30 and 32 are
+the values of the op before them, read by tag (`0x401BA0`): a step of op 0
+reads its sound from the next step, which must be op 1. Observed (code).
+
+| Op | Value | Does | In *Jinx* |
+|---|---|---|---|
+| 0, 1 | avatar ID; sound | the avatar (`0x437A20`, by ID among the room's) says the sound: talk count + 1, its vtable `+4` (`0x42EEE0`), label 6, the line's end calls back `0x440320` | 568 |
+| 2, 3 | avatar ID; label | the avatar's vtable `+8` (`0x42F410` → `0x441A10`): back to its rest label, then to this label | 371 |
+| 4 | film | plays a film (`0x440F30`) and waits (`+0x3A`) | 102 |
+| 5 | `Animation` | plays it full screen (`0x439E30`) and waits (`+0x3B`) | 5 |
+| 6, 3 | ID; label | an `AnimationObject` by ID (`0x437D20`) to a label (`0x4064C0`) | 3 |
+| 7, 8 | number | the scene's vtable `+0x38`, `+0x3C` | 10, 9 |
+| 9 | scene | the application's vtable `+0x6C` | 41 |
+| 10, 12 | 0 | the scene's vtable `+0x44`, `+0x40` | 13, 2 |
+| 11 | 0 | `0x438230` | 7 |
+| 13, 14 | ID | `0x437F30` with 1, with 0 | 3, 42 |
+| 15 | 0 | the room's music again, looping (`0x43CC30`) | 19 |
+| 16 | 0 | the music stopped (`0x43CC50`) | 20 |
+| 17, 18, 19 | number | `0x438320`, `0x438420`, `0x438490` | 13, 0, 8 |
+| 21, 23, 25, 27 | number | `0x404410` | 0 |
+| 24, 26 | number | lists | 0 |
+| 28 | `PictureObject` | pictures made (`0x431890`) | 2 |
+| 29, 30 | slot; value | slot ← value (`0x430E20`) | 11 |
+| 31, 32 | flag; 0 or 1 | flag ← byte (`0x430E00`) | 48 |
+| 33 | 0 | waits until the talking is done (`+0x39`) | 730 |
+| 34 | ms | waits (`+0x38`) | 28 |
+
+Ops 20 and 22, and any above 34, fall through the switch: the step is
+skipped. What ops 6–14, 17–19 and 21–28 do in a room is the clicks
+packet's; the arrival and the Game Center's entrances use 0–5, 15, 16,
+29–34.
+
+`theGameCenterSequenceFirstArrival` (458), 21 steps: op 16; films
+`Mummy.MMF` 2, `Mummy_HD.MMF` 2 and 3; op 33; animation 450 `Intro_01d`;
+op 33; films `Mummy.MMF` 3, `Mummy_HD.MMF` 0; op 33; animation 451
+`GCfirstEntry_02a`; op 33; film `Mummy_HD.MMF` 1; op 33; op 15; avatar 2
+(Fred) says `Mummy.MMA` 448; op 33; avatar 4 (Shaggy) says 449; op 33.
+
+### `SequenceSet` (8 bytes)
+
+A sequence's ID (u32), then the `Sequence`. The Game Center's (495) has
+31: IDs 49–73, 75–77, and the timeouts 155–157; `theGangOutsideGenericTimeoutSequenceSet` (442) 10.
+
+### `ExitSequenceSet` (8 bytes) and `SceneAndGameState` (8 bytes)
+
+`ExitSequenceSet`: a scene number and a sequence ID. `SceneAndGameState`:
+a scene number and a flag (0–90) of the game state.
+
+### `AvatarInstance` (14 bytes)
+
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | the `Avatar` | object | Observed (code): `0x42E980` |
+| `4` | where its animation's origin goes | point (`0x419D80`), to `0x406210` | Observed (code) |
+| `8` | the animation's layer | u16, to `0x406250` | Observed (code) |
+| `0xA` | its `Dialog` | object | Observed (code): each record with offset 4 ≠ −1 kept at `+0x24` |
+
+`theGameCenterAvatarInstances` (454): Daphne (3) at (375, 210) layer 401,
+Fred (2) (325, 200) 501, Scooby (1) (156, 250) 701, Shaggy (4) (460, 205)
+801, Velma (5) (265, 240) 601. The room builds Scooby (ID 1) as a `0x54`
+avatar (`0x42F470`) and the rest as `0x3C` ones (`0x42F270`); both build
+the base, `0x42E980`.
+
+### `Avatar` (10-byte tagged records)
+
+Read by `0x42E980` (vtable `0x477C30`, jump table `0x42EE3C`). Observed
+(code).
+
+| Tag | Value | What it is |
+|---|---|---|
+| 0 | number | its ID (`+0x20`), as sequences name it |
+| 1 | `Animation` | its animation |
+| 2 | number | its rest label: gone to when it is built and before op 2's label (`0x4414C0`, `0x441A10`) |
+| 3 | number | its mouth sprite, the animation's sprite the mouths are drawn on |
+| 4 | number | the lip-sync tick, in ms |
+| 5 | number | the channels added to its animation's (`0x441340` adds 5's + 1); the last is the voice channel, at the dialog volume (slot 5), the rest at the effects volume (slot 6) |
+| 6 | `LipsPicture` | a mouth, in order; once for each |
+| 7 | picture | Unknown: kept at `+0x38` |
+
+Every *Jinx* and Activity Challenge avatar has 2, 8, 80 and 1 for tags 2–5.
+Talking (op 0) goes to label 6 and plays the sound on the voice channel;
+`daphneAAvatar` (29): `Daphne_A` (1), label 6 shows the body (`HD.MMP` 229)
+at (0, 0) and sprite 8 at (17, 0), layer 9, with `DaphneA_LIPs_0001`, and
+loops. Which mouth is drawn: [`mmfw-sounds.md`](mmfw-sounds.md#lip-sync).
+
+### `LipsPicture` (6 bytes)
+
+A picture, then two bytes, the same in every one on hand. The first is the
+mouth's threshold (`0x419C10`, offset 4); the second isn't read. Daphne's
+six: 2, 3, 4, 6, 8, 10.
+
+### `Dialog` (8 bytes)
+
+Two u32s; the second, unless −1, is kept by the avatar. What a click on
+the avatar does with them is the clicks packet's.
+
+### `LogicStatementPool` (4 bytes) and `LogicStatement` (10-byte tagged records)
+
+A pool lists statements. A statement's records are conditions, then its
+sequence. `0x437550` tests them against a context of six values; all must
+hold. Observed (code).
+
+| Tag | Holds when |
+|---|---|
+| 0 | the value is context 0 |
+| 1 | context 0 is 1 and the value is context 2 |
+| 2 | context 1 is 2 and the value is context 3 |
+| 3 | context 1 is 1 and the value is context 4 |
+| 4 | context 1 is 0 and the value is context 5 |
+| 5 | the value is context 5 (the scene before, on arrival) |
+| 6, 7 | the value is, or isn't, in the game state's list (`0x430EF0`) |
+| 8 | the next two records compare, by the value: 0 `==`, 1 `!=`, 2 `<`, 3 `<=`, 4 `>`, 5 `>=` (table `0x437A08`) |
+| 9–13 | an operand of 8's: 9 a slot (`0x430E50`), 10 a flag (`0x430E40`), 11 and 12 the value itself (`0x419CE0`), 13 the room's mark |
+| 14 | the sequence ID, the last record |
+
+`GCStartupIfHaveStatueLogic` (486): flag 87 == 1, then sequence 49. The
+Game Center's logic pool (488) has one statement, `GCLogicGrabJadeUshabti`
+(484): context 0 is 0 and context 1 is 1 with the value 5, which the
+arrival's context never matches.
+
+### `AnimationObject` (14 bytes), `PictureObject` (22 bytes), `Clickable` (12 bytes), `ExitMolecule` (22 bytes), `SequenceIDs` (4 bytes)
+
+Read from the files; their readers are the clicks packet's.
+
+| Type | Fields |
+|---|---|
+| `AnimationObject` | ID (u32), layer (u16), `Animation`, cursor (u32) |
+| `PictureObject` | ID (u32), picture, layer (u16), x, y (s16), a picture (−1 in every one on hand), cursor (u32) |
+| `Clickable` | ID (u32), layer (u16), a u16 (3 in every one), `Animation` |
+| `ExitMolecule` | scene (u32), rectangle (4 × s16), layer (u16), picture, cursor (u32) |
+| `SequenceIDs` | a sequence ID (u32) |
+
+The Game Center: `GCushabtiSparkle` (452) as animation 35 at layer 301; a
+still picture, `HD.MMP` 1512 at (184, 246); clickables 2, 3 and 0 on
+`GCclickBeetle`, `GCclickTree` and `GCclickSand`; exits to 21 (0, 168)–
+(151, 330), 14 (275, 120)–(371, 221) and 34 (524, 140)–(640, 280).
+
+### The probe's room checks
+
+`Get-MmfwScript.ps1` checks these 17 types in the two Gen 2 titles (an
+archive whose application is `MummyApplication` or `BonusApplication`):
+
+- every record's size, tag or op, and value: an object of the type above,
+  a picture, sound or film that lands, a slot under 26, a flag under 91;
+- a sequence's value ops each right after their op;
+- an avatar's tags 0–5 once each, a mouth at least, its rest label in its
+  animation, its mouth sprite among the animation's sprites;
+- a statement's comparisons each followed by two operands, and its sequence
+  last;
+- a room's: its first arrival, entrances, exits' and timeouts' sequences in
+  its sets, and every sequence in its sets naming only avatars the room
+  places. A statement whose sequence its sets lack is noted, not failed:
+  `thePizzeriaWithoutTurnbucklesCommonInfo` (1021) names 107.
+
+It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
+…", the MD5 of the records as `-Name` prints them, joined by newlines.
+
 ## The mystery
 
 `0x4013E0`, called by the Level scene's click with the level L (0 Spooky,
@@ -1100,6 +1351,33 @@ Bonus.mms  0x026643  34 01 00 00 3C 01 00 00 BE 00 00 00 BC 00 00 00 BD 00 00 00
                      theLevelScene: background 308; BONUS.MMA 316; voices 190, 188, 189; -328 = object 329 (base 2)
 ```
 
+The rooms (WP-157):
+
+```
+Mummy.mms  0x04C6F0  0D FE FF FF                       theGameCenterScene: -499 theGenterCommonInfo
+           0x04C61E  00 00 10 00 00 00 00 00 00 00     tag 0: background Mummy.MMP 16
+                     01 00 78 04 00 00 00 00 00 00     tag 1: music Mummy.MMA 1144
+                     02 00 3B FE FF FF 00 00 00 00     tag 2: -453 theGameCenterExits
+                     03 00 3A FE FF FF 00 00 00 00     tag 3: -454 theGameCenterAvatarInstances
+           0x04B860  10 00 00 00 00 00 00 00 00 00     theGameCenterSequenceFirstArrival step 0: op 16
+                     04 00 02 00 B8 0B 00 00 00 00     step 1: op 4, film 0x0BB80002, Mummy.MMF 2
+           0x04B784  E3 FF FF FF 77 01 D2 00 91 01 20 FF FF FF
+                     theGameCenterAvatarInstances 0: -29 daphneAAvatar at (375, 210), layer 401, -224 daphneAvatarDialog
+           0x0304E1  00 00 03 00 00 00 00 00 00 00     daphneAAvatar tag 0: ID 3
+                     01 00 FF FF FF FF 00 00 00 00     tag 1: -1 Daphne_A
+                     02 00 02 00 00 00 00 00 00 00     tag 2: rest label 2
+                     03 00 08 00 00 00 00 00 00 00     tag 3: mouth sprite 8
+           0x0304BD  8E 00 10 27 02 02                 daphneALipsPicture1: HD.MMP 142; 2, 2
+           0x04C36E  08 00 00 00 00 00 00 00 00 00     GCStartupIfHaveStatueLogic: compare ==
+                     0A 00 57 00 00 00 00 00 00 00     flag 87
+                     0C 00 01 00 00 00 00 00 00 00     the value 1
+                     0E 00 31 00 00 00 00 00 00 00     sequence 49
+           0x04C3B2  15 00 00 00 33 00 00 00           theGameCenterEntranceSequences 0: scene 21, sequence 51
+           0x04C45A  15 00 00 00 09 00 00 00           theGameCenterFirstTimeEntranceSet 0: scene 21, flag 9
+Bonus.mms  0x01F731  00 00 33 01 00 00 00 00 00 00     theCampfireCommonInfo tag 0: background 307
+                     01 00 3C 01 00 00 00 00 00 00     tag 1: music 316
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -1158,11 +1436,29 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x42BA60`, `0x42BAB0`, `0x42BB00`, `0x42BB80` | a deck: made, a draw, the shuffle, the refill |
 | `0x445730`, `0x445760` | the `Culprit` setting read, and found in the table at `0x4A2128` |
 | `0x405EB0` | the clock |
+| `0x44DD50` | `SceneGameCenter`'s constructor (WP-157) |
+| `0x4353C0` | the room base, `CommonInteractionScene` (vtable `0x47816C`); its tags by `0x436CE0` |
+| `0x437230` | the arrival; `0x437AF0` the first-time set, `0x437BB0` the entrance by the scene before |
+| `0x437550` | a logic statement's conditions; `0x437A08` the comparisons |
+| `0x436D60` | the room's destructor: the mark set (`0x430F30`); `0x430F50` reads it |
+| `0x440490` | the sequence player; `0x440120` starts one, silently or not |
+| `0x437A20` | an avatar by ID |
+| `0x42E980` | `Avatar`'s constructor (tags by `0x42EE3C`); `0x42F270`, `0x42F470` its two classes |
+| `0x441340`, `0x4414C0` | the avatar's animation with its channels added, and its talking part |
+| `0x42EEE0` → `0x4416C0` | talks: label 6, the sound on the voice channel, a `LipsThread` |
+| `0x441A10` | plays a label, after the rest label |
+| `0x441B90`, `0x441C70` | `LipsThread`: made, its tick |
+| `0x4116D0` | a sound's lip-sync byte at a place |
+| `0x43CB90`, `0x43CC30`, `0x43CC50` | the room's music: started, started again, stopped |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
-- The fields of every type but the fifteen above.
+- The fields of every type but the ones above.
+- The room's tag 7 (`+0xC8`), and what sequence ops 6–14, 17–19 and 21–28
+  do in a room: the clicks packet's (WP-157).
+- An `Avatar`'s tag 7 picture, a `LipsPicture`'s second byte, a
+  `Clickable`'s u16 and a `PictureObject`'s second picture.
 - What Enter calls in the Sign In scene (`0x40DE80` calls a function bound
   at run time). The engine takes it as Play.
 - `CharacterToLetterMap`'s byte 1, the same character in every record.
@@ -1214,6 +1510,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-156](../work-packets/WP-156-jinx-level.md) and its
   [pre-flight](../reference/pre-flight-WP-156-2026-12-13.md): the Level
   scene, the clues and suspects, and the mystery.
+- [WP-157](../work-packets/WP-157-jinx-gamecenter.md) and its
+  [pre-flight](../reference/pre-flight-WP-157-2026-12-13.md): the rooms,
+  the sequences, the avatars and the logic.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

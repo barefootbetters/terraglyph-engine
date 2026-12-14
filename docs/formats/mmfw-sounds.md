@@ -68,9 +68,32 @@ mono sounds in `MuseumCD.MMA` have 15 all the same.
 
 ### Lip sync
 
-One byte for each mouth position, about 25 a second. The engine counts them
-and doesn't use them yet. Values run from 0 up, with 0 the commonest. Which
-drawing each one picks is **Unknown** until lip sync is written.
+One byte for each 40 ms of the sound, 25 a second. Values run from 0 up,
+with 0 the commonest.
+
+**Which mouth a byte picks** (WP-157, Observed (code)). An avatar talking
+(`LipsThread`, its tick `0x441C70`) runs every 80 ms, its `Avatar`'s tag 4
+([scripts](mmfw-scripts.md#avatar-10-byte-tagged-records)):
+
+1. The place: the voice channel's time since its sound started, in ms, or 0
+   if it isn't playing (`0x41C460`).
+2. The level: the byte at place ÷ 40, or 0 past either end (`0x4116D0`).
+3. The mouth: the first of the avatar's `LipsPicture`s, in their order,
+   whose first byte is above the level (compared unsigned); the last if
+   none is.
+4. At most one mouth from the one before: the index is held between the
+   last tick's − 1 and + 1. A new line starts from mouth 0.
+5. The mouth's picture is set on the avatar's mouth sprite (its tag 3,
+   `0x425000`), over whatever picture the talking label set.
+
+Daphne's six mouths, `HD.MMP` 142–147 (`DaphneA_LIPs_0001`–`0006`), have 2,
+3, 4, 6, 8 and 10: a level of 0 or 1 shows the first, 10 or more the last.
+The engine keeps the bytes for this since WP-157.
+
+`Get-MmfwScript.ps1 -Mouths <avatar> -Line <sound>` prints an avatar's
+mouth at each tick over a line, from 0 ms while the sound plays, by these
+steps. Fred's first line in the Game Center, `Mummy.MMA` 448, is 3,111 ms
+with 78 bytes: 39 ticks, starting `0121234321`.
 
 ### Raw
 
@@ -312,6 +335,8 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x41DDB0`, `0x41DE70` | the lip-sync count, and the decoded size |
 | `0x41BD60` | loads a member |
 | `0x41B320` | picks the decoder; `0x41BBB0` is the streaming path |
+| `0x4116D0` | the lip-sync byte at a place in ms (WP-157) |
+| `0x441C70` | `LipsThread`'s tick: picks the mouth |
 | `0x42C850` | raw: swaps the bytes |
 | `0x42C5F0` | DPCM |
 | `0x45F270`, `0x45F470` | compressed: start a decoder, and decode |
@@ -323,7 +348,6 @@ All Gen 2, Jinx `Scooby.exe`.
 
 - What the number in flags B counts.
 - Block types 4 to 6, and the codec's name.
-- Which mouth each lip-sync value draws.
 - Which sound plays when. That is in the scripts
   ([container](mmfw-container.md#unknowns)).
 
