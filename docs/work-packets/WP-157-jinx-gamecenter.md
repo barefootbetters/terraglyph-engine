@@ -5,7 +5,7 @@ title: "WP-157: Jinx's Game Center and the room engine (Gen 2)"
 
 # WP-157: *Jinx*'s Game Center, and the room engine (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-13). D1 and D2 [decided](#decisions) 2026-12-13. Pre-flight [READY](../reference/pre-flight-WP-157-2026-12-13.md).
+**Status:** ✅ Done 2026-12-14: all nine criteria met; six deviations named; both PRs merged ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-13. Pre-flight [READY](../reference/pre-flight-WP-157-2026-12-13.md).
 **Phase:** 3 (the first Gen 2 room)
 **Depends on:** WP-156 ✅ (the Level scene leads here), WP-155 ✅ (players and saves), WP-153 ✅ (scenes by number, the animation steps), WP-152 ✅ (cursors), WP-151 ✅ (the scripts), WP-150 ✅ (sounds), WP-149 ✅ (pictures)
 **Unblocks:** the Game Center's clicks, logic and exits; the toolbar and inventory; the other 29 rooms, which share its engine
@@ -297,6 +297,73 @@ Decided by Jeff on 2026-12-13 (the recommended option on both), and logged in
   the checks and the console.
 - Docs PR: `mmfw-scripts.md` and the probe updated, this WP's Result,
   WORK_INDEX and EC-031.
+
+## Result
+
+Executed 2026-12-13 to 2026-12-14 per
+[EC-031](../execution-checklists/EC-031-jinx-gamecenter.md), whose step
+outcomes carry the full evidence. All nine criteria are met. Six deviations
+are named below. Fork PR
+[barefootbetters/scummvm#142](https://github.com/barefootbetters/scummvm/pull/142)
+merged (`7829015a3d`), docs PR
+[barefootbetters/terraglyph-engine#441](https://github.com/barefootbetters/terraglyph-engine/pull/441)
+merged (`fb0db8e`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met, one deviation | [mmfw-scripts](../formats/mmfw-scripts.md), *The rooms*: `GameCenterScene`; `CommonInteractionScene`'s 24 tags (`0x436CE0`), each with its handler and evidence, tag 7 (`+0xC8`) still Unknown; the arrival (`0x437230`) step by step; the sequence player (`0x440490`), every op of its switch and how many *Jinx* has; `SequenceSet`, `ExitSequenceSet`, `SceneAndGameState`, `AvatarInstance`, `Avatar`, `LipsPicture`, `Dialog`, `LogicStatementPool`, `LogicStatement` (all 15 condition tags) and the clicks packet's five types. [mmfw-sounds](../formats/mmfw-sounds.md): which mouth a lip-sync byte picks. Hex from *Jinx* and Activity Challenge. **Deviation:** *Case File #1* is Gen 3 (below), so no hex from it |
+| 2 | Probe | Met, two deviations | `Get-MmfwScript.ps1` checks the 17 room types: *Jinx* 977 of 977, Activity Challenge 117 of 117, 0 faults; `3 archive(s), 0 fault(s)` with *Case File #1*. bad-speaker fails with "theGameCenterSequenceFirstArrival: step 15: op 0 names avatar 9, which room 499 theGenterCommonInfo doesn't place"; bad-gang with "theGenterCommonInfo: record 3: reference -359 is object 359, a Picture, not a AvatarInstance". Exit 1 for each. `-Mouths <avatar> -Line <sound>` prints an avatar's mouths over a line. **Deviations:** the pizzeria's sequence 107 and the talking label (below) |
+| 3 | Lines equal the probe's | Met | 977 `room` lines against the 977 rows of `Mummy.mms.rooms.csv`, 0 differ: `room check Mummy.mms: 977 objects, 0 failed` |
+| 4 | The scripted pass | Met | `game center: closed, 4 visits, 0 failed`. A new player `visitor` clicks Spooky: `scene 12, previous 3, slot 1`. The first arrival, mark 0, sequence 50: 21 steps on a 10 ms clock, a screen MD5 at each of its four waits, 6 films skipped, 2 lines, done at 18,470 ms; the save read back with mark 1 and the flags the same. From Sign In (scene 5): mark 1, no sequence. From scene 21: its first entrance, `0 of 7`, sequence 51, three lines; again, flag 9 set, `4 of 7`, sequence 61; flag 9 read back as 1. With the first-visit check reversed: `4 visits, 6 failed` |
+| 5 | Mouths equal the probe's | Met | Each line's mouths, shown against the rule's from the same bytes, "the same" for all six: Fred over `Mummy.MMA` 448 (39 ticks, `012123432100012101234555554554555554543`), Shaggy over 449 (33), 429 (32) and 431 (13), Daphne over 430 (16), and Shaggy over `HD.MMA` 1 (23). The first two equal the probe's `-Mouths` output |
+| 6 | Damaged step or avatar | Met | bad-gang: the room line fails as the probe's does, `its gang isn't an AvatarInstance; left out!`, the room opens and the arrival runs with Fred's and Shaggy's lines warned as "isn't in the room"; the pass fails on the mouths. bad-speaker: the sequence line fails as the probe's does, `avatar 9 isn't in the room, so its line Mummy.MMA 448 2_31_06_1_f.aif isn't said!`, the arrival ends with 1 line; `4 visits, 1 failed`. Each logs `room check Mummy.mms: 977 objects, 1 failed` and reaches `self-test done` |
+| 7 | Jeff at a normal launch | Met | Jeff, 2026-12-14, with a screenshot of the room and the gang: "it only showed a brief clip then went to the the center game screen". His log: new player `j` chose Spooky, `scene 12, previous 3`, the music; the first arrival's two animations (`Intro_01d`, `GCfirstEntry_02a`), each film warned by name, the music back on, Fred's and Shaggy's lines with their mouths, then `the arrival is done; the room stays, its clicks logged (D2)`. Clicks named the exits to scenes 21, 14 and 34 and all five avatars with their dialog. `seq_play theGameCenterSequenceEnterFromTownFirst` played Shaggy, Daphne and Shaggy with their mouths. On closing: `scene 12's mark set`, `player j saved in slot 1: No error`. `mms_info theGenterCommonInfo` was run ("Done"); it prints to the console, not the log |
+| 8 | No direct file APIs; build; scope | Met, one deviation | The grep finds nothing in `engines/terraglyph/`. TerraGlyph-only build: `EXIT 0`, no error or warning lines. The diff is eleven files, all in `engines/terraglyph/`. **Deviation:** `console.h` isn't on the scope lock; it declares `Cmd_seqPlay`. `mmfw_script` and `mmfw_input`, on the lock, needed no change |
+| 9 | Gate | Met, one deviation | Local gate against WP-156's run (`112987a`): Showdown 93 s and Phantom 80 s, 0 changed, 0 added; *Jinx* 21 s, 5 changed and 2,115 added. Jeff's accept run (49305062229) recorded them; fork #142's push run (49247988739, second attempt) passed with Showdown 202,509, Phantom 200,183 and *Jinx* 48,047 lines. **Deviation:** five changed lines, not F10's four (below) |
+
+**Deviations.**
+
+- **Five changed lines, not four.** F10 named the four lines that warned
+  scene 12 isn't built. The Sign In line after the first of them changes
+  too: its Play no longer falls back to the menu, so it reads `previous 12`
+  instead of `previous 8`. Jeff's accept run covers all five.
+- **Sequence 107.** `thePizzeriaWithoutTurnbucklesCommonInfo` (1021) has a
+  logic statement that names sequence 107, which its room's sets lack. It
+  is the game's own data, so the probe and the engine note it instead of
+  failing it. It matters only to the pizzeria's clicks.
+- **The talking label isn't required.** Activity Challenge's
+  `skiingAvatar` has no label 6, and *Jinx*'s code goes to it only when the
+  avatar speaks. The rest label is required.
+- **_Case File #1_ is Gen 3.** It uses the same type names with other
+  layouts (rooms with tags 25 and 26, avatars naming a `ThreeStateButton`),
+  so the probe lists its objects as Gen 3 and doesn't check them.
+- **`console.h`** declares `seq_play`; the scope lock named only
+  `console.cpp`.
+- **Two engine choices are Inferred, not traced.** At a line's end the
+  avatar goes back to its rest label. A full-screen animation (op 5) is
+  drawn over the room, above its layers.
+
+**Found on the way.**
+
+- **The arrival is short without its films.** Most of the first arrival
+  is its six films, so under D1 it's two animations (5 s and 7 s) and two
+  lines. Jeff's "brief clip" is that.
+- **At a launch the mouths follow the audio's own clock.** They rise and
+  fall as the rule's do, but start a tick or two late, since the mixer
+  takes a moment to start the sound. Fred's line showed 41 mouths against
+  the rule's 39. The headless pass runs on the rule's clock and matches it
+  exactly.
+- **A click on the gang or an exit does nothing yet** (D2), and the
+  Mystery Van toolbar isn't drawn (tag 9, a later packet). Jeff asked about
+  both; the launch check should have said so beforehand.
+- **Two stray CSVs** in the runner's *Jinx* folder: Step 1 wrote the films
+  archives' index CSVs there, and the local gate's first run counted them as
+  2 added lines. They were deleted before the gate.
+- **Step 1 missed one box at first:** the probe's `-Mouths`. It was added
+  to #441 before the merge.
+- **Most added lines are the room lines and the archive layer's.** Of
+  *Jinx*'s 2,115: 977 `room` lines, 979 archive-layer lines from the pass's four
+  room loads, and the rest the pass's own lines.
 
 ## Notes
 
