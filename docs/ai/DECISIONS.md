@@ -11,6 +11,30 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-14 — WP-158 decisions (*Jinx*'s Game Center: clicks, exits and the idle timer)
+
+**Context.** WP-158 makes the Game Center's clicks work: the gang, the
+clickables, the ushabti and the three exits, each through the room's
+logic pool first, as the game's normal state does. An exit plays its
+leave sequence and then asks for scene 21, 14 or 34, none of which is
+built. The room also has an idle timer that makes the gang fidget, then
+says idle lines and plays timeout sequences. The open questions were
+where a player goes after an exit, and whether the idle timer is in this
+packet ([WP-158](../work-packets/WP-158-jinx-gamecenter-clicks.md)
+§Decisions).
+
+**Decision (Jeff, 2026-12-14: the recommended option on both).**
+
+- **D1, after an exit:** a warning names the scene, the visit is saved
+  with the room's mark set, and the main menu comes back signed in, as
+  WP-155 and WP-156 did for the scenes they reached. The options not
+  taken were reopening the Game Center as if arriving from that scene,
+  and staying in the room.
+- **D2, the idle timer:** in this packet. The option not taken was a
+  later timeouts packet, with the room still between clicks.
+
+---
+
 ## 2026-12-13 — WP-157 decisions (*Jinx*'s Game Center and the room engine)
 
 **Context.** WP-157 builds scene 12, the Game Center, the first of the
