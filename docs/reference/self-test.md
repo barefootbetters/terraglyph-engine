@@ -56,11 +56,22 @@ game's rules and read back from the save, and a second click refused
 scene` lines, ending with `level scene: closed, 0 saved players; …
 events, … failed`). Each `mystery:` line gives its seeds, so the probe's
 `-Mystery` can draw it again. The pass deletes every player it makes.
+After that, it logs one `room` line for each object of the rooms' 17
+types, each equal to the probe's `rooms.csv` row, and a `room check` line.
+Then a scripted pass of the Game Center, scene 12: a new player's level
+click opens it; the first arrival runs on its own clock, with the screen's
+MD5 at each wait and each line's mouths against the rule's; the save is
+read back; then visits from Sign In (no sequence) and twice from scene 21
+(its first entrance, then another)
+([WP-157](../work-packets/WP-157-jinx-gamecenter.md): `game center:` lines,
+ending with `game center: closed, 4 visits, … failed`). The pass deletes
+every player it makes.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
 New Mystery the Sign In scene, whose Play takes a new player to the Level
-scene, and it stays open instead.
+scene and its level to the Game Center's arrival, and it stays open
+instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
