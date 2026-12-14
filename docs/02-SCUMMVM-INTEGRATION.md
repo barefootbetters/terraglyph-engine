@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, and its level the Game Center since WP-157; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, and the Game Center's clicks, exits and idle timer since WP-158; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -305,6 +305,16 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **Films** are named in a warning and skipped (D1). **After the arrival** the room stays, and a click on the gang, a clickable or an exit is logged naming what it would run (D2).
 - **Self-test.** At `resource` level 3, a `room` line for each object of the 17 room types, then `room check`; each equals the probe's `rooms.csv` row. At `graphics` level 3, the Game Center's pass (`game center`): the first arrival, the mouths, the save, and visits from Sign In and scene 21. These come after WP-156's lines. They change five of its lines: a level's click now opens scene 12 instead of warning that it isn't built.
 - **Console.** `mms_info` prints the room types' records; `seq_play <name>` plays a sequence in the open room.
+
+**Gen 2 (WP-158, 2026-12-14): the Game Center's clicks, exits and idle timer.**
+
+- **The states.** The room keeps *Jinx*'s normal, sequence and leave states (`mmfw_room.{h,cpp}`). A click while a sequence plays does nothing.
+- **The clicks**, each through the logic pool first. An avatar answers as `0x42FBF0` does: a line in turn with its mouths, or a fidget. A clickable plays its labels 2, 3 and 4 in turn. A still picture or animation plays its statement's sequence: the ushabti puts item 7 in the player's items, hides itself and its sparkle, and sets flag 87, so the startup pool hides it on every later visit. A click lands on a sprite's opaque pixels.
+- **The exits.** While flag 5 is 0, the Sphinx and pyramid exits play a Scooby Snack line by slot 25 and the room stays (`0x44DCB0`). Otherwise the exit set's sequence, chosen as the entrances are, then the leave: the room closes with its mark, the player is saved, a warning names the scene, and the main menu comes back signed in (D1).
+- **The idle timer** (D2, `0x42FF30`): every 5,000 ms in the normal state, four fidgets, then a line or a timeout sequence. A click on the gang, a clickable or an exit restarts it.
+- **Sequence ops** 7 (an item into the player's items), 13 and 14 (a still picture or animation shown or hidden). Op 10, the toolbar, is logged and skipped.
+- **Fixes to WP-157's room.** The avatars' animation keys are caught: 0 back to rest, 2 held, and Scooby's 1 clears his busy byte. The placed animations and the clickables start at their first label, so they're drawn.
+- **Self-test.** At `resource` level 3, a `clicks` line for each `CharacterWithSound`, then `clicks check`; each equals the probe's `clicks.csv` row. At `graphics` level 3, the clicks pass (`game center clicks`): the gang, the clickables, the ushabti, the exits, ten idle ticks equal to the probe's `-Idle`, the save, and the room again. These come after WP-157's lines. They change 71 of them: its four room summaries, and the key, picture-open and screen lines that the fixes above change.
 ---
 
 ## 7. Video playback (Bink)

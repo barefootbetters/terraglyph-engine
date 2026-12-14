@@ -66,12 +66,26 @@ read back; then visits from Sign In (no sequence) and twice from scene 21
 ([WP-157](../work-packets/WP-157-jinx-gamecenter.md): `game center:` lines,
 ending with `game center: closed, 4 visits, … failed`). The pass deletes
 every player it makes.
+After that, it logs one `clicks` line for each of the 19 `CharacterWithSound`
+objects, each equal to the probe's `clicks.csv` row, and a `clicks check`
+line. Then a second pass of the Game Center, its clicks: a new player with
+the room's mark set clicks each of the gang and each clickable twice, takes
+the ushabti and clicks where it was, clicks the Sphinx and pyramid exits
+(the Scooby Snack lines), leaves a room alone for ten idle ticks from seed
+147, then takes the town exit for the first time and reads the save back;
+the room opens again with the ushabti hidden, and the town exit plays one
+of the later sequences
+([WP-158](../work-packets/WP-158-jinx-gamecenter-clicks.md): `game center
+clicks:` lines, ending with `game center clicks: closed, … clicks, …
+failed`). Its idle ticks equal the probe's `-Idle 147,10`. The pass
+deletes every player it makes.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
 New Mystery the Sign In scene, whose Play takes a new player to the Level
-scene and its level to the Game Center's arrival, and it stays open
-instead.
+scene and its level to the Game Center, where the gang, the clickables,
+the ushabti and the exits answer clicks and the idle timer runs, and it
+stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
