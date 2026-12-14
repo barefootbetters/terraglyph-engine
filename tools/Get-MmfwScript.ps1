@@ -89,6 +89,12 @@
     the culprit, the herring positions, the five clues, the final clue and
     slots 7-18 and 20. A wrong replay names the step that differs.
 
+    -Mouths prints the mouth an Avatar shows at each lip-sync tick over a
+    line (-Line), from the sound's own lip-sync bytes and the rule in
+    mmfw-sounds.md: "mouths <avatar> <archive> <member>: <ms> ms, <n>
+    lip-sync bytes, <t> ticks of <tick> ms, <mouths>", one digit a tick. The
+    engine's level-3 "mouths" lines give the same text.
+
     Archives are game data and the CSVs quote their object names: keep both
     local (tools/exes/ is gitignored).
 
@@ -123,11 +129,22 @@
     SUSPECT_STARRY, SUSPECT_ISHMAEL, SUSPECT_JOSEPH or SUSPECT_TURNBUCKLES,
     with case. Anything else, or none, draws the culprit.
 
+.PARAMETER Mouths
+    An Avatar's name: print its mouths over -Line. Needs one archive, with
+    the line's sounds archive in its folder. Writes no CSV.
+
+.PARAMETER Line
+    The line, a sound field in hex as a Sequence's op 1 holds it
+    (0x000001C0 is Mummy.MMA 448 in Jinx).
+
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx tools\exes\activity tools\exes\casefile1
 
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Name theMainMenuScene
+
+.EXAMPLE
+    pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mouths fredAAvatar -Line 0x000001C0
 
 .EXAMPLE
     pwsh tools\Get-MmfwScript.ps1 tools\exes\jinx -Mystery 1 -Seeds "11,22,33,44,55" -Culprit SUSPECT_JOSEPH
@@ -152,7 +169,11 @@ param(
 
     [string]$Seeds,
 
-    [string]$Culprit = ''
+    [string]$Culprit = '',
+
+    [string]$Mouths,
+
+    [string]$Line
 )
 
 Set-StrictMode -Version Latest
@@ -1122,6 +1143,46 @@ public class ScriptArchive {
         return 0;
     }
 
+    // An avatar's mouth at each lip-sync tick over a line (LipsThread's
+    // 0x441C70): the tick every tag 4 ms from 0 while the sound plays; the
+    // level, the sound's lip-sync byte at place / 40 as a signed char, or 0
+    // past its end (0x4116D0); the first mouth (tag 6, in order) whose
+    // threshold is above the level, compared unsigned, else the last; held
+    // within one of the tick before, from mouth 0. Returns the mouths as
+    // digits. The engine's "mouths" line gives the same.
+    public string Mouths(ScriptObject avatar, byte[] lip, long lengthMs, out int tick) {
+        tick = AvatarValue(avatar, 4);
+        if (tick <= 0)
+            throw new ScriptFault("its lip-sync tick (tag 4) is " + tick + " ms");
+        List<uint> thresholds = new List<uint>();
+        for (int r = 0; r < avatar.Records; r++)
+            if (Tag(avatar, r) == 6) {
+                int li = ObjectOf(Field(avatar, r, 2));
+                if (li < 0 || Objects[li].Type != "LipsPicture")
+                    throw new ScriptFault("record " + r + " isn't a LipsPicture");
+                byte[] m = Member(Objects[li]);
+                thresholds.Add(m[4]);
+            }
+        if (thresholds.Count == 0)
+            throw new ScriptFault("no mouths (tag 6)");
+        StringBuilder sb = new StringBuilder();
+        int prev = 0;
+        for (long t = 0; t < lengthMs; t += tick) {
+            long at = t / 40;
+            uint level = at < lip.Length ? (uint)(int)(sbyte)lip[at] : 0;
+            int mouth = thresholds.Count - 1;
+            for (int k = 0; k < thresholds.Count; k++)
+                if (level < thresholds[k]) {
+                    mouth = k;
+                    break;
+                }
+            mouth = Math.Max(prev - 1, Math.Min(prev + 1, mouth));
+            prev = mouth;
+            sb.Append("0123456789abcdefghijklmnopqrstuvwxyz"[Math.Min(mouth, 35)]);
+        }
+        return sb.ToString();
+    }
+
     // The objects a room's records name with a tag, that pass.
     List<ScriptObject> TagObjects(ScriptObject room, int tag) {
         List<ScriptObject> list = new List<ScriptObject>();
@@ -1576,6 +1637,68 @@ if ($Mystery -ge 0) {
         exit 1
     }
     if ($queue.Count -gt 0) { Write-Host "note: $($queue.Count) seed(s) left over" }
+    exit 0
+}
+
+if ($Mouths) {
+    # An avatar's mouths over a line (WP-157): the sound's lip-sync bytes and
+    # length from its sounds archive in the same folder (mmfw-sounds.md).
+    if ($files.Count -ne 1 -or -not $Line) {
+        Write-Error '-Mouths needs one archive and -Line.' -ErrorAction Continue
+        exit 2
+    }
+    $a = [TerraGlyph151.ScriptArchive]::new($files[0].FullName)
+    $near = Get-Neighbours $files[0]
+    $a.CheckSizes()
+    $a.CheckRefs($near)
+    $null = $a.RoomRows($near)
+    $i = $a.Find($Mouths)
+    if ($i -lt 0 -or $a.Objects[$i].Type -ne 'Avatar') {
+        Write-Host "FAIL: there is no Avatar $Mouths"
+        exit 1
+    }
+    $o = $a.Objects[$i]
+    if ($o.Fault) {
+        Write-Host "FAIL $($o.Index) $($o.Name): $($o.Fault)"
+        exit 1
+    }
+    $value = [uint32]0
+    if (-not [uint32]::TryParse(($Line -replace '^0x', ''), [System.Globalization.NumberStyles]::HexNumber, $null, [ref]$value)) {
+        Write-Host "FAIL: -Line $Line isn't a sound field in hex"
+        exit 1
+    }
+    $id = [int]($value -shr 16)
+    $member = [int]($value -band 0xFFFF)
+    $archive = $near | Where-Object { $_.Tag -eq 'Sounds' -and $_.Id -eq $id } | Select-Object -First 1
+    if (-not $archive -or $member -ge $archive.Count) {
+        Write-Host "FAIL: -Line $Line lands in no sounds archive in the folder"
+        exit 1
+    }
+    $bytes = [System.IO.File]::ReadAllBytes((Join-Path $files[0].DirectoryName $archive.File))
+    $u16 = { param($p) [int]$bytes[$p] -shl 8 -bor $bytes[$p + 1] }
+    $u32 = { param($p) [long](& $u16 $p) * 65536 + (& $u16 ($p + 2)) }
+    $n = & $u16 0x22
+    $block = 0x2A + 40 * $n
+    $flags = $bytes[$block + 2 + $member]
+    $lipCount = & $u32 ($block + 2 + 2 * $n + 4 * $member)
+    $size = & $u32 ($block + 2 + 6 * $n + 4 * $member)
+    $start = & $u32 (0x24 + 4 * $member)
+    $rate = switch ($flags -band 3) { 0 { 11025 } 1 { 22050 } default { 44100 } }
+    $channels = if ($flags -band 8) { 2 } else { 1 }
+    $lengthMs = [long][math]::Floor(($size / (2 * $channels)) * 1000 / $rate)
+    $lip = [byte[]]::new($lipCount)
+    if ($lipCount -gt 0) { [Array]::Copy($bytes, $start, $lip, 0, $lipCount) }
+    $tick = 0
+    try {
+        $digits = $a.Mouths($o, $lip, $lengthMs, [ref]$tick)
+    } catch {
+        $e = $_.Exception
+        while ($e.InnerException) { $e = $e.InnerException }
+        Write-Host "FAIL $($o.Index) $($o.Name): $($e.Message)"
+        exit 1
+    }
+    Write-Host ('mouths {0} {1} {2}: {3} ms, {4} lip-sync bytes, {5} ticks of {6} ms, {7}' -f $o.Name, $archive.File, $member, $lengthMs,
+        $lipCount, $digits.Length, $tick, $digits)
     exit 0
 }
 

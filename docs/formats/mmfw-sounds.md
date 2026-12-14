@@ -90,6 +90,11 @@ Daphne's six mouths, `HD.MMP` 142–147 (`DaphneA_LIPs_0001`–`0006`), have 2,
 3, 4, 6, 8 and 10: a level of 0 or 1 shows the first, 10 or more the last.
 The engine keeps the bytes for this since WP-157.
 
+`Get-MmfwScript.ps1 -Mouths <avatar> -Line <sound>` prints an avatar's
+mouth at each tick over a line, from 0 ms while the sound plays, by these
+steps. Fred's first line in the Game Center, `Mummy.MMA` 448, is 3,111 ms
+with 78 bytes: 39 ticks, starting `0121234321`.
+
 ### Raw
 
 Big-endian signed 16-bit samples, the channels alternating (`0x42C850` swaps
