@@ -5,7 +5,7 @@ title: "WP-158: Jinx's Game Center: clicks, exits and the idle timer (Gen 2)"
 
 # WP-158: *Jinx*'s Game Center: clicks, exits and the idle timer (Gen 2)
 
-**Status:** 📝 Drafted (2026-12-14). D1 and D2 [decided](#decisions) 2026-12-14. Pre-flight [READY](../reference/pre-flight-WP-158-2026-12-14.md).
+**Status:** ✅ Done 2026-12-14: all eight criteria met; seven deviations named; both PRs merged ([Result](#result)). D1 and D2 [decided](#decisions) 2026-12-14. Pre-flight [READY](../reference/pre-flight-WP-158-2026-12-14.md).
 **Phase:** 3 (the first Gen 2 room)
 **Depends on:** WP-157 ✅ (the room, the sequence player, the gang), WP-156 ✅ (the Level scene), WP-155 ✅ (players and saves)
 **Unblocks:** the toolbar and inventory; scenes 21, 14 and 34, which the exits lead to; the other 29 rooms' clicks, which run on the same states
@@ -307,6 +307,76 @@ in [DECISIONS.md](../ai/DECISIONS.md).
   the idle timer and the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-032.
+
+## Result
+
+Executed 2026-12-14 per
+[EC-032](../execution-checklists/EC-032-jinx-gamecenter-clicks.md), whose
+step outcomes carry the full evidence. All eight criteria are met. Seven
+deviations are named below. Fork PR
+[barefootbetters/scummvm#143](https://github.com/barefootbetters/scummvm/pull/143)
+merged (`219798bbcc`), docs PR
+[barefootbetters/terraglyph-engine#444](https://github.com/barefootbetters/terraglyph-engine/pull/444)
+merged (`31b5ada`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): tags 5, 7, 8, 10, 11, 12/14/16, 15/17, 18 and 22 in the room's tag table; ops 7, 8, 10, 13 and 14 in the sequence player's; new sections *The states and the clicks*, *The exits*, *An avatar's answer* (`0x42FBF0`) and *The idle timer* (`0x42FF30`); `Dialog`, `CharacterWithSound` and the `Clickable` click count. Each with its address and hex from *Jinx*. Tag 18 and the stage's chance for tag 7 stay Unknown |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 0 faults over *Jinx* (rooms 977 of 977, clicks 19 of 19), Activity Challenge (117 of 117, 1 of 1) and *Case File #1* (Gen 3). Six *Jinx* exits and one Bonus exit with no sequences are noted, and room 837's lack of 789's op 14 ID 2. bad-hide fails with "theGameCenterSequenceClickJadeUshabti: step 4: op 14 names ID 6, which no room that plays it has as a still picture or animation"; bad-dialog with "fredAvatarDialog: record 0: resource 0x27107FA0 is member 32672 of HD.MMA, which has 507". Exit 1 for each. `-Idle 147,15` prints 15 ticks, exit 0 |
+| 3 | Lines equal the probe's | Met | 19 `clicks` lines against the 19 rows of `clicks.csv`, 0 differ; 977 `room` lines against `rooms.csv`, 0 differ (`room check Mummy.mms: 977 objects, 0 failed`). The pass's ten idle ticks from seed 147 equal `-Name theGenterCommonInfo -Idle 147,10` line for line |
+| 4 | The scripted pass | Met | `game center clicks: closed, 23 clicks, 0 failed`. The gang twice each: a line with its mouths ("the same") on an even draw, a fidget (labels 3, then 4) on an odd one. The beetle, tree and sand twice each: labels 2, then 3, back at rest between. The ushabti: sequence 64, then `item 7 held, picture 5 hidden, animation 35 hidden, flag 87 is 1`; a click where it was reaches `the background: nothing`. The exits to 34, 14 and 34 play 75, 76 and 77 by slot 25, and the room stays. The exit to 21: `the first time (flag 7), 0 of 4: sequence 65`, then the leave and D1. The save reads back `mark 1, items 1, item 7 held, flag 7 is 1, flag 87 is 1`. The room again from Sign In: the startup pool's sequence 49 runs silently and the ushabti stays hidden (checked). The second exit to 21: `again (flag 7 set) … 3 of 4: sequence 68`. With the first-time check reversed: 2 failed |
+| 5 | Damaged step or line | Met | bad-hide: `room Mummy.mms 485 … FAIL: step 4: op 14 names ID 6 …`; the pass fails the ushabti's 2 checks. bad-dialog: `220 fredAvatarDialog Dialog FAIL: record 0: resource 0x27107FA0 is member 32672 of HD.MMA, which has 507`; the pass fails Fred's answer. Each run reaches `self-test done` and leaves no player behind |
+| 6 | Jeff at a normal launch | Met, one part by the pass | Two launches, 2026-12-14. The first, new player `j`, with a screenshot of the room without the ushabti: "I picked up the shiny statue". His log: the ushabti's sequence 64, item 7, both hidden, flag 87; the pyramid exit's Scooby Snack line (75) with the room staying; four fidgets, then the timeout sequence 366, two clicks during it doing nothing; Daphne, Velma, Scooby and Shaggy fidgeting and Fred's line; the town exit, the leave, `the Game Center's exit leads to scene 21, which isn't built yet, so the main menu comes back with j signed in`. The second, new player `jj`: the beetle and tree played label 2, the ushabti again, and the town exit played the first-time sequence 65. **One part by the pass:** Jeff didn't sign in again and press Play, so the ushabti staying gone is the pass's check (criterion 4), not his. The sand wasn't clicked at a launch either; the pass clicks it. The first launch's town exit is below |
+| 7 | No direct file APIs; build; scope | Met | The grep finds nothing in `engines/terraglyph/`. TerraGlyph-only build: make exit 0, 0 warning or error lines. The diff is six files, all on the scope lock: `mmfw_room`, `mmfw_sequence` and `terraglyph`, `.h` and `.cpp` each. `mmfw_script` and `console.cpp` needed no change |
+| 8 | Gate | Met, one deviation | Local gate against WP-157's run (`7829015`): Showdown 94 s and Phantom 99 s, 0 changed, 0 added; *Jinx* 30 s, 71 changed, 1,883 added. #143's first push run (49349999905) failed on those 71 and one Phantom line (below). Jeff's accept run (49366627120) passed with Showdown and Phantom at 0 changed and *Jinx* at 71, and recorded them; the push run's second attempt passed (Showdown 202,509 lines, Phantom 200,183, *Jinx* 49,859). **Deviation:** 71 changed lines, not F11's four (below) |
+
+**Deviations.**
+
+- **71 changed lines, not four.** F11 named WP-157's four room summaries,
+  which now read "tags 9, 12". The other 67 follow from two fixes to
+  WP-157's room, both needed for the clicks to work:
+  - 46 `key N, no callback` lines: the avatars' animation keys now have
+    callbacks (45 are Scooby's key 1, one Daphne's);
+  - 14 `HD.MMP` open lines and 7 arrival screen MD5s: the avatars come
+    back to rest between lines instead of running on into labels they
+    don't show, and the clickables and the sparkle now draw.
+- **The avatars' keys, traced and kept in the room.** Key 0 sends an avatar
+  to its rest label (`0x4414C0` registers `0x4418A0`); key 2 holds it
+  (`0x441820` → `0x406530`); Scooby's key 1 clears his busy byte (`0x42F810`,
+  `+0x50`, read by `0x42FB30`). They belong to the animation player, but
+  `mmfw_anim` isn't on the scope lock, so the room handles them after each
+  avatar's update. Which avatars have Scooby's class is Inferred from a key
+  1 in the rest label; the game knows it from the class.
+- **Placed animations and clickables start at their first label.** WP-157
+  loaded them but never ran them, so the sparkle and the clickables weren't
+  drawn and couldn't be clicked. Starting at the first label is Inferred.
+- **A click lands on a sprite's opaque pixels** (Inferred), not its
+  bounding box: a gang member's box covered the clickables before them.
+  Exits stay rectangles.
+- **The arrival's entrance keeps the engine's generator.** The room's own
+  generator (seeded by the pass) drives the clicks and the idle timer;
+  `chooseEntrance` still draws from the engine's, as WP-157 left it.
+- **Scooby's queued label** (`+0x40`, played when key 1 fires) isn't
+  modelled: nothing in the Game Center queues one.
+- **Slot 12 of the sequence state** (`0x43FE80`): what calls it is still
+  Unknown. The other three details left to Step 1 are on the format page.
+
+**Found on the way.**
+
+- **Flag 7 was already set at the first launch's first town exit.** Jeff's
+  new player `j` got the "again" sequence 68, not the first-time 65. Nothing
+  in that log writes flag 7 before the click; its save holds only flags 7
+  and 87. A headless run of the same path (Sign In, Level, the first
+  arrival) with a watch on flag 7 kept it at 0 until the exit, and the
+  second launch, new player `jj`, played 65. Not reproduced, not explained;
+  the next packet that touches the town exit can watch for it.
+- **A Phantom flake failed #143's first push run**: a narrator line that
+  found 4 streams playing in the baseline played this time. It passed
+  locally with 0 changes and at 0 changed in the accept run. EC-022 records
+  the same kind of line failing on an untouched base.
+- **The pass needs a settle after each open.** At 0 ms no avatar had drawn,
+  so its region was empty; the pass now runs the room until it's quiet
+  first.
 
 ## Notes
 
