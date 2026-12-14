@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In and Level scenes' objects, and replays a mystery from its seeds.
@@ -727,20 +727,20 @@ unless the table says files.
 | 2 | `0x435701` | `ExitMolecule` | the exits | code, files |
 | 3 | `0x4358A3` | `AvatarInstance` | the gang: each one built (below), kept in `+0x7C` | code |
 | 4 | `0x435B75` | `ExitSequenceSet` | the entrances, by the scene before (`+0x94`) | code |
-| 5 | `0x435D4D` | `ExitSequenceSet` | the exits' sequences | files |
+| 5 | `0x435D4D` | `ExitSequenceSet` | the exits' sequences, by scene (`+0xAC`): [the exits](#the-exits) | code, files |
 | 6 | `0x435E37` | number | the first arrival's sequence ID (`+0xC4`) | code |
-| 7 | `0x436937` | number | stored at `+0xC8`. In 3 rooms. Unknown | code |
-| 8 | `0x435EA3` | `Clickable` | the clickables | files |
+| 7 | `0x436937` | number | a sequence ID (`+0xC8`) a clickable's click plays by chance: [the clicks](#the-states-and-the-clicks). In 3 rooms, not the Game Center | code |
+| 8 | `0x435EA3` | `Clickable` | the clickables (`+0xD4`) | code, files |
 | 9 | `0x436020` | `ToolbarScene` | the toolbar | files |
-| 10 | `0x4360B1` | `PictureObject` | still pictures | files |
-| 11 | `0x4362A8` | `AnimationObject` | animations | files |
-| 12, 14, 16 | `0x436565`, `0x4365A9`, `0x436642` | `CharacterWithSound` | lines kept at `+0xF4`, `+0x100`, `+0x118`; 12's with a random draw (`+0x140`) | code |
-| 15, 17 | `0x4365BF`, `0x43666B` | `SequenceIDs` | the timeout sequences | code, files |
-| 18 | `0x4366EE` | an object list | no room on hand has it | code |
+| 10 | `0x4360B1` | `PictureObject` | still pictures (`+0xE0`, count `+0xD8`), shown or hidden by ops 13 and 14 | code, files |
+| 11 | `0x4362A8` | `AnimationObject` | animations (`+0xEC`, count `+0xE4`), the same | code, files |
+| 12, 14, 16 | `0x436565`, `0x4365A9`, `0x436642` | `CharacterWithSound` | lines: 12's (`+0xF4`, with a random draw) the inventory's wrong-item replies, the toolbar packet's; 14's and 16's (`+0x100`, `+0x118`) [the idle timer's](#the-idle-timer) | code |
+| 15, 17 | `0x4365BF`, `0x43666B` | `SequenceIDs` | the idle timer's sequences (`+0x10C`, `+0x124`) | code, files |
+| 18 | `0x4366EE` | an object list | a picture's or animation's click: sequences by ID (`+0x200`, `0x437C40`). No room on hand has it | code |
 | 19 | `0x436787` | `LogicStatementPool` | the logic pool (`+0x20C`) | code |
 | 20 | `0x436861` | `LogicStatementPool` | the startup pool (`+0x218`) | code |
 | 21 | `0x435C15` | `SceneAndGameState` | the first-time entrance set (`+0xA0`) | code |
-| 22 | `0x435CB1` | `SceneAndGameState` | the first-time exit set | files |
+| 22 | `0x435CB1` | `SceneAndGameState` | the first-time exit set (`+0xB8`) | code, files |
 | 23 | `0x435ABD` | `SequenceSet` | the room's sequences, by ID (`+0x88`); a room may have several | code |
 
 Tag 13's entry in the table is 0; no room has it. *Jinx*'s 442 records use 22 tags, and
@@ -799,11 +799,12 @@ reads its sound from the next step, which must be op 1. Observed (code).
 | 4 | film | plays a film (`0x440F30`) and waits (`+0x3A`) | 102 |
 | 5 | `Animation` | plays it full screen (`0x439E30`) and waits (`+0x3B`) | 5 |
 | 6, 3 | ID; label | an `AnimationObject` by ID (`0x437D20`) to a label (`0x4064C0`) | 3 |
-| 7, 8 | number | the scene's vtable `+0x38`, `+0x3C` | 10, 9 |
+| 7 | item | the scene's vtable `+0x38` (`0x401EC0`): nothing if the item is held (`0x430EF0`); items 1, 2 and 5 first pair with 0, 5 and 2 (vtable `+0x3C`; 2 and 5 become 6); the item joins the game state's items (`0x430E60`, the save's field 5); then the toolbar's animation | 10 |
+| 8 | number | the scene's vtable `+0x3C` | 9 |
 | 9 | scene | the application's vtable `+0x6C` | 41 |
-| 10, 12 | 0 | the scene's vtable `+0x44`, `+0x40` | 13, 2 |
+| 10, 12 | 0 | the scene's vtable `+0x44` (`0x402270`, the toolbar), `+0x40` | 13, 2 |
 | 11 | 0 | `0x438230` | 7 |
-| 13, 14 | ID | `0x437F30` with 1, with 0 | 3, 42 |
+| 13, 14 | ID | shows, hides (`0x437F30` with 1, 0): the room's still picture with the ID (`+0xE0`), else its animation (`+0xEC`), set by `0x4117D0` if it differs; an ID in neither does nothing | 3, 42 |
 | 15 | 0 | the room's music again, looping (`0x43CC30`) | 19 |
 | 16 | 0 | the music stopped (`0x43CC50`) | 20 |
 | 17, 18, 19 | number | `0x438320`, `0x438420`, `0x438490` | 13, 0, 8 |
@@ -816,9 +817,9 @@ reads its sound from the next step, which must be op 1. Observed (code).
 | 34 | ms | waits (`+0x38`) | 28 |
 
 Ops 20 and 22, and any above 34, fall through the switch: the step is
-skipped. What ops 6–14, 17–19 and 21–28 do in a room is the clicks
-packet's; the arrival and the Game Center's entrances use 0–5, 15, 16,
-29–34.
+skipped. The Game Center's 41 sequences (its 31 and set 442's 10) use ops
+0–5, 7, 10, 14–16 and 29–34. Op 14 runs silently too: the startup pool's
+`GCStartupIfHaveStatueSequence` (487) is `14 35; 14 5`.
 
 `theGameCenterSequenceFirstArrival` (458), 21 steps: op 16; films
 `Mummy.MMF` 2, `Mummy_HD.MMF` 2 and 3; op 33; animation 450 `Intro_01d`;
@@ -881,8 +882,10 @@ six: 2, 3, 4, 6, 8, 10.
 
 ### `Dialog` (8 bytes)
 
-Two u32s; the second, unless −1, is kept by the avatar. What a click on
-the avatar does with them is the clicks packet's.
+Two u32s: 6 in every record on hand, which `0x42E980` reads and drops;
+then a sound, kept by the avatar (`+0x24`) unless it is −1. A click says
+them in turn ([an avatar's answer](#an-avatars-answer)).
+`fredAvatarDialog` (220): `HD.MMA` 160 and 162. Observed (code, files).
 
 ### `LogicStatementPool` (4 bytes) and `LogicStatement` (10-byte tagged records)
 
@@ -908,23 +911,167 @@ Game Center's logic pool (488) has one statement, `GCLogicGrabJadeUshabti`
 (484): context 0 is 0 and context 1 is 1 with the value 5, which the
 arrival's context never matches.
 
-### `AnimationObject` (14 bytes), `PictureObject` (22 bytes), `Clickable` (12 bytes), `ExitMolecule` (22 bytes), `SequenceIDs` (4 bytes)
+### `AnimationObject` (14 bytes), `PictureObject` (22 bytes), `Clickable` (12 bytes), `ExitMolecule` (22 bytes), `SequenceIDs` (4 bytes), `CharacterWithSound` (8 bytes)
 
-Read from the files; their readers are the clicks packet's.
+Read from the files. What the room does with them: [the clicks](#the-states-and-the-clicks).
 
 | Type | Fields |
 |---|---|
 | `AnimationObject` | ID (u32), layer (u16), `Animation`, cursor (u32) |
 | `PictureObject` | ID (u32), picture, layer (u16), x, y (s16), a picture (−1 in every one on hand), cursor (u32) |
-| `Clickable` | ID (u32), layer (u16), a u16 (3 in every one), `Animation` |
+| `Clickable` | ID (u32), layer (u16), its click labels' count (u16, 3 in every one), `Animation` |
 | `ExitMolecule` | scene (u32), rectangle (4 × s16), layer (u16), picture, cursor (u32) |
 | `SequenceIDs` | a sequence ID (u32) |
+| `CharacterWithSound` | an avatar's ID (u32), a sound |
 
 The Game Center: `GCushabtiSparkle` (452) as animation 35 at layer 301; a
 still picture, `HD.MMP` 1512 at (184, 246); clickables 2, 3 and 0 on
 `GCclickBeetle`, `GCclickTree` and `GCclickSand`; exits to 21 (0, 168)–
 (151, 330), 14 (275, 120)–(371, 221) and 34 (524, 140)–(640, 280).
+`theGangOutsideGenericTimeoutStatements` (405): Fred (2) `HD.MMA` 139 and
+164, Daphne (3) 119 and 129, Scooby (1) 156, Shaggy (4) 133, Velma (5) 170
+and 115.
 
+### The states and the clicks
+
+The room keeps a state manager (`+0x2C`; `0x42E4F0` sets the next state).
+A click reaches the current state through a functor (`0x43BD60`, vtable
+`0x4784B0`), which calls a slot by what was clicked. Observed (code).
+
+| Clicked | Made by | Thunk | Slot |
+|---|---|---|---|
+| an exit | tag 2, `0x435701` | `0x40DE80` | 6 (`+0x18`) |
+| an avatar | `0x42F270` | `0x42FAA0` | 7 (`+0x1C`) |
+| a clickable | tag 8, `0x435EA3` | `0x43C2A0` | 8 (`+0x20`) |
+| a still picture or an animation | tags 10, 11 | `0x43C2D0` | 14 (`+0x38`) |
+| a line's end | `0x437DA0` | `0x43C2C0` | 11 (`+0x2C`) |
+
+The Game Center's states:
+
+- **Normal** (`GameCenterNormalState`, vtable `0x4793F4`): the room at rest.
+  Entering it (slot 1, `0x43E370`) starts the idle timer (`0x42FE50`);
+  leaving it (slot 2, `0x43E3C0`) stops it (`0x42FEA0`). Slot 16
+  (`0x43EC30`) plays a sequence by ID.
+- **Sequence** (`0x43EF30`, vtable `0x4786F0`; at `+0x1E0`, and `+0x1D8`
+  for an exit's). Entering it (`0x43EF90`) copies its silent flag (`+0x1C`)
+  to the player (`+0x49`), finds the sequence (`0x437A70`) and plays it
+  (`0x440120`). The end (slot 3, `0x43F060`) and slot 12 (`0x43FE80`) set
+  the state it holds (`+0x14`); a click sets that to the normal state
+  (`0x43E180`). Its click slots 6, 7, 8 and 14 are `0x4043F0`, `RET 4`: **a
+  click while a sequence plays does nothing.**
+- **Leave** (`0x43FBD0`, vtable `0x47883C`, at `+0x1E4`): entering it
+  (`0x43FC20`) asks the application for the scene in its `+0x14` (vtable
+  `+0x6C`). The room's destructor then sets its mark.
+- **Inventory** (`GameCenterInventoryState`, vtable `0x4793A0`): while an
+  item is held. The toolbar packet's.
+
+The normal state's clicks. A context is the logic pool's (tag 19,
+`0x437510`; [the conditions](#logicstatementpool-4-bytes-and-logicstatement-10-byte-tagged-records)):
+the first statement that holds names a sequence, which plays through the
+sequence state. A "–" is a value the handler leaves unset on its stack; the
+engine uses 0.
+
+| Click | Handler | Idle timer | Context | If no statement holds |
+|---|---|---|---|---|
+| exit | `0x44DCB0` → `0x43E3F0` | reset | (0, 0, –, –, –, scene) | [the exit](#the-exits) |
+| avatar | `0x43E5B0` | reset, first | (0, 2, –, avatar ID, –, –) | [its answer](#an-avatars-answer) |
+| clickable | `0x43E6B0` | reset, unless tag 7 plays | none | below |
+| picture or animation | `0x44DD30` → `0x43ECB0` | not reset | (0, 1, –, –, ID, –) | one of tag 18's sequences for the ID (`0x437C40`) |
+
+**A clickable** (`0x43E6B0`). A draw of 0 to 100 from the room's generator
+(`+0x140`, `0x42B950`), always. If tag 7 is set and the draw is under the
+stage's chance for the level (`0x43CFE0`: the stage's `+0x13C` to `+0x13E`
+by slot 3), tag 7's sequence plays. Otherwise, if its animation is held at
+rest (`0x406550`), it plays label *n* + 2 (`0x431CF0`), and *n*, from 0,
+goes up by 1 and back to 0 at the record's count. A Game Center clickable's
+count is 3 and its animation has labels 1, 2, 3, 4 and 32767, so its clicks
+go to 2, 3, 4, 2… and label 1 is its rest (Inferred: that the count is
+`+0x14`).
+
+**The jade ushabti.** Picture 5 (`HD.MMP` 1512) and animation 35
+(`GCushabtiSparkle`, 452). `GCLogicGrabJadeUshabti` (484) holds for a click
+on 5 with no item held (tags 0 = 0 and 3 = 5): sequence 64,
+`theGameCenterSequenceClickJadeUshabti` (485): Fred (2) says `HD.MMA` 15;
+op 33; op 7, item 7; op 14 on 5 and on 35; flag 87 ← 1. On each later
+arrival the startup pool's `GCStartupIfHaveStatueLogic` (486, flag 87 == 1)
+runs sequence 49 silently: `14 35; 14 5`.
+
+### The exits
+
+`0x44DCB0`, the Game Center's. Observed (code).
+
+1. An exit to any scene but 21 while flag 5 is 0 plays a Scooby Snack line
+   and the room stays: sequence 75, 76 or 77 by slot 25 (0, 1, anything
+   else; `0x43E280`). The three set slot 25 to 1, 2 and 1, so they go 75,
+   76, 77, 76, 77…
+2. Otherwise `0x43E3F0`: the idle timer reset, then the pool. **A statement
+   that holds plays its sequence, and the room stays**: the sequence state
+   returns to the normal state.
+3. If none holds, `0x437AC0` chooses from the exit set (tag 5) by the scene,
+   as the entrances are chosen: the first-time exit set (tag 22) by
+   `0x437AF0`, then the sequences by `0x437BB0`. The sequence plays through
+   the exit's sequence state (`+0x1D8`), which then sets the leave state.
+   With no sequence for the scene, the leave state is set at once.
+4. Either way the leave state's `+0x14` is the exit's scene (the exit's
+   `+0x10`, by `0x437A60`).
+
+*Jinx* has seven exits with no sequences, so they leave at once: in rooms
+677, 1099, 1342, 1354, 1631 and 1661 (scenes 15, 34, 35, 35, 51 and 5), and
+Activity Challenge's 375 (scene 15).
+
+`theGameCenterExitSequences` (493): to 21, 65 to 68; to 14, 72 and 73; to
+34, 69 to 71. `theGameCenterFirstTimeExitSet` (492): 21 flag 7, 14 flag 6,
+34 flag 8.
+
+### An avatar's answer
+
+`0x42FBF0`, after the pool. Observed (code).
+
+- If the avatar is busy (its vtable `+0xC`), nothing.
+- It has **lines** if its `Dialog` kept a sound (`0x42F0C0`), and
+  **fidgets** if its animation has label 3, 4 or 5 (`0x42EF70`).
+- Lines only: unless someone is talking (the room's `+0x138`), the next
+  line (`0x42F0D0`; `+0x30`, from 0, in turn), with the room's talk count
+  + 1 (`0x437D80`).
+- Fidgets only: the next fidget (`0x42F190`).
+- Both, or neither: if someone is talking, a fidget. Otherwise a raw draw
+  from the room's generator (`0x42B8D0`): even, a line; odd, a fidget.
+
+A fidget plays label `+0x34`, then adds 1; if that is under 6 and the
+animation has the label, it stays, else it is 3. `0x42E980` starts it at 3
+if the animation has label 3, else 0. So the gang's fidgets go 3, 4, 5, 3….
+A line is said as op 0 says one: label 6 and the mouths, then back to rest.
+
+### The idle timer
+
+The gang's talker (room `+0x64`, `0x42FB40`): an interval of 5,000 ms
+(`+4`), a fidget count (`+0x14`) and a timeout count (`+0x18`). Starting it
+(`0x42FE50`) and a click's reset (`0x42FEC0`, only while it runs) zero the
+fidget count and set the tick for now + 5,000 ms. The normal state starts
+it, so the first tick is 5,000 ms after the arrival's sequence ends. The
+timeout count is zeroed only when the room is built. Observed (code).
+
+Each tick (`0x42FF30`), if the room places avatars (`+0x7C`):
+
+- **Fidget count under 4:** an avatar at random, a draw of 0 to n − 1 over
+  the placed ones in order (`+0x84`); if it isn't busy and has fidgets, a
+  fidget. The fidget count + 1, busy or not.
+- **Otherwise:**
+  - the room's first timeout with tag 16: tag 16's first line;
+  - else a draw of 0 or 1. 0: a draw over tags 16's and 14's lines, in that
+    order; the avatar says it (vtable `+4`) unless busy. 1: a draw over
+    tags 17's and 15's sequences, in that order; it plays (`0x434DC0`).
+  - The fidget count 0, the timeout count + 1.
+- The next tick is set for now + 5,000 ms.
+
+A tick's sequence plays through the sequence state, so the normal state
+starts the timer again when it ends. A line doesn't change the state.
+
+In the Game Center (five avatars: Daphne, Fred, Scooby, Shaggy, Velma, by
+`theGameCenterAvatarInstances`), tag 14 is 405's 8 lines, tag 15 437's 10
+sequences, tag 17 494's 155 to 157, and there is no tag 16. Every draw is
+`0x42B950` on the room's generator ([the mystery's](#the-mystery));
+what seeds the room's isn't traced.
 ### The probe's room checks
 
 `Get-MmfwScript.ps1` checks these 17 types in the two Gen 2 titles (an
@@ -940,10 +1087,24 @@ archive whose application is `MummyApplication` or `BonusApplication`):
 - a room's: its first arrival, entrances, exits' and timeouts' sequences in
   its sets, and every sequence in its sets naming only avatars the room
   places. A statement whose sequence its sets lack is noted, not failed:
-  `thePizzeriaWithoutTurnbucklesCommonInfo` (1021) names 107.
+  `thePizzeriaWithoutTurnbucklesCommonInfo` (1021) names 107;
+- since WP-158: a `Dialog`'s sounds each land; a `CharacterWithSound`'s
+  sound lands and its avatar is placed in each room that names it (tags 12,
+  14, 16); op 13's and 14's ID is a still picture or animation of a room
+  whose sets hold the sequence. An exit with no sequences, and an op 13 or
+  14 whose ID only some of those rooms lack, are noted: the game does
+  nothing there. `theServantsChamberSequenceStartupPickedUpMap` (789) hides
+  ID 2, which `theServantsChamberWithoutDaphneCommonInfo` (837) lacks.
 
 It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 …", the MD5 of the records as `-Name` prints them, joined by newlines.
+`CharacterWithSound`, checked since WP-158, has rows of its own in
+`<archive>.clicks.csv`, so the 17 types' rows stay as they were.
+
+`-Idle <seed>,<ticks> -Name <room>` prints the idle timer's draws for a
+room from a generator seeded with *seed*: each tick's fidget avatar, or its
+timeout's line or sequence. It takes every avatar as free, as the engine's
+pass leaves them; whether one is busy changes no draw.
 
 ## The mystery
 
@@ -1374,6 +1535,26 @@ Mummy.mms  0x04C6F0  0D FE FF FF                       theGameCenterScene: -499 
                      0E 00 31 00 00 00 00 00 00 00     sequence 49
            0x04C3B2  15 00 00 00 33 00 00 00           theGameCenterEntranceSequences 0: scene 21, sequence 51
            0x04C45A  15 00 00 00 09 00 00 00           theGameCenterFirstTimeEntranceSet 0: scene 21, flag 9
+           0x04C664  04 00 16 FE FF FF 00 00 00 00     theGenterCommonInfo tag 4: -490 entrances (WP-158 from here)
+                     05 00 13 FE FF FF 00 00 00 00     tag 5: -493 theGameCenterExitSequences
+           0x04C6A0  0C 00 71 FE FF FF 00 00 00 00     tag 12: -399 theGangInvalidInventoryResponse
+                     0E 00 6B FE FF FF 00 00 00 00     tag 14: -405 theGangOutsideGenericTimeoutStatements
+                     0F 00 4B FE FF FF 00 00 00 00     tag 15: -437 theGangOutsideWithPyramidLineGenericTimeoutSequences
+                     11 00 12 FE FF FF 00 00 00 00     tag 17: -494 theGameCenterTimeoutSequences
+           0x04C6E6  16 00 14 FE FF FF 00 00 00 00     tag 22: -492 theGameCenterFirstTimeExitSet
+           0x04C48A  15 00 00 00 41 00 00 00 15 00 00 00 42 00 00 00
+                     theGameCenterExitSequences 0, 1: scene 21, sequences 65, 66
+           0x04C5D6  02 00 00 00 C9 00 03 00 40 FE FF FF   theGameCenterClickables 0: ID 2, layer 201, 3 labels, -448 GCclickBeetle
+           0x04C31E  00 00 02 00 00 00 00 00 00 00     theGameCenterSequenceClickJadeUshabti step 0: op 0, Fred (2)
+                     01 00 0F 00 10 27 00 00 00 00     step 1: HD.MMA 15
+                     21 00 00 00 00 00 00 00 00 00     step 2: op 33
+                     07 00 07 00 00 00 00 00 00 00     step 3: op 7, item 7
+                     0E 00 05 00 00 00 00 00 00 00     step 4: op 14, ID 5
+                     0E 00 23 00 00 00 00 00 00 00     step 5: op 14, ID 35
+                     1F 00 57 00 00 00 00 00 00 00     step 6: op 31, flag 87
+                     20 00 01 00 00 00 00 00 00 00     step 7: op 32, 1
+           0x0314A1  06 00 00 00 A0 00 10 27           fredAvatarDialog 0: 6, HD.MMA 160
+           0x044287  02 00 00 00 8B 00 10 27           theGangOutsideGenericTimeoutStatements 0: Fred (2), HD.MMA 139
 Bonus.mms  0x01F731  00 00 33 01 00 00 00 00 00 00     theCampfireCommonInfo tag 0: background 307
                      01 00 3C 01 00 00 00 00 00 00     tag 1: music 316
 ```
@@ -1450,15 +1631,31 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x441B90`, `0x441C70` | `LipsThread`: made, its tick |
 | `0x4116D0` | a sound's lip-sync byte at a place |
 | `0x43CB90`, `0x43CC30`, `0x43CC50` | the room's music: started, started again, stopped |
+| `0x43BD60` | a click's functor to the room's state (WP-158); thunks `0x40DE80`, `0x42FAA0`, `0x43C2A0`, `0x43C2D0`, `0x43C2C0` |
+| `0x43E370`, `0x43E3C0` | the normal state entered, left |
+| `0x44DCB0`, `0x43E3F0`, `0x43E280` | an exit: the Game Center's, the base's, the Scooby Snack lines |
+| `0x437AC0` | an exit's sequence from the exit set |
+| `0x43E5B0`, `0x42FBF0` | an avatar's click, and its answer |
+| `0x42F0D0`, `0x42F190` | an avatar's next line, its next fidget |
+| `0x43E6B0`, `0x431CF0`, `0x43CFE0` | a clickable's click, its next label, the stage's chance |
+| `0x44DD30`, `0x43ECB0`, `0x437C40` | a picture's or animation's click, tag 18's sequences |
+| `0x437510` | the logic pool's sequence for a context, or −1 |
+| `0x43EF30`, `0x43EF90`, `0x43F060` | the sequence state, entered, its end |
+| `0x43FBD0`, `0x43FC20` | the leave state, entered |
+| `0x42FB40`, `0x42FF30` | the idle timer, its tick; `0x42FE50`, `0x42FEA0`, `0x42FEC0` start, stop, reset |
+| `0x42B8D0` | the generator's raw draw |
+| `0x401EC0`, `0x430E60` | op 7: an item given, and joined to the items |
+| `0x437F30` | ops 13 and 14: a picture or animation shown or hidden |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
-- The room's tag 7 (`+0xC8`), and what sequence ops 6–14, 17–19 and 21–28
-  do in a room: the clicks packet's (WP-157).
+- What sequence ops 6, 8, 9, 11, 12, 17–19 and 21–28 do in a room: none of
+  the Game Center's sequences uses them.
+- What calls the sequence state's slot 12 (`0x43FE80`).
 - An `Avatar`'s tag 7 picture, a `LipsPicture`'s second byte, a
-  `Clickable`'s u16 and a `PictureObject`'s second picture.
+  `Dialog`'s first u32 and a `PictureObject`'s second picture.
 - What Enter calls in the Sign In scene (`0x40DE80` calls a function bound
   at run time). The engine takes it as Play.
 - `CharacterToLetterMap`'s byte 1, the same character in every record.
