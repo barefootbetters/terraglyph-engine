@@ -1202,7 +1202,11 @@ The room's vtable `+0x34`, `0x401D20`:
 3. The snack box's count from slot 0 (`0x442940`): the tens' digit and the
    units' from tag 6, side by side, centred on the snack box's place plus
    tag 7, (185, 44) in the bar; label 231 (`0xE7`). `0x442910` hides them
-   and plays label 232 (`0xE8`).
+   and plays label 232 (`0xE8`), the box's shake (`HD.MMP` 1602–1610 and
+   `TOOLBARsnackBox.AIF`). Its op 10 with key 0 runs `0x4428E0`, which the
+   builder (`0x442490`) registers: label 231 again, the box at rest
+   (`HD.MMP` 1611, held), and both digits shown. Without it the animation runs
+   on into label 32767, which hides both sprites.
 4. The Diary shown while flag 4 is set, else hidden (`0x444380`).
 
 ### The buttons
@@ -1936,7 +1940,7 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x442F00`, `0x443100`, `0x442490`, `0x442AD0`, `0x442D20`, `0x443F60` | the toolbar's buttons built: the pictures, the slots, the snack box, the Mystery Machine, Scrappy, the Diary; `0x4454E0` keeps a button's ID |
 | `0x445260`, `0x445270`, `0x4452F0` | the toolbar: open?, opened, shut |
 | `0x423D70`, `0x444BF0` | the slide started, its tick (vtable `0x478AA0`) |
-| `0x401D20` | the refresh; `0x443E50` a slot; `0x442940`, `0x442910` the snack box's count shown, hidden; `0x444380` the Diary |
+| `0x401D20` | the refresh; `0x443E50` a slot; `0x442940`, `0x442910` the snack box's count shown, hidden; `0x4428E0` its key 0, the box back; `0x444380` the Diary |
 | `0x404020`, `0x43E820` | a toolbar click in the normal state (cases by `0x43EC04`) |
 | `0x434370`, `0x43CAC0`, `0x43CB00` | the cursor by the stage's mode; help's mode; an item's |
 | `0x43EE20` | an item picked up |
