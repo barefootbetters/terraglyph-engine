@@ -1199,9 +1199,9 @@ The room's vtable `+0x34`, `0x401D20`:
    lit fingerprint (`+0x34`) under the item's picture (`+0x4C[item]`).
 2. The player's items (`0x430E60`'s list, the save's field 5) into slots 0,
    1, … in order.
-3. The snack box's count from slot 0 (`0x442940`): the tens' digit and the
-   units' from tag 6, side by side, centred on the snack box's place plus
-   tag 7, (185, 44) in the bar; label 231 (`0xE7`). `0x442910` hides them
+3. The snack box's count from slot 0 (`0x442940`), at the box's layer + 10 (`0x442490`), over its picture at + 2: the tens' digit and the
+   units' from tag 6, side by side from the snack box's place plus
+   tag 7, (185, 44) in the bar: centred across it, their tops at it; label 231 (`0xE7`). `0x442910` hides them
    and plays label 232 (`0xE8`), the box's shake (`HD.MMP` 1602–1610 and
    `TOOLBARsnackBox.AIF`). Its op 10 with key 0 runs `0x4428E0`, which the
    builder (`0x442490`) registers: label 231 again, the box at rest
@@ -1969,7 +1969,6 @@ All Gen 2, Jinx `Scooby.exe`.
   viewport.
 - Whether a click in the viewport that misses every button reaches the
   room. The engine passes it on (Inferred).
-- The digits' layer over the snack box. The engine draws them one above it.
 - What Enter calls in the Sign In scene (`0x40DE80` calls a function bound
   at run time). The engine takes it as Play.
 - `CharacterToLetterMap`'s byte 1, the same character in every record.
