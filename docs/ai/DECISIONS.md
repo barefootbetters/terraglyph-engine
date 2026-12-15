@@ -11,6 +11,29 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-14 — WP-159 decisions (*Jinx*'s toolbar and inventory)
+
+**Context.** WP-159 builds the toolbar at the bottom of every room: the
+Mystery Machine that opens it, the four item slots, the snack box, Scrappy,
+and the buttons for the main menu, Suspects and Clues, and the Diary. Two
+of those buttons open scenes 10 and 11, which aren't built. Scrappy's help
+and the snack box run on the same states and avatar the inventory needs,
+but could wait. The open questions were what those two buttons do for
+now, and whether Scrappy's help and the snacks are in this packet
+([WP-159](../work-packets/WP-159-jinx-toolbar-inventory.md) §Decisions).
+
+**Decision (Jeff, 2026-12-14: the recommended option on both).**
+
+- **D1, Suspects and Clues, and the Diary:** a warning names the scene,
+  and the room stays as it was. The game returns to the room from both
+  scenes, so nothing is lost. The options not taken were a warning and
+  back to the menu, as WP-158's exits do, and building both scenes here.
+- **D2, Scrappy's help and the snacks:** in this packet: Scrappy talks with
+  his mouth moving, says his hints and the no-snack line, and a snack can
+  be given to Scooby or Shaggy. The option not taken was a later packet,
+  with both buttons only logging their clicks.
+
+---
 ## 2026-12-14 — WP-158 decisions (*Jinx*'s Game Center: clicks, exits and the idle timer)
 
 **Context.** WP-158 makes the Game Center's clicks work: the gang, the
