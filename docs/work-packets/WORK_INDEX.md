@@ -425,7 +425,7 @@ Authored after Phase 1 exit. Tracked here to maintain phase ordering only.
 | *Jinx*'s Level scene, and the new mystery (Gen 2): **[WP-156](WP-156-jinx-level.md) ✅ 2026-12-13** |
 | *Jinx*'s Game Center, and the room engine (Gen 2): **[WP-157](WP-157-jinx-gamecenter.md) ✅ 2026-12-14** |
 | *Jinx*'s Game Center: clicks, exits and the idle timer (Gen 2): **[WP-158](WP-158-jinx-gamecenter-clicks.md) ✅ 2026-12-14** |
-| *Jinx*'s toolbar and inventory (Gen 2): **[WP-159](WP-159-jinx-toolbar-inventory.md) 📝 drafted 2026-12-14; D1 and D2 decided, pre-flight READY** |
+| *Jinx*'s toolbar and inventory (Gen 2): **[WP-159](WP-159-jinx-toolbar-inventory.md) 🚧 executing 2026-12-14** |
 | Audio loader through `Audio::Mixer`: **[WP-019](WP-019-sound-archives.md) ✅ 2026-11-14** |
 | `Scooby.eng` parser (Gen 1 / Gen 2) |
 | `object.ini` parser into engine structs (Gen 1 / Gen 2) |
