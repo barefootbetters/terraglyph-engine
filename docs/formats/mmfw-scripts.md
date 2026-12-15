@@ -731,10 +731,10 @@ unless the table says files.
 | 6 | `0x435E37` | number | the first arrival's sequence ID (`+0xC4`) | code |
 | 7 | `0x436937` | number | a sequence ID (`+0xC8`) a clickable's click plays by chance: [the clicks](#the-states-and-the-clicks). In 3 rooms, not the Game Center | code |
 | 8 | `0x435EA3` | `Clickable` | the clickables (`+0xD4`) | code, files |
-| 9 | `0x436020` | `ToolbarScene` | the toolbar | files |
+| 9 | `0x436020` | `ToolbarScene` | [the toolbar](#the-toolbar) (`+0xF0`) | code, files |
 | 10 | `0x4360B1` | `PictureObject` | still pictures (`+0xE0`, count `+0xD8`), shown or hidden by ops 13 and 14 | code, files |
 | 11 | `0x4362A8` | `AnimationObject` | animations (`+0xEC`, count `+0xE4`), the same | code, files |
-| 12, 14, 16 | `0x436565`, `0x4365A9`, `0x436642` | `CharacterWithSound` | lines: 12's (`+0xF4`, with a random draw) the inventory's wrong-item replies, the toolbar packet's; 14's and 16's (`+0x100`, `+0x118`) [the idle timer's](#the-idle-timer) | code |
+| 12, 14, 16 | `0x436565`, `0x4365A9`, `0x436642` | `CharacterWithSound` | lines: 12's (`+0xF4`, `+0xFC`) the wrong item's, said in turn ([the inventory state](#the-inventory-state)); 14's and 16's (`+0x100`, `+0x118`) [the idle timer's](#the-idle-timer) | code |
 | 15, 17 | `0x4365BF`, `0x43666B` | `SequenceIDs` | the idle timer's sequences (`+0x10C`, `+0x124`) | code, files |
 | 18 | `0x4366EE` | an object list | a picture's or animation's click: sequences by ID (`+0x200`, `0x437C40`). No room on hand has it | code |
 | 19 | `0x436787` | `LogicStatementPool` | the logic pool (`+0x20C`) | code |
@@ -799,10 +799,10 @@ reads its sound from the next step, which must be op 1. Observed (code).
 | 4 | film | plays a film (`0x440F30`) and waits (`+0x3A`) | 102 |
 | 5 | `Animation` | plays it full screen (`0x439E30`) and waits (`+0x3B`) | 5 |
 | 6, 3 | ID; label | an `AnimationObject` by ID (`0x437D20`) to a label (`0x4064C0`) | 3 |
-| 7 | item | the scene's vtable `+0x38` (`0x401EC0`): nothing if the item is held (`0x430EF0`); items 1, 2 and 5 first pair with 0, 5 and 2 (vtable `+0x3C`; 2 and 5 become 6); the item joins the game state's items (`0x430E60`, the save's field 5); then the toolbar's animation | 10 |
-| 8 | number | the scene's vtable `+0x3C` | 9 |
+| 7 | item | the scene's vtable `+0x38` (`0x401EC0`): an item given, and the toolbar opened or refreshed ([the ops](#the-ops)) | 10 |
+| 8 | item | the scene's vtable `+0x3C` (`0x4020C0`): an item taken ([the ops](#the-ops)) | 9 |
 | 9 | scene | the application's vtable `+0x6C` | 41 |
-| 10, 12 | 0 | the scene's vtable `+0x44` (`0x402270`, the toolbar), `+0x40` | 13, 2 |
+| 10, 12 | 0 | the scene's vtable `+0x44` (`0x402270`), the snack box's count hidden; `+0x40` (`0x402140`), the Diary shown ([the ops](#the-ops)) | 13, 2 |
 | 11 | 0 | `0x438230` | 7 |
 | 13, 14 | ID | shows, hides (`0x437F30` with 1, 0): the room's still picture with the ID (`+0xE0`), else its animation (`+0xEC`), set by `0x4117D0` if it differs; an ID in neither does nothing | 3, 42 |
 | 15 | 0 | the room's music again, looping (`0x43CC30`) | 19 |
@@ -866,7 +866,7 @@ Read by `0x42E980` (vtable `0x477C30`, jump table `0x42EE3C`). Observed
 | 4 | number | the lip-sync tick, in ms |
 | 5 | number | the channels added to its animation's (`0x441340` adds 5's + 1); the last is the voice channel, at the dialog volume (slot 5), the rest at the effects volume (slot 6) |
 | 6 | `LipsPicture` | a mouth, in order; once for each |
-| 7 | picture | Unknown: kept at `+0x38` |
+| 7 | sound | Scrappy's hint for it (`+0x38`, `0x43FF90`): [the help state](#the-help-state). The gang's, in every room; −1 or absent for the rest |
 
 Every *Jinx* and Activity Challenge avatar has 2, 8, 80 and 1 for tags 2–5.
 Talking (op 0) goes to label 6 and plays the sound on the voice channel;
@@ -918,9 +918,9 @@ Read from the files. What the room does with them: [the clicks](#the-states-and-
 | Type | Fields |
 |---|---|
 | `AnimationObject` | ID (u32), layer (u16), `Animation`, cursor (u32) |
-| `PictureObject` | ID (u32), picture, layer (u16), x, y (s16), a picture (−1 in every one on hand), cursor (u32) |
+| `PictureObject` | ID (u32), picture, layer (u16), x, y (s16), Scrappy's hint (a sound, `+0x18`, `0x453E40`; −1 for none), cursor (u32) |
 | `Clickable` | ID (u32), layer (u16), its click labels' count (u16, 3 in every one), `Animation` |
-| `ExitMolecule` | scene (u32), rectangle (4 × s16), layer (u16), picture, cursor (u32) |
+| `ExitMolecule` | scene (u32), rectangle (4 × s16), layer (u16), Scrappy's hint (a sound, `+0x1C`, `0x43FF70`), cursor (u32) |
 | `SequenceIDs` | a sequence ID (u32) |
 | `CharacterWithSound` | an avatar's ID (u32), a sound |
 
@@ -962,8 +962,8 @@ The Game Center's states:
 - **Leave** (`0x43FBD0`, vtable `0x47883C`, at `+0x1E4`): entering it
   (`0x43FC20`) asks the application for the scene in its `+0x14` (vtable
   `+0x6C`). The room's destructor then sets its mark.
-- **Inventory** (`GameCenterInventoryState`, vtable `0x4793A0`): while an
-  item is held. The toolbar packet's.
+- **Inventory**, **snack** and **help**: [the toolbar](#the-inventory-state)
+  (WP-159).
 
 The normal state's clicks. A context is the logic pool's (tag 19,
 `0x437510`; [the conditions](#logicstatementpool-4-bytes-and-logicstatement-10-byte-tagged-records)):
@@ -1105,6 +1105,240 @@ It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 room from a generator seeded with *seed*: each tick's fidget avatar, or its
 timeout's line or sequence. It takes every avatar as free, as the engine's
 pass leaves them; whether one is busy changes no draw.
+
+## The toolbar
+
+Traced for WP-159 in *Jinx*'s `Scooby.exe`. Observed (code), and read from
+the files, unless a line says Inferred.
+
+Tag 9 of the room record names a `ToolbarScene`. The room builds a
+`ToolbarMolecule` from it (`0x444EF0`, `0x60` bytes, vtable `0x478ABC`)
+and keeps it at `+0xF0`. 26 of *Jinx*'s 30 rooms name the same one,
+`theToolbarInfo` (387, 22 records); the boat trip, the credits, the finale
+and the brand have none. Activity Challenge has one `ToolbarScene` too.
+
+### `ToolbarScene` (10-byte tagged records)
+
+Tagged as the room's are. Tag 0 is read by the molecule (`0x444EF0`); the
+rest by its child scene (`0x4443E0`, vtable `0x478A68`, jump table
+`0x444AAC`). Tag 0 must be there once; 1 to 9 are each read once at most,
+and 10 once per item.
+
+| Tag | Value | What it is | *Jinx*'s | Kept at |
+|---|---|---|---|---|
+| 0 | `ToolbarData` | the bar | `toolbarInfo` (385) | the molecule |
+| 1 | `Picture` | the main menu button, ID 0 (`0x442F00`) | `mainMenuPicture` (359), `HD.MMP` 1570 at (12, 0) | `+0x38` |
+| 2 | `Picture` | the Suspects and Clues button, ID 3 (`0x442F00`) | `suspectsCluesPicture` (360), `HD.MMP` 1591 at (215, 5) | `+0x3C` |
+| 3 | `InventorySlots` | the four slots, IDs 4–7 (`0x443100`) | `theSlots` (363) | `+0x40` |
+| 4 | `AnimationInstance` | the Mystery Machine, ID 9 (`0x442AD0`) | `mysteryMachineInstance` (361): `TOOLBAR_MM` (358) at (530, 8) | `+0x34` |
+| 5 | `AnimationInstance` | the snack box, ID 2 (`0x442490`) | `snackBoxInstance` (362): `TOOLBAR_SS` (357) at (150, 2) | `+0x30` |
+| 6 | `RawPictureList` | the snack box's digits, 0 to 9 | `boxNumbers` (386): `HD.MMP` 1601, then 1592–1600 | the snack box's `+0x8C` |
+| 7 | two s16s | where the digits go, from the snack box's place | (35, 42) | the snack box's `+0x98`, `+0x9C` |
+| 8 | `AvatarInstance` | Scrappy, ID 1 (`0x442D20`), with the dialog and effects volumes (slots 5 and 6) | `theToolbarAvatarInstance` (372): `scrappyAvatar` (371) at (90, 0), no `Dialog` | `+0x2C` |
+| 9 | `PictureWithoutLayer` | the Diary button, ID 8 (`0x443F60`) | `diaryPicture` (364), `HD.MMP` 1525 at (280, 5) | `+0x44` |
+| 10 | `InventoryData` | an item's number and its toolbar picture | 12, `scarabLeftHalf` (373) to `invPoinsettiaStone` (384) | the slots' `+0x4C` |
+
+Every button's cursor is 159, `pawOpenCursor` (`0x9F`). Each builder's
+functor stores its button's ID at `+0xC` (`0x4454E0`).
+
+`scrappyAvatar`: ID 0, animation `TOOLBAR_HELP` (356), rest label 2, mouth
+sprite 8, a tick of 80 ms, tag 5 = 1, six mouths, and no tag 7.
+
+### The toolbar's types
+
+| Type | Size | Fields |
+|---|---|---|
+| `ToolbarData` | 20 | the viewport's rectangle (4 × s16); its left when shut (s32); the slide's tick in ms (s32); its step in pixels (s32) |
+| `Picture` | 10 | a picture; x, y (s16); layer (u16) |
+| `PictureWithoutLayer` | 8 | a picture; x, y (s16) |
+| `InventorySlots` | 28 | the empty slot's picture and the full one's (the fingerprint, dim or lit); four places (2 × s16 each); the fingerprints' layer and the items' (u16) |
+| `AnimationInstance` | 10 | an `Animation`; x, y (s16); layer (u16) |
+| `RawPictureList` | 10 | a u16 (0 in every one on hand); a picture; a u32 (0) |
+| `InventoryData` | 8 | the item's number (u32); its toolbar picture |
+
+*Jinx*'s: `toolbarInfo` is (0, 410)–(640, 480), shut at −520, a tick of
+30 ms and a step of 15 pixels. `theSlots` is `HD.MMP` 1538 and 1539, at
+(476, 5), (430, 5), (380, 5) and (330, 5) in that order, layers 201 and
+301. `statue` (380) is item 7, `HD.MMP` 1533. `Picture`, `AnimationInstance`
+and `RawPictureList` are used outside the toolbar too, with the same
+layout.
+
+An item's cursor is `0x8A` + its number (`0x43EE20`): `statue`'s is 145.
+Item 12 is no item (`0x443E50`), so no `InventoryData` may have it.
+
+### The slide
+
+The molecule makes a viewport (`+0x50`) at layer `0x4B2` (1202) and sets
+its rectangle to (−520, 410)–(120, 480): it starts shut, its left at
+`ToolbarData`'s rest. The toolbar is open when the viewport's left is 0
+(`0x445260`).
+
+Opening (`0x445270`, which also keeps a callback) and shutting (`0x4452F0`)
+start only if the toolbar isn't moving: the Mystery Machine plays label 227
+(`0xE3`), then `0x423D70` starts the slide object (vtable `0x478AA0`, its
+tick `0x444BF0`; `+0x24` the tick, 30 ms; `+0x28` the step, 15). Its first
+tick records whether it started open (`+0x20`). Each tick, from x:
+
+- **Opening**: x + 15. At 0 or past it: x = 0, label 226 (`0xE2`), the
+  slide stops and the callback (`+0x2C`) runs. Else, once x + 15 is −120 or
+  more, label 229 (`0xE5`), once. Then x = x + 15.
+- **Shutting**: while x is below the rest, x + 15, and at the rest or past
+  it: x = rest, label 226, the slide stops, no callback. Otherwise x + 15
+  while it is under 640; at 640 or past it, label 229 once and x = −640. So
+  the bar slides off to the right and comes back in from the left.
+
+So it opens in 35 ticks and shuts in 51 (Inferred: a tick every 30 ms from
+the start).
+
+### The refresh
+
+The room's vtable `+0x34`, `0x401D20`:
+
+1. Each slot emptied: `0x443E50(k, 12)`. An empty slot shows the dim
+   fingerprint (`+0x28`) and hides its item's picture; a full one shows the
+   lit fingerprint (`+0x34`) under the item's picture (`+0x4C[item]`).
+2. The player's items (`0x430E60`'s list, the save's field 5) into slots 0,
+   1, … in order.
+3. The snack box's count from slot 0 (`0x442940`): the tens' digit and the
+   units' from tag 6, side by side, centred on the snack box's place plus
+   tag 7, (185, 44) in the bar; label 231 (`0xE7`). `0x442910` hides them
+   and plays label 232 (`0xE8`).
+4. The Diary shown while flag 4 is set, else hidden (`0x444380`).
+
+### The buttons
+
+A toolbar click reaches the room's current state as slot 13 with its ID.
+The normal state's (`0x404020`): IDs 3 and 8 go straight to the
+application (`+0x6C`, scenes 10 and 11); the rest go through `0x43E820`,
+which first resets the idle timer (jump table `0x43EC04`).
+
+| ID | Button | Case | Does |
+|---|---|---|---|
+| 0 | main menu | `0x43E9E6` | the stage's sound (`+0x500`), then the leave state to scene 8 (`0x435140`) |
+| 1 | Scrappy | `0x43EAD9` | [the help state](#the-help-state) (`+0x1CC`) |
+| 2 | the snack box | `0x43E856` | slot 0 above 0 (`0x4382E0`): [the snack state](#the-snack-state) (`+0x1F4`). Else the next of the stage's no-snack sounds (`+0x4DC`, `0x43FF20`, in turn); if it isn't −1 and no one is talking, Scrappy says it |
+| 3 | Suspects and Clues | | scene 10 |
+| 4–7 | a slot | `0x43EE20` | [the inventory state](#the-inventory-state) with the slot's item |
+| 8 | the Diary | | scene 11 |
+| 9 | the Mystery Machine | `0x43EB82` | opens the toolbar if it is shut, else shuts it |
+
+The stage reads `theCommonApplicationData` (1665, `CommonApplicationData`,
+20 bytes) when it is built: field 0 is `theScrappyNoScoobySnackSoundPool`
+(1663, a `Sound`: `HD.MMA` 478 and 479), kept at `+0x4DC`; fields 4, 8 and
+12 are 5, 10 and 20; field 16 is 961, a member of the application's own
+sounds, `Mummy.MMA` 961 (`SignIn_ButtonQuit.AIF`), kept at `+0x500`.
+
+`0x43EE20` doesn't check that the slot holds an item (Inferred: an empty
+slot can't be clicked, since its item's picture is hidden).
+
+### The cursor
+
+The stage's cursor follows its mode (`+0x18C`, `0x434370`): 0, the
+region's own; 1, cursor 0; 2 (help), 160 (`GLBLhelpAnim`) over a region
+whose byte `+0x18` is set, else 101; 3, the held cursor (`+0x190`); 4,
+cursor 3. `0x43CAC0` sets mode 2; `0x43CB00` mode 3 with a cursor.
+(Inferred: `+0x18` means the region has a hint.)
+
+### The inventory state
+
+`GameCenterInventoryState` (vtable `0x4793A0`, room `+0x134`). Picking up
+(`0x43EE20`) empties the slot, sets the cursor to `0x8A` + the item (mode
+3) and enters the state with the item at `+0x18`. Its slots:
+
+| Clicked | Slot | Handler | Context | If no statement holds |
+|---|---|---|---|---|
+| an exit | 6 | `0x43F600` | (1, 0, item, –, –, scene) | slot 17 |
+| an avatar | 7 | `0x44DD40` → `0x43F700` | (1, 2, item, avatar ID, –, –) | slot 17 |
+| a picture or animation | 14 | `0x43F7E0` | (1, 1, item, –, ID, –) | slot 17 |
+| the background, a clickable, the toolbar | 3, 8, 9, 13 | `0x43E300`, `0x43E310` | none | slot 17 |
+
+Leaving the state (slot 2, `0x43F5D0`) runs the refresh, which puts the
+item back in its slot unless the sequence took it (op 8). A statement that
+holds plays its sequence and the normal state follows.
+
+**Slot 17, the wrong item** (`0x43F8C0`): if no one is talking (`+0x138`
+is 0), the next of tag 12's lines (`0x437FD0`) and the normal state;
+otherwise the line waits for the talking to end
+(`PlayInvalidInventoryOnDoneTalkingState`, `+0x1F0`). Then the refresh.
+`0x437FD0` says tag 12's line at `+0x130` by the avatar with its ID, adds 1
+to the talk counts (`+0x138`, `+0x13C`), and moves `+0x130` on, back to 0
+at the end.
+
+The Game Center's pool has one statement, the ushabti's, which wants no
+item, so every use there is the wrong item. Its tag 12 is
+`theGangInvalidInventoryResponse` (399): Fred (2) `HD.MMA` 6, Velma (5) 5,
+Shaggy (4) 4, Scooby (1) 3.
+
+### The snack state
+
+`0x43F9C0`, vtable `0x4787E8`, room `+0x1F4`. Entering it plays the snack
+box's label 232 and sets the cursor to 150 (`scoobySnackCursor`). An avatar
+click (`0x43FA70`) on Scooby (1) or Shaggy (4):
+
+1. if the avatar isn't busy (its vtable `+0xC`): label 199 (`0x438120`,
+   after its rest label, with a line's end callback), which only Scooby's
+   and Shaggy's animations have; the room's vtable `+0x48`, in the Game
+   Center `0x44DEC0`, flag 5 ← 1; then `0x438260`: slot 0 − 1, and the
+   toolbar shuts; then the logic pool with (4, 3, –, –, –, –): a statement
+   that holds runs silently. The Game Center has none.
+2. Busy or not, the normal state and the refresh.
+
+Any other avatar, or any other click, is slot 17. **Flag 5 is the Sphinx
+and pyramid gate** of WP-158: while it is 0 those exits play a Scooby
+Snack line. Snacks are earned in the Redemption Game. A new player has one:
+the game state's constructor sets slot 0 to 1 (`0x401130`).
+
+### The help state
+
+`0x43F0D0`, vtable `0x478740`, room `+0x1CC`. Entering it sets cursor mode
+2 (`0x43CAC0`).
+
+| Clicked | Handler | Scrappy says |
+|---|---|---|
+| an exit | `0x43F120` | if no one is talking, the exit's hint (`+0x1C`, `0x43FF70`), unchecked |
+| an avatar | `0x43F2A0` | its `Avatar`'s tag 7 (`+0x38`, `0x43FF90`), unless −1 |
+| a still picture | `0x43F440` | its hint (`+0x18`, `0x453E40`), unless −1; an animation has none (`0x437CD0` looks among the still pictures only) |
+
+Then the normal state (`+0x44`). Scrappy says them as op 0 says a line:
+`0x43FFA0` → `0x440000`, label 6 and the sound, the talk count + 1.
+
+**The hints are sounds** in `HD.MMA`, each `…_SC.aif`. The Game Center's
+exits name 436 (to 21), 439 (to 14) and 437 (to 34); the gang's avatars
+460 (Fred), 461 (Velma), 462 (Shaggy), 463 (Scooby) and 464 (Daphne).
+Three rooms' still pictures have one: `theDigSitePictureObjects` (1251),
+IDs 23–27, 431; `theSphinxRearPictureObjects` (1341), ID 15, 426;
+`theSphinxHiddenChamberPictureObjects` (1416), ID 19, 442. Every other
+`PictureObject` has −1.
+
+### The ops
+
+| Op | The room's vtable | Does |
+|---|---|---|
+| 7 | `+0x38`, `0x401EC0` | nothing if the item is held (`0x430EF0`). Items 1, 2 and 5 first join 0, 5 and 2 if those are held: the other is taken (`+0x3C`), and 2 or 5 becomes 6. The item joins the items (`0x430E60`). Then, shut, the toolbar opens with the refresh at its end (`0x445270`); open, the refresh |
+| 8 | `+0x3C`, `0x4020C0` | if the item is held, it is taken (`0x430EC0`) and the refresh follows |
+| 10 | `+0x44`, `0x402270` | open, the snack box's digits hidden (`0x442910`); shut, the toolbar opens with that at its end |
+| 12 | `+0x40`, `0x402140` | only while flag 4 is 0: flag 4 ← 1; open, the refresh; shut, the toolbar opens with the refresh at its end |
+
+*Jinx* uses op 7 10 times, 8 9 times, 10 13 times and 12 twice; the Game
+Center op 7 once (the ushabti) and op 10 three times (the Scooby Snack
+lines).
+
+### The probe's toolbar checks
+
+`Get-MmfwScript.ps1` checks the 8 types above in the two Gen 2 titles:
+
+- each record's size, and every reference: an object of the type the tag
+  or field names, or a picture that lands;
+- a `ToolbarScene`'s tag 0 once, tags 1 to 9 once at most, no tag past 10;
+- a `ToolbarData`'s one record, its tick and step above 0;
+- an `InventoryData`'s item not 12, and its cursor, `0x8A` + the item, in
+  the application's cursor set (`MummyApplication` `+0xBC`). Activity
+  Challenge has no `InventoryData`.
+
+It writes `<archive>.toolbar.csv`, as `rooms.csv` is written. Since WP-159
+an `Avatar`'s tag 7 and a `PictureObject`'s and an `ExitMolecule`'s hint
+are read as sounds, so 49 of *Jinx*'s `rooms.csv` rows changed their MD5:
+22 `Avatar`s, 24 `ExitMolecule`s and the three `PictureObject`s above.
 
 ## The mystery
 
@@ -1369,6 +1603,20 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   silent, or the mystery draws from the other 28 clues. Both run the pass to
   `self-test done`.
 
+- **The toolbar** (WP-159). The probe checks the 8 toolbar types, 78 of 78
+  objects in *Jinx* and 39 of 39 in Activity Challenge, with 0 faults, and
+  writes `<archive>.toolbar.csv`. The engine logs one `toolbar` line for
+  each at `resource` level 3; all 78 of *Jinx*'s lines equal the probe's
+  CSV, and its 977 `room` and 19 `clicks` lines equal `rooms.csv` and
+  `clicks.csv` with the hints read as sounds.
+- **Two damaged copies** of `Mummy.mms` (`statue`'s picture set to `HD.MMP`
+  member 32,765 at offset 206,248; Fred's hint, `fredAAvatar`'s tag 7, set
+  to `HD.MMA` member 1,000 at offset 198,327) are each failed by the probe
+  with the object named, and by the engine's `toolbar` or `room` line. The
+  engine warns naming the item or the hint, leaves the picture out or says
+  nothing, and runs its pass to `self-test done`.
+- **The snack state** was checked against a build that lets Fred eat: the
+  pass logs `3 failed`.
 The checks run in this order, so that each fault is caught by its own check:
 
 1. The version.
@@ -1558,6 +1806,44 @@ Mummy.mms  0x04C6F0  0D FE FF FF                       theGameCenterScene: -499 
 Bonus.mms  0x01F731  00 00 33 01 00 00 00 00 00 00     theCampfireCommonInfo tag 0: background 307
                      01 00 3C 01 00 00 00 00 00 00     tag 1: music 316
 ```
+The toolbar (WP-159):
+
+```
+Mummy.mms  0x04C682  09 00 7D FE FF FF 00 00 00 00     theGenterCommonInfo tag 9: -387 theToolbarInfo
+           0x032644  00 00 7F FE FF FF 00 00 00 00     theToolbarInfo tag 0: -385 toolbarInfo
+                     01 00 99 FE FF FF 00 00 00 00     tag 1: -359 mainMenuPicture
+                     02 00 98 FE FF FF 00 00 00 00     tag 2: -360 suspectsCluesPicture
+                     03 00 95 FE FF FF 00 00 00 00     tag 3: -363 theSlots
+                     04 00 97 FE FF FF 00 00 00 00     tag 4: -361 mysteryMachineInstance
+                     05 00 96 FE FF FF 00 00 00 00     tag 5: -362 snackBoxInstance
+                     06 00 7E FE FF FF 00 00 00 00     tag 6: -386 boxNumbers
+                     07 00 23 00 2A 00 00 00 00 00     tag 7: (35, 42)
+                     08 00 8C FE FF FF 00 00 00 00     tag 8: -372 theToolbarAvatarInstance
+                     09 00 94 FE FF FF 00 00 00 00     tag 9: -364 diaryPicture
+                     0A 00 8B FE FF FF 00 00 00 00     tag 10: -373 scarabLeftHalf, then 374 to 384
+           0x0325CC  00 00 9A 01 80 02 E0 01 F8 FD FF FF 1E 00 00 00 0F 00 00 00
+                     toolbarInfo: (0, 410)-(640, 480); shut at -520; 30 ms; 15 px
+           0x032480  37 06 10 27 D7 00 05 00 C9 00       suspectsCluesPicture: HD.MMP 1591 at (215, 5), layer 201
+           0x03248A  9A FE FF FF 12 02 08 00 C9 00       mysteryMachineInstance: -358 TOOLBAR_MM at (530, 8), layer 201
+           0x032494  9B FE FF FF 96 00 02 00 C9 00       snackBoxInstance: -357 TOOLBAR_SS at (150, 2), layer 201
+           0x03249E  02 06 10 27 03 06 10 27 DC 01 05 00 AE 01 05 00 7C 01 05 00 4A 01 05 00 C9 00 2D 01
+                     theSlots: HD.MMP 1538, 1539; (476, 5), (430, 5), (380, 5), (330, 5); layers 201, 301
+           0x0324BA  F5 05 10 27 18 01 05 00             diaryPicture: HD.MMP 1525 at (280, 5)
+           0x03255E  8D FE FF FF 5A 00 00 00 C9 00 00 00 00 00
+                     theToolbarAvatarInstance: -371 scrappyAvatar at (90, 0), layer 201, no Dialog
+           0x0325A4  07 00 00 00 FD 05 10 27             statue: item 7, HD.MMP 1533
+           0x0325E0  00 00 41 06 10 27 00 00 00 00     boxNumbers 0: HD.MMP 1601
+                     00 00 38 06 10 27 00 00 00 00     1: HD.MMP 1592
+           0x0D896F  81 F9 FF FF 05 00 00 00 0A 00 00 00 14 00 00 00 C1 03 00 00
+                     theCommonApplicationData: -1663 the no-snack sounds; 5, 10, 20; Mummy.MMA 961
+           0x0441C7  02 00 00 00 06 00 10 27 05 00 00 00 05 00 10 27 04 00 00 00 04 00 10 27 01 00 00 00 03 00 10 27
+                     theGangInvalidInventoryResponse: Fred HD.MMA 6, Velma 5, Shaggy 4, Scooby 3
+           0x04B742  15 00 00 00 00 00 A8 00 97 00 4A 01 64 00 B4 01 10 27 9C 00 00 00
+                     theGameCenterExits 0: scene 21, (0, 168)-(151, 330), layer 100, hint HD.MMA 436, cursor 156
+           0x0306B5  07 00 CC 01 10 27 00 00 00 00     fredAAvatar tag 7: hint HD.MMA 460
+           0x0ACE15  17 00 00 00 3C 00 00 00 C9 00 80 00 DA 00 AF 01 10 27 9F 00 00 00
+                     theDigSitePictureObjects 1: ID 23, Mummy.MMP 60, layer 201, (128, 218), hint HD.MMA 431, cursor 159
+```
 
 ## The routines
 
@@ -1646,16 +1932,40 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x42B8D0` | the generator's raw draw |
 | `0x401EC0`, `0x430E60` | op 7: an item given, and joined to the items |
 | `0x437F30` | ops 13 and 14: a picture or animation shown or hidden |
+| `0x444EF0`, `0x4443E0` | the toolbar's molecule (WP-159), its child scene (tags by `0x444AAC`) |
+| `0x442F00`, `0x443100`, `0x442490`, `0x442AD0`, `0x442D20`, `0x443F60` | the toolbar's buttons built: the pictures, the slots, the snack box, the Mystery Machine, Scrappy, the Diary; `0x4454E0` keeps a button's ID |
+| `0x445260`, `0x445270`, `0x4452F0` | the toolbar: open?, opened, shut |
+| `0x423D70`, `0x444BF0` | the slide started, its tick (vtable `0x478AA0`) |
+| `0x401D20` | the refresh; `0x443E50` a slot; `0x442940`, `0x442910` the snack box's count shown, hidden; `0x444380` the Diary |
+| `0x404020`, `0x43E820` | a toolbar click in the normal state (cases by `0x43EC04`) |
+| `0x434370`, `0x43CAC0`, `0x43CB00` | the cursor by the stage's mode; help's mode; an item's |
+| `0x43EE20` | an item picked up |
+| `0x43F5D0`, `0x43F600`, `0x43F700`, `0x43F7E0`, `0x43F8C0` | the inventory state: left, an exit, an avatar, a picture or animation, the wrong item |
+| `0x437FD0` | tag 12's next line |
+| `0x43F9C0`, `0x43FA70`, `0x438120`, `0x438260` | the snack state, an avatar's snack, its label 199, the snack taken |
+| `0x43F0D0`, `0x43F120`, `0x43F2A0`, `0x43F440` | the help state: an exit's, an avatar's, a picture's hint |
+| `0x43FF70`, `0x43FF90`, `0x453E40`, `0x437CD0` | an exit's, an avatar's, a picture's hint; a still picture by ID |
+| `0x43FFA0` → `0x440000` | Scrappy says a line |
+| `0x4020C0`, `0x402270`, `0x402140` | ops 8, 10 and 12 |
+| `0x435140` | the stage's sound, then the main menu |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
-- What sequence ops 6, 8, 9, 11, 12, 17–19 and 21–28 do in a room: none of
-  the Game Center's sequences uses them.
+- What sequence ops 6, 9, 11, 17–19 and 21–28 do in a room: none of the
+  Game Center's sequences uses them.
 - What calls the sequence state's slot 12 (`0x43FE80`).
-- An `Avatar`'s tag 7 picture, a `LipsPicture`'s second byte, a
-  `Dialog`'s first u32 and a `PictureObject`'s second picture.
+- A `LipsPicture`'s second byte and a `Dialog`'s first u32.
+- `theCommonApplicationData`'s fields 4, 8 and 12 (5, 10 and 20), and
+  `RawPictureList`'s u16 and last u32: the toolbar reads none of them.
+- The order in which the toolbar's pieces are drawn over the room: the
+  engine draws its viewport above the room and below a full-screen
+  animation (Inferred), each piece by its own layer, clipped to the
+  viewport.
+- Whether a click in the viewport that misses every button reaches the
+  room. The engine passes it on (Inferred).
+- The digits' layer over the snack box. The engine draws them one above it.
 - What Enter calls in the Sign In scene (`0x40DE80` calls a function bound
   at run time). The engine takes it as Play.
 - `CharacterToLetterMap`'s byte 1, the same character in every record.
@@ -1710,6 +2020,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-157](../work-packets/WP-157-jinx-gamecenter.md) and its
   [pre-flight](../reference/pre-flight-WP-157-2026-12-13.md): the rooms,
   the sequences, the avatars and the logic.
+- [WP-159](../work-packets/WP-159-jinx-toolbar-inventory.md) and its
+  [pre-flight](../reference/pre-flight-WP-159-2026-12-14.md): the toolbar,
+  the inventory, snack and help states, and the hints.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).

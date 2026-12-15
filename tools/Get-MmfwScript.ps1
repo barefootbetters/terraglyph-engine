@@ -49,7 +49,12 @@
          room that names it; ops 13's and 14's IDs are a still picture or
          animation of a room whose sets hold the sequence (one that some of
          those rooms lack is noted); an exit with no sequences in its
-         room's exit set is noted, as it leaves at once.
+         room's exit set is noted, as it leaves at once;
+     13. the toolbar's 8 types (WP-159), Gen 2 only: each record's size and
+         references, a ToolbarScene's tags, a ToolbarData's tick and step,
+         and each InventoryData's item cursor (0x8A + the item) in the
+         application's cursor set. Since WP-159 an Avatar's tag 7 and a
+         PictureObject's and an ExitMolecule's hint are read as sounds.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -92,6 +97,10 @@
 
     And <archive>.clicks.csv (WP-158): the same for each CharacterWithSound
     that passes. The engine's level-3 "clicks" lines give the same text.
+
+    And <archive>.toolbar.csv (WP-159): the same for each object of the
+    toolbar's types that passes. The engine's level-3 "toolbar" lines give
+    the same text.
 
     -Mystery replays the mystery Jinx's 0x4013E0 draws for a level, from the
     seeds the engine logged, and prints the engine's "mystery:" line:
@@ -1009,7 +1018,7 @@ public class ScriptArchive {
         { 20, "obj:LogicStatementPool" }, { 21, "obj:SceneAndGameState" }, { 22, "obj:SceneAndGameState" }, { 23, "obj:SequenceSet" },
     };
     public static readonly Dictionary<int, string> AvatarTags = new Dictionary<int, string> {
-        { 0, "num" }, { 1, "obj:Animation" }, { 2, "num" }, { 3, "num" }, { 4, "num" }, { 5, "num" }, { 6, "obj:LipsPicture" }, { 7, "pict" },
+        { 0, "num" }, { 1, "obj:Animation" }, { 2, "num" }, { 3, "num" }, { 4, "num" }, { 5, "num" }, { 6, "obj:LipsPicture" }, { 7, "snd" },
     };
     // The player's cases (0x440490): ops 1, 3, 30 and 32 are the values of
     // the op before them; every other op it has is here.
@@ -1075,13 +1084,13 @@ public class ScriptArchive {
                 " cursor " + Field(o, r, 10);
         case "PictureObject":
             return "id " + Field(o, r, 0) + " " + Named(Field(o, r, 4), "pict", near) + " layer " + U16At(o, r, 8) + " at (" +
-                Field16(o, r, 10) + ", " + Field16(o, r, 12) + ") " + Named(Field(o, r, 14), "pict", near) + " cursor " + Field(o, r, 18);
+                Field16(o, r, 10) + ", " + Field16(o, r, 12) + ") " + Named(Field(o, r, 14), "snd", near) + " cursor " + Field(o, r, 18);
         case "Clickable":
             return "id " + Field(o, r, 0) + " layer " + U16At(o, r, 4) + " " + U16At(o, r, 6) + " " +
                 Named(Field(o, r, 8), "obj:Animation", near);
         case "ExitMolecule":
             return "scene " + Field(o, r, 0) + " (" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ")-(" + Field16(o, r, 8) + ", " +
-                Field16(o, r, 10) + ") layer " + U16At(o, r, 12) + " " + Named(Field(o, r, 14), "pict", near) + " cursor " + Field(o, r, 18);
+                Field16(o, r, 10) + ") layer " + U16At(o, r, 12) + " " + Named(Field(o, r, 14), "snd", near) + " cursor " + Field(o, r, 18);
         case "SequenceIDs":
             return Field(o, r, 0).ToString();
         }
@@ -1442,6 +1451,142 @@ public class ScriptArchive {
     public string ClickLine(ScriptObject o, int r, List<Neighbour> near) {
         return "avatar " + Field(o, r, 0) + " " + Named(Field(o, r, 4), "snd", near);
     }
+
+    // The toolbar's types (WP-159), as Jinx reads them: the ToolbarScene's
+    // tags by the child scene's switch (0x444AAC; tag 0 the molecule's,
+    // 0x444EF0), and the types they name. Gen 2 only, as RoomRows().
+    public static readonly string[] ToolbarTypes = { "ToolbarScene", "ToolbarData", "InventorySlots", "InventoryData",
+        "AnimationInstance", "Picture", "PictureWithoutLayer", "RawPictureList" };
+    public static readonly Dictionary<string, int> ToolbarSizes = new Dictionary<string, int> {
+        { "ToolbarScene", 10 }, { "ToolbarData", 20 }, { "InventorySlots", 28 }, { "InventoryData", 8 },
+        { "AnimationInstance", 10 }, { "Picture", 10 }, { "PictureWithoutLayer", 8 }, { "RawPictureList", 10 },
+    };
+    public static readonly string[] ToolbarTags = { "obj:ToolbarData", "obj:Picture", "obj:Picture", "obj:InventorySlots",
+        "obj:AnimationInstance", "obj:AnimationInstance", "obj:RawPictureList", "point", "obj:AvatarInstance",
+        "obj:PictureWithoutLayer", "obj:InventoryData" };
+    // An item's cursor is 0x8A + its number (0x43EE20); 12 is no item (0x443E50).
+    public const int ItemCursorBase = 0x8A, NoItem = 12;
+
+    // Record r of a toolbar type as text; a reference that doesn't land throws.
+    public string ToolbarLine(ScriptObject o, int r, List<Neighbour> near) {
+        switch (o.Type) {
+        case "ToolbarScene": {
+            int tag = Tag(o, r);
+            if (tag >= ToolbarTags.Length)
+                throw new ScriptFault("tag " + tag + ", which Jinx's reader doesn't have");
+            if (ToolbarTags[tag] == "point")
+                return tag + " (" + Field16(o, r, 2) + ", " + Field16(o, r, 4) + ")";
+            return tag + " " + Named(Field(o, r, 2), ToolbarTags[tag], near);
+        }
+        case "ToolbarData":
+            return "(" + Field16(o, r, 0) + ", " + Field16(o, r, 2) + ")-(" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ") shut at " +
+                Field(o, r, 8) + ", a step every " + Field(o, r, 12) + " ms of " + Field(o, r, 16) + " px";
+        case "InventorySlots":
+            return "empty " + Named(Field(o, r, 0), "pict", near) + " full " + Named(Field(o, r, 4), "pict", near) + " at (" +
+                Field16(o, r, 8) + ", " + Field16(o, r, 10) + ") (" + Field16(o, r, 12) + ", " + Field16(o, r, 14) + ") (" +
+                Field16(o, r, 16) + ", " + Field16(o, r, 18) + ") (" + Field16(o, r, 20) + ", " + Field16(o, r, 22) + ") layers " +
+                U16At(o, r, 24) + " " + U16At(o, r, 26);
+        case "InventoryData":
+            return "item " + Field(o, r, 0) + " " + Named(Field(o, r, 4), "pict", near) + " cursor " + (Field(o, r, 0) + ItemCursorBase);
+        case "AnimationInstance":
+            return Named(Field(o, r, 0), "obj:Animation", near) + " at (" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ") layer " + U16At(o, r, 8);
+        case "Picture":
+            return Named(Field(o, r, 0), "pict", near) + " at (" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ") layer " + U16At(o, r, 8);
+        case "PictureWithoutLayer":
+            return Named(Field(o, r, 0), "pict", near) + " at (" + Field16(o, r, 4) + ", " + Field16(o, r, 6) + ")";
+        case "RawPictureList":
+            return U16At(o, r, 0) + " " + Named(Field(o, r, 2), "pict", near) + " " + Field(o, r, 6);
+        }
+        throw new ScriptFault("not a toolbar type");
+    }
+
+    // The cursor IDs of the application's set (MummyApplication +0xBC), or
+    // null if the archive has none.
+    List<int> AppCursorIds() {
+        if (ArchiveId != 0 || Objects.Length == 0 || Objects[0].Type != "MummyApplication")
+            return null;
+        int si = ObjectOf(Field(Objects[0], 0, 0xBC));
+        if (si < 0 || si >= Objects.Length || Objects[si].Type != "CursorSet")
+            return null;
+        List<int> ids = new List<int>();
+        for (int r = 0; r < Objects[si].Records; r++) {
+            int ci = ObjectOf(Field(Objects[si], r, 0));
+            if (ci >= 0 && ci < Objects.Length && Objects[ci].Type == "Cursor" && Objects[ci].Records > 0)
+                ids.Add(Field(Objects[ci], 0, 0));
+        }
+        return ids;
+    }
+
+    // What is wrong with a toolbar object's records as a whole, or "".
+    string ToolbarFault(ScriptObject o, List<int> cursors) {
+        if (o.Records == 0)
+            return "no records";
+        if (o.Type == "ToolbarScene") {
+            int[] seen = new int[ToolbarTags.Length];
+            for (int r = 0; r < o.Records; r++)
+                seen[Tag(o, r)]++;
+            if (seen[0] != 1)
+                return "tag 0 " + seen[0] + " times, not once";
+            for (int t = 1; t < 10; t++)
+                if (seen[t] > 1)
+                    return "tag " + t + " " + seen[t] + " times";
+        } else if (o.Type == "ToolbarData") {
+            if (o.Records != 1)
+                return o.Records + " records, not 1";
+            if (Field(o, 0, 12) <= 0 || Field(o, 0, 16) <= 0)
+                return "a step every " + Field(o, 0, 12) + " ms of " + Field(o, 0, 16) + " px";
+        } else if (o.Type == "InventoryData") {
+            for (int r = 0; r < o.Records; r++) {
+                int item = Field(o, r, 0);
+                if (item < 0 || item == NoItem)
+                    return "record " + r + ": item " + item + ", which 0x443E50 takes as no item";
+                if (cursors != null && !cursors.Contains(item + ItemCursorBase))
+                    return "record " + r + ": item " + item + "'s cursor " + (item + ItemCursorBase) + " isn't in the application's cursor set";
+            }
+        }
+        return "";
+    }
+
+    // One row per toolbar object (WP-159), as the engine logs it at resource
+    // level 3: "toolbar <file> <Index> <Name> <Type> <n> records, md5 <md5>",
+    // the MD5 of its records as ToolbarLine() gives them, joined by "\n".
+    // Faulted objects get no line. ToolbarNote is set if the archive's
+    // application has no cursor set, so the items' cursors aren't checked.
+    public List<string[]> ToolbarRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        ToolbarNote = "";
+        if (!IsGen2())
+            return rows;
+        List<int> cursors = AppCursorIds();
+        if (cursors == null && Array.Exists(Objects, x => x.Type == "InventoryData"))
+            ToolbarNote = "its application isn't a MummyApplication with a cursor set (+0xBC), so the items' cursors aren't checked";
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || Array.IndexOf(ToolbarTypes, o.Type) < 0)
+                continue;
+            if (TypeSizes[o.TypeIndex] != ToolbarSizes[o.Type]) {
+                o.Fault = "a " + o.Type + " of " + TypeSizes[o.TypeIndex] + " bytes, not " + ToolbarSizes[o.Type];
+                continue;
+            }
+            List<string> lines = new List<string>();
+            try {
+                for (int r = 0; r < o.Records; r++) {
+                    try { lines.Add(ToolbarLine(o, r, near)); }
+                    catch (ScriptFault e) { throw new ScriptFault("record " + r + ": " + e.Message); }
+                }
+            } catch (ScriptFault e) {
+                o.Fault = e.Message;
+                continue;
+            }
+            string f = ToolbarFault(o, cursors);
+            if (f != "") {
+                o.Fault = f;
+                continue;
+            }
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, o.Records + " records, md5 " + Md5Of(string.Join("\n", lines)) });
+        }
+        return rows;
+    }
+    public string ToolbarNote = "";
 
     // A room's idle timer (0x42FF30) for some ticks, from a generator seeded
     // with seed, after RoomRows(); every avatar is taken as free (WP-158).
@@ -1955,6 +2100,7 @@ if ($Name) {
         $null = $a.SignInRows($near)
         $null = $a.LevelRows($near)
         $null = $a.RoomRows($near)
+        $null = $a.ToolbarRows($near)
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -1993,6 +2139,7 @@ $rows = foreach ($f in $files) {
     $level = $a.LevelRows($near)
     $room = $a.RoomRows($near)
     $clicks = $a.ClickRows
+    $toolbar = $a.ToolbarRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -2000,6 +2147,7 @@ $rows = foreach ($f in $files) {
     foreach ($x in $a.EndJumps) { Write-Host "note $($f.Name) $x, which no frame has, so the animation ends there" }
     foreach ($x in $a.LevelNotes) { Write-Host "note $($f.Name) $x" }
     foreach ($x in $a.RoomNotes) { Write-Host "note $($f.Name) $x" }
+    if ($a.ToolbarNote) { Write-Host "note $($f.Name) $($a.ToolbarNote)" }
     $bad += $failed.Count + $a.AnimFaults.Count
     if (-not $NoCsv) {
         $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
@@ -2028,6 +2176,9 @@ $rows = foreach ($f in $files) {
         $clicks | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.clicks.csv')) -NoTypeInformation -Encoding utf8
+        $toolbar | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.toolbar.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -2047,6 +2198,7 @@ $rows = foreach ($f in $files) {
         Level    = "$($level.Count)/$(@($a.Objects | Where-Object { $_.Type -in $levelTypes }).Count)"
         Rooms    = if ($a.IsGen2()) { "$($room.Count)/$(@($a.Objects | Where-Object { $_.Type -in [TerraGlyph151.ScriptArchive]::RoomTypes }).Count)" } else { 'Gen 3' }
         Clicks   = if ($a.IsGen2()) { "$($clicks.Count)/$(@($a.Objects | Where-Object Type -EQ 'CharacterWithSound').Count)" } else { 'Gen 3' }
+        Toolbar  = if ($a.IsGen2()) { "$($toolbar.Count)/$(@($a.Objects | Where-Object { $_.Type -in [TerraGlyph151.ScriptArchive]::ToolbarTypes }).Count)" } else { 'Gen 3' }
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
