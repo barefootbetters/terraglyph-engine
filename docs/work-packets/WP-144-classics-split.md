@@ -11,10 +11,10 @@ title: "WP-144: Split the TV app out of TerraGlyph into Barefoot Betters Classic
 and its docs are merged ([#395](https://github.com/barefootbetters/terraglyph-engine/pull/395)). Phase C (split the
 fork's branches) is done: its exit was met 2026-12-05
 ([§Result](#phase-c-2026-12-05)). `scooby-engine` holds the engine alone,
-and the TV app is on `classics`. Mony has been asked to rebase
+and the TV app is on `classics`. Mony rebased
 [#12](https://github.com/barefootbetters/scummvm/pull/12) onto the new
-`scooby-engine`, and changes under `engines/terraglyph/` are held until it
-merges. **Phase D ran 2026-12-06** from its READY
+`scooby-engine`, and it merged 2026-12-16, which ended the hold on
+`engines/terraglyph/`. **Phase D ran 2026-12-06** from its READY
 [pre-flight](../reference/pre-flight-WP-144-phase-d-2026-12-05.md): the
 governance moved to `barefootbetters/classics`, with stubs at every old
 path, and its exit was met live the same day
@@ -110,7 +110,7 @@ recorded the timing of #12.
 
 | Repo | PR | Base | What | State and the call it needs |
 |---|---|---|---|---|
-| fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | `master` | Mony's engine-layout refactor | **Carries across, by decision.** Agreed with Mony (2026-12-05): it stays open through Phase C, and he rebases it onto the engine-only `scooby-engine` and repoints it there once he hears the split is in ([Phase C step 5](#phase-c--split-the-forks-branches)). |
+| fork | [#12](https://github.com/barefootbetters/scummvm/pull/12) | `master` | Mony's engine-layout refactor | **Carries across, by decision.** Agreed with Mony (2026-12-05): it stays open through Phase C, and he rebases it onto the engine-only `scooby-engine` and repoints it there once he hears the split is in ([Phase C step 5](#phase-c--split-the-forks-branches)). **Merged** 2026-12-16 (`082808e86b`). |
 | fork | [#79](https://github.com/barefootbetters/scummvm/pull/79) | `carmen` | `MOHAWK: CSTIME`: handle the remove-character scene event (the Carmen Sandiego WP-014), opened 2026-12-05 after the first run | Carmen work; it targets `carmen`, so it doesn't hold up the split. |
 | fork | [#77](https://github.com/barefootbetters/scummvm/pull/77) | `carmen` | `MOHAWK: CSTIME`: click to pick up and drop items (the Carmen Sandiego WP-007) | **Needs work.** Waiting on Jeff's live check of scene 3, and on one launch of The New Kid on the Block to confirm Living Books shows no new option once that game is on disk. Then Jeff merges it, and carmen-sandiego#21 follows. It targets `carmen`, so it doesn't hold up the split. |
 | this repo | [#211](https://github.com/barefootbetters/terraglyph-engine/pull/211) | `main` | The fork scripts build `terraglyph`, not `scooby` | **Merged** 2026-12-05 (`0601f48`), on Jeff's yes. At the run it was ready to merge: Still needed: `main`'s `Make-Release.ps1` still runs `configure --enable-engine=scooby`, which configure rejects, so the release script hasn't run since the engine rename. Mergeable. Land it before Phase C step 8, which edits `New-ForkWorktree.ps1` again. |
@@ -497,7 +497,8 @@ asks Mony to rebase it onto `scooby-engine` at `R` and change its base
   of their own. Their worktree, `scummvm-copilot-review-config`, is still on
   the fork.
 - **The hold for #12 is on from 2026-12-05.** Changes under
-  `engines/terraglyph/` wait until #12 merges.
+  `engines/terraglyph/` wait until #12 merges. **Ended 2026-12-16**, when #12
+  merged.
 
 ### Phase D, 2026-12-06
 

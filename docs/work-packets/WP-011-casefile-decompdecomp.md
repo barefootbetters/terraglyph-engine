@@ -674,6 +674,34 @@ rebase when told.
   Showdown disc on a current build; and whether it's time to sound out the
   ScummVM team, with him leading that conversation.
 
+### Refactor merged; status update sent (2026-12-16)
+
+Mony rebased [#12](https://github.com/barefootbetters/scummvm/pull/12) onto
+`scooby-engine`, and it merged on 2026-12-16 (`082808e86b`). Jinx work had
+kept landing on the branch while #12 was open, which made his rebase bigger.
+
+- **What changed:** most engine files moved into folders, mainly `audio/`,
+  `formats/`, `graphics/`, `mmfw/` and `rooms/`, with per-game rooms in
+  `rooms/showdown/` and `rooms/phantomknight/` and shared ones in
+  `rooms/common/`. New packets use these paths; older pages keep the names
+  that were current when they were written.
+- **Checked (Observed):** the whole diff was read, and the self-test's
+  Showdown, Phantom and Jinx logs match the version before it exactly. The
+  first CI run failed on lost log lines, not on the change
+  ([self-test](../reference/self-test.md#when-only-lines-are-missing)).
+- **Left over:** a few comments still use old file names, such as
+  `story_rooms.cpp` and `mmfw_codec.cpp`.
+
+Jeff then sent Mony a status update: #12 is in, Showdown and Phantom play from
+start to credits, and Jinx reaches the Game Center and is still marked
+unstable.
+
+- **Asked, awaiting his reply:** how the decomp is going, above all Jinx's
+  room and scene logic; current match rates on Showdown, Phantom and Jinx;
+  whether the fuller comment trim is a separate pass; a boot test of the
+  Norwegian Showdown disc on a recent build; and whether it's time to sound
+  out the ScummVM team, with him leading.
+
 ### First look at the repository (2026-11-11)
 
 Read from a fresh clone of the collaborator's private repository (its first commit, `1114c89`), outside this checkout. Nothing was built yet. The evidence column uses the [§Evidence model](#evidence-model).
@@ -1009,6 +1037,7 @@ Plus a **trial metrics** table: attempted, matched, near miss, failed, cost, wal
 | 2026-11-23 | Norwegian detection **ported** + later collaborator note answered. (1) **Fork PR [#11](https://github.com/barefootbetters/scummvm/pull/11)** re-applies Mony's Norwegian Showdown entry onto `engines/terraglyph` (PR #8 was against the pre-rename `engines/scooby` path and couldn't merge); entry reviewed (`showdown` id, valid `Common::NB_NOR`, fields mirror English), Mony kept as commit author, builds clean. **Next: Jeff merges #11, #8 closed in favor of it** — or Mony re-pushes #8 and #11 drops (offered). Hashes Reported (his disc only), corroborated by detect-and-run (first-5000-byte MD5). (2) **Replies drafted-but-not-sent** — Mony's fair catch that the repo carried unsent reply drafts; corrected by actually sending the consolidated reply, not parking another draft. (3) **Cleanup/refactor PR offer accepted** — folder/ScummVM-style alignment welcome anytime; terraglyph-global vs per-game split's timing to be coordinated (engine work in flight). Reply consolidated and sent — see [§Reply](#reply-rename-to-terraglyph-decode-review-landed-2026-11-22). |
 | 2026-11-24 | Consolidated reply **sent** by Jeff; collaborator **refactor plan** returned (**Reported**). Mony's plan: folder split now (`format/` `audio/` `graphics/` at root, `rooms/{game_name}` for single-game screens / shared in `rooms/`), **deeper splitting + dehardcoding deferred for discussion**; he keeps his (forthcoming refactor) PR synced to `scooby-engine` and awaits Jeff's merge-go; `detection_tables.h` reorg (boilerplate → `#define`s) after that; light comment trim now (many redundant / hex-narration / "clearly for the LLM"), full pass later. **Position: hold the reorg for a deliberate pause** — the fork has open PR [#9](https://github.com/barefootbetters/scummvm/pull/9) (WP-083) and an active room-by-room cadence, so a tree-wide `rooms/` move collides mid-wave; land it first on a quiet branch and rebase in-flight WPs onto it. Comments: **green-light** trimming hex/LLM-oriented ones as he goes. #8 can **close** (superseded by merged #11). Reply drafted — see [§Reply: refactor plan and merge timing](#reply-refactor-plan-and-merge-timing-2026-11-24). |
 | 2026-12-05 | Progress update **sent** by Jeff, with the refactor timing. Mony (**Reported**): the refactor lands **after** the WP-144 split; he rebases [#12](https://github.com/barefootbetters/scummvm/pull/12) onto the engine-only `scooby-engine` when told (WP-144 Phase C step 5). The comment trim, match rates, a Norwegian boot test and upstream timing are asked and still unanswered. See [§Progress update](#progress-update-the-refactor-lands-after-the-split-2026-12-05). |
+| 2026-12-16 | Mony's layout refactor, fork PR [#12](https://github.com/barefootbetters/scummvm/pull/12), **merged** into `scooby-engine` (`082808e86b`); self-test logs for all three games match the version before it (**Observed**). Status update **sent** by Jeff. Awaiting a reply on decomp progress, match rates, the comment trim, the Norwegian boot test and upstream timing. See [§Refactor merged](#refactor-merged-status-update-sent-2026-12-16). |
 
 **Decision (Proposed, 2026-11-11): Evaluate decompdecomp as a complementary executable-analysis workflow for the Case File games, while keeping focused Ghidra analysis and the existing format-first research strategy.**
 
