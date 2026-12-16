@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Container"
 
 # Format Spec: `MMFW` Container (Gen 2/3 archive format)
 
-**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10), the sounds' in [mmfw-sounds](mmfw-sounds.md) (WP-150, 2026-12-10), and the scripts' in [mmfw-scripts](mmfw-scripts.md) (WP-151, 2026-12-11). The films' are not.
+**Status:** Header and index mapped against Jinx's `Scooby.exe` (WP-148, 2026-12-08): the 36-byte header, the offset table, the name records and where the per-member block sits. The pictures' type block and contents are mapped in [mmfw-pictures](mmfw-pictures.md) (WP-149, 2026-12-10), the sounds' in [mmfw-sounds](mmfw-sounds.md) (WP-150, 2026-12-10), the scripts' in [mmfw-scripts](mmfw-scripts.md) (WP-151, 2026-12-11), and the films' in [mmfw-films](mmfw-films.md) (WP-161, 2026-12-16).
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) and **Gen 3** (Case File #1 2002). Case File #2 (2003) runs a different engine with no `MMFW` ([WP-005](../work-packets/WP-005-engine-family-check.md)).
 **Sample files:** the 18 archives in the local, gitignored `tools/exes/{jinx,activity,casefile1}/` (table below).
 **Probe:** [`tools/Get-MmfwIndex.ps1`](../../tools/Get-MmfwIndex.ps1) lists each member (index, name, offset, size) and checks the index.
@@ -134,11 +134,11 @@ is Gen 2 only.
   of each class: films `0x408C50`, pictures `0x413E70`, sounds `0x41DF20`,
   scripts `0x41A180`. The films' block starts with a u16 that must be 9.
   Sizes from the probe: 2 + 10 bytes a member in every sounds archive,
-  4 + 11 a member and 1,024 a shared palette in the pictures, about 26 a
+  4 + 11 a member and 1,024 a shared palette in the pictures, 4 + 26 a
   member in the films. The pictures' fields are in
-  [mmfw-pictures](mmfw-pictures.md#the-type-block) and the sounds' in
-  [mmfw-sounds](mmfw-sounds.md#the-type-block); the others are the
-  hand-off to their own resource packets.
+  [mmfw-pictures](mmfw-pictures.md#the-type-block), the sounds' in
+  [mmfw-sounds](mmfw-sounds.md#the-type-block) and the films' in
+  [mmfw-films](mmfw-films.md#the-type-block).
 
 ### Names at runtime
 
@@ -270,15 +270,12 @@ The pictures aren't compressed with
 ## Unknowns
 
 - What the build stamps at `0x1A` and `0x1E` count.
-- The films' type block's fields. The scripts archives have no names; their
-  block is mapped in [mmfw-scripts](mmfw-scripts.md).
-- The films' own format.
 
 ## Investigation plan
 
-1. **Type blocks.** Trace slot 4 of the films class (`0x408C50`) for the
-   fields after the u32 array. The pictures (`0x413E70`, WP-149) and the
-   sounds (`0x41DF20`, WP-150) are done.
+1. **Type blocks.** Done: the pictures' (`0x413E70`, WP-149), the sounds'
+   (`0x41DF20`, WP-150), the scripts' (`0x41A180`, WP-151) and the films'
+   (`0x408C50`, WP-161).
 2. **Resource numbers.** Follow the archive table at `0x4CCE00` to the
    routine that turns a resource number into an archive and an index.
 3. **Gen 3.** Trace *Case File #1*'s own executable: its archives are read
