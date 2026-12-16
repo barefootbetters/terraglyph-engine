@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In and Level scenes' objects, and replays a mystery from its seeds.
@@ -926,8 +926,8 @@ reads its sound from the next step, which must be op 1. Observed (code).
 |---|---|---|---|
 | 0, 1 | avatar ID; sound | the avatar (`0x437A20`, by ID among the room's) says the sound: talk count + 1, its vtable `+4` (`0x42EEE0`), label 6, the line's end calls back `0x440320` | 568 |
 | 2, 3 | avatar ID; label | the avatar's vtable `+8` (`0x42F410` → `0x441A10`): back to its rest label, then to this label | 371 |
-| 4 | film | plays a film (`0x440F30`) and waits (`+0x3A`) | 102 |
-| 5 | `Animation` | plays it full screen (`0x439E30`) and waits (`+0x3B`) | 5 |
+| 4 | film | plays a [film](mmfw-films.md) in place of the room (`0x440F30`) and waits (`+0x3A`) ([below](#a-film-or-an-animation-in-place-of-the-room)) | 102 |
+| 5 | `Animation` | plays it in place of the room (`0x439E30`) and waits (`+0x3B`) | 5 |
 | 6, 3 | ID; label | an `AnimationObject` by ID (`0x437D20`) to a label (`0x4064C0`) | 3 |
 | 7 | item | the scene's vtable `+0x38` (`0x401EC0`): an item given, and the toolbar opened or refreshed ([the ops](#the-ops)) | 10 |
 | 8 | item | the scene's vtable `+0x3C` (`0x4020C0`): an item taken ([the ops](#the-ops)) | 9 |
@@ -956,6 +956,34 @@ skipped. The Game Center's 41 sequences (its 31 and set 442's 10) use ops
 op 33; films `Mummy.MMF` 3, `Mummy_HD.MMF` 0; op 33; animation 451
 `GCfirstEntry_02a`; op 33; film `Mummy_HD.MMF` 1; op 33; op 15; avatar 2
 (Fred) says `Mummy.MMA` 448; op 33; avatar 4 (Shaggy) says 449; op 33.
+
+#### A film or an animation in place of the room
+
+Ops 4 and 5 hide the room (WP-161, Observed (code)). Each calls `0x430750`,
+which hides the view the room and the toolbar are drawn in (`+0x504`) and
+shows a second one (`+0x510`), with only the film or the animation in it. At
+the end (`0x440370`, `0x440400`) the room's view is back.
+
+#### Escape
+
+Escape is the game's key code 5 (`0x4A4B50`). The room (`0x437130`) passes it
+to its state's slot 3, and only the sequence state does anything with it
+(`0x43F060` → `0x4401A0`), in this order:
+
+1. If the sequence waits for the talking (`+0x39`), each of the room's
+   avatars goes to its label 2 by its vtable `+8`, as op 2 does; `0x441A10`
+   stops its voice first. Scrappy isn't one of them. A line that runs on
+   while the sequence waits for something else isn't cut.
+2. The delay (`+0x38`) is dropped, a film (`+0x3A`) stopped (`0x40AB90`), an
+   animation (`+0x3B`) stopped (`0x439F60`), and the room's view comes back.
+3. The player turns silent (`+0x4A`) and runs the rest (`0x440490`): items,
+   clues, flags, music and scene changes still happen, and nothing is said or
+   shown.
+4. The room goes to the state the sequence state holds (`+0x14`), as at the
+   normal end.
+
+So one press skips the rest of the sequence, not one film. The other states
+ignore it.
 
 ### `SequenceSet` (8 bytes)
 
@@ -1085,9 +1113,9 @@ The Game Center's states:
 - **Sequence** (`0x43EF30`, vtable `0x4786F0`; at `+0x1E0`, and `+0x1D8`
   for an exit's). Entering it (`0x43EF90`) copies its silent flag (`+0x1C`)
   to the player (`+0x49`), finds the sequence (`0x437A70`) and plays it
-  (`0x440120`). The end (slot 3, `0x43F060`) and slot 12 (`0x43FE80`) set
-  the state it holds (`+0x14`); a click sets that to the normal state
-  (`0x43E180`). Its click slots 6, 7, 8 and 14 are `0x4043F0`, `RET 4`: **a
+  (`0x440120`). The sequence's end (slot 12, `0x43FE80`) and
+  [Escape](#escape) (slot 3, `0x43F060`) set the state it holds (`+0x14`);
+  a click sets that to the normal state (`0x43E180`). Its click slots 6, 7, 8 and 14 are `0x4043F0`, `RET 4`: **a
   click while a sequence plays does nothing.**
 - **Leave** (`0x43FBD0`, vtable `0x47883C`, at `+0x1E4`): entering it
   (`0x43FC20`) asks the application for the scene in its `+0x14` (vtable
@@ -2141,14 +2169,12 @@ All Gen 2, Jinx `Scooby.exe`.
 - The fields of every type but the ones above.
 - What sequence ops 6, 17–19 and 21–28 do in a room: none of the
   Game Center's sequences uses them.
-- What calls the sequence state's slot 12 (`0x43FE80`).
 - A `LipsPicture`'s second byte and a `Dialog`'s first u32.
 - `theCommonApplicationData`'s fields 4, 8 and 12 (5, 10 and 20), and
   `RawPictureList`'s u16 and last u32: the toolbar reads none of them.
 - The order in which the toolbar's pieces are drawn over the room: the
-  engine draws its viewport above the room and below a full-screen
-  animation (Inferred), each piece by its own layer, clipped to the
-  viewport.
+  engine draws its viewport above the room (Inferred), each piece by its
+  own layer, clipped to the viewport.
 - Whether a click in the viewport that misses every button reaches the
   room. The engine passes it on (Inferred).
 - What Enter calls in the Sign In scene (`0x40DE80` calls a function bound
@@ -2207,6 +2233,10 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-160](../work-packets/WP-160-jinx-suspects-clues.md) and its
   [pre-flight](../reference/pre-flight-WP-160-2026-12-15.md): the Suspects
   and Clues scene, and how a clue is given.
+- [WP-161](../work-packets/WP-161-jinx-films.md) and its
+  [pre-flight](../reference/pre-flight-WP-161-2026-12-15.md): ops 4 and 5,
+  and Escape.
 - [`mmfw-container.md`](mmfw-container.md),
+  [`mmfw-films.md`](mmfw-films.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).
