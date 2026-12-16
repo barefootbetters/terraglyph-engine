@@ -11,6 +11,23 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-15 — WP-161 decision (*Jinx*'s films)
+
+**Context.** WP-161 plays the game's films, which WP-157 skips with a
+warning. A new player's first visit to the Game Center plays six of them,
+2 minutes 10 seconds in all, with two animations between. In the game,
+Escape doesn't skip one film: it skips the rest of the sequence. The open
+question was how skipping works in the engine
+([WP-161](../work-packets/WP-161-jinx-films.md) §Decisions).
+
+**Decision (Jeff, 2026-12-15: the recommended option).**
+
+- **D1, Escape:** as the game. It skips the rest of the sequence, films,
+  lines and animations alike, and the steps that give items, flags or scene
+  changes still run. It works in every sequence. The options not taken were
+  to skip one film at a time, unlike the game, and to have no skip yet.
+
+---
 ## 2026-12-15 — WP-160 decisions (*Jinx*'s Suspects and Clues)
 
 **Context.** WP-160 builds the scene the toolbar's Suspects and Clues
