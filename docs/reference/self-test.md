@@ -101,13 +101,24 @@ final clue, with no vase; an accusation; and the save read back
 ([WP-160](../work-packets/WP-160-jinx-suspects-clues.md): `suspects pass:`
 lines, ending with `suspects pass: closed, … clicks, … failed`). It deletes
 its player.
+Last come one `film` line for each of the 76 films, decoded from end to end,
+each equal to the probe's `films.csv` row, and a `film check` line. Then the
+films' pass: Escape in the first arrival's second film, in its first
+animation and in Fred's line; at rest, where it does nothing; in a film
+alone; and in the films of four of the game's sequences, which must still
+give their clue, flag, item or scene change. A film stalled for 5 seconds
+must wait for its sound and play on
+([WP-161](../work-packets/WP-161-jinx-films.md): `films pass:` lines, ending
+with `films pass: closed, … escapes, … failed`). It deletes its player. The
+two passes above that meet films play them too, on their own clocks.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
 New Mystery the Sign In scene, whose Play takes a new player to the Level
 scene and its level to the Game Center, where the gang, the clickables,
 the ushabti, the exits and the toolbar answer clicks and the idle timer
-runs. The toolbar's Suspects and Clues opens that scene. It stays open
+runs. A new player's first visit plays the opening's films, which Escape
+skips. The toolbar's Suspects and Clues opens that scene. It stays open
 instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
