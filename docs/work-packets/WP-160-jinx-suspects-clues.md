@@ -5,7 +5,7 @@ title: "WP-160: Jinx's Suspects and Clues scene (Gen 2)"
 
 # WP-160: *Jinx*'s Suspects and Clues scene (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-15. D1 and D2 [decided](#decisions) 2026-12-15. Pre-flight [READY](../reference/pre-flight-WP-160-2026-12-15.md).
+**Status:** ✅ Done 2026-12-15 ([§Result](#result)). Drafted 2026-12-15. D1 and D2 [decided](#decisions) 2026-12-15. Pre-flight [READY](../reference/pre-flight-WP-160-2026-12-15.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-159 ✅ (the toolbar, whose button opens the scene), WP-156 ✅ (the mystery, which picks the clues), WP-152 ✅ (the button scenes), WP-155 ✅ (players and saves)
 **Unblocks:** the rooms that give clues, whose sequences end in ops 11 and 9; the finale (scene 6), which the accusation opens
@@ -298,3 +298,64 @@ in [DECISIONS.md](../ai/DECISIONS.md).
   the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-034.
+
+## Result
+
+Executed 2026-12-15 per
+[EC-034](../execution-checklists/EC-034-jinx-suspects-clues.md), whose step
+outcomes carry the full evidence. All eight criteria are met, except one
+part of the sixth, which the criterion had wrong. Two deviations are named
+below. Fork PR
+[barefootbetters/scummvm#148](https://github.com/barefootbetters/scummvm/pull/148)
+merged (`f7207594ec`), docs PR
+[barefootbetters/terraglyph-engine#450](https://github.com/barefootbetters/terraglyph-engine/pull/450)
+merged (`9dfe44f`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#suspects-and-clues): *Suspects and Clues*, with its record, board, arrival, clicks and how a clue is given, each with its address; the two records corrected; hex from *Jinx* |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 0 faults over *Jinx* (`level` 37 of 37, `suspects` 1 of 1), Activity Challenge and *Case File #1*. bad-clue fails with "alienKeyChainClue: record 0 at 8: resource 0x00007FFF is member 32767 of Mummy.MMP, which has 2091"; bad-voice with "helmutSuspect: record 0 at 8: resource 0x0000059E is member 1438 of Mummy.MMA, which has 1305". Exit 1 for each |
+| 3 | Lines equal the probe's | Met | At the final commit: 37 `level` lines and 1 `suspects` line against the CSVs, 0 differ |
+| 4 | The scripted pass | Met | `suspects pass: closed, 18 clicks, 0 failed`, covering each step the criterion lists. With the suspects' flags read one off, on the build before the last check (the final clue's text) was added: 10 failed |
+| 5 | Damaged picture or voice | Met | bad-clue: `alienKeyChainClue ClueInformation FAIL: its picture at rest, 0x00007fff, is in no open pictures archive`; a warning names the clue, its button stays hidden, and the pass fails 10 checks. bad-voice: `helmutSuspect SuspectInformation FAIL: its voice, 0x0000059e, is in no open sounds archive`; a warning names Helmut, who is silent, and the pass fails 1. Each run reaches `self-test done` |
+| 6 | Jeff at a normal launch | Met, but for the arrows, which the criterion had wrong | 2026-12-15, below |
+| 7 | No direct file APIs; build; scope | Met | The grep finds nothing in `engines/terraglyph/`. TerraGlyph-only build: make exit 0, 0 warning or error lines. The diff is 13 files, all on the scope lock |
+| 8 | Gate | Met | The first push run (49705841327) stopped when the runner lost contact, before it built. Jeff's accept run (49714000270) passed, and the push run's second attempt passed: Showdown 90 s and Phantom 109 s, 0 changed, 0 added; *Jinx* 42 s and 53,324 lines, 47 changed, 1,644 added |
+
+**Jeff's launch.** New player `j`, at `0e3a9fef80`. From the log:
+
+- The toolbar's Suspects and Clues opened the empty board with Shaggy's
+  line, and the vase came back to the Game Center with no entrance.
+- `seq_play theSphinxRearSequenceEnterFromPDAGameGetClueClosed` opened the
+  board with Starry and the calculator, which spoke after Shaggy's line.
+  Starry and the calculator each said their line when clicked.
+- Opened again from the toolbar, no clue spoke after the line.
+- Five more times: the Arabic ledger, the register tape, the fish hook and
+  the paintbrush each spoke, then the final clue brought its own line.
+- A click on Starry: the warning, and the main menu with `j` signed in.
+- A second launch: New Mystery listed `j`. Both arrows still showed, in
+  Jeff's screenshot (below).
+
+The log doesn't record the mouse over a clue, so its text is the pass's
+check, with frames of two clues' texts looked at.
+
+**Deviations.**
+
+- **A click during Shaggy's line does nothing.** The Background and §Scope 8
+  above say it stops the line, and the new clue's click with it. The scene
+  passes clicks on only once the line has ended (`0x478230`, `0x4507B0`).
+  The engine and the pass follow the game, and the format page has it.
+- **Sign In's arrows don't go.** Criterion 6 and §Scope 4 expected them gone
+  with nothing to scroll. The engine does hide the two buttons, but
+  `BKGD_SignIn.PICT` has both arrows painted in at the same places, and the
+  buttons' pictures at rest (`Mummy.MMP` 1639 and 1636) equal it pixel for
+  pixel. So it looks the same either way, as the game's own pictures make
+  it.
+
+**The 47 changed *Jinx* lines** are F9's: the 34 `level` lines; WP-159's
+three for its Suspects and Clues click, which moved to the new pass; and the
+10 after them, renumbered.
+
+**The engine's own choices**, not traced: a room with op 9 in its sequence
+leaves at its next update; and a new clue whose picture can't be drawn still
+speaks.

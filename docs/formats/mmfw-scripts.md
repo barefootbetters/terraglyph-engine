@@ -751,7 +751,9 @@ isn't v already. A button's (vtable `0x477E20`) is `0x40A6E0`: its mouse
 region's flag ← v (`0x410E30`) and its picture's ← v (`0x424A40`). So 0
 takes the button off the screen as well as out of the mouse's reach. It is
 how ops 13 and 14 hide a room's pictures, and how Sign In hides its two
-arrows at the ends of the list.
+arrows at the ends of the list. Hiding those shows nothing: each one's
+picture at rest (`Mummy.MMP` 1639 and 1636) is the background's own pixels
+at its place, 812 of 812 and 899 of 899. Observed (files).
 
 On the button scene's `+0x74`, the blocker, 1 turns it on: it lies over
 every button at layer `0x7FFF`. The Quit, Sound and Level scenes do that at
