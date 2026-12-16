@@ -5,7 +5,7 @@ title: "WP-159: Jinx's toolbar and inventory (Gen 2)"
 
 # WP-159: *Jinx*'s toolbar and inventory (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-14. D1 and D2 [decided](#decisions) 2026-12-14. Pre-flight [READY](../reference/pre-flight-WP-159-2026-12-14.md).
+**Status:** ✅ Done 2026-12-15 ([§Result](#result)). Drafted 2026-12-14. D1 and D2 [decided](#decisions) 2026-12-14. Pre-flight [READY](../reference/pre-flight-WP-159-2026-12-14.md).
 **Phase:** 3 (the first Gen 2 room)
 **Depends on:** WP-158 ✅ (the states, the clicks, op 7's items), WP-157 ✅ (the room, the sequence player, the avatars), WP-155 ✅ (players and saves)
 **Unblocks:** Suspects and Clues (scene 10) and the Diary (scene 11), which the toolbar opens; the item uses of the rooms that have them; the other 29 rooms' toolbars, which are the same one
@@ -328,6 +328,69 @@ in [DECISIONS.md](../ai/DECISIONS.md).
   the ops and the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-033.
+
+## Result
+
+Executed 2026-12-14 and 2026-12-15 per
+[EC-033](../execution-checklists/EC-033-jinx-toolbar-inventory.md), whose
+step outcomes carry the full evidence. All eight criteria are met. Four
+deviations are named below. Fork PR
+[barefootbetters/scummvm#145](https://github.com/barefootbetters/scummvm/pull/145)
+merged (`31b0654583`), docs PR
+[barefootbetters/terraglyph-engine#447](https://github.com/barefootbetters/terraglyph-engine/pull/447)
+merged (`065bebf`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-toolbar): *The toolbar*, with its record, 7 types, slide, refresh, buttons, cursor, three states and four ops, each with its address; hex from *Jinx* |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 0 faults over *Jinx* (toolbar 78 of 78), Activity Challenge (39 of 39) and *Case File #1* (Gen 3). bad-item fails with "statue: record 0: resource 0x27107FFD is member 32765 of HD.MMP, which has 1613"; bad-hint with "fredAAvatar: record 12: resource 0x271003E8 is member 1000 of HD.MMA, which has 507". Exit 1 for each |
+| 3 | Lines equal the probe's | Met | At the final commit: 78 `toolbar`, 977 `room` and 19 `clicks` lines against the CSVs, 0 differ |
+| 4 | The scripted pass | Met | `toolbar pass: closed, 39 clicks, 0 failed`, covering each step the criterion lists. With the snack state taking Fred: 3 failed. Two checks were added after Jeff's launches: the snack box back 2 s after op 10 (1 failed without its callback), and another count changing the screen (1 failed with the old layer) |
+| 5 | Damaged picture or hint | Met | At the final commit. bad-item: `toolbar Mummy.mms 380 statue InventoryData FAIL: … member 32765 of HD.MMP, which has 1613`; a warning names "the toolbar's item statue", its slot shows no picture, and the pass fails 15 checks, since the item can't be picked up. bad-hint: `room Mummy.mms 45 fredAAvatar Avatar FAIL: … member 1000 of HD.MMA, which has 507`; a warning names "fredAAvatar's hint (tag 7)", Scrappy says nothing, and the pass fails 1. Each run reaches `self-test done` |
+| 6 | Jeff at a normal launch | Met, two parts by the pass | Four launches, 2026-12-14 and 2026-12-15, below |
+| 7 | No direct file APIs; build; scope | Met | The grep finds nothing in `engines/terraglyph/`. TerraGlyph-only build: make exit 0, 0 warning or error lines. The diff is six files, all on the scope lock: `mmfw_room`, `mmfw_sequence` and `terraglyph`, `.h` and `.cpp` each |
+| 8 | Gate | Met, one deviation | The final push run (49565657197): Showdown and Phantom pass (202,509 and 200,183 lines), *Jinx* fails on its changed lines alone. Jeff's accept run (49599099047) passed, and the push run's second attempt passed: Showdown 83 s, Phantom 93 s, *Jinx* 33 s and 51,727 lines. **Deviation:** 114 changed lines, not F11's 70 at most (below) |
+
+**Jeff's launches.**
+
+1. New player `j`, at `deea24eb7c`. The pyramid exit's Scooby Snack line
+   opened the toolbar, and then "the scooby snack box is also missing", with
+   a screenshot. The ushabti went into the items.
+2. New player `jj`, at `ed3fda582b`: the box was back but "empty". The main
+   menu button: its sound, then the menu with `jj` signed in.
+3. New player `jjj`, at `7a81ab3d61`: "ok Scooby ate the scooby snack". The
+   log: the snack state, label 199, flag 5, slot 0 from 1 to 0, the toolbar
+   shut.
+4. `jjj` again: the Mystery Machine opened the toolbar; the statue picked up
+   (cursor 145) and used on Fred, who said `HD.MMA` 6; Scrappy's help on
+   Velma, `HD.MMA` 461; Suspects and Clues, the warning, and the room
+   stayed.
+
+**Two parts by the pass.** Jeff clicked the empty snack box while the gang's
+timeout sequence played, so the click did nothing, as in the game; the
+no-snack line is the pass's check. The Diary needs flag 4, which nothing
+built yet sets, so its warning is the pass's too.
+
+**Deviations.**
+
+- **114 changed lines, not 70 at most.** 65 are F11's: 61 Game Center
+  screens and 4 op lines. The other 49 are `room` lines whose MD5 changes
+  because their hint is now read as a sound: 22 `Avatar`, 24 `ExitMolecule`
+  and 3 `PictureObject`.
+- **Two drawing bugs reached Jeff's launches.** The snack box vanished after
+  its shake: its builder registers `0x4428E0` under key 0, which the engine
+  lacked. Then its count was drawn under its picture: the builder puts the
+  digits at the box's layer + 10. The pass had checked the count's flag, not
+  the screen.
+- **Still pictures have hints in three rooms** (`HD.MMA` 431, 426 and 442).
+  The help state's section above, from the format page, put them all at
+  none.
+- **The pass empties slot 0 before the no-snack clicks.** A new player
+  starts with one snack (`0x401130`).
+
+**Inferred, and named on the format page**: the toolbar's place in the
+drawing order, and that a click in its viewport that misses every button
+reaches the room.
 
 ## Notes
 

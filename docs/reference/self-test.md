@@ -79,13 +79,25 @@ of the later sequences
 clicks:` lines, ending with `game center clicks: closed, … clicks, …
 failed`). Its idle ticks equal the probe's `-Idle 147,10`. The pass
 deletes every player it makes.
+Next come one `toolbar` line for each of the 78 objects of the toolbar's
+types, each equal to the probe's `toolbar.csv` row, and a `toolbar check`
+line. Then a third pass of the Game Center, its toolbar: the Mystery
+Machine opens and shuts it; the ushabti goes into a slot and is used four
+times, with a wrong-item line each time; the snack box with none, twice;
+Scrappy's help on each exit and each of the gang; Suspects and Clues, and
+the Diary; a snack to Fred, then one to Scooby; op 10's shake; the exit to
+34, which now leaves; then the main menu button and the save read back
+([WP-159](../work-packets/WP-159-jinx-toolbar-inventory.md): `toolbar pass:`
+lines, ending with `toolbar pass: closed, … clicks, … failed`). It checks
+that another snack count changes the screen, not only the count's flag. It
+deletes every player it makes.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
 New Mystery the Sign In scene, whose Play takes a new player to the Level
 scene and its level to the Game Center, where the gang, the clickables,
-the ushabti and the exits answer clicks and the idle timer runs, and it
-stays open instead.
+the ushabti, the exits and the toolbar answer clicks and the idle timer
+runs, and it stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

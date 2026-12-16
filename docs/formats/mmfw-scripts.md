@@ -1199,11 +1199,12 @@ The room's vtable `+0x34`, `0x401D20`:
    lit fingerprint (`+0x34`) under the item's picture (`+0x4C[item]`).
 2. The player's items (`0x430E60`'s list, the save's field 5) into slots 0,
    1, … in order.
-3. The snack box's count from slot 0 (`0x442940`), at the box's layer + 10 (`0x442490`), over its picture at + 2: the tens' digit and the
-   units' from tag 6, side by side from the snack box's place plus
-   tag 7, (185, 44) in the bar: centred across it, their tops at it; label 231 (`0xE7`). `0x442910` hides them
-   and plays label 232 (`0xE8`), the box's shake (`HD.MMP` 1602–1610 and
-   `TOOLBARsnackBox.AIF`). Its op 10 with key 0 runs `0x4428E0`, which the
+3. The snack box's count from slot 0 (`0x442940`): the tens' digit and the
+   units' from tag 6, side by side, centred across the snack box's place
+   plus tag 7, (185, 44) in the bar, with their tops at it; label 231
+   (`0xE7`). Their layer is the box's + 10 (`0x442490`), over its picture
+   at + 2. `0x442910` hides them and plays label 232 (`0xE8`), the box's
+   shake (`HD.MMP` 1602–1610 and `TOOLBARsnackBox.AIF`). Its op 10 with key 0 runs `0x4428E0`, which the
    builder (`0x442490`) registers: label 231 again, the box at rest
    (`HD.MMP` 1611, held), and both digits shown. Without it the animation runs
    on into label 32767, which hides both sprites.
@@ -1302,6 +1303,7 @@ the game state's constructor sets slot 0 to 1 (`0x401130`).
 | an exit | `0x43F120` | if no one is talking, the exit's hint (`+0x1C`, `0x43FF70`), unchecked |
 | an avatar | `0x43F2A0` | its `Avatar`'s tag 7 (`+0x38`, `0x43FF90`), unless −1 |
 | a still picture | `0x43F440` | its hint (`+0x18`, `0x453E40`), unless −1; an animation has none (`0x437CD0` looks among the still pictures only) |
+| the background, a clickable, the toolbar | `0x43E300`, `0x43E310` → slot 17 (`0x43FE80`) | nothing |
 
 Then the normal state (`+0x44`). Scrappy says them as op 0 says a line:
 `0x43FFA0` → `0x440000`, label 6 and the sound, the talk count + 1.
