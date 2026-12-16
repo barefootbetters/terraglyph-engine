@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In and Level scenes' objects, and replays a mystery from its seeds.
@@ -153,12 +153,15 @@ The classes were found from their RTTI names: `SceneMainMenu`'s vtable is
   | 9 | `0x4038B3` | `0x90` | `0x403ED0` | `theSoundScene`, object 1505 (WP-154) |
   | 3 | `0x40393E` | `0x98` | `0x403F10` | `theLevelScene`, object 1500 (WP-156) |
   | 12 | `0x40291D` | `0` | | `theGameCenterScene`, object 500: where a level's click leads (WP-156) |
+  | 10 | `0x40364A` | `0x8C` | `0x403EB0` | `theSuspectsAndCluesScene`, object 1493: the toolbar's button 3 (WP-160) |
   | 8 | `0x403604` | `0x88` | `0x403E90` | `theMainMenuScene` (WP-153) |
   | 50 | `0x403C3A` | none | | `SceneExitGame`: the game ends (WP-153) |
 
   Scene 2 opens `0xB4` (`theTitleScene`).
 - **`0xC8` is the clues**, a `ClueList` (`theClues`, object 1490), read by
-  the mystery `0x4013E0` (WP-156). Observed (code).
+  the mystery `0x4013E0` (WP-156). **`0xC4` is the suspects**, a
+  `SuspectList` (`theSuspects`, object 1431), read by `0x45D520` (WP-160).
+  Observed (code).
 - **`0xBC` is the cursors**, a `CursorSet`, handed to `0x43D240`. Observed
   (code).
 - All 51 fields are object references, and every one lands. Observed
@@ -312,8 +315,8 @@ Each does nothing once a button has been clicked (the flag at `+0x90`).
 - Yes: `0x455DE0` is registered on the animation under key 0 (`0x406290`),
   then label 147 (`0x93`).
 - No: `0x455E10` under key 0, then label 148 (`0x94`).
-- Then `+0x90` is set and the buttons are disabled (`0x4117D0`, a virtual
-  call on each region, not traced further).
+- Then `+0x90` is set and the button scene's blocker is turned on
+  (`0x4117D0(+0x74, 1)`, [below](#0x4117d0-shown-and-hidden)).
 
 Op 10 with key 0, at the end of each line, runs the callback:
 
@@ -391,8 +394,8 @@ volume × 4, and the volume the value / 4, truncated.
 
 **The vase** (click handler `0x45A7E0`, in the vtable `0x47A210`): button
 0 goes to scene 8 (the application's `+0x6C`). Any click then shows the
-animated cursor 151 (`down45LCursor`, `0x43CB30`) and locks the buttons
-(`0x4117D0(1)`), as in the Quit scene. Observed (code).
+animated cursor 151 (`down45LCursor`, `0x43CB30`) and turns the blocker on
+(`0x4117D0(+0x74, 1)`), as in the Quit scene. Observed (code).
 
 ### `Slider` (18 bytes)
 
@@ -654,8 +657,9 @@ Read by `SceneLevelChooser`'s constructor, `0x44E330` (WP-156). Scene 3.
 
 A list: each record a u16 (0 in every record on hand), an object reference
 at offset 2, and a u32 (0). `0x4013E0` reads offset 2 of `ClueList`'s
-records (`0x401BA0`, `0x419DB0`). Observed (code). Nothing found reads
-`SuspectList`.
+records (`0x401BA0`, `0x419DB0`), and the Suspects and Clues scene
+(`0x45D520`) reads both lists, `SuspectList` from the application's `0xC4`.
+Observed (code).
 
 - **`theClues`** (1490): 29 records, each a `ClueInformation`, in the order
   of their IDs (0–28).
@@ -667,9 +671,9 @@ records (`0x401BA0`, `0x419DB0`). Observed (code). Nothing found reads
 |---|---|---|---|
 | `0` | the clue's ID, the value the mystery stores | u32 | Observed (code): `0x4013E0` |
 | `4` | its suspect: 0–4, or 5 for the final clue | u32 | Observed (code) |
-| `8`, `0xC`, `0x10` | a sound each; the same sound three times in every *Jinx* clue | sound | Inferred (files): not read by the mystery |
-| `0x14` | its picture, a `Picture` (*`<clue>`*`Text`) | object | Inferred (files): not read by the mystery |
-| `0x18` | 183–279 in 28 clues; `0x271001E1` in the final clue | u32 | Unknown: not read by the mystery |
+| `8`, `0xC`, `0x10` | its button's pictures: at rest, pressed and under the mouse. The same one three times in every *Jinx* clue | picture | Observed (code): `0x45D520` hands them to the button, `0x432010` (WP-160) |
+| `0x14` | its text, a `Picture` (*`<clue>`*`Text`) | object | Observed (code): shown while the mouse is over the button, `0x45E920` |
+| `0x18` | its voice: `Mummy.MMA` 183–279 in 28 clues, `HD.MMA` 481 in the final clue | sound | Observed (code): `0x45E800` |
 | `0x1C` | the level rule: 0 any level, 1 Spooky only, 2 any but Spooky | u32 | Observed (code) |
 
 - **The suspects** in *Jinx*: 0 Helmut, 1 Starry, 2 Ishmael, 3 Joseph and
@@ -678,21 +682,145 @@ records (`0x401BA0`, `0x419DB0`). Observed (code). Nothing found reads
 - **The rules.** Two clues are Spooky only (`archaeBrushClue`,
   `photoClue`), two are not at Spooky (`invitationClue`, `sextantClue`),
   and the rest are at every level.
-- **The sounds.** Seven clues' sounds are past `Mummy.MMA`'s last member
-  (1,304): `hatFeatherClue`, `luggageTagClue`, `photoClue`,
-  `starChartClue`, `topekaPhoneClue`, `tornTagClue` and `tShirtClue` name
-  1,305–1,311. The other 22 name short click sounds (`archaeBrushClue`:
-  1,282, `SIclickHead.aif`). The mystery doesn't read them, so the probe
-  notes the seven rather than failing them, and leaves the sounds to the
-  packet whose scene plays a clue.
+- **The pictures** are `Mummy.MMP` 1,275 to 1,311, and the texts' 1,243 to
+  1,274. WP-156 read the pictures as sounds, before the code that reads
+  them was traced, and so noted seven as past `Mummy.MMA`'s last member
+  (1,304). All 29 clues' land.
 - **Enough clues.** The culprit's clues allowed at each level, for
   suspects 0–4: Spooky 5, 5, 4, 6, 6 (4 needed); Spookier and Spooktacular
   5, 5, 5, 6, 5 (3 needed). Each level also leaves enough of the others'.
 
 ### `SuspectInformation` (12 bytes)
 
-The suspect's ID (0–4), then two u32s: 1–5, and 156–164. Nothing found
-reads them. Unknown.
+| Offset | Field | Read as | Evidence |
+|---|---|---|---|
+| `0` | the suspect's ID, 0–4 | u32 | Observed (code): `0x45D520` (WP-160) |
+| `4` | its button's ID in the Suspects and Clues scene, 1–5 | u32 | Observed (code): `0x45D520` |
+| `8` | its voice: `Mummy.MMA` 160, 158, 156, 164 and 162 | sound | Observed (code): `0x45E800` |
+
+## Suspects and Clues
+
+Traced for WP-160 in *Jinx*'s `Scooby.exe`. Observed (code) unless it says
+otherwise. Scene 10 is case `0x40364A` of the application's table. It
+builds `SceneSuspectsAndClues` (constructor `0x45D520`, `0xB4` bytes,
+vtable `0x47A468`, destructor `0x45E550`) from the application's `0x8C`
+(`0x403EB0`). The toolbar's button 3 and op 9 open it.
+
+Activity Challenge lists the type and has no object of it. *Case File #1*
+(Gen 3) has a type of its own, `SMSuspectsAndCluesScene` (48 bytes), not
+read here.
+
+### `SuspectsAndCluesScene` (32 bytes)
+
+| Offset | Field | Read as | In *Jinx* |
+|---|---|---|---|
+| `0` | background, at layer 100 | picture | `Mummy.MMP` 39, `BKGD_SuspectsChooser.PICT` |
+| `4` | music. The constructor doesn't read it | sound | `Mummy.MMA` 1144, `GameCenter.aif` |
+| `8` | the line on arrival | sound | `Mummy.MMA` 676, `SCshaggySusClues.AIF` |
+| `0xC` | the line on arrival with the final clue in | sound | `Mummy.MMA` 165, `24_12_01_1_SC.aif` |
+| `0x10` | the buttons | object, a `ThreeStateButton` | `theSuspectAndCluesButtons` (1425), 12 |
+| `0x14` | the idle lines | object, a `Sound` | `theSuspectAndCluesRegularTimeouts` (1491): `Mummy.MMA` 675 |
+| `0x18` | the idle lines with the final clue in | object, a `Sound` | `theSuspectAndCluesFinalTimeouts` (1492): `Mummy.MMA` 166, 167 |
+| `0x1C` | the idle time in ms (`0x433670`) | u32 | 30,000 |
+
+The buttons, by ID: 0 is done, the vase (`HD.MMP` 1454, 1453; layer 301,
+cursor 152). 1 to 5 are the suspects Helmut, Starry, Ishmael, Joseph and
+Turnbuckles. 6 to 11 are the clues, at (1, 147), (98, 147), (190, 147),
+(288, 147), (382, 147) and (492, 109), their three picture fields none. The
+suspects' and clues' layer is 201 and their cursor 159.
+
+### The board
+
+| Flags | Slots | What |
+|---|---|---|
+| 66 | | a new clue: the next arrival has it speak |
+| 67–72 | 9–14 | the six clues found. The slot has the clue's ID, looked up in `theClues` (the application's `0xC8`). 72 and slot 14 are the final clue |
+| 73–77 | | suspects 0 to 4 met (`theSuspects`, the application's `0xC4`) |
+
+- **A suspect** not met has its button hidden, `0x4117D0(button, 0)`.
+- **A clue** found gives its button its three pictures (`0x432010`). One
+  not found has its button hidden. The last one found is kept as the
+  newest.
+- **The final clue** in hides the done button too, so an accusation is the
+  only way out.
+
+### `0x4117D0`: shown and hidden
+
+`0x4117D0(object, v)` calls the object's vtable `+0x14` if its flag at `+4`
+isn't v already. A button's (vtable `0x477E20`) is `0x40A6E0`: its mouse
+region's flag ← v (`0x410E30`) and its picture's ← v (`0x424A40`). So 0
+takes the button off the screen as well as out of the mouse's reach. It is
+how ops 13 and 14 hide a room's pictures, and how Sign In hides its two
+arrows at the ends of the list.
+
+On the button scene's `+0x74`, the blocker, 1 turns it on: it lies over
+every button at layer `0x7FFF`. The Quit, Sound and Level scenes do that at
+a click.
+
+### The arrival
+
+The constructor:
+
+1. With flag 66 set and a clue found, it makes a callback that clicks the
+   newest clue. Flag 66 is cleared.
+2. With flag 72 clear, the line at `8` plays with `0x45E690` at its end,
+   which makes that click, and the idle lines are `0x14`'s. With it set,
+   the line at `0xC` plays, nothing is clicked after it, and the idle lines
+   are `0x18`'s.
+
+**While the line plays, a click does nothing.** The scene is in
+`WaitForMenuSoundToFinishState` (vtable `0x478230`), which shows cursor
+151, the wait cursor (`0x43FEC0`). A button's click (`0x4507B0`) is passed
+on only to a state that is a `ButtonSceneState`, and this one isn't. The
+mouse still lights a button, and shows a clue's text. At the line's end
+`0x43C110` puts in the normal state, `SuspectsAndCluesNormalState` (vtable
+`0x47A4A8`), with the mouse's own cursor again (`0x43FD10`), and only then
+is the new clue clicked.
+
+### The clicks
+
+`0x45D2C0` restarts the idle timer (`0x4336A0`), then goes by the button's
+group, the byte at `0x45D4B0` + its ID:
+
+| Button | Does |
+|---|---|
+| done (0) | the application's `+0x6C` with the scene before (`+0x188`); from 27, `theBoatTripScene`, with 31, `theDigSiteScene` |
+| a suspect (1–5), flag 72 clear | its voice (`0x45E800`) |
+| a suspect, flag 72 set | the accusation: `0x43CDF0` clears the signed-in player and deletes the save, slot 8 ← the suspect, then scene 6, `theFinaleScene` (the application's `0xA8`, case `0x403769`) |
+| a clue (6–11) | its voice, flag 72 set or not |
+
+- **The voices** play on the scene's one player (`0x4352F0`), each in place
+  of the one before, at the dialog volume.
+- **The mouse over a clue** shows its text (`0x45E920`), and off it hides
+  it (`0x45EBD0`).
+- **Left alone** for the idle time, `0x45D4C0` plays the next of the idle
+  lines, in turn and round again, and starts the timer anew.
+- **The save.** The scene makes none: `0x43CED0` is called only from Sign
+  In's Play, Quit and Level.
+- **The music.** The scene neither starts nor stops any, so that the room's
+  plays on is Inferred.
+
+The engine doesn't have the finale, so an accusation warns, keeps the
+player and their save, and goes to the main menu (WP-160 D1).
+
+### How a clue is given
+
+**Op 11** (`0x438230`) calls the game state's `+0x10` (vtable `0x474384`),
+`0x401A60`: the first of flags 67 to 72 that is clear is set, then flag 66.
+With all six set, only flag 66 is. So the clues come in order and the sixth
+is the final one. **Op 9** then opens scene 10. Seven of *Jinx*'s sequences
+do both:
+
+| Object | Sequence | Also sets |
+|---|---|---|
+| 730 | `theKingsChamberSequenceDaphneLostHelmutGetsGreenStatue` | flag 73 |
+| 851 | `theRugBoothFromRugBoothGameSequenceGetClue` | flag 76 |
+| 982 | `thePizzeriaSequenceEnterFromBottleGameGetClue` | flag 77 |
+| 1118 | `theBoatTripToDigSiteFirstArrivalSequence` | flag 75 |
+| 1305, 1306 | `theSphinxRearSequenceEnterFromPDAGameGetClueClosed`, `…Open` | flag 74 |
+| 1397 | `theSphinxHiddenChamberSequenceLeaveToFinale` | |
+
+None is in the Game Center's sets.
 
 ## The rooms
 
@@ -801,9 +929,9 @@ reads its sound from the next step, which must be op 1. Observed (code).
 | 6, 3 | ID; label | an `AnimationObject` by ID (`0x437D20`) to a label (`0x4064C0`) | 3 |
 | 7 | item | the scene's vtable `+0x38` (`0x401EC0`): an item given, and the toolbar opened or refreshed ([the ops](#the-ops)) | 10 |
 | 8 | item | the scene's vtable `+0x3C` (`0x4020C0`): an item taken ([the ops](#the-ops)) | 9 |
-| 9 | scene | the application's vtable `+0x6C` | 41 |
+| 9 | scene | the application's vtable `+0x6C`: the room left for the scene | 41 |
 | 10, 12 | 0 | the scene's vtable `+0x44` (`0x402270`), the snack box's count hidden; `+0x40` (`0x402140`), the Diary shown ([the ops](#the-ops)) | 13, 2 |
-| 11 | 0 | `0x438230` | 7 |
+| 11 | 0 | `0x438230`: the next clue ([how a clue is given](#how-a-clue-is-given)) | 7 |
 | 13, 14 | ID | shows, hides (`0x437F30` with 1, 0): the room's still picture with the ID (`+0xE0`), else its animation (`+0xEC`), set by `0x4117D0` if it differs; an ID in neither does nothing | 3, 42 |
 | 15 | 0 | the room's music again, looping (`0x43CC30`) | 19 |
 | 16 | 0 | the music stopped (`0x43CC50`) | 20 |
@@ -1623,6 +1751,27 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   nothing, and runs its pass to `self-test done`.
 - **The snack state** was checked against a build that lets Fred eat: the
   pass logs `3 failed`.
+- **Suspects and Clues** (WP-160). The probe checks each clue's three
+  pictures, text and voice, each suspect's voice, and the
+  `SuspectsAndCluesScene`: its references, that it has buttons 0 and 6 to 11
+  and one for each suspect, that neither list of idle lines is empty, and an
+  idle time above 0. 37 of 37 `level` objects and the one scene in *Jinx*
+  pass, 0 faults; the other two titles have none of the scene. It writes
+  `<archive>.suspects.csv`. The engine logs one `level` or `suspects` line
+  for each at `resource` level 3, and all 38 equal the probe's CSVs.
+- **The scene's scripted pass** runs the empty board, a clue from one of the
+  game's own sequences, five clues with five suspects, and the final clue
+  with an accusation, and reads the save back. With the suspects' flags read
+  one off it logs `10 failed`.
+- **Two damaged copies** of `Mummy.mms`, each 4 bytes changed
+  (`alienKeyChainClue`'s picture at rest set to `Mummy.MMP` member 32,767 at
+  offset 766,922; Helmut's voice set to `Mummy.MMA` member 1,438, which only
+  `Mummy.MMP` has, at offset 766,522), are each failed by the probe with the
+  object named. Before WP-160 it passed both. The engine's `level` lines fail
+  the same two objects in each. Its scene warns naming the clue or the
+  suspect, leaves the clue off the board or the suspect silent, and the pass
+  runs on to `self-test done`.
+
 The checks run in this order, so that each fault is caught by its own check:
 
 1. The version.
@@ -1851,6 +2000,26 @@ Mummy.mms  0x04C682  09 00 7D FE FF FF 00 00 00 00     theGenterCommonInfo tag 9
                      theDigSitePictureObjects 1: ID 23, Mummy.MMP 60, layer 201, (128, 218), hint HD.MMA 431, cursor 159
 ```
 
+Suspects and Clues (WP-160):
+
+```
+Mummy.mms  0x0BB890  27 00 00 00 78 04 00 00 A4 02 00 00 A5 00 00 00 6F FA FF FF 2D FA FF FF 2C FA FF FF 30 75 00 00
+                     theSuspectsAndCluesScene: Mummy.MMP 39; Mummy.MMA 1144, 676, 165; -1425 the buttons; -1491, -1492 the idle lines; 30,000 ms
+           0x0BB196  06 00 00 00 C9 00 01 00 93 00 FF FF FF FF FF FF FF FF FF FF FF FF 9F 00 00 00
+                     theSuspectAndCluesButtons 6: ID 6, layer 201, (1, 147), no pictures, cursor 159
+           0x0BB232  00 00 00 00 01 00 00 00 A0 00 00 00
+                     helmutSuspect: suspect 0, button 1, Mummy.MMA 160
+           0x0BB3C2  00 00 00 00 01 00 00 00 14 05 00 00 14 05 00 00 14 05 00 00 68 FA FF FF E4 00 00 00 00 00 00 00
+                     alienKeyChainClue: clue 0, suspect 1, Mummy.MMP 1300 three times, -1432 its text, Mummy.MMA 228, any level
+           0x0B5280  1D 00 16 00 00 00 00 00 00 00     theSphinxRearSequenceEnterFromPDAGameGetClueClosed step 0: op 29, slot 22
+                     1E 00 02 00 00 00 00 00 00 00     step 1: op 30, 2
+                     1F 00 4A 00 00 00 00 00 00 00     step 2: op 31, flag 74
+                     20 00 01 00 00 00 00 00 00 00     step 3: op 32, 1
+                     0B 00 00 00 00 00 00 00 00 00     step 4: op 11
+                     04 00 24 00 D0 07 00 00 00 00     step 5: op 4, Mummy_02.MMF 36
+                     09 00 0A 00 00 00 00 00 00 00     step 6: op 9, scene 10
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -1901,7 +2070,7 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x4311F0`, `0x401370`; `0x430F60`, `0x401300` | a player's save written; read back |
 | `0x43CC70`, `0x43CF80`, `0x43CED0`, `0x43CE70` | a player made, loaded, saved, deleted |
 | `0x43D420` | the players listed |
-| `0x4117D0` | a button enabled or disabled |
+| `0x4117D0` | a button, picture or the blocker shown or hidden; `0x40A6E0` a button's (its region `0x410E30`, its picture `0x424A40`) |
 | `0x44E330` | `SceneLevelChooser`'s constructor (WP-156) |
 | `0x44E270` | its click handler; `0x44E600`, `0x44E610`, `0x44E620` its voices |
 | `0x4013E0` | the mystery (the game state's `+0xC`, vtable `0x474384`) |
@@ -1954,12 +2123,21 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x43FFA0` → `0x440000` | Scrappy says a line |
 | `0x4020C0`, `0x402270`, `0x402140` | ops 8, 10 and 12 |
 | `0x435140` | the stage's sound, then the main menu |
+| `0x45D520`, `0x45E550` | `SceneSuspectsAndClues`' constructor (WP-160), its destructor |
+| `0x45D2C0`, `0x45D4C0` | its click (groups by `0x45D4B0`), its idle line |
+| `0x432010` | a button given three pictures |
+| `0x45E690`, `0x45E800` | the new clue clicked after the arrival line; a suspect's or clue's voice |
+| `0x45E920`, `0x45EBD0` | a clue's text shown, hidden |
+| `0x43FEC0`, `0x43C110`, `0x43FD10` | the arrival line's state entered; its end; the normal state entered |
+| `0x4507B0` | a button's click passed to the scene's state |
+| `0x43CDF0` | the player cleared and the save deleted, at an accusation |
+| `0x438230`, `0x401A60` | op 11: the next clue |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
-- What sequence ops 6, 9, 11, 17–19 and 21–28 do in a room: none of the
+- What sequence ops 6, 17–19 and 21–28 do in a room: none of the
   Game Center's sequences uses them.
 - What calls the sequence state's slot 12 (`0x43FE80`).
 - A `LipsPicture`'s second byte and a `Dialog`'s first u32.
@@ -1982,9 +2160,6 @@ All Gen 2, Jinx `Scooby.exe`.
   test.
 - The cursors' frame time's unit, and the animations' (milliseconds is
   Inferred for both).
-- What disabling a button (`0x4117D0`) does to its picture. The engine
-  leaves the pictures as they are and shows cursor 100; since WP-155 a
-  disabled button under the mouse goes back to rest, and takes no input.
 - `QuitScene`'s offset 4, and the header's ops 0 and 3.
 - Op 9's flag, and the extra calls `0x407290` makes on channel 0 when
   `+0x34` is set.
@@ -1993,11 +2168,10 @@ All Gen 2, Jinx `Scooby.exe`.
 - Whether a rollover voice stops the one before it: not traced. The engine
   plays one at a time.
 - Whether the strings' script is ever set: it isn't in any file on hand.
-- `ClueInformation`'s offset `0x18`, and whether its sounds and picture are
-  what a later scene shows: the mystery reads neither. Read as a resource,
-  the final clue's `0x271001E1` is member 481 of archive `0x2710`.
-- Which sound the seven clues past `Mummy.MMA`'s end should play.
-- `SuspectInformation`'s two u32s, and the lists' u16 and last u32.
+- The lists' u16 and last u32, 0 in every `ClueList` and `SuspectList`.
+- `SuspectsAndCluesScene`'s offset 4: the constructor doesn't read it.
+- Whether Suspects and Clues shows a clue's text if the mouse is already
+  over its button on arrival. The engine does (Inferred).
 - `LevelScene`'s offset 4: the code doesn't read it.
 - What the Level scene's blocker does beyond its layer (Inferred: it stops
   clicks). The engine takes no click after the first.
@@ -2028,6 +2202,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-159](../work-packets/WP-159-jinx-toolbar-inventory.md) and its
   [pre-flight](../reference/pre-flight-WP-159-2026-12-14.md): the toolbar,
   the inventory, snack and help states, and the hints.
+- [WP-160](../work-packets/WP-160-jinx-suspects-clues.md) and its
+  [pre-flight](../reference/pre-flight-WP-160-2026-12-15.md): the Suspects
+  and Clues scene, and how a clue is given.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
   [`mmfw-sounds.md`](mmfw-sounds.md).
