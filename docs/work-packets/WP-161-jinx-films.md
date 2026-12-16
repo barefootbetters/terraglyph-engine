@@ -252,7 +252,9 @@ merged (`3466486`).
 
 **Jeff's launch.** In Jeff's words: "It all worked", and, asked whether the
 opening was played and its sound heard on this build, "Yes, saw and heard
-it". No log of the launch was found. The same steps were driven in the real
+it". A launch on 2026-12-16, 04:17 to 04:20, left a log and a saved player. The
+executing session deleted both with its worktree before reading them, so
+which steps that launch ran rests on Jeff's words. The same steps were driven in the real
 window beforehand by a temporary build, not committed, and its log has them:
 
 - the opening's six films, each ending on time, and both lines;

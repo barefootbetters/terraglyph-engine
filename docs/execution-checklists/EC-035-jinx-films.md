@@ -107,7 +107,8 @@ board, a pause and a stall of 4 seconds each, and Escape by key messages to
 the window. The recorded sound matches the probe's tracks, film by film, and
 stays with the picture after the pause and the stall. Frames from both
 drives looked at, kept local. Jeff at a launch: "It all worked", "Yes, saw
-and heard it". The direct-file-API grep finds nothing.
+and heard it"; its log was deleted unread (WP-161 §Result). The
+direct-file-API grep finds nothing.
 
 ## Step 4 — The PRs (time-box: 0:10, and about 7 minutes for each gate run)
 
