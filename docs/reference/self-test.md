@@ -183,6 +183,19 @@ Added lines are listed in `summary.md` and don't fail the run, because a new
 check adds lines. `-AcceptChanges` lists (d) without failing on it. Exit 2 is
 a setup error: no exe, no game folder, no MSYS2.
 
+### When only lines are missing
+
+When (d) finds baseline lines missing and nothing new or changed, the summary
+says the log probably lost lines. Run the same build again. If it passes, the
+log was at fault; if the same lines are missing again, a check stopped running.
+
+ScummVM's log writer doesn't check whether a write worked
+(`Log::print()` in `backends/log/log.cpp`), so a failed write drops lines and
+nothing reports it. It happened once, on 2026-12-16 (fork PR #12's check, run
+49864127027): *Showdown*'s log was 1,507 lines short, and four more runs of the
+same commit matched the baseline exactly. The cause of the lost writes isn't
+known. The disk was nearly full that day, with about 8 GB free.
+
 ## Normalizing
 
 The script keeps each log up to `self-test done` and rewrites the text that
@@ -248,6 +261,13 @@ branch runs on every push to a branch of the fork other than `master` and
   skips (d) for *Jinx* only. A base before fork PR #108 (`a079be1`) has no
   Gen 2 path: *Jinx* there ends on an error dialog and times out, so the base
   run fails. Rebase such a branch onto `scooby-engine`.
+- **A baseline is checked before it is saved.** Otherwise a log that lost lines
+  would become the baseline, and later branches would pass without those
+  checks. A `scooby-engine` commit's run is compared with the accepted run of
+  the branch it merged, if there was one, and otherwise with the last baseline
+  before it. If the check goes red there, nothing is saved. Re-run it if the
+  log only lost lines; if the changes were meant (two branches merged close
+  together, say), run the workflow on `scooby-engine` with **accept** ticked.
 - **What leaves the runner:** `summary.md` (also shown on the run's summary
   page) and `diff.txt`, as the `terraglyph-selftest` artifact, kept 14 days.
   The logs stay on the runner.
@@ -267,7 +287,8 @@ That run passes `-AcceptChanges`, so the lines are still listed but don't
 fail it. If it passes, it does two more things:
 
 - It records the acceptance on the runner, in
-  `accepted\<sha>.txt`: who, which run, and when.
+  `accepted\<sha>.txt`: who, which run, and when. The run's normalized logs go
+  beside it, in `accepted\<sha>\`, for the merge's own run to be compared with.
 - A GitHub-hosted job then re-runs the commit's push check. That check
   finds the record, passes, and says who accepted the change.
 

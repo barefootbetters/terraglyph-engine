@@ -28,6 +28,9 @@
       (d) a baseline line is missing or changed.
     Added lines are listed in summary.md and don't fail the run, because new
     checks add lines. -AcceptChanges reports (d) without failing.
+    When (d) finds lines missing and nothing new or changed, summary.md says
+    the log probably lost lines: ScummVM's log writer doesn't check its
+    writes. Run the same build again before looking for a bug.
 
     Outputs in -OutDir: summary.md, diff.txt, <title>.normalized.log and
     <title>.raw.log. The logs quote the games' room, object and clue names:
@@ -170,6 +173,21 @@ function Get-NormalizedLines([string[]]$raw) {
     return [pscustomobject]@{ Lines = $out; Done = $done }
 }
 
+# Whether the run's lines are all in the baseline, in the same order, with
+# some left out. A changed behaviour writes a new or different line; a log
+# that lost lines doesn't. Git's diff can't tell: it may align a gap as
+# removed and added lines.
+function Test-OnlyMissingLines([string[]]$base, [string[]]$lines) {
+    if ($lines.Count -ge $base.Count) { return $false }
+    $i = 0
+    foreach ($l in $lines) {
+        while ($i -lt $base.Count -and $base[$i] -cne $l) { $i++ }
+        if ($i -eq $base.Count) { return $false }
+        $i++
+    }
+    return $true
+}
+
 # --- Setup checks ----------------------------------------------------------
 if (-not (Test-Path -LiteralPath $ScummVM -PathType Leaf)) { Stop-Setup "ScummVM exe not found: $ScummVM" }
 $ScummVM = (Resolve-Path -LiteralPath $ScummVM).Path
@@ -295,7 +313,8 @@ try {
             foreach ($side in 'baseline', 'run') { New-Item -ItemType Directory -Force -Path (Join-Path $work $side) | Out-Null }
             # The baseline is normalized again, so a rule added since it was
             # saved applies to both sides (the rules leave normalized text as is).
-            [System.IO.File]::WriteAllLines((Join-Path $work "baseline\$t.log"), (Get-NormalizedLines ([System.IO.File]::ReadAllLines($baseFile))).Lines)
+            $baseLines = (Get-NormalizedLines ([System.IO.File]::ReadAllLines($baseFile))).Lines
+            [System.IO.File]::WriteAllLines((Join-Path $work "baseline\$t.log"), $baseLines)
             Copy-Item -LiteralPath $normLog -Destination (Join-Path $work "run\$t.log")
             Push-Location -LiteralPath $work
             try { $d = & git diff --no-index --no-color --no-prefix -U0 -- "baseline/$t.log" "run/$t.log" 2>&1; $gitExit = $LASTEXITCODE }
@@ -313,7 +332,14 @@ try {
             }
             if ($removed.Count -gt 0) {
                 $msg = "(d) $($removed.Count) baseline line(s) missing or changed"
-                if ($AcceptChanges) { $baseNote = "$msg, accepted (-AcceptChanges)" } else { $reasons.Add($msg) }
+                $advice = ''
+                # Only for a run that finished: a crash or a timeout cuts the
+                # log short too, and (b) or (c) already says so.
+                if ($reasons.Count -eq 0 -and (Test-OnlyMissingLines $baseLines $norm.Lines)) {
+                    $msg = "(d) $($baseLines.Count - $norm.Lines.Count) baseline line(s) missing, none new or changed"
+                    $advice = '. The log probably lost lines: run the same build again. If the same lines are missing again, a check stopped running'
+                }
+                if ($AcceptChanges) { $baseNote = "$msg, accepted (-AcceptChanges)$advice" } else { $reasons.Add("$msg$advice") }
             }
         }
 
