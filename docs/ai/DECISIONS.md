@@ -11,6 +11,32 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-15 — WP-160 decisions (*Jinx*'s Suspects and Clues)
+
+**Context.** WP-160 builds the scene the toolbar's Suspects and Clues
+button opens. Once the final clue is in, a click on a suspect accuses them:
+the game clears the signed-in player, deletes the save and plays the finale
+(scene 6), which isn't built. By then the game has hidden the vase, so the
+accusation is the only way out of the scene. Clues are given in rooms that
+aren't built either, by two sequence ops the engine skips. The open
+questions were what the accusation does for now, and whether those ops are
+in this packet
+([WP-160](../work-packets/WP-160-jinx-suspects-clues.md) §Decisions).
+
+**Decision (Jeff, 2026-12-15).**
+
+- **D1, the accusation:** a warning names the suspect and scene 6, the
+  player and save are kept as they were, and the main menu comes back with
+  the player signed in. The packet that builds the finale adds the delete.
+  Jeff first chose to leave the scene open, then this once the missing vase
+  was pointed out. The other options not taken were to show the vase,
+  unlike the game, and to delete the player with no finale to show.
+- **D2, giving clues before their rooms exist:** ops 9 and 11 are built
+  now, so the console's `seq_play` of one of the game's own sequences gives
+  a clue and opens the scene. The option not taken was to leave both ops
+  for the rooms, with an empty board at a launch until then.
+
+---
 ## 2026-12-14 — WP-159 decisions (*Jinx*'s toolbar and inventory)
 
 **Context.** WP-159 builds the toolbar at the bottom of every room: the
