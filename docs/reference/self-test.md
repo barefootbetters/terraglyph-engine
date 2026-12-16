@@ -84,20 +84,31 @@ types, each equal to the probe's `toolbar.csv` row, and a `toolbar check`
 line. Then a third pass of the Game Center, its toolbar: the Mystery
 Machine opens and shuts it; the ushabti goes into a slot and is used four
 times, with a wrong-item line each time; the snack box with none, twice;
-Scrappy's help on each exit and each of the gang; Suspects and Clues, and
-the Diary; a snack to Fred, then one to Scooby; op 10's shake; the exit to
+Scrappy's help on each exit and each of the gang; the Diary; a snack to Fred, then one to Scooby; op 10's shake; the exit to
 34, which now leaves; then the main menu button and the save read back
 ([WP-159](../work-packets/WP-159-jinx-toolbar-inventory.md): `toolbar pass:`
 lines, ending with `toolbar pass: closed, … clicks, … failed`). It checks
 that another snack count changes the screen, not only the count's flag. It
 deletes every player it makes.
+Next come one `suspects` line for the `SuspectsAndCluesScene`, equal to the
+probe's `suspects.csv` row, and a `suspects check` line. Then the scene's
+pass: the toolbar's button, the way in; the empty board, where a click on
+each place a suspect or clue would be hits nothing, its idle line twice, and
+the vase; a clue from one of the game's own sequences, which speaks after
+Shaggy's line, once; a click during the line, which does nothing; five clues
+and five suspects, each with its voice, and each clue with its text; the
+final clue, with no vase; an accusation; and the save read back
+([WP-160](../work-packets/WP-160-jinx-suspects-clues.md): `suspects pass:`
+lines, ending with `suspects pass: closed, … clicks, … failed`). It deletes
+its player.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
 New Mystery the Sign In scene, whose Play takes a new player to the Level
 scene and its level to the Game Center, where the gang, the clickables,
 the ushabti, the exits and the toolbar answer clicks and the idle timer
-runs, and it stays open instead.
+runs. The toolbar's Suspects and Clues opens that scene. It stays open
+instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

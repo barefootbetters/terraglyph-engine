@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, and its toolbar since WP-159; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, and the toolbar's Suspects and Clues scene since WP-160; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -319,12 +319,22 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 **Gen 2 (WP-159, 2026-12-15): the toolbar, the inventory, snacks and Scrappy's help.**
 
 - **The toolbar** (`mmfw_room.{h,cpp}`) is built from the room's tag 9 and drawn in a viewport of its own over the room. The Mystery Machine slides it open and shut on the game's tick and step (`0x444BF0`). The refresh (`0x401D20`) fills four slots from the player's items, shows the snack count over its box, and the Diary while flag 4 is set.
-- **The buttons.** Main menu: its sound, the player saved, the menu signed in. Suspects and Clues, and the Diary: a warning names scene 10 or 11, and the room stays (D1).
+- **The buttons.** Main menu: its sound, the player saved, the menu signed in. Suspects and Clues, and the Diary: a warning names scene 10 or 11, and the room stays (D1). Since WP-160 Suspects and Clues opens its scene.
 - **The inventory state.** An item picked up becomes the cursor (`0x8A` + its number). It goes through the logic pool; if nothing holds, one of the gang says the next wrong-item line and the item goes back to its slot.
 - **The snack state** (D2). Scooby or Shaggy eats: label 199, flag 5 set, one snack fewer, the toolbar shut. Flag 5 opens the Sphinx and pyramid exits. A new player starts with one snack.
 - **The help state** (D2). Scrappy says the hint of an exit, one of the gang or a still picture. The hints are `HD.MMA` sounds.
 - **Sequence ops** 7 whole (its pairs, the toolbar), 8 (an item taken), 10 (the snack box shakes) and 12 (the Diary shown).
 - **Self-test.** At `resource` level 3, a `toolbar` line for each of 78 objects, then `toolbar check`; each equals the probe's `toolbar.csv` row. At `graphics` level 3, the toolbar pass (`toolbar pass`), after WP-158's. They change 114 *Jinx* lines: 61 of the Game Center's screens, 4 op lines, and 49 `room` lines whose hints are now read as sounds.
+
+**Gen 2 (WP-160, 2026-12-15): Suspects and Clues, and how a clue is given.**
+
+- **The scene** (`MmfwSuspectsScene` in `mmfw_input.{h,cpp}`, `runSuspectsScene()`) is scene 10, a button scene as Sign In and Level are ([format](formats/mmfw-scripts.md#suspects-and-clues)). Flags 73 to 77 put the suspects met on the board, and flags 67 to 72 the clues found, by the IDs in slots 9 to 14.
+- **The arrival.** Shaggy's line plays under the wait cursor, and clicks do nothing until it ends. If flag 66 was set, the newest clue then speaks, once.
+- **The clicks.** A suspect or a clue says its line; the mouse over a clue shows its text; the vase goes back to the scene before (31 from 27). Left alone, an idle line every 30 seconds.
+- **The final clue** changes Shaggy's line and the idle lines and takes the vase away. A click on a suspect is then the accusation: a warning names the suspect and scene 6, which isn't built, and the main menu comes back with the player signed in and the save as it was (D1).
+- **A disabled button is hidden** (`0x4117D0`), not only out of the mouse's reach. Sign In's two arrows use the same call, and look no different: the background has both painted in, the same as their pictures at rest.
+- **Sequence ops** 9 (change scene: the room leaves at its next update) and 11 (the next clue, then flag 66) (D2). No room with a "gets a clue" sequence is built, so the console's `seq_play` in the Game Center is the way to run one.
+- **Self-test.** At `resource` level 3, a `suspects` line for the scene, then `suspects check`; it equals the probe's `suspects.csv` row. At `graphics` level 3, the suspects pass (`suspects pass`), after WP-159's. 47 *Jinx* lines change: the 34 `level` lines of the clues and suspects, whose fields get their right names, and 13 of WP-159's pass, whose Suspects and Clues click moved to the new pass.
 ---
 
 ## 7. Video playback (Bink)
