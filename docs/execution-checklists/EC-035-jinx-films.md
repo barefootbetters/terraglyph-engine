@@ -146,6 +146,9 @@ Record anything tempting here as a one-line follow-up and move on.
 - The finale (scene 6), whose ten sequences play 21 of the films.
 - The rooms the other films belong to.
 - A skip for the TV remote, which has no Escape.
-- With its window covered, the engine's loop ran at full speed, one whole
-  core: nothing holds it to 60 frames a second then. Seen while driving the
-  real window; not traced.
+- The engine's loops used one whole core. This sheet first blamed a covered
+  window, which was wrong: it happened whenever the picture didn't change,
+  open or covered. The 60 fps limiter turned itself off because vsync was
+  on, and ScummVM only swaps, and so waits for vsync, when the screen has
+  changed. Traced 2026-12-16, and fixed in fork
+  [#155](https://github.com/barefootbetters/scummvm/pull/155).
