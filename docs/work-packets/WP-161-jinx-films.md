@@ -5,7 +5,7 @@ title: "WP-161: Jinx's films (Gen 2)"
 
 # WP-161: *Jinx*'s films (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-15. D1 [decided](#decisions) 2026-12-15. Pre-flight [READY](../reference/pre-flight-WP-161-2026-12-15.md).
+**Status:** ✅ Done 2026-12-16 ([§Result](#result)). Drafted 2026-12-15. D1 [decided](#decisions) 2026-12-15. Pre-flight [READY](../reference/pre-flight-WP-161-2026-12-15.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-157 ✅ (the room engine and the sequence player), WP-149 ✅ (LZO1X and the pictures' pixels), WP-150 ✅ (DPCM sound), WP-148 ✅ (the archives), WP-160 ✅ (the sequences that give a clue, each with a film)
 **Unblocks:** every room whose sequences play films, and the finale (scene 6)
@@ -75,8 +75,9 @@ play at the player's own volumes: tracks 1 and 2 as dialog, 3 as effects
 and 4 as music (`0x440F30`).
 
 Every frame is drawn, in order, when it is due. If the player falls more
-than half a second behind, it stops the sounds, and they start again with a
-later piece, since the pieces carry the frame they belong to.
+than 1.5 seconds behind, it stops the sounds, and they stay stopped until
+the film ends. (Corrected at execution: the draft had half a second, and the
+sounds starting again.)
 
 ### A film in a sequence
 
@@ -226,3 +227,58 @@ Decided by Jeff on 2026-12-15 (the recommended option), and logged in
   commands and the checks.
 - Docs PR: `mmfw-films.md` and `Get-MmfwFilm.ps1`, then this WP's Result,
   WORK_INDEX and EC-035.
+
+## Result
+
+Executed 2026-12-16 per
+[EC-035](../execution-checklists/EC-035-jinx-films.md), whose step outcomes
+carry the full evidence. All eight criteria are met. Two deviations are named
+below. Fork PR
+[barefootbetters/scummvm#150](https://github.com/barefootbetters/scummvm/pull/150) merged (`0695434e9e`),
+docs PR
+[barefootbetters/terraglyph-engine#453](https://github.com/barefootbetters/terraglyph-engine/pull/453)
+merged (`3466486`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-films](../formats/mmfw-films.md): the type block, the chunks, the pictures, the sounds and the timing, each with its address, and hex from `Mummy_HD.MMF`. The container and [scripts](../formats/mmfw-scripts.md#escape) pages updated |
+| 2 | Probe | Met | `Get-MmfwFilm.ps1`: 81 films, 0 faults, exit 0. bad-delta fails with "the chunk at 0x563e0, type 11, frame 16: the LZO1X stream makes 10332 bytes, not 10336"; bad-track with "the chunk at 0x242e4, type 2, frame 0: track 5 of 4". Both name `Intro_01c.flm`, exit 1 |
+| 3 | Lines equal the probe's | Met | 76 of 76 film lines equal the CSVs: frames, length, tracks, sounds, and the MD5s of the pictures, the last frame and each track |
+| 4 | The scripted passes | Met | The first visit plays its six films in order, skips none, and says both lines. `films pass: closed, 9 escapes, 0 failed`. With the silent run left out: 5 failed |
+| 5 | Damaged copies | Met | Each warns naming `Mummy_HD.MMF 3 Intro_01c.flm` and the chunk, the sequence goes on to both lines, and the run reaches `self-test done`, exit 0 |
+| 6 | Jeff's launch | Met | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: exit 0, no warning or error lines. 11 files, all in `engines/terraglyph/` |
+| 8 | Self-test | Met | Accept run 49796541960 passed on all three titles. Showdown and Phantom: 0 changed, 0 added. *Jinx*: 96 changed, 3,758 added |
+
+**Jeff's launch.** In Jeff's words: "It all worked", and, asked whether the
+opening was played and its sound heard on this build, "Yes, saw and heard
+it". No log of the launch was found. The same steps were driven in the real
+window beforehand by a temporary build, not committed, and its log has them:
+
+- the opening's six films, each ending on time, and both lines;
+- `seq_play theSphinxRearSequenceEnterFromPDAGameGetClueClosed`: its film,
+  then the board with Starry and the calculator;
+- Escape in the opening's second film: the Game Center, its music on.
+
+**Deviations.**
+
+- **A late film waits for its sound.** The game silences a film that falls
+  more than 1.5 seconds behind, until it ends. The engine moves the film's
+  start on by the time its sound has been dry, so picture and sound go on
+  together. A 5-second stall in the films pass costs 4.1 seconds of waiting
+  and the film plays to its end.
+- **`seq_play` changed.** It ran a sequence with the room still in its normal
+  state, so the idle timer could start another in its place. In the first
+  drive of the real window that lost the clue's sequence 8 seconds into its
+  film. It now goes through the sequence state, as the game's own do, and
+  refuses while the room is busy.
+
+**The room's clock** is now the engine's play time, which stops while the
+engine is paused, as the mixer does.
+
+**The 96 changed *Jinx* lines.** Ten are gone: F9's nine warnings, and the
+first visit's summary, which says 0 films skipped, not 6. The other 86 are
+still in the log, later. Eight file-open lines are added before the first
+visit, where the engine opens the four film archives.
+
+**Not checked:** a film side by side with the original game running.
