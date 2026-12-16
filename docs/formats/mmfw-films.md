@@ -163,9 +163,9 @@ Two films of Jinx are named by no sequence: `BDtravelFirstEnd` (`Mummy_02.MMF`
 - **The engine against the probe:** the same frames, length, sounds and MD5s
   for each of Jinx's 76 films. The engine has the DPCM table in its source,
   and the probe reads it from `Scooby.exe`.
-- **Damaged copies:** one byte changed in a change's LZO1X, and one track
-  number changed to 5. The probe and the engine each name the film, the chunk
-  and the fault.
+- **Damaged copies:** one change whose unpacked size is 4 bytes too many, and
+  one sound piece for track 5 of 4. The probe and the engine each name the
+  film, the chunk and the fault.
 - **Not checked:** a film side by side with the running game.
 
 ## Counts
