@@ -129,11 +129,11 @@ page's op 8, 1,245 ms after the click; nothing logs it).
 
 ## Step 4 — The PRs (time-box: 0:10, and about 7 minutes for each gate run)
 
-- [ ] `tools/Invoke-SelfTest.ps1` run locally on the build, with
+- [x] `tools/Invoke-SelfTest.ps1` run locally on the build, with
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named.
-- [ ] First docs PR: the format page and the probe.
-- [ ] Fork PR opened.
+- [x] First docs PR: the format page and the probe.
+- [x] Fork PR opened.
 - [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the pre-flight's lines, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
@@ -141,7 +141,13 @@ page's op 8, 1,245 ms after the click; nothing logs it).
 - [ ] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:**
+**Outcome:** In progress. Local gate, 2026-12-18, against `40f425e85a`'s
+baselines: Showdown and Phantom pass with 0 lines changed; *Jinx* changes
+only the 12 lines Step 3 names, and adds 1,215. Docs PR
+[#461](https://github.com/barefootbetters/terraglyph-engine/pull/461);
+fork PR
+[barefootbetters/scummvm#161](https://github.com/barefootbetters/scummvm/pull/161),
+`34bb5f54e3`. Its check waits on Jeff's launch and accept run.
 
 ## Definition of done
 
