@@ -11,6 +11,33 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-17 — WP-162 decision (Hotspot Magnet input integration)
+
+**Context.** WP-162 connects Hotspot Magnet to the TV remote. Its hold of
+OK switches between Magnet mode and the free pointer (H6), which needs
+every release of OK to reach the engine. Since 2026-12-09 the TV app's
+backend has a hold-to-drag of its own
+([barefootbetters/scummvm#120](https://github.com/barefootbetters/scummvm/pull/120)).
+It swallows the release of any OK held 500 ms or more and keeps the left
+button down. With both, a long OK leaves "Holding" on screen, and a press
+between 500 and 600 ms switches the mode instead of clicking. The open
+question was how the two coexist
+([WP-162](../work-packets/WP-162-hotspot-magnet-input.md) §Decisions).
+
+**Decision (Jeff, 2026-12-17: the recommended option, "Yes, turn it off").**
+
+- **D1, the hold:** the backend's hold-to-drag stands down whenever the
+  running game has Hotspot Assist (`hotspot_assist`) on, so H6 works as
+  decided. With it off, in other games and in the launcher, the drag stays.
+  The drag rooms (the Options knobs, Brad's game, the vault's clock) stay
+  unsupported on the remote with Hotspot Assist on until packet 16, as H11
+  has it. The options not taken were to keep the drag in cursor mode,
+  which loses H6's way back to Magnet mode on the TV, and to leave both.
+  The backend change is
+  [barefootbetters/scummvm#157](https://github.com/barefootbetters/scummvm/pull/157),
+  against `classics`.
+
+---
 ## 2026-12-15 — WP-161 decision (*Jinx*'s films)
 
 **Context.** WP-161 plays the game's films, which WP-157 skips with a
