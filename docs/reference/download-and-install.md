@@ -26,8 +26,9 @@ built and running on your computer, pointed at your own game discs.
 | Title | Game id | Status |
 |---|---|---|
 | *Scooby-Doo! Showdown in Ghost Town* | `showdown` | **Playable** (`ADGF_TESTING`) — complete start-to-credits; still being polished |
-| *Scooby-Doo! Phantom of the Knight* | `phantomknight` | In development (`ADGF_UNSTABLE`) — most rooms ported, not yet complete |
-| *Jinx at the Sphinx* · *Case File #1* · *Activity Challenge* | — | Detected but **not** playable (Gen 2/3 archive readers not implemented) |
+| *Scooby-Doo! Phantom of the Knight* | `phantomknight` | **Playable** (`ADGF_TESTING`) — start to the end credits, with save and load (2026-12-02); build from source for now ([below](#download-windows)) |
+| *Scooby-Doo! Jinx at the Sphinx* | `jinxsphinx` | In development (`ADGF_UNSTABLE`) — its menus, Sign In, opening scenes, toolbar, Suspects and Clues scene and films work, but it can't be finished yet |
+| *Case File #1* · *Activity Challenge* | — | Detected but **not** playable |
 
 This is a testing-stage engine, not a finished product — expect rough edges.
 For the full picture of what works, see the engine's
@@ -66,8 +67,9 @@ To run it:
 3. Click **Add Game…** and choose your disc's `\scooby\` folder (or the disc root).
 4. Select *Showdown in Ghost Town* and click **Start**.
 
-Only *Showdown* is playable so far ([what you can play](#what-you-can-play)).
-Want to build it yourself, or run it on Linux, macOS or a Raspberry Pi? Use
+This preview was built on 2026-11-21. It plays *Showdown*, and lists *Phantom*
+as in development (unstable). For *Phantom*, build from source until the next
+preview ([what you can play](#what-you-can-play)). Want to build it yourself, or run it on Linux, macOS or a Raspberry Pi? Use
 [Build from source](#build-from-source) below. On a **smart TV**, see
 [Installing ScummVM on a smart TV](scummvm-smart-tv.md), which builds our
 fork as an Android APK for a Google TV or other Android TV.
@@ -188,11 +190,13 @@ It should list the game with its Scooby game id (`showdown` / `phantomknight`).
 2. ScummVM detects the game and opens its options — click **OK** to add it.
 3. Select it and click **Start**.
 
-**Seeing the game in the launcher:** *Showdown* (`ADGF_TESTING`) appears normally.
-*Phantom* is still in development (`ADGF_UNSTABLE`) and is hidden unless you enable
-**Show games marked as unstable** / testing in ScummVM's **Global Options ▸
-Miscellaneous** (older builds: *"Show ScummVM in unstable mode"*). You can always
-add either title directly from its disc path.
+**Seeing the game in the launcher:** *Showdown* and *Phantom* (`ADGF_TESTING`)
+appear normally. *Jinx* is still in development (`ADGF_UNSTABLE`) and is hidden
+unless you enable **Show games marked as unstable** / testing in ScummVM's
+**Global Options ▸ Miscellaneous** (older builds: *"Show ScummVM in unstable
+mode"*). The 2026-11-21 Windows preview still marks *Phantom* unstable, so the
+same setting applies to it there. You can always add a title directly from its
+disc path.
 
 Settings live in ScummVM's usual `scummvm.ini` (e.g.
 `%APPDATA%\ScummVM\scummvm.ini` on Windows, `~/.config/scummvm/scummvm.ini` on
