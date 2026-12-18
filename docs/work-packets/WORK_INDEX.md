@@ -428,6 +428,7 @@ Authored after Phase 1 exit. Tracked here to maintain phase ordering only.
 | *Jinx*'s toolbar and inventory (Gen 2): **[WP-159](WP-159-jinx-toolbar-inventory.md) ✅ 2026-12-15** |
 | *Jinx*'s Suspects and Clues scene (Gen 2): **[WP-160](WP-160-jinx-suspects-clues.md) ✅ 2026-12-15** |
 | *Jinx*'s films (Gen 2): **[WP-161](WP-161-jinx-films.md) ✅ 2026-12-16** |
+| *Jinx*'s Diary (Gen 2): **WP-163 📝 drafting 2026-12-18 (claimed)** |
 | Audio loader through `Audio::Mixer`: **[WP-019](WP-019-sound-archives.md) ✅ 2026-11-14** |
 | `Scooby.eng` parser (Gen 1 / Gen 2) |
 | `object.ini` parser into engine structs (Gen 1 / Gen 2) |
