@@ -11,6 +11,24 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-18 — WP-163 decision (*Jinx*'s Diary)
+
+**Context.** WP-163 builds the scene the toolbar's Diary button opens: five
+pages, each read aloud. The game turns forward only, with a click on the
+book's right edge, and wraps after page 5. Its animation also has labels for
+a page turning left, which the game's code never plays. The open question
+was whether the engine adds a way back
+([WP-163](../work-packets/WP-163-jinx-diary.md) §Decisions).
+
+**Decision (Jeff, 2026-12-18: the recommended option).**
+
+- **D1, turning back a page:** as the game. Forward only, wrapping after
+  page 5. The unused labels are mapped on the format page, not played. The
+  option not taken was a click on the left edge that plays a left-turn label
+  and goes back a page, which would need an invented hotspot and a guess at
+  which label goes with which page.
+
+---
 ## 2026-12-15 — WP-161 decision (*Jinx*'s films)
 
 **Context.** WP-161 plays the game's films, which WP-157 skips with a
