@@ -38,14 +38,16 @@ for how the rooms connect, built from the engine's real exits.
 
 | Title | Game id | Generation | Status |
 |---|---|---|---|
-| Scooby-Doo! Showdown in Ghost Town | `showdown` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; the suspect/clue-board soft-lock is **fixed** (WP-080, fork PR #5 merged 2026-11-21); full release-verification playthrough on the fixed build in progress |
+| Scooby-Doo! Showdown in Ghost Town | `showdown` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; the suspect/clue-board soft-lock is **fixed** (WP-080, fork PR #5 merged 2026-11-21); played to the end credits on the fixed build, with save and load (WP-079, GO 2026-11-22) |
 | Scooby-Doo! Phantom of the Knight | `phantomknight` | Gen 1 | **Testing** (`ADGF_TESTING`) — all rooms ported; played from an unmodified disc to the end credits, with save and load, on 2026-12-02 (WP-087) |
-| Scooby-Doo! Jinx at the Sphinx | `jinxsphinx` | Gen 2 | **Unstable** (`ADGF_UNSTABLE`) — in development: the `MMFW` archives, pictures, sounds and scripts are read (WP-148 to WP-151); it starts to the main menu, with cursors, buttons and the Quit scene (WP-152, WP-153). Not yet playable past the menu |
+| Scooby-Doo! Jinx at the Sphinx | `jinxsphinx` | Gen 2 | **Unstable** (`ADGF_UNSTABLE`) — in development: the `MMFW` archives, pictures, sounds and scripts are read (WP-148 to WP-151); the main menu, the Quit, Sound, Sign In and Level scenes, a new player's opening, the Game Center, the toolbar and inventory, the Suspects and Clues scene and the 76 films work (WP-152 to WP-161). It can't be finished yet |
 | Scooby-Doo! Case File #1: The Glowing Bug Man | `casefile1` | Gen 3 | Detected only — unsupported |
 | Scooby-Doo! Activity Challenge | `activitychallenge` | Gen 2 | Detected only — unsupported |
 
 Only **Gen 1** (Showdown, Phantom) is playable. *Jinx* (Gen 2) starts after
-ScummVM's "not yet fully supported" warning and reaches its main menu.
+ScummVM's "not yet fully supported" warning and runs its menus, Sign In, a new
+player's opening, the Game Center, the toolbar, the Suspects and Clues scene and
+its films, but it can't be finished yet.
 *Activity Challenge* (Gen 2) and *Case File #1* (Gen 3) are recognised by the
 launcher but refuse to start; their `MMFW` archives decode through the probe
 scripts only. Case File #2 runs a different engine and is not detected.
@@ -85,28 +87,25 @@ thumbnails, dates, play time). The engine declares
 `kSupportsLoadingDuringRuntime` and `kSupportsSavingDuringRuntime` (saving
 pauses while a scene or an exit transition is playing).
 
-> Note: the save/load cycle is being release-verified on the fixed build
-> (WP-082). The suspect-board soft-lock that previously blocked a full run is
-> resolved (WP-080). Save-state support is declared by the MetaEngine as above;
-> end-to-end save→quit→reload verification is folded into the fixed-build
-> playthrough.
+> Note: save, quit, relaunch and load were checked live on both Gen 1 titles:
+> *Showdown* on the fixed build (WP-079, 2026-11-22) and *Phantom* across its
+> full run (WP-087, 2026-12-02).
 
 ## Known limitations
 
-- **Gen 1 only, so far.** *Jinx* (Gen 2) is `ADGF_UNSTABLE` and stops at its
-  main menu; *Activity Challenge* (Gen 2) and *Case File #1* (Gen 3) are
+- **Gen 1 only, so far.** *Jinx* (Gen 2) is `ADGF_UNSTABLE` and can't be
+  finished yet; *Activity Challenge* (Gen 2) and *Case File #1* (Gen 3) are
   detected but unsupported.
 - **No horizontal scrolling yet.** Rooms wider than the 640×480 screen
   (e.g. 1,920-pixel rooms) currently show only their left 640 pixels.
-- **Testing status.** *Showdown* is `ADGF_TESTING` — believed complete and
-  playable start to finish (the suspect/clue-board soft-lock that previously
-  trapped the player was fixed in WP-080), but still being release-verified by
-  full playthrough; expect rough edges. *Phantom* is `ADGF_TESTING` too (WP-087, 2026-12-02).
-  Its known rough edges: in the Knights of the Snack Table the pointer hides
-  over the table, as the original's does (WP-140); the Wizard's Rule Room
-  bottles don't yet take a player's clicks, though losing still gives the clue
-  (WP-141); and one Mermaid's Cavern hotspot plays its sound without its
-  animation (WP-142).
+- **Testing status.** *Showdown* and *Phantom* are `ADGF_TESTING`. Each has
+  been played from its disc to the end credits, with save and load (WP-079,
+  2026-11-22; WP-087, 2026-12-02); expect rough edges. The three found in
+  *Phantom*'s run were closed on 2026-12-03: the pointer now stays visible in
+  the Knights of the Snack Table (WP-140); the Wizard's Rule Room bottles
+  matched the original's strict timing, and now get a "your turn" cue and more
+  forgiving timing (WP-141, WP-143); and the Mermaid's Cavern animation was
+  drawing all along (WP-142).
 - **English Windows discs** are what the detection entries cover.
 
 > *Previously-blocking defect, now resolved:* opening the suspects-and-clues
