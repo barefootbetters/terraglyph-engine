@@ -5,7 +5,7 @@ title: "WP-163: Jinx's Diary (Gen 2)"
 
 # WP-163: *Jinx*'s Diary (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-18. D1 [decided](#decisions) 2026-12-18. Pre-flight [READY](../reference/pre-flight-WP-163-2026-12-18.md).
+**Status:** ✅ Done 2026-12-18 ([§Result](#result)). Drafted 2026-12-18. D1 [decided](#decisions) 2026-12-18. Pre-flight [READY](../reference/pre-flight-WP-163-2026-12-18.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-159 ✅ (the toolbar, whose button opens the scene, and op 12, which shows it), WP-161 ✅ (the films the two Diary sequences play), WP-160 ✅ (the way a scene leaves the room and comes back), WP-153 ✅ (the animation steps), WP-152 ✅ (the button scenes)
 **Unblocks:** the Servants Chamber, whose two sequences give the Diary
@@ -251,3 +251,69 @@ Decided by Jeff on 2026-12-18 (the recommended option), and logged in
 - Fork PR on `scooby-engine`: the scene, the way in and out, and the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-037.
+
+## Result
+
+Executed 2026-12-18 per
+[EC-037](../execution-checklists/EC-037-jinx-diary.md), whose step outcomes
+carry the full evidence. All eight criteria are met. One deviation is named
+below. Fork PR
+[barefootbetters/scummvm#161](https://github.com/barefootbetters/scummvm/pull/161) merged (`48a813835e`),
+docs PR
+[barefootbetters/terraglyph-engine#461](https://github.com/barefootbetters/terraglyph-engine/pull/461)
+merged (`2670dca`).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-diary): `DiaryScene` and `PageSetList`, the still picture of the room, the page player and `TDdiary`'s pages, the mouse, the clicks and Escape, the way back and the two sequences, each with its address, and hex from `Mummy.mms`. Its hit-test paragraph corrected (below) |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, 0 faults; *Jinx*'s Diary 1 of 1, the other two 0 of 0, and every earlier CSV byte for byte as before. The damaged copies exit 1: "reference -1555 is object 1555, a PageSetList, not a AnimationInstance" and "page 3 names label 15, which TDdiary hasn't" |
+| 3 | The line equals the probe's | Met | The engine's `diary` line is the probe's `diary.csv` row, word for word |
+| 4 | The scripted pass | Met | `diary pass: closed, 13 clicks, 0 failed`, in the order §Scope 5 lists. With the wrap taken out (the place held at the last page): 6 failed, the fifth turn first |
+| 5 | Damaged copies | Met | The bad scene warns that `theDiaryScene` (1556) can't be built, and the toolbar's button goes back to the Game Center; the bad page warns that page 3, in `theDiaryPages` (1555), names label 15, and the page is left out. Both runs reach `self-test done` |
+| 6 | Jeff's launch | Met | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: no warning or error in `engines/terraglyph/`. 9 files, all in `engines/terraglyph/` |
+| 8 | Self-test | Met | Accept run 50349570764 passed on all three titles. Showdown and Phantom: 0 changed, 0 added. *Jinx*: 12 changed, 1,215 added, the lines F9 named. The push run's check went green when that run re-ran it |
+
+**Jeff's launch.** In Jeff's words: "all six steps worked", the Diary still
+in the toolbar at the next launch. The console's history from that launch
+holds `seq_play theServantsChamberSequenceYesDaphneDiarySelected` twice.
+The first was refused, "the room is busy with a sequence, a film": a new
+player's first arrival plays the opening's films, and `seq_play` waits for
+the room to be at rest. The second ran once the opening ended. The launch's
+log keeps no debug lines, so which steps ran rests on Jeff's words. The same
+loop was driven in the real window beforehand by a temporary build, not
+committed, that clicked for itself:
+
+- the toolbar's Diary, and page 1 read (`36_01_1_t.aif`, as speech);
+- five turns: pages 2 to 5 and page 1 again, each voice as speech;
+- a click on the book, which does nothing;
+- a click on the room: back, with no entrance, the music still playing;
+- the Diary again, at page 1; Escape: back.
+
+**Deviation.**
+
+- **The Diary hits as the game does; the other button scenes don't yet.**
+  The button scenes since WP-152 hit only on opaque pixels (alpha 255). The
+  game's threshold is `0xFE`, set by the stage's constructor (`0x43C650` →
+  `0x4251C0`), so any pixel that isn't wholly clear hits. Button 1's picture
+  has no opaque pixel (alphas 0 to 113), and the first self-test run failed
+  27 checks with nothing to click. The button scene now takes its threshold
+  per scene: the Diary's is the game's, and the main menu, Sign In, Level,
+  Sound and Suspects and Clues keep 255. Moving them changes their points to
+  click and the baseline, so it is a follow-up, in EC-037's captures. The
+  rooms already hit on alpha 1 and up.
+
+**Found at execution.** A click on the book does nothing, as in the game:
+`TDdiary`'s sprites, which have no mouse region, answer the mouse with
+nothing (`0x412A40`), so button 0 under them never hears it. The engine's
+button scene gives a scene's animation sprites that block, off for every
+other scene.
+
+**The 12 changed *Jinx* lines** are F9's: WP-159's three "scene 11 isn't
+built" lines go, and the toolbar pass's clicks 31 to 38 become 30 to 37,
+with its summary. The 1,215 added are those nine lines renumbered, the
+`diary` lines, the pass's, and the archive reads the pass makes.
+
+**Not checked:** whether the game cuts a page's voice at the click, or only
+at the next page's op 8, 1,245 ms later, as the engine does (`0x423DB0` not
+traced; nothing logs it). The Diary side by side with the original game.

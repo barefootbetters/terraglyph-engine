@@ -111,6 +111,17 @@ must wait for its sound and play on
 ([WP-161](../work-packets/WP-161-jinx-films.md): `films pass:` lines, ending
 with `films pass: closed, … escapes, … failed`). It deletes its player. The
 two passes above that meet films play them too, on their own clocks.
+Then a `diary` line for `theDiaryScene`, equal to the probe's `diary.csv`
+row, and a `diary check` line. Then the Diary's pass: the toolbar with no
+Diary; one of the game's two sequences that give it, whose film plays
+before flag 4 and the Diary; the Diary over the room's picture, with page
+1 read; five turns, pages 2 to 5 and page 1 again, each with its own
+voice; a turn during a voice; a click on the book, which does nothing; a
+click off it, back with no entrance; the Diary again at page 1; Escape;
+and the save read back
+([WP-163](../work-packets/WP-163-jinx-diary.md): `diary pass:` lines,
+ending with `diary pass: closed, … clicks, … failed`). It deletes its
+player.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
@@ -118,8 +129,8 @@ New Mystery the Sign In scene, whose Play takes a new player to the Level
 scene and its level to the Game Center, where the gang, the clickables,
 the ushabti, the exits and the toolbar answer clicks and the idle timer
 runs. A new player's first visit plays the opening's films, which Escape
-skips. The toolbar's Suspects and Clues opens that scene. It stays open
-instead.
+skips. The toolbar's Suspects and Clues opens that scene, and its Diary
+the Diary. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
