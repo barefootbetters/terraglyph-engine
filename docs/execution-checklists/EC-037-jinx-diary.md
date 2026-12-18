@@ -8,7 +8,7 @@ title: "EC-037: WP-163 Jinx Diary run sheet"
 **Paired WP:** [WP-163](../work-packets/WP-163-jinx-diary.md)
 **Purpose:** Run WP-163 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** 🚧 executing, from 2026-12-18.
+**Status:** done 2026-12-18.
 
 Decision D1 is the WP's, not this sheet's. The time-boxes are the executing
 session's own time, set from WP-160's.
@@ -136,20 +136,23 @@ page's op 8, 1,245 ms after the click; nothing logs it).
       *Jinx* line that changed is named.
 - [x] First docs PR: the format page and the probe.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the pre-flight's lines, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
-- [ ] Jeff merged it.
-- [ ] Closing docs PR: the Integration and self-test pages, the WP's
+- [x] Jeff merged it.
+- [x] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:** In progress. Local gate, 2026-12-18, against `40f425e85a`'s
-baselines: Showdown and Phantom pass with 0 lines changed; *Jinx* changes
-only the 12 lines Step 3 names, and adds 1,215. Docs PR
-[#461](https://github.com/barefootbetters/terraglyph-engine/pull/461);
-fork PR
-[barefootbetters/scummvm#161](https://github.com/barefootbetters/scummvm/pull/161),
-`34bb5f54e3`. Its check waits on Jeff's launch and accept run.
+**Outcome:** done 2026-12-18 but this PR's merge. Local gate against
+`40f425e85a`'s baselines: Showdown and Phantom pass with 0 lines changed;
+*Jinx* changes only the 12 lines Step 3 names, and adds 1,215. Fork
+[#161](https://github.com/barefootbetters/scummvm/pull/161), `34bb5f54e3`:
+the push run (50343242954) failed on *Jinx*'s changed lines, as expected.
+Jeff's accept run
+(50349570764) passed on all three, with the same counts as the local gate,
+and re-ran the push run, which passed. Merged: docs
+[#461](https://github.com/barefootbetters/terraglyph-engine/pull/461)
+`2670dca`, fork `48a813835e`.
 
 ## Definition of done
 
