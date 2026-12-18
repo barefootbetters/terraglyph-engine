@@ -1795,9 +1795,10 @@ Requirements adopted on 2026-11-26 from the review:
 17. ~~Draft packet 6~~ 📝 2026-12-17:
     [WP-162](../work-packets/WP-162-hotspot-magnet-input.md), the input
     integration. It stores no selection (packet 7) and reads the option
-    by hand (packet 8). Jeff decides its D1 first: the TV backend's
-    hold-to-drag (fork #120) swallows a long OK's release, which breaks H6
-    on the TV.
+    by hand (packet 8). Its D1, decided by Jeff the same day: the TV
+    backend's hold-to-drag (fork #120), which swallows a long OK's release
+    and so breaks H6 on the TV, stands down while Hotspot Assist is on
+    (fork #157).
 
 ### 15. Appendices
 
@@ -2292,4 +2293,4 @@ it stays unresolved.
 | 2026-12-01 | WP-107 run: the provider is in the fork (`dcf2630b21`), with its per-room check passing in all 147 listed states of both titles and no room needing the fallback (§5.8). §4.5 notes a moved point stays cached; §6.8 gains the drawbridge and updates Sign In and Wizard's Rule; Appendix B records `targetAt()`, `magnetCurrent()` and the departures. Two decisions await Jeff (§14.3). |
 | 2026-12-02 | Jeff decides H25 (10.4): the 15 room classes that answer a click on a character add those characters as targets. 4.6's filter and the moving-objects note say so. WP-107's second fork PR (`37b75bf77e`) adds the hooks, and its check, with item-held states and a story pass, passes in 162 listed states (§14.3). |
 | 2026-12-04 | Jeff accepts WP-107's covered targets and empty rooms as listed (§14.3). WP-107 is done, and packet 5 with it (§11). |
-| 2026-12-17 | Packet 6 drafted as [WP-162](../work-packets/WP-162-hotspot-magnet-input.md) (§11, §14.3), with one open decision (D1): the TV backend's hold-to-drag, added after H6, takes a long OK press too. |
+| 2026-12-17 | Packet 6 drafted as [WP-162](../work-packets/WP-162-hotspot-magnet-input.md) (§11, §14.3), with one decision (D1), which Jeff decided the same day: the TV backend's hold-to-drag, added after H6, stands down while Hotspot Assist is on (fork #157). |

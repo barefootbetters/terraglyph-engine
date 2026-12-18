@@ -19,11 +19,11 @@ session's own time; the TV sittings are Jeff's and aren't boxed.
 
 - [ ] WP-162 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
-- [ ] D1 decided by Jeff, recorded in the WP and
+- [x] D1 decided by Jeff (2026-12-17), recorded in the WP and
       [DECISIONS.md](../ai/DECISIONS.md).
 - [ ] Write `docs/reference/pre-flight-WP-162-<date>.md`. It records the
       fork pin, the files and every point of WP-162's §Scope item 1:
-  - D1's mechanism;
+  - whether #157, D1's backend change, is merged into `classics`;
   - how `initKeymaps()` knows a Gen 1 target;
   - the room classes for H10;
   - the reset sites;
@@ -80,7 +80,8 @@ session's own time; the TV sittings are Jeff's and aren't boxed.
 
 ## Step 4 — The `classics` side (time-box: 1:00)
 
-- [ ] D1's backend change, in its own PR against `classics`.
+- [ ] D1's backend change: fork PR #157 against `classics`, opened while
+      drafting. Merged, or carried in the TV build.
 - [ ] H15: the gesture's path read, and either the change (its own PR) or
       the limitation written up, with why.
 - [ ] A TV test build carrying the engine commits and these changes,

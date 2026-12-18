@@ -5,8 +5,9 @@ title: "WP-162: Hotspot Magnet TerraGlyph input integration"
 
 # WP-162: Hotspot Magnet TerraGlyph input integration — the keymaps, the cursor and OK (Gen 1)
 
-**Status:** 📝 Drafted 2026-12-17. [D1](#decisions) is open: Jeff decides it
-before the pre-flight.
+**Status:** 📝 Drafted 2026-12-17. [D1](#decisions) decided 2026-12-17 (the
+recommended option); its backend change is fork PR
+[barefootbetters/scummvm#157](https://github.com/barefootbetters/scummvm/pull/157), open.
 **Phase:** 5 (polish and accessibility).
 **Depends on:**
 - [WP-106](WP-106-hotspot-magnet-core.md) ✅: `navigate()`;
@@ -16,7 +17,7 @@ before the pre-flight.
   keymap this packet builds on;
 - Jeff's decisions H1–H25 ✅ (plan
   [§10.4](../reference/hotspot-magnet-plan.md#104-open-design-decisions)),
-  and D1 below.
+  and D1 below ✅.
 
 **Unblocks:**
 - packet 7, the selection's lifetime, which stores the selection this
@@ -230,15 +231,14 @@ executing session finds otherwise, it stops and raises it.
 
 ## Decisions
 
-Open. Jeff decides before the pre-flight. Once decided, it's recorded here
-and in [DECISIONS.md](../ai/DECISIONS.md).
+Decided by Jeff on 2026-12-17 (the recommended option: "Yes, turn it
+off"), and logged in [DECISIONS.md](../ai/DECISIONS.md).
 
 - **D1. The TV backend's hold-to-drag and Magnet's hold (H6).**
-  - **(a), recommended: the backend's hold stands down when the game takes
-    OK as its own action.**
-    - **The rule:** in a game whose enabled game keymap maps `JOY_CENTER`
-      to a custom engine action (TerraGlyph with Hotspot Assist on, in
-      either mode), `handleRemoteHold()` passes OK through untouched, and
+  - **(a), taken: the backend's hold stands down when the game has Hotspot
+    Assist on.**
+    - **The rule:** with Hotspot Assist on in the running game,
+      `handleRemoteHold()` passes OK through untouched, in either mode, and
       H6 works as decided.
     - **Everywhere else, nothing changes.** That's every other game, and
       TerraGlyph with Hotspot Assist off, where the drag stays as Jeff
@@ -247,15 +247,18 @@ and in [DECISIONS.md](../ai/DECISIONS.md).
       game and the vault's clock stay unsupported on the remote until
       packet 16, as H11 has it. A parent who needs them turns Hotspot
       Assist off for that game.
-    - **Where the change goes:** the backend on `classics`, in its own PR.
-      The rule names no engine, so it reads the Keymapper, not TerraGlyph's
-      keymap names. The pre-flight checks that the Keymapper can answer it.
-  - *(b) The backend's hold stands down in Magnet mode only, and drags in
-    cursor mode.* Cursor mode keeps the drag, but a long OK in cursor mode
+    - **The change:** fork PR [barefootbetters/scummvm#157](https://github.com/barefootbetters/scummvm/pull/157), against `classics`.
+      It reads `hotspot_assist` from the running game's own settings, the
+      key this packet reads, rather than asking the Keymapper whether a game
+      keymap takes `JOY_CENTER`, as this draft first proposed. Nothing sets
+      the keymaps yet, so the key is what can be tested now, set by hand.
+      A value that isn't a bool counts as off.
+  - *Not taken: (b) the backend's hold stands down in Magnet mode only, and
+    drags in cursor mode.* Cursor mode keeps the drag, but a long OK in cursor mode
     then latches the button instead of returning to Magnet mode, so H6's
     way back is lost on the TV. It needs a change to H6, which this packet
     doesn't make.
-  - *(c) Leave both as they are.* Broken on the TV, as
+  - *Not taken: (c) leave both as they are.* Broken on the TV, as
     [§Background](#background) shows.
 
 ## Scope
@@ -265,9 +268,8 @@ and in [DECISIONS.md](../ai/DECISIONS.md).
 1. **The pre-flight.** It covers:
    - the fork pin and a fork worktree (`tools/New-ForkWorktree.ps1`);
    - the current file names, and the files this packet adds;
-   - D1's mechanism: whether the Keymapper can say that an enabled game
-     keymap takes `JOY_CENTER` as a custom engine action, and where the
-     backend asks it;
+   - whether D1's backend change (#157) is merged into `classics`, or
+     carried in the TV test build;
    - how `initKeymaps(target)` knows a target is Gen 1 (its game id against
      the detection table, or another way the code allows);
    - the room classes for H10: those that start in cursor mode (from §6.8:
@@ -471,7 +473,7 @@ and in [DECISIONS.md](../ai/DECISIONS.md).
 17. **The PRs.**
     - **The fork PR** against `scooby-engine`, merged by hand after its
       `terraglyph-selftest` check passes.
-    - **The `classics` PR(s)** for D1 and, if made, H15. They're merged by
+    - **The `classics` PR(s):** D1's is #157; H15's, if made. They're merged by
       the Classics project's process.
 18. **The records:**
     - the plan:
@@ -570,7 +572,7 @@ and in [DECISIONS.md](../ai/DECISIONS.md).
   - the verbs and the checks.
 
   The pre-flight fixes the names.
-- **Fork, `classics`:** D1's backend change, and H15's if made.
+- **Fork, `classics`:** D1's backend change (#157), and H15's if made.
 - **This repo:**
   - the pre-flight;
   - this WP, EC-036 and the WORK_INDEX row;
