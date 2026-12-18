@@ -8,7 +8,7 @@ title: "EC-037: WP-163 Jinx Diary run sheet"
 **Paired WP:** [WP-163](../work-packets/WP-163-jinx-diary.md)
 **Purpose:** Run WP-163 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** not started.
+**Status:** 🚧 executing, from 2026-12-18.
 
 Decision D1 is the WP's, not this sheet's. The time-boxes are the executing
 session's own time, set from WP-160's.
@@ -17,7 +17,7 @@ session's own time, set from WP-160's.
 
 ## Pre-flight
 
-- [ ] WP-163 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
+- [x] WP-163 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
       branch or worktree in this repo or the fork.
 - [x] D1 decided by Jeff, recorded in the WP and
       [DECISIONS.md](../ai/DECISIONS.md).
@@ -33,7 +33,7 @@ session's own time, set from WP-160's.
   - the two sequences that give the Diary;
   - two damaged copies, byte by byte;
   - the lines that change.
-- [ ] At least 1 GB free on C:.
+- [x] At least 1 GB free on C:. 3.0 GB at the claim.
 - [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs worktree,
       both pushed as the claim. `C:\dev\scummvm` is untouched. The fork's
       tip holds the limiter fix (`40f425e85a`) and Mony's layout, and the
