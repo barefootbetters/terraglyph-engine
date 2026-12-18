@@ -5,10 +5,10 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
-**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In and Level scenes' objects, and replays a mystery from its seeds.
+**Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In, Level, Suspects and Clues and Diary scenes' objects, and replays a mystery from its seeds.
 **Container:** [`mmfw-container.md`](mmfw-container.md): the header and offsets. The scripts archive is the one little-endian (`II`) archive, and it has no member names.
 
 The scripts are not a language. The game's scenes are C++ classes in the
@@ -154,6 +154,7 @@ The classes were found from their RTTI names: `SceneMainMenu`'s vtable is
   | 3 | `0x40393E` | `0x98` | `0x403F10` | `theLevelScene`, object 1500 (WP-156) |
   | 12 | `0x40291D` | `0` | | `theGameCenterScene`, object 500: where a level's click leads (WP-156) |
   | 10 | `0x40364A` | `0x8C` | `0x403EB0` | `theSuspectsAndCluesScene`, object 1493: the toolbar's button 3 (WP-160) |
+  | 11 | `0x403690` | `0xA0` | | `theDiaryScene`, object 1556: the toolbar's button 8 (WP-163) |
   | 8 | `0x403604` | `0x88` | `0x403E90` | `theMainMenuScene` (WP-153) |
   | 50 | `0x403C3A` | none | | `SceneExitGame`: the game ends (WP-153) |
 
@@ -211,8 +212,19 @@ states through the mouse region.
 **The hit test** (`0x425040`, slot 9 of the sprite's vtable `0x4778AC`):
 the point must be inside the picture, on a pixel whose transparency
 (`0x412E70`, byte 3 of the pixel: 0 opaque, `0xFF` clear) is at most the
-global at `0x4CD15C`, which is 0 in the file. So only fully opaque pixels
-hit. In the engine's decoded pictures, that is alpha 255. Observed (code).
+sprite's `+0x18`. The sprite's constructors (`0x425210`, `0x425270`) copy
+that from the global at `0x4CD15C`, which is 0 in the file. But the
+application's constructor (`0x402480`) builds the stage (`0x43C650`), which
+ends by setting the global to `0xFE` (`0x4251C0`), before any scene's sprite
+is made. So any pixel not wholly clear hits: alpha 1 and up in the engine's
+decoded pictures. One sprite type (`0x451220`, vtable `0x479760`) sets its
+own `+0x18` to `0xFF` (`0x4251D0`), so it hits anywhere in its picture.
+Observed (code); WP-163 found the `0xFE`.
+
+The engine's button scenes took only alpha 255 until WP-163, and the
+others still do; its rooms take alpha 1 and up. The Diary's button 1 needs
+the game's test: its picture's alphas run from 0 to 113 (normal alpha),
+none opaque.
 
 **The main menu's callbacks** (`SceneMainMenu`, `0x450BB0`):
 
@@ -823,6 +835,176 @@ do both:
 | 1397 | `theSphinxHiddenChamberSequenceLeaveToFinale` | |
 
 None is in the Game Center's sets.
+
+## The Diary
+
+Traced for WP-163 in *Jinx*'s `Scooby.exe`. Observed (code) unless it says
+otherwise. Scene 11 is case `0x403690` of the application's switch
+(`0x403D30`). It builds `DiaryScene` (constructor `0x449E70`, `0x84` bytes,
+vtable `0x47904C`, destructor `0x44A0A0`) from the application's `0xA0`.
+The toolbar's button 8, which op 12 shows, opens it (`0x404020`, the
+application's `+0x6C` with 11).
+
+Activity Challenge and *Case File #1* have no `DiaryScene` or `PageSetList`
+object.
+
+### `DiaryScene` (16 bytes)
+
+| Offset | Field | Read as | In *Jinx* |
+|---|---|---|---|
+| `0` | not read by the constructor | | `FFFFFFFF` |
+| `4` | the buttons, built by the scene base (`0x438660`) | object, a `ThreeStateButton` | `theDiaryButtons` (1553), 2 |
+| `8` | the pages' animation (`0x419DB0(…, 8)`) | object, an `AnimationInstance` | `theDiaryAnimation` (1554): `TDdiary` (1552) at (0, 0), layer 201 |
+| `0xC` | the pages (`0x419DB0(…, 0xC)`) | object, a `PageSetList` | `theDiaryPages` (1555), 5 |
+
+The buttons:
+
+| ID | Pictures | At | Layer | Cursor |
+|---|---|---|---|---|
+| 0 | none in the record: the room's still picture, below | (0, 0) | 0 | 154, `leftCursor` |
+| 1 | `Mummy.MMP` 1989, `TDdiaryTrnRight_HS`, 55 × 362, for all three states | (538, 58) | 301 | 159, `pawOpenCursor` |
+
+Button 1 lies along the right edge of the book, which `TDdiary` draws at
+(47, 39), 546 × 388.
+
+The constructor also takes the application's slot 2 (`0x430E50`) into
+`+0x80`, the scene to go back to, and sets the stage's `+0x4EC` to 100: the
+cursor `0x43CB60` shows when none other is asked for. The destructor puts 3
+back.
+
+### `PageSetList` (10 bytes)
+
+| Offset | Field | Read as |
+|---|---|---|
+| `0` | not read; 0 in all five | u16 |
+| `2` | a label of the scene's animation (`0x449C50` → `0x419C30`) | u16 |
+| `4` | not read; 0 in all five | 8 bytes |
+
+*Jinx*'s five records name labels 3, 4, 5, 6 and 7.
+
+### The still picture of the room
+
+The constructor makes a picture cache of its own (`0x40DF00(…, 2,
+0xFEED)`, `0x288` bytes, "bitmap picture resource cache"). It copies the
+stage's surface at `+0x4FC` into the cache's first free entry (`0x40E280`,
+`0x40E2B0`), row by row, makes a picture of it (`0x412CF0`), and gives that
+picture to button 0 for its three states (`0x438980(this, 0)`,
+`0x432010`). So the room the player left, toolbar and all, stays behind the
+book, still, and it is a button. That `+0x4FC` is the screen as last drawn
+is Inferred: the copy is the stage's whole surface, and nothing else is
+drawn behind the book.
+
+### The page player
+
+`0x449C50` builds it, `0x90` bytes, vtable `0x479028`, on the animation
+player (`0x405F10`):
+
+1. the instance's place and layer (`0x406210`, `0x406250`);
+2. key 0 registered (`0x406290`), whose callback `0x449E60` is a thunk to
+   `0x406530`: `0x423EE0(timer, 0x7FFFFFFF)`, so the animation holds for
+   ever;
+3. each `PageSetList` record's u16 at 2 into a list at `+0x80`
+   (`0x409C00`);
+4. the first label played (`0x4064F0`), and the list's place, `+0x8C`,
+   moved on. At the list's end it goes back to its start.
+
+`0x4064F0` stops the runner's timer if it runs (`0x423DB0`), goes to the
+label (the runner's `+0x20`) and starts it again (`0x423D70`).
+
+### `TDdiary`'s pages
+
+`TDdiary` has 461 steps, 8 sprites and 1 channel. Labels 3 to 7, the five
+pages, have one shape (label 3, steps 55 to 101):
+
+- step 55, a frame with label 3; steps 56 and 57, sprite 0 at (47, 39),
+  layer 1, `Mummy.MMP` 2026 `TDdiaryDiary`, the book;
+- 16 frames of 83 ms in all that turn the page, with the page halves
+  (`Mummy.MMP` 1990 to 2037) on sprites 2, 3 and 4;
+- step 95, op 8: channel 0, keep 1; step 96, op 9: the page's voice. They
+  run in the sixteenth frame, 1,245 ms after the label starts;
+- frames of 83, 24,000 and 83 ms, then a frame held (time −1) and op 10
+  key 0 at step 101.
+
+So a voice that runs to its end does so in the 24,000 ms frame, and the
+page then holds.
+
+| Page | Label | Voice | Length |
+|---|---|---|---|
+| 1 | 3 | `Mummy.MMA` 1134, `36_01_1_t.aif` | 21.1 s |
+| 2 | 4 | 1135, `36_02_1_t.aif` | 22.4 s |
+| 3 | 5 | 1136, `36_03_1_t.aif` | 22.5 s |
+| 4 | 6 | 1137, `36_04_1_t.aif` | 20.5 s |
+| 5 | 7 | 1138, `36_05_1_t.aif` | 21.9 s |
+
+`TDdiary`'s other labels are never played by the scene: 1 and 2 (the book
+alone), 9 to 13 (a page turning left, `Mummy.MMP` 2027
+`TDpageTurnLft_01`), 14, and 8 (blank pages, then op 11 to label 2 at step
+438). What they were for is Inferred from their pictures only (WP-163 D1).
+
+### The mouse
+
+The stage's dispatcher (`0x40D450`) finds what is under the mouse, unless
+a press holds it (`+0x20`). It asks each of its views (`+0x18`) whose
+rectangle holds the point; a view (vtable `0x4776F0`, slot 3, `0x424420`)
+moves the point into its own place and asks its sprites (`0x4103E0`). Those
+are sorted by layer (`0x42B3D0` with `0x4103C0`), and each shown one is
+asked in turn (`0x424B10`, the sprite's slot 2) until one answers:
+
+- the sprite's hit test (`0x425040`, slot 9), opaque pixels only, misses:
+  no answer, and the next sprite is asked;
+- it hits, and the sprite has a mouse region (`+0x10`): that region
+  (`0x412A00`, kind 0);
+- it hits, and the sprite has none, as an animation's: nothing (`0x412A40`,
+  kind 1). No sprite under it is asked.
+
+With kind 1 no region is under the mouse, and the stage shows its own
+cursor (`0x40F690`). Two things follow for the Diary:
+
+- **A click on the book does nothing.** The book and the turning page are
+  `TDdiary`'s sprites, at layers 202 to 209 (201 and their own 1 to 8), with no region, over button 0
+  at layer 0. Their pixels hit as a button's do: any that isn't wholly
+  clear. So only the room's picture off the book is button 0. Under
+  the book the cursor is the stage's, 100.
+- **The sprites are asked from the top layer down.** That the walk starts
+  at the top is Inferred, from the Diary itself: button 1, at layer 301,
+  takes clicks over button 0, which is opaque across the screen at layer 0.
+
+### A click, and Escape
+
+The click handler is `0x449BC0`, the vtable's slot 22, as `0x45D2C0` is
+for Suspects and Clues:
+
+- **ID 0**, the room's picture: the stage's `+0x6C` with `+0x80`. The
+  scene is left for the one the Diary was opened from.
+- **Any other ID**, so button 1: the label at the list's place, from its
+  start (`0x4064F0`), and the place moves on. At the list's end it goes back
+  to its start (`0x44A690`). So the pages run 3, 4, 5, 6, 7, 3, …: the
+  constructor plays page 1, and the first click page 2.
+
+Slot 2 is `0x44A190`. Key code 5, Escape, does what ID 0 does. Any other key
+goes to the base, `0x437130`.
+
+The game turns forward only (D1). The engine does the same, and doesn't
+play the left-turn labels.
+
+### Coming back to the room
+
+No room's `ExitSequenceSet`, `SceneAndGameState` or `LogicStatement` in
+`Mummy.mms` names scene 10 or 11 as the scene before. So the room plays no
+entrance when the Diary closes, as after Suspects and Clues. Observed
+(files).
+
+### How the game gives the Diary
+
+Op 12 (`0x402140`) sets flag 4 and shows the toolbar's button 8. Two of the
+358 `Sequence` objects run it, both in the Servants Chamber:
+
+| Object | Steps |
+|---|---|
+| 780 `theServantsChamberSequenceYesDaphneDiarySelected` | op 14 (ID 0), op 16, op 4 (`0x03E8000D`: `Mummy_01.MMF` 13, `SCdiaryWithDaphne`, 21,248 ms), op 15, op 12 |
+| 828 `theServantsChamberSequenceNoDaphneDiarySelected` | the same with `0x03E8000E`, `Mummy_01.MMF` 14, `SCdiaryWithoutDaphne`, 17,738 ms |
+
+`Mummy_01.MMF`'s archive ID is `0x3E8`.
 
 ## The rooms
 
@@ -1801,6 +1983,22 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   the same two objects in each. Its scene warns naming the clue or the
   suspect, leaves the clue off the board or the suspect silent, and the pass
   runs on to `self-test done`.
+- **The Diary** (WP-163). The probe checks each `DiaryScene`: its three
+  references, buttons with IDs 0 and 1, one `AnimationInstance` whose
+  animation passes, and pages whose labels that animation has. *Jinx*'s one
+  passes, 0 faults; the other two titles have none. It writes
+  `<archive>.diary.csv`, and the engine's `diary` line at `resource` level 3
+  equals it.
+- **The Diary's scripted pass** opens it from the toolbar after one of the
+  game's own sequences gives it, turns five pages and one during a voice,
+  clicks the book, the room and Escape, and reads the save back. With the
+  page list held at its last page it logs `6 failed`.
+- **Two damaged copies** of `Mummy.mms`, each 1 byte changed
+  (`theDiaryScene`'s animation set to −1555, the pages, at offset
+  `0xBDBDD`; page 3's label set to 15 at `0xBDBB9`), are each failed by the
+  probe with the object named. Before WP-163 it passed both. The engine
+  warns naming the object, builds no Diary or leaves the page out, and runs
+  on to `self-test done`.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -2050,6 +2248,36 @@ Mummy.mms  0x0BB890  27 00 00 00 78 04 00 00 A4 02 00 00 A5 00 00 00 6F FA FF FF
                      09 00 0A 00 00 00 00 00 00 00     step 6: op 9, scene 10
 ```
 
+The Diary (WP-163):
+
+```
+Mummy.mms  0x0BDBD5  FF FF FF FF EF F9 FF FF EE F9 FF FF ED F9 FF FF
+                     theDiaryScene: not read; -1553 the buttons; -1554 the animation; -1555 the pages
+           0x0BDB65  00 00 00 00 00 00 00 00 00 00 FF FF FF FF FF FF FF FF FF FF FF FF 9A 00 00 00
+                     theDiaryButtons 0: ID 0, layer 0, (0, 0), no pictures, cursor 154
+           0x0BDB7F  01 00 00 00 2D 01 1A 02 3A 00 C5 07 00 00 C5 07 00 00 C5 07 00 00 9F 00 00 00
+                     theDiaryButtons 1: ID 1, layer 301, (538, 58), Mummy.MMP 1989 three times, cursor 159
+           0x0BDB99  F0 F9 FF FF 00 00 00 00 C9 00
+                     theDiaryAnimation: -1552 TDdiary at (0, 0), layer 201
+           0x0BDBA3  00 00 03 00 00 00 00 00 00 00     theDiaryPages 0: label 3
+                     00 00 04 00 00 00 00 00 00 00     1: label 4 (and 5, 6, 7)
+           0x0BCB81  05 00 03 00 53 00 00 00 00 00     TDdiary step 55: frame, label 3, 83 ms
+                     06 00 00 00 01 00 2F 00 27 00     step 56: sprite 0, layer 1, (47, 39)
+                     07 00 EA 07 00 00 00 00 00 00     step 57: Mummy.MMP 2026
+           0x0BCD11  08 00 00 00 01 00 00 00 00 00     step 95: channel 0, keep 1
+                     09 00 6E 04 00 00 00 00 00 00     step 96: Mummy.MMA 1134
+                     05 00 00 00 53 00 00 00 00 00     step 97: frame, 83 ms
+                     05 00 00 00 C0 5D 00 00 00 00     step 98: frame, 24,000 ms
+                     05 00 00 00 53 00 00 00 00 00     step 99: frame, 83 ms
+                     05 00 00 00 FF FF 00 00 00 00     step 100: frame, held
+                     0A 00 00 00 00 00 00 00 00 00     step 101: op 10, key 0
+           0x05D70B  0E 00 00 00 00 00 00 00 00 00     theServantsChamberSequenceYesDaphneDiarySelected step 0: op 14, ID 0
+                     10 00 00 00 00 00 00 00 00 00     step 1: op 16
+                     04 00 0D 00 E8 03 00 00 00 00     step 2: op 4, Mummy_01.MMF 13
+                     0F 00 00 00 00 00 00 00 00 00     step 3: op 15
+                     0C 00 00 00 00 00 00 00 00 00     step 4: op 12
+```
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -2162,6 +2390,16 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x4507B0` | a button's click passed to the scene's state |
 | `0x43CDF0` | the player cleared and the save deleted, at an accusation |
 | `0x438230`, `0x401A60` | op 11: the next clue |
+| `0x449E70`, `0x44A0A0` | `DiaryScene`'s constructor (WP-163), its destructor |
+| `0x40DF00`, `0x40E280`, `0x40E2B0`, `0x412CF0` | the Diary's picture cache, its free entry, the stage's surface copied in, a picture of it |
+| `0x449C50`, `0x449E60` → `0x406530` | the page player built; its key 0, which holds the animation |
+| `0x4064F0`, `0x423DB0`, `0x423D70` | a label played from its start: the runner stopped, sent to it, started |
+| `0x449BC0`, `0x44A690` | the Diary's click; the list's place back to its start |
+| `0x44A190`, `0x437130` | the Diary's key (Escape, code 5); the base's |
+| `0x40D450` | the stage's dispatcher: what is under the mouse |
+| `0x424420`, `0x4103E0`, `0x424B10` | a view's find; its sprites asked by layer; a sprite's answer |
+| `0x412A00`, `0x412A40` | the answer: a region (kind 0); a sprite with none (kind 1) |
+| `0x4251C0`, `0x4251D0` | the hit threshold: the global at `0x4CD15C` (the stage sets `0xFE`); one sprite's `+0x18` |
 
 ## Unknowns
 
@@ -2203,6 +2441,15 @@ All Gen 2, Jinx `Scooby.exe`.
 - `LevelScene`'s offset 4: the code doesn't read it.
 - What the Level scene's blocker does beyond its layer (Inferred: it stops
   clicks). The engine takes no click after the first.
+- `DiaryScene`'s offset 0, and `PageSetList`'s u16 at 0 and last 8 bytes:
+  the code reads none of them.
+- Whether turning a page cuts the voice at the click. `0x4064F0` stops the
+  runner's timer (`0x423DB0`), whose slot 2 it calls isn't traced. The
+  engine cuts it at the next page's op 8, 1,245 ms after the click.
+- That the stage's `+0x4FC` holds the screen as last drawn (Inferred).
+- That the stage's sprites are asked from the top layer down (Inferred,
+  from the Diary's button 1).
+- What `TDdiary`'s labels 1, 2 and 8 to 14 were for.
 
 ## References
 
@@ -2236,6 +2483,9 @@ All Gen 2, Jinx `Scooby.exe`.
 - [WP-161](../work-packets/WP-161-jinx-films.md) and its
   [pre-flight](../reference/pre-flight-WP-161-2026-12-15.md): ops 4 and 5,
   and Escape.
+- [WP-163](../work-packets/WP-163-jinx-diary.md) and its
+  [pre-flight](../reference/pre-flight-WP-163-2026-12-18.md): the Diary,
+  and what is under the mouse.
 - [`mmfw-container.md`](mmfw-container.md),
   [`mmfw-films.md`](mmfw-films.md),
   [`mmfw-pictures.md`](mmfw-pictures.md),
