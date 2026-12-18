@@ -102,10 +102,12 @@ toolbar's Diary button now leaves the room for scene 11, and WP-159's
 - [x] Frames of the book over the room looked at, kept local.
 - [x] The real loop driven once, from the toolbar's button through every
       page and both ways out, before Jeff's launch.
-- [ ] Jeff at a normal launch (WP criterion 6), told the exact steps.
+- [x] Jeff at a normal launch (WP criterion 6), told the exact steps.
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** Checks done 2026-12-18; Jeff's launch to come. The engine's
+**Outcome:** Done 2026-12-18. Jeff's launch: "all six steps worked", the
+Diary still in the toolbar at the next launch. A new player's first arrival
+plays the intro film, and `seq_play` waits for the room to be at rest. The engine's
 line is the probe's CSV row, word for word. The pass: `closed, 13 clicks,
 0 failed`. With the wrap taken out (the place held at the last page), it
 fails 6 checks, the fifth turn first. The first run failed 27: button 1 had
