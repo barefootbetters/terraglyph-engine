@@ -5,7 +5,7 @@ title: "WP-165: Jinx's sprites with no mouse region block clicks (Gen 2)"
 
 # WP-165: *Jinx*'s sprites with no mouse region block clicks (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-19. D1 open, for Jeff. Pre-flight [READY](../reference/pre-flight-WP-165-2026-12-19.md) for either answer.
+**Status:** 🚧 Executed 2026-12-19, D1 = A. Fork PR [barefootbetters/scummvm#165](https://github.com/barefootbetters/scummvm/pull/165) open; done when it and this docs PR merge. Pre-flight [READY](../reference/pre-flight-WP-165-2026-12-19.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-164 ✅ (one hit test, the game's), WP-163 ✅ (the Diary, the one scene that blocks today), WP-152 ✅ to WP-161 ✅ (the scenes, the rooms and the toolbar)
 **Unblocks:** nothing named. A later scene with sprites that have no region (the Sphinx door's Rosetta stone, the boat puzzle) starts on the game's rule.
@@ -130,7 +130,8 @@ packet. WP-165 closes when the draft's docs PR merges.
 
 ## Decisions
 
-**D1. Take the rule in the engine now, or record it and wait.** Open.
+**D1. Take the rule in the engine now, or record it and wait.** Decided
+2026-12-19 by Jeff: **A**, as recommended.
 
 - **A. By the sprite's class, in every button scene** (§Scope A). The
   engine follows the game's rule, and a new scene gets it by saying what
@@ -171,6 +172,26 @@ With D1 = A:
    with no accept run if no line changes.
 
 With D1 = B: criterion 2's census, and the draft's docs PR merged.
+
+## Result
+
+Executed 2026-12-19 per
+[EC-039](../execution-checklists/EC-039-jinx-sprite-blocking.md), D1 = A.
+Fork PR
+[barefootbetters/scummvm#165](https://github.com/barefootbetters/scummvm/pull/165)
+(`bf9b329418`), on `scooby-engine` at `809988e740`; docs in
+[barefootbetters/terraglyph-engine#465](https://github.com/barefootbetters/terraglyph-engine/pull/465).
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | The rule by class | Met | `Layered::blocks` in `mmfw/input.h`; `MmfwButtonScene::hitTest()` blocks on it in every scene; `_layersBlock` is gone (`grep` finds it nowhere). Quit's animation (`0x455F10`), the Diary's pages, Sign In's letters (`0x432440`) and bar set it; the knobs (`0x433150`) and a clue's text (`0x45EB08`) don't. `MmfwRoom::hitTest()` has the comment |
+| 2 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-mouse): the census, and the engine's rule under it |
+| 3 | The self-test | Met | Local gate against `809988e740`'s baseline: PASS. Showdown, Phantom and *Jinx* each 0 changed, 0 added, so `self-test.md` has nothing to name |
+| 4 | Grep, build, scope | Met | The direct-file-API grep finds nothing. TerraGlyph-only build: no warning or error in `engines/terraglyph/`. 3 files, all in `engines/terraglyph/mmfw/` |
+| 5 | The gate | Open | The fork PR's `terraglyph-selftest` check; no accept run, since no line changed |
+
+The prediction the draft left open holds: Sign In's typed name lies over no
+button, or the pass's clicks there would have changed.
 
 ## Deliverables
 

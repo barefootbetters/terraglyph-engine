@@ -1023,6 +1023,14 @@ Scenes not built have sprites with no region too: the Sphinx door's
 Rosetta stone (`0x45B0C0`, layers 301 and 201), the boat puzzle
 (`0x4463D0`, `0x446A60`), and `SceneTitleScreen`'s pictures (`0x439F70`).
 
+**The engine** (WP-165) follows the rule by the sprite's class. A button
+scene's extra picture says whether the game's sprite has a region
+(`Layered::blocks`), and one that hits with none takes the point from every
+button at or under its layer, in every scene. Quit's animation, the Diary's
+pages and Sign In's letters and bar block; the knobs and a clue's text
+don't. The room asks only regions, since every sprite it draws while it
+takes clicks has one or never hits.
+
 ### A click, and Escape
 
 The click handler is `0x449BC0`, the vtable's slot 22, as `0x45D2C0` is
