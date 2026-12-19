@@ -8,7 +8,7 @@ title: "EC-040: WP-166 self-test audio clock run sheet"
 **Paired WP:** [WP-166](../work-packets/WP-166-selftest-audio-clock.md)
 **Purpose:** Run WP-166 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** drafted 2026-12-19; D1 open.
+**Status:** in progress 2026-12-19; D1 = A.
 
 ---
 
@@ -17,10 +17,10 @@ it's done. Each step ends on a check that reads the result back.
 - [x] WP-166 and EC-040 are free: no other PR, branch or worktree in this
       repo or the fork names them. Reserved on branch
       `wp-166-selftest-audio-clock` (`928484f`).
-- [ ] barefootbetters/terraglyph-engine#467 (rule 8) merged.
 - [x] Step 0's numbers in.
-- [ ] Pre-flight run.
-- [ ] D1 decided by Jeff.
+- [x] Pre-flight run, verdict READY
+      ([pre-flight-WP-166](../reference/pre-flight-WP-166-2026-12-19.md)).
+- [x] D1 decided by Jeff: A.
 - [ ] With A or F: at least 1 GB free on C:, and a fork worktree from
       `tools/New-ForkWorktree.ps1` off `scooby-engine` at `2c48b4f63f` or
       later. `C:\dev\scummvm` and `C:\dev\scooby-engine` stay untouched.

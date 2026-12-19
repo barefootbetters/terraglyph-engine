@@ -5,9 +5,9 @@ title: "WP-166: The self-test's audio clock (Gen 1)"
 
 # WP-166: The self-test's audio clock (Gen 1)
 
-**Status:** 📝 Drafted 2026-12-19. D1 open, for Jeff. The probe's runs are in (EC-040 Step 0); pre-flight not run.
+**Status:** 🚧 In progress 2026-12-19. D1 = A (Jeff). Pre-flight [READY](../reference/pre-flight-WP-166-2026-12-19.md).
 **Phase:** 5 (tooling: the self-test gate)
-**Depends on:** WP-147 ✅ (the gate), barefootbetters/terraglyph-engine#467 (rule 8, the wrong-item lines)
+**Depends on:** WP-147 ✅ (the gate)
 **Unblocks:** nothing named. A gate that doesn't fail on a slow runner.
 **Companion EC:** [EC-040](../execution-checklists/EC-040-selftest-audio-clock.md)
 **Pre-flight:** Yes. With D1 = A or F the packet changes code under `engines/terraglyph/` and moves baseline lines.
@@ -151,7 +151,7 @@ draft's docs PR merges.
 
 ## Decisions
 
-**D1. The self-test's audio clock.** Open.
+**D1. The self-test's audio clock.** Decided 2026-12-19 by Jeff: **A**.
 
 - **A. A game clock** (§Scope A). A clip lasts its length in ticks, as in
   the game at 36 ticks a second, so a check sees a line end when the game
@@ -181,8 +181,6 @@ is one accept run that moves about 25,000 *Showdown* lines and 2,800
 - With A or F: a fork worktree from `tools/New-ForkWorktree.ps1` off
   `scooby-engine` at `2c48b4f63f` or later, and the self-hosted runner for
   the gate and the accept run.
-- #467 merged first, so the baseline the packet changes is the one with
-  rule 8.
 
 ## Exit criteria
 
