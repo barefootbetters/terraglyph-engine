@@ -216,11 +216,11 @@ Criteria 1 to 6 are met; 7 waits on Jeff's accept run. Fork PR
 |---|---|---|---|
 | 1 | The clock | Met | `Sound::setTickClock()`, `tickClock()` and `elapsedMillis()` in `audio/sound.cpp`; `run()` turns the clock on before the first Gen 1 check and off after `self-test done`; `tickClock()` in `tickOnce()`, both `Ticker::tick()`s, the exits and clickables loops, and `idle_check.cpp` |
 | 2 | `self-test.md` | Met | [The audio clock](../reference/self-test.md#the-audio-clock): how it works, and the moved lines by class |
-| 3 | Same log every run | Met in part | Two local `-Title all` runs give byte-identical normalized logs for all three titles, matching the probe's, and identical raw lip-sync lines. The CI run's logs are compared by the accept run |
+| 3 | Same log every run | Met | Two local `-Title all` runs give byte-identical normalized logs for all three titles, matching the probe's, and identical raw lip-sync lines. The CI push check's changed and added lines are the local runs' exactly, though it ran slower (*Showdown* 142 s, *Phantom* 111 s); locally *Phantom* also logs `Backward seeking in GZipReadStream detected`, as it did on `2c48b4f63f`'s build, and CI doesn't |
 | 4 | Checks pass; moved lines named | Met | Every check ends with 0 failed and 0 stuck. Against `2c48b4f63f`: *Showdown* 22,775 changed or missing and 2,633 added, *Phantom* 1,816 and 1,002, *Jinx* none; by class in `self-test.md` |
 | 5 | Wall time | Met | *Showdown* 107 and 83 s, *Phantom* 86 and 82 s, *Jinx* 36 and 34 s; `2c48b4f63f` took 94–100, 78–124 and 40–78 s |
 | 6 | Grep, build, scope | Met | The direct-file-API grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. 4 files, all in `engines/terraglyph/`. Style check: only AI-TRAILER, as on every internal commit |
-| 7 | The gate | Open | Push check [50549565377](https://github.com/barefootbetters/scummvm/actions/runs/50549565377) fails on the moved lines until Jeff's accept run |
+| 7 | The gate | Open | Push check [50549565377](https://github.com/barefootbetters/scummvm/actions/runs/50549565377) fails on the moved lines only (*Jinx* passes), until Jeff's accept run |
 
 ## Deliverables
 
