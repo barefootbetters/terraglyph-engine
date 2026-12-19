@@ -8,7 +8,7 @@ title: "EC-038: WP-164 Jinx hit test run sheet"
 **Paired WP:** [WP-164](../work-packets/WP-164-jinx-hit-test.md)
 **Purpose:** Run WP-164 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** executed 2026-12-18; waiting on Jeff's accept run and the merges.
+**Status:** ✅ done 2026-12-19; executed 2026-12-18.
 
 ---
 
@@ -75,15 +75,20 @@ and 12 to 17). WP-164's Result lists each. The knob's points didn't move.
 
 - [x] Docs PR opened.
 - [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the lines Step 3 names, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
-- [ ] Jeff merged both.
+- [x] Jeff merged both.
 
-**Outcome:** Fork
-[#163](https://github.com/barefootbetters/scummvm/pull/163) and this docs
-PR open. The push run fails on the 16 lines, as expected; Jeff's accept run
-is next.
+**Outcome:** Done 2026-12-19. Accept run
+[50511952791](https://github.com/barefootbetters/scummvm/actions/runs/50511952791):
+Showdown and Phantom 0 changed, 0 added; *Jinx* 16 changed, 16 added, the
+same 16 Step 3 names. It re-ran the push check (run 50456084855, attempt 2),
+which passed. Fork
+[#163](https://github.com/barefootbetters/scummvm/pull/163) merged as
+`809988e740`, docs
+[#463](https://github.com/barefootbetters/terraglyph-engine/pull/463) as
+`1e461dc`.
 
 ## Definition of done
 

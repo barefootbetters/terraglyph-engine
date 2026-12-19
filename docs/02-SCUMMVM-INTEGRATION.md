@@ -352,6 +352,12 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **The mouse.** `TDdiary`'s sprites take the mouse and answer with nothing, as `0x412A40` does, so a click on the book does nothing. The button scene's hit threshold is now per scene: the Diary hits on alpha 1 and up, the game's `0xFE` (`0x43C650` → `0x4251C0`); the other button scenes keep 255.
 - **Self-test.** At `resource` level 3, a `diary` line for `theDiaryScene`, then `diary check`; it equals the probe's `diary.csv` row. At `graphics` level 3, the Diary's pass (`diary pass`), after WP-161's lines. 12 *Jinx* lines change: WP-159's three "scene 11 isn't built" lines go, and the toolbar pass's clicks after the Diary renumber.
 - **Console.** `mms_info` prints `DiaryScene` and `PageSetList` records. `seq_play theServantsChamberSequenceYesDaphneDiarySelected` in the Game Center gives the Diary, once the room is at rest.
+
+**Gen 2 (WP-164, 2026-12-19): one hit test, the game's.**
+
+- **The test** (`mmfwPixelHits()` in `mmfw/picture.{h,cpp}`, [format](formats/mmfw-scripts.md)) is the game's `0x425040` with the stage's threshold, `0xFE`: a point hits when it is inside the picture and the picture has no alpha mask or the pixel isn't wholly clear.
+- **Who calls it.** The room's `hitsAt()` (was `opaqueAt()`, which already tested this way) and so the toolbar; every button scene's `hitTest()` and `findPoint()`; the Diary's blocking layers; and the Sound scene's knob, which is a picture's sprite in the game (`0x433150` → `0x425270`). The per-scene `_hitAlpha` is gone: the main menu, Quit, Sound, Sign In, Level and Suspects and Clues no longer hit on alpha 255 only.
+- **Self-test.** 16 *Jinx* lines change, each a click point that moves left onto a soft edge: the Sound scene's vase, and Suspects and Clues' vase and six clues. No screen MD5 changes.
 ---
 
 ## 7. Video playback (Bink)
