@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. WP-165 (2026-12-19, drafted) maps which sprites answer the mouse with nothing, by class, in every built scene. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In, Level, Suspects and Clues and Diary scenes' objects, and replays a mystery from its seeds.
@@ -980,6 +980,56 @@ cursor (`0x40F690`). Two things follow for the Diary:
 - **The sprites are asked from the top layer down.** That the walk starts
   at the top is Inferred, from the Diary itself: button 1, at layer 301,
   takes clicks over button 0, which is opaque across the screen at layer 0.
+
+**Which sprites answer with nothing** (WP-165). The answer goes by the
+sprite's class, from its vtable: slot 9, the hit test, and `+0x10`, the
+region. Observed (code); the class names are the RTTI's.
+
+| Class (vtable) | Hit test (slot 9) | Made by | Region |
+|---|---|---|---|
+| `MM2DPictureVisual` (`0x4778AC`, on `MM2DPictureBasedVisual`, `0x477870`) | `0x425040`, the picture's pixels | `0x425210`, `0x425270` | its owner's, or none |
+| `MM2DBoxVisual` (`0x477838`), `MM2DOpaqueBoxVisual` (`0x4777C8`) | `0x424E80`, its rectangle | `0x424F60`, `0x424E30` | its owner's, or none |
+| `InvisibleVisual` (`0x477EFC`) | `0x424E80`, its rectangle | the menus' blocker (`0x438B30`), `InvisibleHotspot` (`0x433720`, `0x4338B0`) | its owner's, or none |
+| `NeverOnPictureVisual` (`0x478988`) | `0x4470D0`: never | a picture sprite, its vtable then replaced | none: never asked past the test |
+| `MM2DFilmPlayerVisual` (`0x474934`) | `0x40A2D0`, the frame's pixels | `0x40A3E0` | none |
+| `MM2DVisual` (`0x47775C`), `MM2DBoxBasedVisual` (`0x477790`) | `0x424B00`: never | | |
+
+An animation's sprites are picture sprites (`0x406900` → `0x425210`).
+`0x406440` puts a region into every one of them; without it they have
+none. Which of the built scenes' sprites have none, and what is under them:
+
+| Scene | Sprites with no region | Under them |
+|---|---|---|
+| The Diary | `TDdiary`'s (`0x449C50`) | button 0: they block it (above) |
+| Quit | Scooby's animation (`0x455F10`), layers 202 and 203 | the background only. Across labels 2 and 145 to 148 its sprites lie in (347, 256)–(509, 392); Yes is (23, 181)–(126, 263) and No (529, 182)–(619, 258) |
+| Sign In | the letters (`0x432440`), and a row's bar (`0x432650`, the row's layer − 5) | the row's region is an `MM2DBoxVisual` at the row's layer + 10, over its letters and bar. The typed name lies over the background |
+| The film player | its frame | the room, hidden while a film plays |
+| The menu scenes' blocker (`0x438B30`) | an `InvisibleVisual` at `0x7FFF`; whether it has a region isn't traced | every button, while it is on: it takes the click either way |
+
+Everything else a built scene draws has a region or never hits:
+
+- **Regions:** the buttons (`0x431D30`) and the backgrounds (`0x431890`,
+  cursor 100); the knob (`0x433150`); the room's exits (`ExitMolecule`,
+  `0x4316F0`: an `MM2DBoxVisual` at the exit's layer), clickables
+  (`0x431AE0`), avatars (`Character`, `0x42F270` → `0x42FAC0`) and
+  animation objects (`0x4363FD`), the last three through `0x406440`; the
+  toolbar's buttons, the Mystery Machine (`0x442AD0`) and the snack box
+  (`0x442490`).
+- **Never hits:** the snack box's digits (`0x442490`), four of the slots'
+  eight pictures (`0x443100`), one of the Diary button's two (`0x443F60`),
+  and a clue's text in Suspects and Clues (`0x45EB08`).
+
+Scenes not built have sprites with no region too: the Sphinx door's
+Rosetta stone (`0x45B0C0`, layers 301 and 201), the boat puzzle
+(`0x4463D0`, `0x446A60`), and `SceneTitleScreen`'s pictures (`0x439F70`).
+
+**The engine** (WP-165) follows the rule by the sprite's class. A button
+scene's extra picture says whether the game's sprite has a region
+(`Layered::blocks`), and one that hits with none takes the point from every
+button at or under its layer, in every scene. Quit's animation, the Diary's
+pages and Sign In's letters and bar block; the knobs and a clue's text
+don't. The room asks only regions, since every sprite it draws while it
+takes clicks has one or never hits.
 
 ### A click, and Escape
 
@@ -2414,6 +2464,11 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x4251C0`, `0x4251D0` | the hit threshold: the global at `0x4CD15C` (the stage sets `0xFE`); one sprite's `+0x18` |
 | `0x433150`, `0x441230` | the slider's constructor; the knob's mouse region (WP-164) |
 | `0x450FB0`, `0x451220` | `MiniComputerGameScene`'s part with the one sprite that hits anywhere in its picture (WP-164) |
+| `0x424B00`, `0x424E80`, `0x4470D0`, `0x40A2D0` | sprite hit tests: never; a rectangle; never (`NeverOnPictureVisual`); a film's frame (WP-165) |
+| `0x424F60`, `0x40A3E0` | an `MM2DBoxVisual` made; the film player with its visual (WP-165) |
+| `0x406440` | an animation's region put into each of its sprites (WP-165) |
+| `0x4316F0`, `0x431AE0`, `0x42F270`, `0x42FAC0` | `ExitMolecule`, `Clickable` and `Character` built; an avatar's region (WP-165) |
+| `0x45B0C0`, `0x4463D0`, `0x446A60` | the Rosetta stone, the boat puzzle's fish and buckets: sprites with no region in scenes not built (WP-165) |
 
 ## Unknowns
 
