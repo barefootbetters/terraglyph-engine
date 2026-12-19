@@ -216,6 +216,42 @@ nothing reports it. It happened once, on 2026-12-16 (fork PR #12's check, run
 same commit matched the baseline exactly. The cause of the lost writes isn't
 known. The disk was nearly full that day, with about 8 GB free.
 
+## The audio clock
+
+Since [WP-166](../work-packets/WP-166-selftest-audio-clock.md), the Gen 1
+self-test's sound runs on a clock of its own. The checks run their ticks as
+fast as the machine goes, so on the audio device's mixer a clip ended after
+some wall-clock time that varied by machine: whether a voice line found four
+streams busy, when a character stopped talking, the lip-sync position and
+the music group's next track all depended on the runner's speed. A slow run
+failed the gate on 2026-12-08 and 2026-12-19.
+
+- `Sound::setTickClock(true)`, before the first Gen 1 check, plays the
+  clips through an `Audio::MixerImpl` of `Sound`'s own. `setTickClock(false)`,
+  after `self-test done`, goes back to the device's mixer for the game.
+- `Sound::tickClock()` pulls one tick of samples from it: 1,225 frames at
+  44,100 Hz, 1/36 s. A clip ends after its length in ticks.
+- A clip's elapsed time is counted in ticks, because the mixer's
+  (`Channel::getElapsedTime()`) adds the wall-clock time since its last mix.
+- `tickOnce()`, both `Ticker::tick()`s, the exits and clickables loops, and
+  `idle_check.cpp` tick the clock once a tick. A new check that ticks the
+  game itself must call `tickClock()` once a tick too.
+
+The change moves lines once, for WP-166's accept run: *Showdown* 22,775
+changed or missing and 2,633 added, *Phantom* 1,816 and 1,002, *Jinx* none.
+
+| Lines | *Showdown* | *Phantom* | Why |
+|---|---|---|---|
+| Lip-sync lines, one a tick while a character talks | 21,961 → 1,668 | 3,805 → 2,944 | A line lasts its length in ticks, so a character stops talking when the game's would |
+| The music group's next track (`music group N:`, its `play` and file open) | about 2,100 a side | about 670 a side | A track ends after its length, so the next starts at another tick |
+| Four-stream refusals | 15 → 6 | 20 → 4 | Earlier lines end in game time. No `Global.WRONG*` line is refused |
+| Lines that follow a clip's end | Boot Hill's digging scenes and the fades | the drawbridge, Brad's armor pile, the fades; 15 more Wizard's Rule Room beats | A check that waits for a line to end now sees it end |
+
+Rule 3 below, and rule 8 (the wrong-item lines, #467), now rewrite text
+that doesn't vary in Gen 1. They stay,
+because the saved baselines are stored normalized: dropping a rule makes
+every saved baseline differ, and needs a baseline reset of its own.
+
 ## Normalizing
 
 The script keeps each log up to `self-test done` and rewrites the text that
