@@ -8,7 +8,7 @@ title: "EC-039: WP-165 Jinx sprite blocking run sheet"
 **Paired WP:** [WP-165](../work-packets/WP-165-jinx-sprite-blocking.md)
 **Purpose:** Run WP-165 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** executed 2026-12-19, D1 = A; the PRs wait for Jeff's merge.
+**Status:** ✅ done 2026-12-19, D1 = A.
 
 ---
 
@@ -69,10 +69,11 @@ each 0 changed and 0 added against the baseline. No line to name.
       ([barefootbetters/scummvm#165](https://github.com/barefootbetters/scummvm/pull/165)); its `terraglyph-selftest` check is green,
       with an accept run by Jeff only if a *Jinx* line changed.
 - [x] Docs PR opened (#465, the draft's, with the Result).
-- [ ] Jeff merged them.
+- [x] Jeff merged them.
 
 **Outcome:** The fork's `terraglyph-selftest` passed (run 50525843413, 7m41s),
-no accept run; #465's ewiki build passed. Waiting for Jeff's merges.
+no accept run; #465's ewiki build passed. Jeff merged the fork PR as
+`2c48b4f63f` and #465 as `6550170`.
 
 ## Definition of done
 

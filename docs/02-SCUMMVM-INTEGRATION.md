@@ -358,6 +358,12 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **The test** (`mmfwPixelHits()` in `mmfw/picture.{h,cpp}`, [format](formats/mmfw-scripts.md)) is the game's `0x425040` with the stage's threshold, `0xFE`: a point hits when it is inside the picture and the picture has no alpha mask or the pixel isn't wholly clear.
 - **Who calls it.** The room's `hitsAt()` (was `opaqueAt()`, which already tested this way) and so the toolbar; every button scene's `hitTest()` and `findPoint()`; the Diary's blocking layers; and the Sound scene's knob, which is a picture's sprite in the game (`0x433150` → `0x425270`). The per-scene `_hitAlpha` is gone: the main menu, Quit, Sound, Sign In, Level and Suspects and Clues no longer hit on alpha 255 only.
 - **Self-test.** 16 *Jinx* lines change, each a click point that moves left onto a soft edge: the Sound scene's vase, and Suspects and Clues' vase and six clues. No screen MD5 changes.
+
+**Gen 2 (WP-165, 2026-12-19): a sprite with no mouse region blocks.**
+
+- **The rule** ([format](formats/mmfw-scripts.md#the-mouse)): the game asks sprites from the top layer down, and one that hits with no region answers with nothing (`0x412A40`), so no button under it hears the click.
+- **In the engine.** A button scene's extra picture carries `Layered::blocks`, set by the game's sprite class, and `MmfwButtonScene::hitTest()` honours it in every scene; the Diary's `_layersBlock` is gone. Quit's animation, the Diary's pages and Sign In's letters and bar block; the Sound scene's knobs and a clue's text don't. `MmfwRoom::hitTest()` asks only regions, since every sprite it draws while it takes clicks has one or never hits.
+- **Self-test.** No line changes in any title.
 ---
 
 ## 7. Video playback (Bink)
