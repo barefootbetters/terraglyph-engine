@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In, Level, Suspects and Clues and Diary scenes' objects, and replays a mystery from its seeds.
@@ -217,12 +217,21 @@ that from the global at `0x4CD15C`, which is 0 in the file. But the
 application's constructor (`0x402480`) builds the stage (`0x43C650`), which
 ends by setting the global to `0xFE` (`0x4251C0`), before any scene's sprite
 is made. So any pixel not wholly clear hits: alpha 1 and up in the engine's
-decoded pictures. One sprite type (`0x451220`, vtable `0x479760`) sets its
-own `+0x18` to `0xFF` (`0x4251D0`), so it hits anywhere in its picture.
-Observed (code); WP-163 found the `0xFE`.
+decoded pictures. A picture whose `0x0C` flags are 0 has transparency 0 in
+every pixel (`0x412E70`, [the pictures page](mmfw-pictures.md#flags-b)), so
+it hits anywhere in it. Every sprite but one takes the global: the
+constructors `0x425210` and `0x425270` have 20 callers between them, the
+buttons' (`0x431D30`), the knob's (`0x433150`) and the cursors' (`0x425600`,
+`0x445CB0`) among them. The one
+is `0x451220` (vtable `0x479760`), which sets its own `+0x18` to `0xFF`
+(`0x4251D0`), so it hits anywhere in its picture. Its only caller is
+`0x450FB0`, built by `0x4515E0`, a constructor of `MiniComputerGameScene`'s.
+Observed (code); WP-163 found the `0xFE`, and WP-164 traced the callers.
 
-The engine's button scenes took only alpha 255 until WP-163, and the
-others still do; its rooms take alpha 1 and up. The Diary's button 1 needs
+The engine has one hit test, the game's, for every Gen 2 scene:
+`mmfwPixelHits()`, used by the rooms, the toolbar, the button scenes and
+the Sound scene's knob (WP-164). Until WP-164 the button scenes other than
+the Diary, and the knob, took only alpha 255. The Diary's button 1 needs
 the game's test: its picture's alphas run from 0 to 113 (normal alpha),
 none opaque.
 
@@ -422,7 +431,10 @@ Read by `SliderMolecule`'s constructor, `0x433150` (`0x5C` bytes).
 | `0xE` | the cursor over the knob | u32 | Observed (code): the knob's mouse region (`0x441230`). 100 in every slider on hand |
 
 **The drag.** The knob is a sprite whose top-left corner sits on the
-groove. Its region has three handlers. Observed (code):
+groove. The slider's constructor (`0x433150`) makes it a picture's sprite
+(`0x425270`) and puts the knob's mouse region (`0x441230`, vtable
+`0x4788EC`) at its `+0x10`, so the stage finds the knob under the mouse by
+the sprite's hit test, as it finds a button (WP-164). Its region has three handlers. Observed (code):
 
 - **Press** (`0x4333E0`): keeps the knob's offset from the mouse.
 - **Move** (`0x433420`): the knob's x is the mouse's x plus that offset,
@@ -950,7 +962,7 @@ moves the point into its own place and asks its sprites (`0x4103E0`). Those
 are sorted by layer (`0x42B3D0` with `0x4103C0`), and each shown one is
 asked in turn (`0x424B10`, the sprite's slot 2) until one answers:
 
-- the sprite's hit test (`0x425040`, slot 9), opaque pixels only, misses:
+- the sprite's hit test (`0x425040`, slot 9) misses:
   no answer, and the next sprite is asked;
 - it hits, and the sprite has a mouse region (`+0x10`): that region
   (`0x412A00`, kind 0);
@@ -2400,6 +2412,8 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x424420`, `0x4103E0`, `0x424B10` | a view's find; its sprites asked by layer; a sprite's answer |
 | `0x412A00`, `0x412A40` | the answer: a region (kind 0); a sprite with none (kind 1) |
 | `0x4251C0`, `0x4251D0` | the hit threshold: the global at `0x4CD15C` (the stage sets `0xFE`); one sprite's `+0x18` |
+| `0x433150`, `0x441230` | the slider's constructor; the knob's mouse region (WP-164) |
+| `0x450FB0`, `0x451220` | `MiniComputerGameScene`'s part with the one sprite that hits anywhere in its picture (WP-164) |
 
 ## Unknowns
 
@@ -2421,9 +2435,6 @@ All Gen 2, Jinx `Scooby.exe`.
 - Whether the Sign In music loops. The engine loops it.
 - `SoundScene`'s offset 4, and `Slider`'s offset 0 (201 in every one): the
   code reads neither.
-- The knob's mouse region (`0x441230`): whether it hits on the knob's
-  opaque pixels or its whole picture. The engine uses the buttons' per-pixel
-  test.
 - The cursors' frame time's unit, and the animations' (milliseconds is
   Inferred for both).
 - `QuitScene`'s offset 4, and the header's ops 0 and 3.
