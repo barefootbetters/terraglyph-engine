@@ -588,7 +588,12 @@ off"), and logged in [DECISIONS.md](../ai/DECISIONS.md).
   shared `C:\dev\scummvm` checkout.
 - **Driving the TV from `adb`.**
   - Use D-pad key events (19–23), never `input tap` inside a running game.
-  - Hold OK with `input keycombination -t <ms> 23 116`.
+  - Hold OK with `input keycombination -t <ms> 23 116`. The engine gets the
+    release `<ms>` later, which is enough for its own hold timing. The
+    backend's hold-to-drag (scummvm#120) instead times the hold from the
+    release's event time, which this command sets to the press's, so to it
+    every such hold is 0 ms. To check that path, inject the release with its
+    real time, as scummvm#157's check did.
   - The engine's debug settings go in `scummvm.ini`'s `[scummvm]` section,
     and the log is read with `run-as`.
   - The app rewrites `scummvm.ini` on exit, so `am force-stop` before
