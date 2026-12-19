@@ -137,6 +137,10 @@ $NoiseRules = @(
     @{ Name = 'slowest magnet room'
        Why = 'The magnet room check names the room whose list was slowest, which depends on machine load. The room, state and failure counts stay compared.'
        Pattern = '(the slowest list <t>) \([^)]*\)'; Replace = '$1 (<room>)' }
+    @{ Name = 'wrong-item line stream'
+       Why = "The inventory check plays the wrong-item lines (Global.WRONG*) back to back, faster than real time, and the four-stream limit counts an earlier line as playing until the mixer finishes it in real time. A slow run plays a line a quick one refuses. The clip's format and MD5 stay compared in its census line, and the scene lines around it stay compared."
+       Pattern = '^(?:play (Global\.WRONG\w*) from Voice\.dat: .*|Failed to create stream for (Global\.WRONG\w*): \d+ streams playing)$'
+       Replace = 'wrong-item line ${1}${2}: played, or refused with all streams playing' }
 )
 
 # Criterion (a), exactly pre-flight F4's two patterns. The bare word

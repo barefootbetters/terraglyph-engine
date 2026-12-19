@@ -232,6 +232,7 @@ add a new one the same way, with its why here and in the script's
 | 5 | Drop lines starting `RateConverter_Impl::` | ScummVM's audio thread logs these, and they land in a different place from run to run |
 | 6 | `ScummVM <version> (<build date>)` → `ScummVM <version> (<build>)` | The first line carries the build's compile time. CI compares a base build with a head build |
 | 7 | In `magnet room check:`, the room after `the slowest list <t>` → `<room>` | Which room's list was slowest depends on machine load. The room, state and failure counts stay compared |
+| 8 | `play Global.WRONG… from Voice.dat: …` and `Failed to create stream for Global.WRONG…: 4 streams playing` → `wrong-item line <clip>: played, or refused with all streams playing` | The inventory check plays the wrong-item lines back to back, faster than real time. The four-stream limit counts an earlier line as playing until the mixer finishes it in real time, so a slow run plays a line a quick one refuses. The clip's format and MD5 stay compared in its census line (`clip Voice.dat …`), and the scene lines around it stay compared |
 
 The comparison normalizes the stored baseline again with the current rules, so
 a rule added after a baseline was saved applies to both sides. The rules leave
@@ -246,6 +247,18 @@ slowest press was 1 ms, the limit); the pre-flight saw it on the same code
 under load, and the runner shares Jeff's PC. Rule 7 came from fork PR #108's
 check (run 48161873510): *Phantom*'s slowest room was `ROOM_P10_Throne_Room`
 against the baseline's `ROOM_P12_Dining_Room`, the only line that differed.
+
+Rule 8 came from the push check of `scooby-engine` at `2c48b4f63f` (run
+50529059312): attempts 1 and 2 failed on one *Phantom* line, a
+`Global.WRONGN_1_NARRATOR` the baseline refuses, played; attempt 3 passed with
+no change. *Phantom* took 106 and 113 s in the failing attempts and 95 s in
+the passing one. The rule rewrites 13 *Showdown* lines and 19 *Phantom* lines,
+and none of *Jinx*'s. On the same build, three idle *Phantom* runs and two run
+beside 32 busy processes (287 and 301 s) gave the same normalized log, which
+matched the baseline; without the rule the two loaded runs differed in 8 and
+10 lines, all wrong-item lines. A third loaded run took 653 s and also failed
+with the rule: the music group's next track, Brad's armor pile and Ewan's
+notebook lines wait on the mixer too, and drift only when a run is that slow.
 
 ## The CI check
 
