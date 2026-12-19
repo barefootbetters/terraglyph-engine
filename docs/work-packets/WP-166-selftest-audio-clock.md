@@ -5,7 +5,7 @@ title: "WP-166: The self-test's audio clock (Gen 1)"
 
 # WP-166: The self-test's audio clock (Gen 1)
 
-**Status:** 📝 Drafted 2026-12-19. D1 open, for Jeff. Pre-flight not run: it needs the probe runs (EC-040 Step 0).
+**Status:** 📝 Drafted 2026-12-19. D1 open, for Jeff. The probe's runs are in (EC-040 Step 0); pre-flight not run.
 **Phase:** 5 (tooling: the self-test gate)
 **Depends on:** WP-147 ✅ (the gate), barefootbetters/terraglyph-engine#467 (rule 8, the wrong-item lines)
 **Unblocks:** nothing named. A gate that doesn't fail on a slow runner.
@@ -67,9 +67,27 @@ wall time stays well under its clips' lengths.
 
 **A probe of A (2026-12-19).** A local, unpushed fork worktree
 (`wp-166-audio-clock-probe`, off `2c48b4f63f`) has §Scope A in about 75
-lines. Its TerraGlyph-only build has 0 errors and 0 warnings. Its self-test
-hasn't been run yet, so the lines it moves and its cost in wall time aren't
-measured (EC-040 Step 0).
+lines. Its TerraGlyph-only build has 0 errors and 0 warnings. Two idle
+`-Title all` runs of it, with `main`'s script against `2c48b4f63f`'s
+baseline:
+
+- **Deterministic.** The two runs' normalized logs are byte-identical for
+  all three titles, and so are their raw lip-sync lines, which rule 3 hides.
+- **No cost.** *Showdown* took 101 and 92 s, *Phantom* 93 and 90 s, *Jinx*
+  44 and 38 s. The gate takes 95–125 s a title without the clock.
+- **Every check passes.** 0 failed and 0 stuck, as in the baseline. *Jinx*
+  is unchanged.
+- **Lines that move** (against the baseline, `main`'s rules):
+
+| Class | *Showdown* | *Phantom* | Why |
+|---|---|---|---|
+| Lip-sync lines, one a tick while a character talks | 21,961 → 1,668 | 3,805 → 2,944 | A line lasts its length in ticks, so a character stops talking when the game's would |
+| The music group's next track (`music group N:`, `play GroupN_N.Music`, its file open) | about 2,100 a side | about 670 a side | A track ends after its length, so the next starts at another tick |
+| Four-stream refusals | 15 → 6 | 20 → 4 | Earlier lines end in game time. No `Global.WRONG*` line is refused, so rule 8 matches nothing |
+| Lines that follow a clip's end | Boot Hill's digging scenes and the fades, moved | the drawbridge, Brad's armor pile, the fades, moved; 15 more Wizard's Rule Room beats (275 → 290) | A check that waits for a line to end now sees it end |
+
+*Showdown* changes 22,775 baseline lines and adds 2,633; *Phantom*
+changes 1,816 and adds 1,002.
 
 ## Scope
 
@@ -150,12 +168,12 @@ draft's docs PR merges.
   long as CI's slowest (113 s) passed with rule 8, and one at 5.8× failed.
   Each such failure costs a re-run, and a rule after it.
 
-**Recommended: A, once the probe's numbers are in.** It ends the class of
-failure, not one case. It also makes the self-test check what the game
-does, a line playing for its length. The recommendation holds if the
-probe's two idle runs match each other, every moved line has a reason, and
-a run takes no more than about 25% longer. If the moved lines can't all be
-explained, F is the fallback, and B if the cost is too high.
+**Recommended: A.** It ends the class of failure, not one case. It also
+makes the self-test check what the game does, a line playing for its
+length. The probe met the bar set for it: its two runs match each other,
+every class of moved line has a reason, and a run takes no longer. The cost
+is one accept run that moves about 25,000 *Showdown* lines and 2,800
+*Phantom* lines, nearly all of them lip-sync and music-group lines.
 
 ## Dependencies
 
@@ -198,6 +216,5 @@ With D1 = B: the draft's docs PR merged.
 
 - The probe worktree is local and unpushed. If D1 is B, remove it with
   `tools/Remove-ForkWorktree.ps1 -Branch wp-166-audio-clock-probe -DeleteBranch`.
-- Mixing costs nothing when no clip plays. A Gen 1 check plays at most a
-  few clips at once, but how many ticks a full run takes isn't counted
-  yet; the probe measures the cost.
+- Mixing costs nothing when no clip plays, and the probe's runs took no
+  longer than the gate's.

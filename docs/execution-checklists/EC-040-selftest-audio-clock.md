@@ -18,7 +18,8 @@ it's done. Each step ends on a check that reads the result back.
       repo or the fork names them. Reserved on branch
       `wp-166-selftest-audio-clock` (`928484f`).
 - [ ] barefootbetters/terraglyph-engine#467 (rule 8) merged.
-- [ ] Step 0's numbers in, and pre-flight run.
+- [x] Step 0's numbers in.
+- [ ] Pre-flight run.
 - [ ] D1 decided by Jeff.
 - [ ] With A or F: at least 1 GB free on C:, and a fork worktree from
       `tools/New-ForkWorktree.ps1` off `scooby-engine` at `2c48b4f63f` or
@@ -32,16 +33,24 @@ The probe is the local worktree `wp-166-audio-clock-probe` (§Scope A,
 unpushed). Its runs need Jeff's go: they run an unreviewed engine build
 whose Gen 1 self-test uses ScummVM's default save folder.
 
-- [ ] Two local runs of `tools/Invoke-SelfTest.ps1 -Title all` on the
+- [x] Two local runs of `tools/Invoke-SelfTest.ps1 -Title all` on the
       probe build, with `-GameRoot C:\terraglyph-ci\games -AcceptChanges`,
       against `2c48b4f63f`'s baseline.
-- [ ] The two runs' normalized logs are byte-identical. Their raw lip-sync
+- [x] The two runs' normalized logs are byte-identical. Their raw lip-sync
       lines match too (rule 3 hides them in the normalized log).
-- [ ] The moved lines counted by class (lip sync, scene ticks, refusals,
+- [x] The moved lines counted by class (lip sync, scene ticks, refusals,
       others), each with its reason.
-- [ ] Wall time per title, against `2c48b4f63f`'s.
+- [x] Wall time per title, against `2c48b4f63f`'s.
 
-**Outcome:**
+**Outcome:** 2026-12-19, Jeff's go. Both runs PASS with byte-identical
+normalized logs and raw lip-sync lines for all three titles; every check
+ends with 0 failed and 0 stuck. Wall time: *Showdown* 101 and 92 s,
+*Phantom* 93 and 90 s, *Jinx* 44 and 38 s, no more than without the clock.
+Moved lines: *Showdown* 22,775 changed and 2,633 added, *Phantom* 1,816
+and 1,002, *Jinx* none. By class, in WP-166 §Background: lip-sync lines
+(*Showdown* 21,961 → 1,668), the music group's next track, the four-stream
+refusals (no `Global.WRONG*` one left), and the lines that follow a clip's
+end.
 
 ## Step 1 — The engine (time-box: 0:20)
 
