@@ -5,7 +5,7 @@ title: "WP-164: Jinx's hit test in every button scene (Gen 2)"
 
 # WP-164: *Jinx*'s hit test in every button scene (Gen 2)
 
-**Status:** 🚧 In Progress: executed 2026-12-18 ([§Result](#result)), waiting on Jeff's accept run and the merges. Drafted 2026-12-18. Pre-flight [READY](../reference/pre-flight-WP-164-2026-12-18.md).
+**Status:** ✅ Done (2026-12-19), [§Result](#result): all five criteria met. Executed and drafted 2026-12-18. Pre-flight [READY](../reference/pre-flight-WP-164-2026-12-18.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-163 ✅ (which found the game's threshold and took it for the Diary only), WP-152 ✅ to WP-160 ✅ (the button scenes and the Sound scene's knob)
 **Unblocks:** nothing named. Every later Gen 2 scene starts on the game's test.
@@ -134,10 +134,12 @@ None. The game's test is the one taken; no fork in the work was found.
 ## Result
 
 Executed 2026-12-18 per
-[EC-038](../execution-checklists/EC-038-jinx-hit-test.md). Criteria 1 to 4
-are met; 5 waits on Jeff's accept run. Fork PR
+[EC-038](../execution-checklists/EC-038-jinx-hit-test.md); closed
+2026-12-19. All five criteria are met. Fork PR
 [barefootbetters/scummvm#163](https://github.com/barefootbetters/scummvm/pull/163)
-(`ccbeb15440`), docs PR on branch `wp-164-jinx-hit-test`.
+(`ccbeb15440`) merged as `809988e740`; docs PR
+[barefootbetters/terraglyph-engine#463](https://github.com/barefootbetters/terraglyph-engine/pull/463)
+merged as `1e461dc`.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
@@ -145,7 +147,7 @@ are met; 5 waits on Jeff's accept run. Fork PR
 | 2 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md): which sprites take the global and the one that doesn't (`0x451220`, `MiniComputerGameScene`'s), the knob's sprite and region (`0x433150`, `0x441230`), the engine's one test; the knob's Unknown out; four addresses in the index |
 | 3 | The self-test | Met | Every pass ends 0 failed. *Jinx* changes 16 lines, each a click point, and no MD5 (below); [self-test](../reference/self-test.md) names them |
 | 4 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: no warning or error in `engines/terraglyph/`. 5 files, all in `engines/terraglyph/mmfw/` |
-| 5 | The gate | Waiting | Local gate against `48a813835e`'s baseline: Showdown and Phantom 0 changed, 0 added; *Jinx* 16 changed, 16 added. Jeff's accept run is next |
+| 5 | The gate | Met | Accept run [50511952791](https://github.com/barefootbetters/scummvm/actions/runs/50511952791): Showdown and Phantom 0 changed, 0 added; *Jinx* 16 changed, 16 added, the same 16 as the local gate's. The push check (run 50456084855, attempt 2) then passed on the new baseline |
 
 **The 16 changed *Jinx* lines.** Each is a point the pass clicks: the first
 in a button's middle row that hits in all three states, now on a faint pixel
