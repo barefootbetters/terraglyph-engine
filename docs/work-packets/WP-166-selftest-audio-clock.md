@@ -5,7 +5,7 @@ title: "WP-166: The self-test's audio clock (Gen 1)"
 
 # WP-166: The self-test's audio clock (Gen 1)
 
-**Status:** 🚧 Executed 2026-12-19, D1 = A (Jeff). Pre-flight [READY](../reference/pre-flight-WP-166-2026-12-19.md). Fork [#166](https://github.com/barefootbetters/scummvm/pull/166) waits on Jeff's accept run.
+**Status:** 🚧 Executed 2026-12-19, D1 = A (Jeff). Pre-flight [READY](../reference/pre-flight-WP-166-2026-12-19.md). Fork [#166](https://github.com/barefootbetters/scummvm/pull/166) accepted by Jeff and green; waits on the merges.
 **Phase:** 5 (tooling: the self-test gate)
 **Depends on:** WP-147 ✅ (the gate)
 **Unblocks:** nothing named. A gate that doesn't fail on a slow runner.
@@ -208,7 +208,7 @@ With D1 = B: the draft's docs PR merged.
 
 Executed 2026-12-19 per
 [EC-040](../execution-checklists/EC-040-selftest-audio-clock.md), D1 = A.
-Criteria 1 to 6 are met; 7 waits on Jeff's accept run. Fork PR
+All seven criteria are met. Fork PR
 [barefootbetters/scummvm#166](https://github.com/barefootbetters/scummvm/pull/166)
 (`fc150c22dc`, off `2c48b4f63f`); this docs PR carries the rest.
 
@@ -220,7 +220,7 @@ Criteria 1 to 6 are met; 7 waits on Jeff's accept run. Fork PR
 | 4 | Checks pass; moved lines named | Met | Every check ends with 0 failed and 0 stuck. Against `2c48b4f63f`: *Showdown* 22,775 changed or missing and 2,633 added, *Phantom* 1,816 and 1,002, *Jinx* none; by class in `self-test.md` |
 | 5 | Wall time | Met | *Showdown* 107 and 83 s, *Phantom* 86 and 82 s, *Jinx* 36 and 34 s; `2c48b4f63f` took 94–100, 78–124 and 40–78 s |
 | 6 | Grep, build, scope | Met | The direct-file-API grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. 4 files, all in `engines/terraglyph/`. Style check: only AI-TRAILER, as on every internal commit |
-| 7 | The gate | Open | Push check [50549565377](https://github.com/barefootbetters/scummvm/actions/runs/50549565377) fails on the moved lines only (*Jinx* passes), until Jeff's accept run |
+| 7 | The gate | Met | Push check [50549565377](https://github.com/barefootbetters/scummvm/actions/runs/50549565377) failed on the moved lines only (*Jinx* passed). Jeff's accept run [50551618476](https://github.com/barefootbetters/scummvm/actions/runs/50551618476) passed with the same lines, and the re-run push check passed (7m19s) |
 
 ## Deliverables
 

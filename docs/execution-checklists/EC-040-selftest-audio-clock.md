@@ -8,7 +8,7 @@ title: "EC-040: WP-166 self-test audio clock run sheet"
 **Paired WP:** [WP-166](../work-packets/WP-166-selftest-audio-clock.md)
 **Purpose:** Run WP-166 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** executed 2026-12-19, D1 = A; Step 4 waits on Jeff.
+**Status:** executed 2026-12-19, D1 = A; accepted by Jeff; waits on the merges.
 
 ---
 
