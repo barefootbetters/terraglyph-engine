@@ -71,7 +71,8 @@ each 0 changed and 0 added against the baseline. No line to name.
 - [x] Docs PR opened (#465, the draft's, with the Result).
 - [ ] Jeff merged them.
 
-**Outcome:**
+**Outcome:** The fork's `terraglyph-selftest` passed (run 50525843413, 7m41s),
+no accept run; #465's ewiki build passed. Waiting for Jeff's merges.
 
 ## Definition of done
 

@@ -188,7 +188,7 @@ Fork PR
 | 2 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-mouse): the census, and the engine's rule under it |
 | 3 | The self-test | Met | Local gate against `809988e740`'s baseline: PASS. Showdown, Phantom and *Jinx* each 0 changed, 0 added, so `self-test.md` has nothing to name |
 | 4 | Grep, build, scope | Met | The direct-file-API grep finds nothing. TerraGlyph-only build: no warning or error in `engines/terraglyph/`. 3 files, all in `engines/terraglyph/mmfw/` |
-| 5 | The gate | Open | The fork PR's `terraglyph-selftest` check; no accept run, since no line changed |
+| 5 | The gate | Met | The fork PR's `terraglyph-selftest` check passed (run [50525843413](https://github.com/barefootbetters/scummvm/actions/runs/50525843413), 7m41s) on the existing baseline; no accept run, since no line changed |
 
 The prediction the draft left open holds: Sign In's typed name lies over no
 button, or the pass's clicks there would have changed.
