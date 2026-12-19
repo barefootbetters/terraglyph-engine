@@ -122,6 +122,15 @@ and the save read back
 ([WP-163](../work-packets/WP-163-jinx-diary.md): `diary pass:` lines,
 ending with `diary pass: closed, … clicks, … failed`). It deletes its
 player.
+Every *Jinx* pass finds the points it clicks with the game's hit test
+([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
+a pixel that isn't wholly clear, or anywhere in a picture with no alpha
+mask. Each button's point is the first in its middle row that hits in all
+three states, so on a soft edge it lies where a faint pixel is. WP-164 moved
+16 lines' points that way and changed no MD5: the Sound scene's vase,
+(589, 30) to (587, 30); the Suspects and Clues scene's vase, (589, 448) to
+(587, 448), in clicks 3 to 5; and its six clues, in their hover lines and
+clicks 6 and 12 to 17, each 1 to 27 pixels further left.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
