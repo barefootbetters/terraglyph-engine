@@ -5,7 +5,7 @@ title: "WP-165: Jinx's sprites with no mouse region block clicks (Gen 2)"
 
 # WP-165: *Jinx*'s sprites with no mouse region block clicks (Gen 2)
 
-**Status:** 🚧 Executed 2026-12-19, D1 = A. Fork PR [barefootbetters/scummvm#165](https://github.com/barefootbetters/scummvm/pull/165) open; done when it and this docs PR merge. Pre-flight [READY](../reference/pre-flight-WP-165-2026-12-19.md).
+**Status:** ✅ Done 2026-12-19, D1 = A. Fork PR [barefootbetters/scummvm#165](https://github.com/barefootbetters/scummvm/pull/165) merged as `2c48b4f63f`; docs #465 as `6550170`. Pre-flight [READY](../reference/pre-flight-WP-165-2026-12-19.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-164 ✅ (one hit test, the game's), WP-163 ✅ (the Diary, the one scene that blocks today), WP-152 ✅ to WP-161 ✅ (the scenes, the rooms and the toolbar)
 **Unblocks:** nothing named. A later scene with sprites that have no region (the Sphinx door's Rosetta stone, the boat puzzle) starts on the game's rule.
@@ -176,11 +176,12 @@ With D1 = B: criterion 2's census, and the draft's docs PR merged.
 ## Result
 
 Executed 2026-12-19 per
-[EC-039](../execution-checklists/EC-039-jinx-sprite-blocking.md), D1 = A.
-Fork PR
+[EC-039](../execution-checklists/EC-039-jinx-sprite-blocking.md), D1 = A;
+closed the same day. All five criteria are met. Fork PR
 [barefootbetters/scummvm#165](https://github.com/barefootbetters/scummvm/pull/165)
-(`bf9b329418`), on `scooby-engine` at `809988e740`; docs in
-[barefootbetters/terraglyph-engine#465](https://github.com/barefootbetters/terraglyph-engine/pull/465).
+(`bf9b329418`) merged as `2c48b4f63f`; docs PR
+[barefootbetters/terraglyph-engine#465](https://github.com/barefootbetters/terraglyph-engine/pull/465)
+merged as `6550170`.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
