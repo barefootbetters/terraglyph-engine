@@ -431,6 +431,7 @@ Authored after Phase 1 exit. Tracked here to maintain phase ordering only.
 | *Jinx*'s Diary (Gen 2): **[WP-163](WP-163-jinx-diary.md) ✅ 2026-12-18** |
 | *Jinx*'s hit test in every button scene (Gen 2): **[WP-164](WP-164-jinx-hit-test.md) ✅ 2026-12-19** |
 | *Jinx*'s sprites with no mouse region block clicks (Gen 2): **[WP-165](WP-165-jinx-sprite-blocking.md) ✅** |
+| *Jinx*'s Servants Chamber (Gen 2): **WP-167 📝 drafting 2026-12-19 (claimed)** |
 | Audio loader through `Audio::Mixer`: **[WP-019](WP-019-sound-archives.md) ✅ 2026-11-14** |
 | `Scooby.eng` parser (Gen 1 / Gen 2) |
 | `object.ini` parser into engine structs (Gen 1 / Gen 2) |
