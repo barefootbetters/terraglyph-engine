@@ -34,6 +34,45 @@ back there. Scene 18 builds one of two rooms by flag 78, Daphne lost
 
 ---
 
+## 2026-12-19 — WP-166 decision (the self-test's audio clock)
+
+**Context.** The Gen 1 self-test's checks run in game ticks, but its clips
+played on the audio device's mixer, which ends them in wall-clock time, so
+what a check logged depended on how fast the machine ran it. A slow runner
+could fail the gate on a check the gate's rule 8 doesn't cover
+([WP-166](../work-packets/WP-166-selftest-audio-clock.md) §Decisions).
+
+**Decision (Jeff, 2026-12-19: the recommended option).**
+
+- **D1, the self-test's audio clock: a game clock (A).** A clip lasts its
+  length in ticks, at the game's 36 ticks a second, so a check sees a line
+  end when the game would, on any machine. It cost one accept run that
+  moved lines in both Gen 1 titles, nearly all lip-sync and music-group
+  lines.
+- Not taken: a frozen clock (F), which leaves code that runs when a line
+  ends unchecked; and leaving it (B), which keeps the re-runs a slow runner
+  causes.
+
+---
+
+## 2026-12-19 — WP-165 decision (*Jinx*'s sprites with no mouse region)
+
+**Context.** In the game, a sprite under the mouse that has no mouse region
+answers a click with nothing (`0x412A40`), so no sprite under it hears the
+click. The engine took that rule only in the Diary, by a per-scene flag
+([WP-165](../work-packets/WP-165-jinx-sprite-blocking.md) §Decisions).
+
+**Decision (Jeff, 2026-12-19: the recommended option).**
+
+- **D1: by the sprite's class, in every button scene (A).** The engine
+  follows the game's rule, and a new scene gets it by saying what its
+  sprites are, not by opting in. The Diary's flag goes.
+- Not taken: recording the rule and waiting for the first scene that needs
+  it (B), which would leave the next such sprite to be found by its own
+  failure, as the Diary's was.
+
+---
+
 ## 2026-12-18 — WP-163 decision (*Jinx*'s Diary)
 
 **Context.** WP-163 builds the scene the toolbar's Diary button opens: five
