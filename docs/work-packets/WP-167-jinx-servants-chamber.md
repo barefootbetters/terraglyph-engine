@@ -5,7 +5,7 @@ title: "WP-167: Jinx's Servants Chamber (Gen 2)"
 
 # WP-167: *Jinx*'s Servants Chamber (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-19. D1 to D3 [decided](#decisions) 2026-12-19. Pre-flight [READY](../reference/pre-flight-WP-167-2026-12-19.md).
+**Status:** ✅ Done 2026-12-20 ([§Result](#result)). Fork PR [barefootbetters/scummvm#168](https://github.com/barefootbetters/scummvm/pull/168) merged as `5dfcf524b4`; docs #472 as `37974ac`. Drafted 2026-12-19. D1 to D3 [decided](#decisions) 2026-12-19. Pre-flight [READY](../reference/pre-flight-WP-167-2026-12-19.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-157 ✅ and WP-158 ✅ (the room, its arrival, clicks, exits and idle timer), WP-159 ✅ (the toolbar, items and the Diary's op 12), WP-161 ✅ (films), WP-163 ✅ (the Diary), WP-164 ✅ and WP-165 ✅ (the hit test and sprite blocking)
 **Unblocks:** the other 27 `GenericScene` rooms, which this packet's room scene serves; the Pyramid Interior, whose exit leads here
@@ -82,8 +82,8 @@ hold wins:
 | Held | Flag 38 clear (first time) | Flag 38 set |
 |---|---|---|
 | the rubbing (6) | 233: 224's lines and film, then as 234 | 234: rubbing taken, flag 1, the map hidden, op 19, op 17 235 and 236, Daphne `HD.MMA` 200, Fred `Mummy.MMA` 867, film `Mummy_01.MMF` 15 `SCfindMap`, the map given |
-| charcoal (2) | 225: op 19, op 17 229, then 224 | 230: Fred and Daphne say a line each |
-| papyrus (5) | 226: op 19, op 17 231, then 224 | 228: Daphne says a line |
+| charcoal (2) | 225: op 19, op 17 231, then 224 | 230: Fred and Daphne say a line each |
+| papyrus (5) | 226: op 19, op 17 229, then 224 | 228: Daphne says a line |
 | nothing, with 6 | 224: flag 38, Fred 848, film `Mummy_01.MMF` 16 `SCfirstEntry`, Fred 849 | 232: Fred says a line |
 | nothing, with 2 or 5 | 225 or 226 | 230 or 228 |
 | nothing, none of 2, 5, 6, 10 | 224 | 227: Daphne and Fred say a line each |
@@ -119,10 +119,11 @@ the Sphinx's rear.
 
 ### How the rubbing is made
 
-No sequence gives item 6. It is likely made in the inventory, from items 2
-and 5, which the Dig Site and the Pizzeria give; that isn't traced, and isn't
-in this packet. So the launch and the pass give items with a console
-command.
+No sequence gives item 6. Op 7 makes it: given 2 or 5 with the other held,
+it gives 6 instead (WP-159, [the ops](../formats/mmfw-scripts.md#the-ops)).
+The Dig Site gives the charcoal and the Pizzeria the papyrus, and neither is
+built, so the launch and the pass give items with a console command.
+(Corrected at execution: the draft had this as likely, and not traced.)
 
 ## Scope
 
@@ -185,7 +186,7 @@ command.
 ### Out of scope
 
 - The Pyramid Interior and Entrance, and every other room.
-- How the rubbing is made.
+- The Dig Site and the Pizzeria, where the charcoal and the papyrus are.
 - Op 18's index −1 case, which no sequence reaches.
 - Any change to Gen 1 code paths.
 
@@ -239,7 +240,10 @@ without the rubbing, and nothing built gives it.
    - with the rubbing given by the console and held, a click on the map:
      the map film plays, and the map is in the toolbar;
    - the exit: Fred or Daphne says a line, then the main menu, signed in;
-   - the chamber opened again: the map and the Diary are gone from the room.
+   - the chamber opened again: the Diary is gone from the room, and the map
+     no longer takes a click. (Corrected at execution: the draft said the
+     map is gone, but it is painted into the background, so hiding picture
+     2 takes away its click, not the map.)
 7. `grep -E '(fopen|std::ifstream|CreateFile[AW]?)' engines/terraglyph/`
    finds nothing. A TerraGlyph-only build has 0 errors and 0 warnings in
    `engines/terraglyph/`, and the fork diff stays inside it.
@@ -254,3 +258,66 @@ without the rubbing, and nothing built gives it.
   exit, the console commands and the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-041.
+
+## Result
+
+Executed 2026-12-19 and 2026-12-20 per
+[EC-041](../execution-checklists/EC-041-jinx-servants-chamber.md), whose
+step outcomes carry the full evidence. All eight criteria are met, the sixth
+as corrected above. Fork PR
+[barefootbetters/scummvm#168](https://github.com/barefootbetters/scummvm/pull/168)
+(`7ed6245fe2`, off `5d7f10a5dc`) merged as `5dfcf524b4`; docs PR
+[barefootbetters/terraglyph-engine#472](https://github.com/barefootbetters/terraglyph-engine/pull/472)
+merged as `37974ac`. The merge's own gate run, 50637016981, passed against
+the accepted run and saved `5dfcf524b4`'s baseline.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-servants-chamber): `GenericScene` against the Game Center, scene 18's case, ops 17 to 19 in the op table, the idle timer's empty side, and both rooms, the map, the Diary and Daphne, the way in and out, each with its address, and hex from `Mummy.mms` |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, exit 0, 0 faults; `GenericScene` 28 of 28 in *Jinx*, 1 of 1 in Activity Challenge; every earlier CSV byte for byte as before, `generic.csv` new. The damaged copies exit 1: `bad-timeout` fails 791 (op 17 names 245, which room 820's sets haven't), `bad-room` fails 821 (its room is 819, a `SceneAndGameState`) |
+| 3 | The lines equal the probe's | Met | The engine's 28 `generic scene` lines are `generic.csv`'s rows, word for word |
+| 4 | The scripted pass | Met | `servants chamber pass: closed, 16 clicks, 0 failed`, in the order §Scope 8 lists. Built with op 17 adding nothing: 4 failed (the list after 234, the idle tick, its sequence, the room again) |
+| 5 | Damaged copies | Met | `bad-timeout`: op 17 warns naming 791 and 245, and the room check fails 791. `bad-room`: a warning names 821 and 819, and scene 18 isn't built. Both runs reach `self-test done` |
+| 6 | Jeff's launch | Met | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. 8 files, all in `engines/terraglyph/` |
+| 8 | Self-test | Met | Accept run 50635448946 passed on all three titles. Against `5d7f10a5dc`'s baseline, `5dfcf524b4`'s: Showdown (182,367 lines) and Phantom (199,368) identical; *Jinx* removes or changes none of its 58,189 lines and adds 1,984 (60,173), `self-test done` still last. The local gate's one added Phantom line, `Backward seeking in GZipReadStream detected` from ScummVM's common code, isn't in the CI's |
+
+**Jeff's launch.** In Jeff's words, 2026-12-20: "yes it all looks and
+sounds right". The launch's log keeps one session, and it holds a
+path the pass doesn't take: `item_give 6` and `scene_go 18 from 16`, both
+typed into the console in the Game Center; entrance 222 (flag 35); the
+rubbing taken from the toolbar and held on the map the first time, so 233,
+224's steps then 234's, with films 16 and 15 each ended in its length with
+0 ms waiting for its sound, and op 17 adding 235 and 236; then the exit, 244,
+and the warning that scene 16 isn't built, with the player signed in. The
+face, the sky, the vase, the Diary, Daphne and the room opened again aren't
+in that log, so those rest on Jeff's words. Before the launch, the same loop
+was driven in the real window by a temporary build, not committed, that
+clicked for itself (EC-041 Step 3).
+
+**Corrected at execution.**
+
+- **The map table had 229 and 231 swapped.** 225 (charcoal held) adds 231,
+  and 226 (papyrus held) adds 229. The pre-flight's F4 and the format page
+  had them right; the table above is fixed.
+- **How the rubbing is made was traced already.** Op 7 gives 6 when 2 or 5
+  is given with the other held (WP-159). §Background is fixed.
+- **The map stays on the wall.** It is painted into the background, and
+  picture 2 (`SCMPclickMap`) differs from it in 319 pixels, so 234's op 14
+  takes away the click, not what the player sees. Criterion 6 is fixed.
+
+**Found at execution.**
+
+- Film 16, `SCfirstEntry`, ends on the picture it starts on, so the pass
+  holds it to its last frame's MD5 from `Get-MmfwFilm.ps1`, not to a changed
+  screen.
+- An empty side of the idle timer draws nothing and makes no second draw
+  (`0x43006B` and `0x43015E`, each `JLE 0x430247`); the engine already did
+  this.
+- Op 17 with an ID the room's sets haven't adds it anyway, as the game does,
+  and warns, so a damaged copy is named at run time and not only by the
+  room check.
+
+**Not checked:** the room without Daphne at a launch (the pass opens it,
+and Jeff's steps didn't); op 18, which no sequence has; the Servants
+Chamber side by side with the original game.
