@@ -11,6 +11,29 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-19 — WP-167 decisions (*Jinx*'s Servants Chamber)
+
+**Context.** WP-167 builds scene 18, the Servants Chamber, in its two rooms.
+In the game it is reached only from the Pyramid Interior (scene 16), which
+isn't built, nor is the Pyramid Entrance before it, and its one exit leads
+back there. Scene 18 builds one of two rooms by flag 78, Daphne lost
+([WP-167](../work-packets/WP-167-jinx-servants-chamber.md) §Decisions).
+
+**Decisions (Jeff, 2026-12-19: the recommended option each time).**
+
+- **D1, the way in:** a console command opens a built scene as if arriving
+  from a given scene, a debug tool like `seq_play`. Not taken: holding the
+  packet until the way there is built. A second command, which gives an
+  item by number, rides with it: nothing built gives the charcoal rubbing
+  the map needs.
+- **D2, the exit to scene 16:** its sequence, then the main menu with the
+  player signed in, as the Game Center's unbuilt exits (WP-158 D1). Not
+  taken: back to the Game Center, which the game never does.
+- **D3, which rooms:** both, chosen by flag 78 as the game does. Not taken:
+  the room with Daphne only.
+
+---
+
 ## 2026-12-18 — WP-163 decision (*Jinx*'s Diary)
 
 **Context.** WP-163 builds the scene the toolbar's Diary button opens: five
