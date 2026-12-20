@@ -122,6 +122,23 @@ and the save read back
 ([WP-163](../work-packets/WP-163-jinx-diary.md): `diary pass:` lines,
 ending with `diary pass: closed, … clicks, … failed`). It deletes its
 player.
+Then a `generic scene` line for each of the 28 `GenericScene`s, equal to
+the probe's `generic.csv` row. Then the Servants Chamber's pass: scene 18
+opened as `scene_go` opens it, after scene 16, with flag 78 clear: the room
+with Daphne, its music and entrance 222; the idle timer before op 17, with
+lines and no sequences; the face, the sky and the vase; Daphne before the
+Diary; the map with nothing in hand, 224 and film 16, then 227; the
+charcoal given and held on the map, 230; the rubbing given and held on the
+map, 234 and film 15, which leaves the idle sequences 235 and 236, the map
+hidden and given, and the rubbing gone; an idle tick that draws 235 or 236;
+the Diary, 237 and film 13; Daphne, 238, then 239; the exit, 243 or 244,
+and the main menu it would bring back; the room again, entrance 223; the
+save read back; then a new player with flag 78 set: the room without
+Daphne, entrance 216 or 217, its idle timer with no lines, Fred, who
+fidgets, the Diary, 220 and film 14, and that save read back
+([WP-167](../work-packets/WP-167-jinx-servants-chamber.md): `servants
+chamber pass:` lines, ending with `servants chamber pass: closed, … clicks,
+… failed`). It deletes its players.
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
@@ -139,7 +156,8 @@ scene and its level to the Game Center, where the gang, the clickables,
 the ushabti, the exits and the toolbar answer clicks and the idle timer
 runs. A new player's first visit plays the opening's films, which Escape
 skips. The toolbar's Suspects and Clues opens that scene, and its Diary
-the Diary. It stays open instead.
+the Diary. The console's `scene_go 18` opens the Servants Chamber, and
+`item_give` gives an item. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

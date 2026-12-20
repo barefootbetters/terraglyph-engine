@@ -8,7 +8,7 @@ title: "EC-041: WP-167 Jinx Servants Chamber run sheet"
 **Paired WP:** [WP-167](../work-packets/WP-167-jinx-servants-chamber.md)
 **Purpose:** Run WP-167 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Steps 1 to 3 done but Jeff's launch; Step 4 under way.
+**Status:** ✅ done 2026-12-20.
 
 Decisions D1 to D3 are the WP's, not this sheet's. The time-boxes are the
 executing session's own time, set from WP-163's.
@@ -109,7 +109,7 @@ commands. The build has 0 errors and 0 warnings in `engines/terraglyph/`.
       local.
 - [x] The real loop driven once, from the console command through the map,
       the Diary, Daphne and the exit, before Jeff's launch.
-- [ ] Jeff at a normal launch (WP criterion 6), told the exact steps.
+- [x] Jeff at a normal launch (WP criterion 6), told the exact steps.
 - [x] The direct-file-API grep finds nothing.
 
 **Outcome:** The engine's 28 `generic scene` lines equal the probe's
@@ -135,24 +135,43 @@ and kept local. The wall map stays in the picture after 234: it is painted
 in the background, and picture 2 (`SCMPclickMap`) differs from it in 319
 pixels, so hiding it takes away the click, not the map.
 
+Jeff's launch, 2026-12-20, in his words: "yes it all looks and sounds
+right". Its log holds `item_give 6` and `scene_go 18 from 16`, typed in the
+Game Center; entrance 222; the rubbing held on the map the first time, 233,
+with films 16 and 15 ending in their lengths and op 17 adding 235 and 236;
+the exit, 244, and the main menu signed in. The rest of his steps aren't in
+that log and rest on his words. WP criterion 6 is corrected: the map no
+longer takes a click, rather than being gone.
+
 `grep -E '(fopen|std::ifstream|CreateFile[AW]?)' engines/terraglyph/` finds
 nothing, and the fork diff stays in `engines/terraglyph/`.
 
 ## Step 4 — The PRs (time-box: 0:15, and about 7 minutes for each gate run)
 
-- [ ] `tools/Invoke-SelfTest.ps1` run locally on the build, with
+- [x] `tools/Invoke-SelfTest.ps1` run locally on the build, with
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named.
-- [ ] First docs PR: the format page and the probe.
-- [ ] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
+- [x] First docs PR: the format page and the probe
+      ([#472](https://github.com/barefootbetters/terraglyph-engine/pull/472)).
+- [x] Fork PR opened
+      ([barefootbetters/scummvm#168](https://github.com/barefootbetters/scummvm/pull/168)).
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the pre-flight's lines, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
-- [ ] Jeff merged it.
+- [x] Jeff merged it.
 - [ ] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:**
+**Outcome:** The local gate passed: Showdown 0 changed, 0 added; Phantom 0
+changed, 1 added, `Backward seeking in GZipReadStream detected` from
+ScummVM's common code; *Jinx* 0 changed, 1,984 added, ending with the
+pass's closing line and `self-test done`. The push check on `7ed6245fe2`
+passed (run 50580695821), and Jeff's accept run, 50635448946, passed on all
+three titles. Jeff merged the fork PR as `5dfcf524b4` and #472 as
+`37974ac`. The merge's gate run, 50637016981, passed against the accepted
+run and saved `5dfcf524b4`'s baseline. Against `5d7f10a5dc`'s, Showdown and
+Phantom are identical (the GZip line isn't in the CI's), and *Jinx* only
+gains its 1,984 lines. The closing docs PR is this sheet's last box.
 
 ## Definition of done
 
@@ -166,5 +185,6 @@ nothing, and the fork diff stays in `engines/terraglyph/`.
 Record anything tempting here as a one-line follow-up and move on.
 
 - The Pyramid Interior and Entrance, the way to this room.
-- How the charcoal rubbing is made.
+- How the charcoal rubbing is made: traced after all, op 7 (WP-159). The
+  Dig Site and the Pizzeria, which give its halves, aren't built.
 - The other 27 `GenericScene` rooms, which the room scene now serves.
