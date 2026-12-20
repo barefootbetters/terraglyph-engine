@@ -11,6 +11,29 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-20 — WP-168 decisions (*Jinx*'s Town)
+
+**Context.** After the Servants Chamber, the next room to build. The Game
+Center has three exits, to the Town (21), the Pyramid Center (14) and the
+Sphinx Front (34); the snack gate holds back 14 and 34 for a new player,
+so the Town is the room a player walks to first. The Pyramid Interior (16)
+would join the Servants Chamber but is itself reached only through 15 and
+14. The Town's other three exits lead to scenes not built
+([WP-168](../work-packets/WP-168-jinx-town.md) §Decisions).
+
+**Decisions (Jeff, 2026-12-20: the recommended option each time).**
+
+- **D1, which room:** the Town, the Game Center's ungated exit, so the
+  first walk out of the Game Center and back needs no console command.
+  Not taken: the Pyramid Interior, reached only by `scene_go`; the Pyramid
+  Center, behind the snack gate.
+- **D2, the exits to scenes not built** (the Food Fight 19, the Rug Booth
+  22, the Pizzeria 24): the exit's sequence, then the main menu with the
+  player signed in, as the Game Center's and the Servants Chamber's. Not
+  taken: the Town again, with a warning naming the scene.
+
+---
+
 ## 2026-12-19 — WP-167 decisions (*Jinx*'s Servants Chamber)
 
 **Context.** WP-167 builds scene 18, the Servants Chamber, in its two rooms.
