@@ -8,7 +8,7 @@ title: "EC-040: WP-166 self-test audio clock run sheet"
 **Paired WP:** [WP-166](../work-packets/WP-166-selftest-audio-clock.md)
 **Purpose:** Run WP-166 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** executed 2026-12-19, D1 = A; accepted by Jeff; waits on the merges.
+**Status:** ✅ done 2026-12-19, D1 = A.
 
 ---
 
@@ -97,9 +97,13 @@ Result in WP-166.
       check needs Jeff's accept run, and its normalized logs match Step 2's.
 - [x] Docs PR opened
       ([#468](https://github.com/barefootbetters/terraglyph-engine/pull/468)).
-- [ ] Jeff merged them.
+- [x] Jeff merged them.
 
-**Outcome:**
+**Outcome:** Jeff's accept run 50551618476 passed with the push check's
+lines, and the re-run push check passed. Jeff merged the fork PR as
+`5d7f10a5dc` and #468 as `0b0398a`. The merge's gate run,
+50559655312, passed with 0 lines changed against the accepted run and
+saved `5d7f10a5dc`'s baseline.
 
 ## Definition of done
 
