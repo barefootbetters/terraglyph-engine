@@ -1087,6 +1087,44 @@ Scene 12 (case `0x40291D`) makes a `SceneGameCenter` (`0x228` bytes, vtable
 whose one field is its room, `theGenterCommonInfo` (499), and passes it to
 the room base with scene number 12. Observed (code).
 
+### `GenericScene` (4 bytes)
+
+Traced for WP-167. Every other room is a `GenericScene`: *Jinx* has 28, one
+for each of the application's fields `0x04` to `0xB8`, and Activity
+Challenge one. Its one field, like `GameCenterScene`'s, is its room's
+`CommonInteractionScene`. Observed (code, files).
+
+The constructor, `0x44DF40`, takes the field and the scene number from the
+application's switch (`0x403D30`). It opens the field (`0x419DB0`,
+`0x419AA0`), builds the room base (`0x401CB0`, a `0x228`-byte room), sets
+the vtable `0x479490`, makes a `0x14`-byte normal state (`0x403FB0`:
+`0x43E320`, vtable `0x4744EC`) and runs the arrival (`0x437230`). The
+destructor is `0x455870`.
+
+Slot by slot (read with a PE reader), the room's vtable and the normal
+state's are the Game Center's but for:
+
+| Slot | Game Center | `GenericScene` |
+|---|---|---|
+| room 0 | `0x44DE70` | `0x455870`, the destructors |
+| room 18 (`+0x48`), a snack eaten | `0x44DEC0`: flag 5 ← 1, then `0x438260` | `0x438260`: slot 0 less one, the toolbar shut (`0x4452F0`). **No flag 5** |
+| state 6, an exit | `0x44DCB0`: [the Scooby Snack rule](#the-exits), then `0x43E3F0` | `0x43E3F0`: the pool and the exit |
+| state 14, a picture | `0x44DD30`, a thunk | `0x43ECB0`, what it calls |
+
+The normal state's vtable ends at slot 16. What sits after it, at
+`0x474530` and `0x474534` (`0x494D80`, `0x4040A0` for `GenericScene`;
+`0x49C900`, `0x44DE70` for the Game Center), is the next class's: its RTTI
+locator (`00 00 00 00 … 20 2B 4A 00 70 4D 49 00`, a type descriptor at
+`0x4A2B20`) and its vtable's slot 0, the deleting destructor (`0x4040A0`
+sets `0x474534` and frees). Observed (code).
+
+**Scene 18, the Servants Chamber.** Case `0x402BA3` of the switch reads
+flag 78 (`0x430E40`), Daphne lost. Set, it builds the room from the
+application's `0x30`, `theServantsChamberSceneWithoutDaphne` (838, room
+837); clear, from `0x2C`, `theServantsChamberSceneWithDaphne` (821, room
+820). Both are scene `0x12`. [The Servants Chamber](#the-servants-chamber)
+maps the two rooms.
+
 ### `CommonInteractionScene` (10-byte tagged records)
 
 The room base, `CommonInteractionScene` (constructor `0x4353C0`, vtable
@@ -1181,7 +1219,9 @@ reads its sound from the next step, which must be op 1. Observed (code).
 | 13, 14 | ID | shows, hides (`0x437F30` with 1, 0): the room's still picture with the ID (`+0xE0`), else its animation (`+0xEC`), set by `0x4117D0` if it differs; an ID in neither does nothing | 3, 42 |
 | 15 | 0 | the room's music again, looping (`0x43CC30`) | 19 |
 | 16 | 0 | the music stopped (`0x43CC50`) | 20 |
-| 17, 18, 19 | number | `0x438320`, `0x438420`, `0x438490` | 13, 0, 8 |
+| 17 | sequence ID | `0x438320`: the ID added at the end of the room's idle sequences (`+0x124` the count, `+0x12C` the array, grown by doubling, `0x401B50`); [the idle timer](#the-idle-timer) draws from them (WP-167) | 13 |
+| 18 | sequence ID | `0x438420`: the first equal ID taken out, the rest moved down. With none its index is −1, and the copy starts there: undefined; no sequence on hand has op 18 | 0 |
+| 19 | 0 | `0x438490`: the idle sequences' count to 0 | 8 |
 | 21, 23, 25, 27 | number | `0x404410` | 0 |
 | 24, 26 | number | lists | 0 |
 | 28 | `PictureObject` | pictures made (`0x431890`) | 2 |
@@ -1400,7 +1440,8 @@ runs sequence 49 silently: `14 35; 14 5`.
 
 ### The exits
 
-`0x44DCB0`, the Game Center's. Observed (code).
+`0x44DCB0`, the Game Center's; a `GenericScene`'s exit is `0x43E3F0`
+alone, from step 2. Observed (code).
 
 1. An exit to any scene but 21 while flag 5 is 0 plays a Scooby Snack line
    and the room stays: sequence 75, 76 or 77 by slot 25 (0, 1, anything
@@ -1463,6 +1504,11 @@ Each tick (`0x42FF30`), if the room places avatars (`+0x7C`):
   - else a draw of 0 or 1. 0: a draw over tags 16's and 14's lines, in that
     order; the avatar says it (vtable `+4`) unless busy. 1: a draw over
     tags 17's and 15's sequences, in that order; it plays (`0x434DC0`).
+  - **If the side drawn is empty, nothing** (WP-167): with no lines the 0
+    branch, and with no sequences the 1 branch, skip their second draw
+    (`0x43006B`: the sum of `+0x118` and `+0x100` not above 0;
+    `0x43015E`: of `+0x124` and `+0x10C`; each `JLE 0x430247`, the counts'
+    update). The generator moves once, not twice.
   - The fidget count 0, the timeout count + 1.
 - The next tick is set for now + 5,000 ms.
 
@@ -1496,12 +1542,18 @@ archive whose application is `MummyApplication` or `BonusApplication`):
   whose sets hold the sequence. An exit with no sequences, and an op 13 or
   14 whose ID only some of those rooms lack, are noted: the game does
   nothing there. `theServantsChamberSequenceStartupPickedUpMap` (789) hides
-  ID 2, which `theServantsChamberWithoutDaphneCommonInfo` (837) lacks.
+  ID 2, which `theServantsChamberWithoutDaphneCommonInfo` (837) lacks;
+- since WP-167: op 17's and 18's ID is a sequence in the sets of each room
+  whose sets hold the sequence, and a `GenericScene`'s one record is its
+  room, a `CommonInteractionScene`. *Jinx* has 28 `GenericScene`s and
+  Activity Challenge one, each with 0 faults.
 
 It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 …", the MD5 of the records as `-Name` prints them, joined by newlines.
 `CharacterWithSound`, checked since WP-158, has rows of its own in
 `<archive>.clicks.csv`, so the 17 types' rows stay as they were.
+`GenericScene` too: `<archive>.generic.csv` has index, name, type and
+"room *n* *name*", and the earlier CSVs don't change.
 
 `-Idle <seed>,<ticks> -Name <room>` prints the idle timer's draws for a
 room from a generator seeded with *seed*: each tick's fidget avatar, or its
@@ -1687,7 +1739,9 @@ click (`0x43FA70`) on Scooby (1) or Shaggy (4):
    and Shaggy's animations have; the room's vtable `+0x48`, in the Game
    Center `0x44DEC0`, flag 5 ← 1; then `0x438260`: slot 0 − 1, and the
    toolbar shuts; then the logic pool with (4, 3, –, –, –, –): a statement
-   that holds runs silently. The Game Center has none.
+   that holds runs silently. The Game Center has none. A
+   [`GenericScene`](#genericscene-4-bytes)'s `+0x48` is `0x438260` alone:
+   only the Game Center sets flag 5 (WP-167).
 2. Busy or not, the normal state and the refresh.
 
 Any other avatar, or any other click, is slot 17. **Flag 5 is the Sphinx
@@ -1747,6 +1801,120 @@ It writes `<archive>.toolbar.csv`, as `rooms.csv` is written. Since WP-159
 an `Avatar`'s tag 7 and a `PictureObject`'s and an `ExitMolecule`'s hint
 are read as sounds, so 49 of *Jinx*'s `rooms.csv` rows changed their MD5:
 22 `Avatar`s, 24 `ExitMolecule`s and the three `PictureObject`s above.
+
+## The Servants Chamber
+
+Scene 18 of *Jinx*, mapped for WP-167. Case `0x402BA3` picks its room by
+flag 78 ([`GenericScene`](#genericscene-4-bytes)). Observed (code, files)
+unless it says otherwise.
+
+```
+Mummy.mms  0x01181B  CB FC FF FF BA FC FF FF
+                     application 0x2C: -821 theServantsChamberSceneWithDaphne
+                     application 0x30: -838 theServantsChamberSceneWithoutDaphne
+           0x05E1CD  CC FC FF FF   821: -820 theServantsChamberWithDaphneCommonInfo
+           0x05E40B  BB FC FF FF   838: -837 theServantsChamberWithoutDaphneCommonInfo
+```
+
+### The two rooms
+
+| | With Daphne (820, 15 records) | Without Daphne (837, 14 records) |
+|---|---|---|
+| Background, music | `Mummy.MMP` 43 `BKGD_ServantsChamber`; `Mummy.MMA` 1147 `InnerChambers` | the same |
+| Gang | `daphneAAvatar` (29, ID 3) at (285, 234), layer 301, dialog `daphneAvatarDialogIndoor` (225); `fredAAvatar` (45, ID 2) at (217, 221), layer 401, dialog 221 | Fred (ID 2) at (217, 221), layer 301, dialog 0 |
+| Still pictures | 0, the Diary (`HD.MMP` 1508) at (538, 359); 2, the map (`Mummy.MMP` 1322 `SCMPclickMap`) at (0, 210), layer 801 | 0, the Diary |
+| Clickables (795) | `SCclickFace`, `SCclickSky`, `SCclickVase`, IDs 0 to 2, layer 201 | the same |
+| Exit (767) | to 16, (71, 231)–(136, 366), hint `HD.MMA` 444, cursor 154 | the same |
+| Entrances from 16 | 792: 222 the first time (819: flag 35), then 223 | 829: 216 or 217 at random |
+| Exit sequences to 16 | 793: 243 or 244 at random | 830: 221 |
+| Wrong item | 395: Fred, `HD.MMA` 6 | 396: Fred, `HD.MMA` 10 |
+| Idle timer | lines 401: Fred 140, 165, Daphne 120, 130; no sequences | sequences 836: 218, 219; no lines |
+| Logic, startup | 814 (the map, the Diary, Daphne); 818 | 834 (the Diary); 835 |
+
+Neither room has tag 6, a first arrival, and neither pool has a statement
+for the arrival's context (3, 3, …), so the entrance set decides. 820's
+startup pool, with the context (5, 3, …): flag 1 == 1, 240 (789), op 14 2,
+the map hidden; flag 4 == 1, 241 (790), op 14 0, the Diary hidden; flag 1
+== 1, 242 (791), op 17 235, op 17 236. 837's has 241 alone.
+
+```
+           0x05D3C3  10 00 00 00 47 00 E7 00 88 00 6E 01 64 00 BC 01 10 27 9A 00 00 00
+                     767: scene 16, (71, 231)-(136, 366), layer 100, hint HD.MMA 444, cursor 154
+           0x05E377  DA 00 00 00 DB 00 00 00   836: sequences 218, 219
+           0x05DA49  11 00 EB 00 00 00 00 00 00 00 11 00 EC 00 00 00 00 00 00 00
+                     791: op 17 235; op 17 236
+```
+
+**Fred without Daphne.** His `AvatarInstance`'s dialog is 0, which
+`0x42E980` reads as none (`0x419DB0` on offset 10). With no lines, a click
+on him draws nothing at `0x42FBF0` and he fidgets. With no idle lines, the
+room's idle timer draws "no lines" on the 0 side ([the idle
+timer](#the-idle-timer)).
+
+### The map
+
+Items: 2 charcoal, 5 papyrus, 6 the charcoal rubbing on papyrus, 10 the
+map. Op 7 makes 6 when 2 or 5 is given with the other held ([the
+ops](#the-ops)). A click on the map (picture 2) runs the logic pool
+(`0x43ECB0`). Its 14 statements, 799 to 805 with flag 38 set and 806 to 812
+with it clear, each test what is held (context 0: 0 nothing, 1 an item; tag
+1 the item), what the inventory holds (tags 6 and 7) and tag 3 = 2, the
+picture. The first that holds wins:
+
+| Held | Flag 38 clear (the first time) | Flag 38 set |
+|---|---|---|
+| the rubbing (6) | 233 (788): 224's steps, then 234's | 234 (787): below |
+| charcoal (2) | 225 (775): op 19, op 17 231, then 224's steps | 230 (785): Fred and Daphne, a line each |
+| papyrus (5) | 226 (776): op 19, op 17 229, then 224's steps | 228 (784): Daphne, a line |
+| nothing, 6 in the inventory | 224 (774) | 232 (786): Fred, a line |
+| nothing, 2 or 5 in it | 225 or 226 | 230 or 228 |
+| nothing, none of 2, 5, 6, 10 | 224 | 227 (783): Daphne and Fred, a line each |
+
+- **224**: flag 38 ← 1, Fred `Mummy.MMA` 848, film `0x03E80010`
+  (`Mummy_01.MMF` 16, `SCfirstEntry.flm`, 149 frames), Fred 849. The film
+  ends on the picture it starts on (its first and last frames are the same).
+- **234**: op 8 6, flag 1 ← 1, op 14 2 (the map hidden), op 19, op 17 235,
+  op 17 236, Daphne `HD.MMA` 200, Fred `Mummy.MMA` 867, film `0x03E8000F`
+  (`Mummy_01.MMF` 15, `SCfindMap.flm`), op 7 10.
+- 229 and 231 are the timeouts that hint at the other half; 235 and 236
+  (769, 770) the ones after the map. With the map held and nothing in hand,
+  no statement holds, and the click does nothing (Inferred from the table).
+
+```
+           0x05D5C1  13 00 00 00 00 00 00 00 00 00 11 00 E7 00 00 00 00 00 00 00
+                     775: op 19; op 17 231
+           0x05D62F  13 00 00 00 00 00 00 00 00 00 11 00 E5 00 00 00 00 00 00 00
+                     776: op 19; op 17 229
+           0x05D8D7  08 00 06 00 00 00 00 00 00 00 1F 00 01 00 00 00 00 00 00 00
+                     20 00 01 00 00 00 00 00 00 00 0E 00 02 00 00 00 00 00 00 00
+                     13 00 00 00 00 00 00 00 00 00 11 00 EB 00 00 00 00 00 00 00
+                     11 00 EC 00 00 00 00 00 00 00
+                     787: op 8 6; flag 1 ← 1; op 14 2; op 19; op 17 235; op 17 236
+```
+
+### The Diary and Daphne
+
+- 813 (with Daphne) and 833 (without): nothing held, picture 0. 237 (780)
+  or 220 (828): op 14 0, op 16 (the music stops), film `Mummy_01.MMF` 13
+  `SCdiaryWithDaphne` or 14 `SCdiaryWithoutDaphne`, op 15, op 12: flag 4,
+  and [the toolbar's Diary](#the-diary).
+- 797: context 1 is 2, the value 3 (a click on Daphne), flag 36 == 0 and
+  flag 4 == 1: 238 (781), flag 36 ← 1, Daphne `HD.MMA` 858, Fred 859.
+  798: flag 36 == 1 and flag 37 == 0: 239 (782), flag 37 ← 1, three lines.
+  Any other click on her is [her answer](#an-avatars-answer).
+
+```
+           0x05E049  00 00 00 00 00 00 00 00 00 00 03 00 00 00 00 00 00 00 00 00
+                     0E 00 ED 00 00 00 00 00 00 00
+                     813: context 0 is 0; picture 0; sequence 237
+```
+
+### The way in and out
+
+The Pyramid Interior (16) is the only room with an exit to 18, in both its
+rooms; its entrance set has 201 from 18. The exit to 16 plays 243 or 244
+(221 without Daphne), then the room leaves for scene 16. A `GenericScene`'s
+exit is `0x43E3F0` alone: no Scooby Snack rule.
 
 ## The mystery
 
@@ -2061,6 +2229,24 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   probe with the object named. Before WP-163 it passed both. The engine
   warns naming the object, builds no Diary or leaves the page out, and runs
   on to `self-test done`.
+- **The Servants Chamber** (WP-167). The probe checks each `GenericScene`'s
+  room and each op 17's and 18's ID: *Jinx*'s 28 and Activity Challenge's
+  one pass, 0 faults, and the earlier CSVs are byte for byte as before. It
+  writes `<archive>.generic.csv`, and the engine's 28 `generic scene` lines
+  at `resource` level 3 equal it.
+- **The Servants Chamber's scripted pass** opens scene 18 in both rooms,
+  clicks the clickables, Daphne, the map with nothing, with charcoal and
+  with the rubbing, the Diary and the exit, ticks the idle timer, opens the
+  room again and reads the saves back. With op 17 adding nothing it logs
+  `4 failed`.
+- **Two damaged copies** of `Mummy.mms`, each one change
+  (`theServantsChamberSequenceStartupPickedUpMapTimeouts`' first op 17 set
+  to 245, which the room's sets haven't, at offset `0x05DA4B`;
+  `theServantsChamberSceneWithDaphne`'s room set to 819, a
+  `SceneAndGameState`, at `0x05E1CD`), are each failed by the probe with the
+  object named. Before WP-167 it passed both. The engine fails the same
+  object in its `room` or `generic scene` lines, warns naming the sequence
+  or leaves the room unbuilt, and runs on to `self-test done`.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -2340,6 +2526,8 @@ Mummy.mms  0x0BDBD5  FF FF FF FF EF F9 FF FF EE F9 FF FF ED F9 FF FF
                      0C 00 00 00 00 00 00 00 00 00     step 4: op 12
 ```
 
+The Servants Chamber's (WP-167) are in [its section](#the-servants-chamber).
+
 ## The routines
 
 All Gen 2, Jinx `Scooby.exe`.
@@ -2469,13 +2657,19 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x406440` | an animation's region put into each of its sprites (WP-165) |
 | `0x4316F0`, `0x431AE0`, `0x42F270`, `0x42FAC0` | `ExitMolecule`, `Clickable` and `Character` built; an avatar's region (WP-165) |
 | `0x45B0C0`, `0x4463D0`, `0x446A60` | the Rosetta stone, the boat puzzle's fish and buckets: sprites with no region in scenes not built (WP-165) |
+| `0x44DF40`, `0x455870` | `GenericScene`'s constructor (WP-167, vtable `0x479490`), its destructor |
+| `0x402BA3`, `0x430E40` | scene 18's case; flag 78 read |
+| `0x438320`, `0x438420`, `0x438490` | ops 17, 18 and 19: the room's idle sequences added to, taken from, emptied |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
-- What sequence ops 6, 17–19 and 21–28 do in a room: none of the
-  Game Center's sequences uses them.
+- What sequence ops 6 and 21–28 do in a room: none of the Game Center's
+  or the Servants Chamber's sequences uses them.
+- Op 18 with an ID the list hasn't: `0x438420` copies from index −1,
+  undefined. No sequence on hand has op 18; the engine warns and does
+  nothing.
 - A `LipsPicture`'s second byte and a `Dialog`'s first u32.
 - `theCommonApplicationData`'s fields 4, 8 and 12 (5, 10 and 20), and
   `RawPictureList`'s u16 and last u32: the toolbar reads none of them.
