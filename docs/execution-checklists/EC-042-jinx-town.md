@@ -8,7 +8,7 @@ title: "EC-042: WP-168 Jinx Town run sheet"
 **Paired WP:** [WP-168](../work-packets/WP-168-jinx-town.md)
 **Purpose:** Run WP-168 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** Not started.
+**Status:** In progress: Steps 1 to 3 done but for Jeff's launch; Step 4's PRs open.
 
 Decisions D1 and D2 are the WP's, not this sheet's. The time-boxes are the
 executing session's own time, set from WP-167's.
@@ -17,8 +17,8 @@ executing session's own time, set from WP-167's.
 
 ## Pre-flight
 
-- [ ] WP-168 is 📝 Drafted on `main`, and nobody else holds it: no other PR,
-      branch or worktree in this repo or the fork.
+- [x] WP-168 is 📝 Drafted on `main` (`36dad56`), and nobody else holds it:
+      no other PR, branch or worktree in this repo or the fork names it.
 - [x] D1 and D2 decided by Jeff, recorded in the WP and
       [DECISIONS.md](../ai/DECISIONS.md).
 - [x] Pre-flight run, verdict READY
@@ -32,50 +32,109 @@ executing session's own time, set from WP-167's.
   - the ghost's sequence;
   - two damaged copies, byte by byte;
   - the line that changes.
-- [ ] At least 1 GB free on C:.
-- [ ] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs worktree,
+- [x] At least 1 GB free on C:: 58 GB.
+- [x] A fork worktree from `tools/New-ForkWorktree.ps1` and a docs worktree,
       both pushed as the claim, off `5dfcf524b4` or later and `main`.
       `C:\dev\scummvm` is untouched. The game files' hashes match the
-      pre-flight's.
+      pre-flight's. Both are branch `wp-168-jinx-town`, off `5dfcf524b4`
+      and `36dad56`; all seven hashes match.
 
 ## Step 1 — The format and the probe (time-box: 0:15)
 
-- [ ] `docs/formats/mmfw-scripts.md`: §Scope 1, each fact with its
+- [x] `docs/formats/mmfw-scripts.md`: §Scope 1, each fact with its
       address, and hex from *Jinx*.
-- [ ] The details the pre-flight leaves to Step 1, settled or named.
-- [ ] `Get-MmfwScript.ps1`: 0 faults over *Jinx*, Activity Challenge and
+- [x] The details the pre-flight leaves to Step 1, settled or named.
+- [x] `Get-MmfwScript.ps1`: 0 faults over *Jinx*, Activity Challenge and
       *Case File #1*.
-- [ ] The probe shown to fail on both damaged copies.
+- [x] The probe shown to fail on both damaged copies.
 
-**Outcome:**
+**Outcome:** Done. The format page has the scene table, op 6, the
+clickables' chance and a section on the Town. The five details:
+
+- **The fourth argument.** `0x402480`, `0x43C650`'s one caller (at
+  `0x4024C5`), reads the application's `0xC0` (`0x419DB0`) and pushes it as
+  the fourth argument. The field is `theCommonApplicationData` (1665).
+  Observed (code, files).
+- **The ghost before op 13.** It is shown from the arrival, at label 1,
+  whose frame hides all five sprites. So it draws nothing until op 6.
+- **`0x423D70` and `0x423E00`.** Neither holds. `0x4064C0` sends the
+  animation to the label, then starts its timer (`0x423D70`, the first
+  time) or sets it for now (`0x423E00` with 0). The label's first frame
+  runs at once, as the engine's `gotoLabel` does.
+- **`TCscoobyCart_Mask`.** It draws with its alpha over the ghost's legs,
+  in front of the gang (a frame of the real loop, kept local).
+- **The labels.** The gang's outdoor `_A` animations all have 244, and
+  `Daphne_A` has 27.
+
+The probe is exit 0 with 0 faults on all three titles. Every earlier CSV
+is byte for byte as `main`'s probe writes it, and `chance.csv` is new.
+Activity Challenge's chances are 0, 0 and 0, and none of its rooms has
+tag 7. The damaged copies exit 1. `bad-op6` fails 527: op 6 names 35,
+which 538 doesn't place. `bad-tag7` fails 538: tag 7 names 99, which its
+sets don't have.
 
 ## Step 2 — The engine (time-box: 0:20)
 
-- [ ] Scene 21, the application's `0x04`, through the room scene.
-- [ ] Op 6.
-- [ ] The clickable's chance, from the application's common data by slot 3.
-- [ ] The exits to 19, 22 and 24: their sequences, then the main menu (D2).
-- [ ] The `resource` line for the three chances.
-- [ ] TerraGlyph-only build: 0 errors, 0 warnings.
+- [x] Scene 21, the application's `0x04`, through the room scene.
+- [x] Op 6.
+- [x] The clickable's chance, from the application's common data by slot 3.
+- [x] The exits to 19, 22 and 24: their sequences, then the main menu (D2).
+- [x] The `resource` line for the three chances.
+- [x] TerraGlyph-only build: 0 errors, 0 warnings.
 
-**Outcome:**
+**Outcome:** Done in fork commit `37d6efcdcd`. `findGenericRoom` gains a
+row with no flag, and `isGenericSceneBuilt` names 21. A tag 7 whose
+sequence the sets lack warns, naming the room, and the click plays its
+label. A one-shot test hook, `MmfwRoom::forceNextDraw()`, lets the pass
+force the draw. `Check-ScummvmStyle.ps1` reports 0 source findings. Its one
+commit finding is the `Co-Authored-By` trailer, as on every TerraGlyph
+commit.
 
 ## Step 3 — The checks (time-box: 0:20)
 
-- [ ] At `resource` level 3, the chances equal the probe's.
-- [ ] The scripted pass, as WP-168 §Scope 7 lists. Shown to fail with op 6
+- [x] At `resource` level 3, the chances equal the probe's.
+- [x] The scripted pass, as WP-168 §Scope 7 lists. Shown to fail with op 6
       doing nothing.
-- [ ] The two damaged copies: each warns naming the object, and nothing
+- [x] The two damaged copies: each warns naming the object, and nothing
       crashes.
-- [ ] Earlier lines unchanged, but for the pre-flight's F8.
-- [ ] Frames of the Town, its first film, the ghost and `GStownCenter`
+- [x] Earlier lines unchanged, but for the pre-flight's F8.
+- [x] Frames of the Town, its first film, the ghost and `GStownCenter`
       looked at, kept local.
-- [ ] The real loop driven once, from the Game Center's exit through the
+- [x] The real loop driven once, from the Game Center's exit through the
       gang, the Pharaoh, the ghost and the exits, before Jeff's launch.
 - [ ] Jeff at a normal launch (WP criterion 6), told the exact steps.
-- [ ] The direct-file-API grep finds nothing.
+- [x] The direct-file-API grep finds nothing.
 
-**Outcome:**
+**Outcome:** Done but for Jeff's launch.
+
+- **The chances.** The engine logs `chance Mummy.mms 1665
+  theCommonApplicationData CommonApplicationData Spooky 5, Spookier 10,
+  Spooktacular 20`. The probe prints the same line.
+- **The pass** ends `town pass: closed, 16 clicks, 0 failed`. It follows
+  §Scope 7 but for one swap: the idle tick comes after the Town's second
+  entrance (one of 334 to 338), not before it. The ghost's op 9 leaves the
+  room, so the idle tick needs the second visit. Its tick drew sequence 165.
+- **With op 6 doing nothing**, the pass logs `the ghost isn't shown at
+  label 20` and `1 failed`.
+- **The damaged copies.** On `bad-op6`, op 6 warns naming
+  `theTownCenterSequenceGhostScared`, and the pass fails the ghost. On
+  `bad-tag7`, the room warns that `theTownCommonInfo`'s sets have no
+  sequence 99. The click plays its label, and the pass fails 5 checks.
+  Both reach `self-test done`, exit 0.
+- **The CI run** on fork #172 (`37d6efcdcd`) matches F8. Showdown and
+  Phantom change 0 lines and add 0. *Jinx* changes only line 50,468 and
+  adds 3,955.
+- **The real loop** ran once on a temporary build that clicked for itself
+  (not committed), starting in the Game Center at Spooktacular:
+  - the exit to 21 (65), then the Town's first arrival 332. Film 9 ran 229
+    frames in 19,007 ms, with 0 ms waiting for its sound.
+  - Each of the gang answered, and the Pharaoh played labels 2, 3 and 4.
+  - On the fourth click the draw was 3, under 20. The ghost appeared behind
+    the cart, and the gang played 244. `GStownCenter` ran, then the Game
+    Center's entrance from 21 (51).
+  - The Town again (335), and the exit to 12 (345). The Game Center (60),
+    and the Town again (335).
+  - The exit to 24 (349), then the main menu.
 
 ## Step 4 — The PRs (time-box: 0:15, and about 10 minutes for each gate run)
 
