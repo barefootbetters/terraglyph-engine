@@ -231,6 +231,12 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
   - the other script checks are identical but for the clue the profile check imports, which comes from the clock-seeded random source.
   - Fork commit [`c20eefa4ad`](https://github.com/barefootbetters/scummvm/commit/c20eefa4ad).
 
+**WP-166 (2026-12-19): the self-test's audio clock.**
+
+- **Why.** The Gen 1 self-test runs its ticks as fast as the machine goes, but its clips played on the audio device's mixer, which ends them in wall-clock time. So the four-stream refusals, when a character stopped talking, the lip-sync position and the music group's next track depended on the runner's speed, and a slow run failed the gate twice.
+- **In the engine.** `Sound::setTickClock()` plays the self-test's clips through an `Audio::MixerImpl` of `Sound`'s own; `tickClock()` pulls one tick of samples from it (1,225 frames at 44,100 Hz). Elapsed time is counted in ticks, since `Channel::getElapsedTime()` adds the wall clock. Every path that ticks the self-test ticks the clock; the game plays on the device's mixer as before ([self-test](reference/self-test.md#the-audio-clock)).
+- **Self-test.** The baseline moved once, on Jeff's accept: *Showdown* 22,775 lines changed and 2,633 added, *Phantom* 1,816 and 1,001, nearly all lip-sync lines and the music group's turns. *Jinx* is unchanged.
+
 Which sounds play when, beyond the exit scenes (room music, ambience), is room code.
 
 **Gen 2 (WP-150, 2026-12-10): the `MMFW` sounds.** *Jinx* stores its sounds raw, as DPCM or compressed ([mmfw-sounds](formats/mmfw-sounds.md)).

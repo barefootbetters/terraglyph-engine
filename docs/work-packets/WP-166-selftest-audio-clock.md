@@ -5,7 +5,7 @@ title: "WP-166: The self-test's audio clock (Gen 1)"
 
 # WP-166: The self-test's audio clock (Gen 1)
 
-**Status:** 🚧 Executed 2026-12-19, D1 = A (Jeff). Pre-flight [READY](../reference/pre-flight-WP-166-2026-12-19.md). Fork [#166](https://github.com/barefootbetters/scummvm/pull/166) accepted by Jeff and green; waits on the merges.
+**Status:** ✅ Done 2026-12-19, D1 = A (Jeff). Fork PR [barefootbetters/scummvm#166](https://github.com/barefootbetters/scummvm/pull/166) merged as `5d7f10a5dc`; docs #468 as `0b0398a`. Pre-flight [READY](../reference/pre-flight-WP-166-2026-12-19.md).
 **Phase:** 5 (tooling: the self-test gate)
 **Depends on:** WP-147 ✅ (the gate)
 **Unblocks:** nothing named. A gate that doesn't fail on a slow runner.
@@ -207,10 +207,14 @@ With D1 = B: the draft's docs PR merged.
 ## Result
 
 Executed 2026-12-19 per
-[EC-040](../execution-checklists/EC-040-selftest-audio-clock.md), D1 = A.
-All seven criteria are met. Fork PR
+[EC-040](../execution-checklists/EC-040-selftest-audio-clock.md), D1 = A;
+closed the same day. All seven criteria are met. Fork PR
 [barefootbetters/scummvm#166](https://github.com/barefootbetters/scummvm/pull/166)
-(`fc150c22dc`, off `2c48b4f63f`); this docs PR carries the rest.
+(`fc150c22dc`, off `2c48b4f63f`) merged as `5d7f10a5dc`; docs PR
+[barefootbetters/terraglyph-engine#468](https://github.com/barefootbetters/terraglyph-engine/pull/468)
+merged as `0b0398a`. The merge's own gate run, 50559655312, passed with 0 lines
+changed in all three titles against the accepted run, and saved
+`5d7f10a5dc`'s baseline.
 
 | # | Criterion | Status | Evidence |
 |---|---|---|---|
