@@ -1125,6 +1125,38 @@ application's `0x30`, `theServantsChamberSceneWithoutDaphne` (838, room
 820). Both are scene `0x12`. [The Servants Chamber](#the-servants-chamber)
 maps the two rooms.
 
+**The scenes** (WP-168). The switch at `0x403D30` takes scenes 0 to 51
+(`cmp eax, 0x33`). Each room's case pushes one of the application's fields
+to `0x419DB0`, then to `0x44DF40`. Observed (code):
+
+| Scene | Case | Field | Room |
+|---|---|---|---|
+| 13 | `0x403A67` | flag 86 set: `0x0C` (`0x403A99`); clear: `0x08` (`0x403B06`) | the Souvenir shop, without or with Joseph |
+| 14 | `0x402AD1` | `0x10` | the Pyramid Center |
+| 15 | `0x403B5A` | `0x14` | the Pyramid Entrance |
+| 16 | `0x4029EC` | flag 78 set: `0x1C` (`0x402A1D`); clear: `0x18` (`0x402A84`) | the Pyramid Interior, without or with Daphne |
+| 17 | `0x402B3A` | `0x20` | the chase |
+| 18 | `0x402BA3` | flag 78 set: `0x30`; clear: `0x2C` | the Servants Chamber |
+| 21 | `0x402984` | `0x04`, no flag | the Town |
+| 31 | `0x403194` | `0x68` | the Dig Site |
+| 34 | `0x403350` | `0x6C` | the Sphinx Front |
+| 35, 36 | `0x403BCA`, `0x4033BC` | `0x7C`, `0x80` | the Sphinx's interior and hidden chamber |
+
+Case 27 (`0x40305B`) builds the boat trip from `0x60`, and 19 (`0x403984`)
+the Food Fight from `0x40`, a type of its own. Cases 23, 25, 26, 29, 32 and
+37 build a `0x7C`-byte scene from `0x3C`, `0x4C`, `0x50`, `0x64`, `0x78`
+and `0x84`: the mini-games, not rooms. The other room cases (20, 22, 24,
+28, 33) test a flag or the game state first and aren't traced.
+
+**Scene 21, the Town.** Case `0x402984` reads no flag: the application's
+`0x04`, `theTownScene` (539), whose room is `theTownCommonInfo` (538).
+[The Town](#the-town) maps it.
+
+```
+Mummy.mms  0x0117F3  E5 FD FF FF   application 0x04: -539 theTownScene
+           0x052F95  E6 FD FF FF   539: -538 theTownCommonInfo
+```
+
 ### `CommonInteractionScene` (10-byte tagged records)
 
 The room base, `CommonInteractionScene` (constructor `0x4353C0`, vtable
@@ -1141,7 +1173,7 @@ unless the table says files.
 | 4 | `0x435B75` | `ExitSequenceSet` | the entrances, by the scene before (`+0x94`) | code |
 | 5 | `0x435D4D` | `ExitSequenceSet` | the exits' sequences, by scene (`+0xAC`): [the exits](#the-exits) | code, files |
 | 6 | `0x435E37` | number | the first arrival's sequence ID (`+0xC4`) | code |
-| 7 | `0x436937` | number | a sequence ID (`+0xC8`) a clickable's click plays by chance: [the clicks](#the-states-and-the-clicks). In 3 rooms, not the Game Center | code |
+| 7 | `0x436937` | number | a sequence ID (`+0xC8`, −1 without the tag) a clickable's click plays by chance: [the clickables' chance](#the-clickables-chance). In 3 rooms: the Town (0), the Pyramid Entrance (0) and the Sphinx Front (245) | code, files |
 | 8 | `0x435EA3` | `Clickable` | the clickables (`+0xD4`) | code, files |
 | 9 | `0x436020` | `ToolbarScene` | [the toolbar](#the-toolbar) (`+0xF0`) | code, files |
 | 10 | `0x4360B1` | `PictureObject` | still pictures (`+0xE0`, count `+0xD8`), shown or hidden by ops 13 and 14 | code, files |
@@ -1210,7 +1242,7 @@ reads its sound from the next step, which must be op 1. Observed (code).
 | 2, 3 | avatar ID; label | the avatar's vtable `+8` (`0x42F410` → `0x441A10`): back to its rest label, then to this label | 371 |
 | 4 | film | plays a [film](mmfw-films.md) in place of the room (`0x440F30`) and waits (`+0x3A`) ([below](#a-film-or-an-animation-in-place-of-the-room)) | 102 |
 | 5 | `Animation` | plays it in place of the room (`0x439E30`) and waits (`+0x3B`) | 5 |
-| 6, 3 | ID; label | an `AnimationObject` by ID (`0x437D20`) to a label (`0x4064C0`) | 3 |
+| 6, 3 | ID; label | `0x440740` (WP-168): the room's `AnimationObject` with the ID (`0x437D20`: `+0xEC`, count `+0xE4`, pairs of ID and player), sent to the next step's label (`0x4064C0`); one step more (`INC [ESI+0x30]`), as op 0 passes its op 1; no wait. An ID the room hasn't returns 0, and the game calls through it: undefined. [The ghost](#the-ghost) | 3 |
 | 7 | item | the scene's vtable `+0x38` (`0x401EC0`): an item given, and the toolbar opened or refreshed ([the ops](#the-ops)) | 10 |
 | 8 | item | the scene's vtable `+0x3C` (`0x4020C0`): an item taken ([the ops](#the-ops)) | 9 |
 | 9 | scene | the application's vtable `+0x6C`: the room left for the scene | 41 |
@@ -1421,9 +1453,11 @@ engine uses 0.
 | picture or animation | `0x44DD30` → `0x43ECB0` | not reset | (0, 1, –, –, ID, –) | one of tag 18's sequences for the ID (`0x437C40`) |
 
 **A clickable** (`0x43E6B0`). A draw of 0 to 100 from the room's generator
-(`+0x140`, `0x42B950`), always. If tag 7 is set and the draw is under the
-stage's chance for the level (`0x43CFE0`: the stage's `+0x13C` to `+0x13E`
-by slot 3), tag 7's sequence plays. Otherwise, if its animation is held at
+(`+0x140`, `0x42B950`), always. If tag 7 is set (`+0xC8` isn't −1) and the
+draw is under the stage's chance for the level ([the clickables'
+chance](#the-clickables-chance)), tag 7's sequence plays through the
+sequence state (`+0x1E0`, `0x43E180`), at rest or not. Otherwise the idle
+timer is reset (`0x42FEC0`), and, if its animation is held at
 rest (`0x406550`), it plays label *n* + 2 (`0x431CF0`), and *n*, from 0,
 goes up by 1 and back to 0 at the record's count. A Game Center clickable's
 count is 3 and its animation has labels 1, 2, 3, 4 and 32767, so its clicks
@@ -1437,6 +1471,35 @@ on 5 with no item held (tags 0 = 0 and 3 = 5): sequence 64,
 op 33; op 7, item 7; op 14 on 5 and on 35; flag 87 ← 1. On each later
 arrival the startup pool's `GCStartupIfHaveStatueLogic` (486, flag 87 == 1)
 runs sequence 49 silently: `14 35; 14 5`.
+
+### The clickables' chance
+
+Traced for WP-168. Observed (code) unless it says otherwise.
+
+- `0x43CFE0` reads the game state's slot 3, the level (`0x430E50`): 0
+  gives the stage's `+0x4F0`, 1 `+0x4F4`, anything else `+0x4F8`.
+- The stage's constructor, `0x43C650`, opens its fourth argument into
+  `+0x1A8` (`0x419AA0`, `0x419B70`). Unless that is −1, it walks the list
+  at its offset 0 into `+0x4DC` (the no-snack lines), and reads offsets 4,
+  8 and 12 into `+0x4F0`, `+0x4F4` and `+0x4F8` (`0x43C826` to
+  `0x43C84F`). Offset 16 goes into `+0x500`, the main menu's sound.
+- Its one caller, `0x402480` (at `0x4024C5`), reads the application's field
+  `0xC0` (`0x419DB0` with `0xC0`) and pushes it as that argument. In
+  *Jinx* the field is `theCommonApplicationData` (1665).
+
+So the chance is 5 at Spooky, 10 at Spookier and 20 at Spooktacular: a
+click on a clickable with tag 7 plays its sequence on 5, 10 or 20 draws in
+101. Activity Challenge's `theCommonApplicationData` (378) has 0, 0 and 0,
+and none of its rooms has tag 7.
+
+```
+Mummy.mms  0x0118AF  7F F9 FF FF   application 0xC0: -1665 theCommonApplicationData
+           0x0D896F  81 F9 FF FF 05 00 00 00 0A 00 00 00 14 00 00 00 C1 03 00 00
+                     1665: -1663, then 5, 10, 20, 961
+```
+
+The engine logs the three at `resource` level 3, one "chance" line for each
+`CommonApplicationData`, as `Get-MmfwScript.ps1` prints them.
 
 ### The exits
 
@@ -1546,14 +1609,20 @@ archive whose application is `MummyApplication` or `BonusApplication`):
 - since WP-167: op 17's and 18's ID is a sequence in the sets of each room
   whose sets hold the sequence, and a `GenericScene`'s one record is its
   room, a `CommonInteractionScene`. *Jinx* has 28 `GenericScene`s and
-  Activity Challenge one, each with 0 faults.
+  Activity Challenge one, each with 0 faults;
+- since WP-168: op 6's ID is an `AnimationObject` of each room whose sets
+  hold the sequence; a room's tag 7, unless −1, is a sequence of its sets;
+  and a `CommonApplicationData`'s three chances are each 0 to 100.
 
 It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 …", the MD5 of the records as `-Name` prints them, joined by newlines.
 `CharacterWithSound`, checked since WP-158, has rows of its own in
 `<archive>.clicks.csv`, so the 17 types' rows stay as they were.
 `GenericScene` too: `<archive>.generic.csv` has index, name, type and
-"room *n* *name*", and the earlier CSVs don't change.
+"room *n* *name*", and the earlier CSVs don't change. And
+`CommonApplicationData` (WP-168): `<archive>.chance.csv` has its three
+chances, "Spooky *a*, Spookier *b*, Spooktacular *c*", each also printed as
+a "chance" line.
 
 `-Idle <seed>,<ticks> -Name <room>` prints the idle timer's draws for a
 room from a generator seeded with *seed*: each tick's fidget avatar, or its
@@ -1915,6 +1984,112 @@ The Pyramid Interior (16) is the only room with an exit to 18, in both its
 rooms; its entrance set has 201 from 18. The exit to 16 plays 243 or 244
 (221 without Daphne), then the room leaves for scene 16. A `GenericScene`'s
 exit is `0x43E3F0` alone: no Scooby Snack rule.
+
+## The Town
+
+Scene 21 of *Jinx*, mapped for WP-168: the Game Center's exit with no
+Scooby Snack gate, so the first room a new player walks to. Observed (code,
+files) unless it says otherwise.
+
+### The room
+
+`theTownCommonInfo` (538), 20 records:
+
+| What | Value |
+|---|---|
+| Background, music | `Mummy.MMP` 41 `BKGD_TownCenter.PICT`; `Mummy.MMA` 1139 `Bizarre.aif` |
+| Gang (505) | all five: Daphne (ID 3) at (484, 270), layer 301; Fred (2) (423, 253), 701; Scooby (1) (220, 296), 601; Shaggy (4) (375, 242), 401; Velma (5) (317, 272), 501; each with its outdoor dialog (218 to 226) |
+| Still picture (537) | ID 20, `TCscoobyCart_Mask` (`Mummy.MMP` 1951, 121 × 140, flags `0x09`), at (98, 340), layer 801, in front of the gang; no hint, cursor 100 |
+| Animation (535) | ID 34, `GSmummy_TC` (502), layer 201: [the ghost](#the-ghost) |
+| Clickable (536) | ID 2, `TCclickPharoah` (501), layer 201, three click labels: 2, 3, 4, 2… |
+| Tag 7 | sequence 0, `theTownCenterSequenceGhostScared` (527) |
+| First arrival (tag 6) | 332, `theTownCenterSequenceFirstArrival`: Daphne to label 27, film `Mummy.MMF` 9 `TCfirstEntry` (`0x0BB80009`) |
+| Sets (tag 23) | 532 (the Town's 22) and 442 (the gang's 10 outdoor timeouts) |
+| Idle timer | lines 405; sequences 436 (the outdoor set's) and 533 (164, 165) |
+| Wrong item | 399, the gang's |
+| Logic, startup | none |
+
+With no logic pool, a click on one of the gang is [its
+answer](#an-avatars-answer). The five use their `_A` animations, which all
+have label 244; `Daphne_A` has 27. `theTownCenterTimeoutStatements` (534,
+four lines) has no reference to it anywhere in `Mummy.mms`.
+
+```
+           0x052E9D  22 00 00 00 C9 00 0A FE FF FF 64 00 00 00
+                     535: ID 34, layer 201, -502 GSmummy_TC, cursor 100
+           0x052EAB  02 00 00 00 C9 00 03 00 0B FE FF FF
+                     536: ID 2, layer 201, 3 click labels, -501 TCclickPharoah
+           0x052E75  A4 00 00 00 A5 00 00 00   533: sequences 164, 165
+           0x052F8B  07 00 00 00 00 00 00 00 00 00   538: tag 7, sequence 0
+```
+
+### The exits and entrances
+
+`theTownExits` (504), 22 bytes each: the scene, the region, the layer,
+the hint and the cursor.
+
+| To | Region | Hint | First time (flag), then | What plays |
+|---|---|---|---|---|
+| 12, the Game Center | (538, 303)–(640, 480) | `HD.MMA` 425 | 345 (56), then 346 | Fred and Scooby talk, then three of the gang go |
+| 22, the Rug Booth | (310, 172)–(561, 290) | 451 | 347 (57), then 348 | Daphne and Fred talk, then go |
+| 24, the Pizzeria | (177, 260)–(299, 390) | 449 | 349 (58), then 350 or 351 | three lines each |
+| 19, the Food Fight | (0, 315)–(150, 420), layer 901 | 479 | 352 (55), then 353 | 352 stops the music for film `Mummy.MMF` 1 `FFfirstEntry`, then plays it again |
+
+The first-time exits are 530; the exit sets 531. The entrances (528):
+from 12, any of 334 to 338 at random, with no first-time flag (`0x437BB0`,
+case 2); from 22, 340; from 24, 342; from 19, 343 the first time (529:
+flag 54, film `Mummy.MMF` 0 `FFendGame`), then 344. A new player's first
+visit is 332, the first arrival.
+
+```
+           0x052495  13 00 00 00 00 00 3B 01 96 00 A4 01 85 03 DF 01 10 27 9F 00 00 00
+                     504: scene 19, (0, 315)-(150, 420), layer 901, hint HD.MMA 479, cursor 159
+           0x052D55  13 00 00 00 36 00 00 00   529: scene 19, flag 54
+```
+
+### The ghost
+
+A click on the Pharaoh plays tag 7's sequence on a draw under [the
+chance](#the-clickables-chance): 20 in 101 at Spooktacular.
+`theTownCenterSequenceGhostScared` (527), 19 steps:
+
+1. op 13 34: the ghost shown;
+2. op 6 34, label 20: the ghost to its label 20;
+3. op 34, 1,200 ms; op 16, the music stopped;
+4. op 2 for each of the gang (3, 2, 5, 1, 4), label 244, their scared label;
+5. op 34, 1,300 ms; op 5 `GStownCenter` (503, 1,977 steps) in place of
+   the room;
+6. op 15, the music again; op 9 12: the room leaves for the Game Center,
+   whose entrance from 21 plays.
+
+`GSmummy_TC` has labels 1, 2, 20 and 32767. Label 1's frame hides all five
+sprites (layer −1), and the animation starts there, so the ghost is
+"shown" from the arrival but draws nothing until op 6 sends it to 20.
+Label 2's frame hides them too.
+
+`0x4064C0`, which op 6 and a clickable's label (`0x431CF0`) both call,
+sends the animation to the label (its vtable `+0x20`), then re-arms its
+timer (`+0x14`): `0x423D70` if the timer has never run (`+0x10` is 0),
+which starts it now, else `0x423E00` with 0, which sets the next frame for
+now. Neither holds: the label's first frame runs at once.
+
+The Pyramid Entrance and the Sphinx Front each have a ghost-scared
+sequence too (600 and 1278), with op 6 on their own animation 34, label
+20. Those rooms aren't built.
+
+```
+           0x052C4F  0D 00 22 00 00 00 00 00 00 00 06 00 22 00 00 00 00 00 00 00
+                     03 00 14 00 00 00 00 00 00 00
+                     527: op 13 34; op 6 34; op 3 20
+```
+
+### The way in and out
+
+The Game Center's exit to 21 (453) opens the Town; it has no Scooby Snack
+gate. The Town's exit to 12 goes back, as does the ghost's op 9. The exits
+to 19, 22 and 24 lead to scenes the engine doesn't build: each plays its
+sequence, then the main menu comes back with the player signed in and saved
+(WP-168 D2).
 
 ## The mystery
 
@@ -2526,7 +2701,9 @@ Mummy.mms  0x0BDBD5  FF FF FF FF EF F9 FF FF EE F9 FF FF ED F9 FF FF
                      0C 00 00 00 00 00 00 00 00 00     step 4: op 12
 ```
 
-The Servants Chamber's (WP-167) are in [its section](#the-servants-chamber).
+The Servants Chamber's (WP-167) are in [its section](#the-servants-chamber),
+and the Town's (WP-168) in [its](#the-town) and in [the clickables'
+chance](#the-clickables-chance).
 
 ## The routines
 
@@ -2660,19 +2837,31 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x44DF40`, `0x455870` | `GenericScene`'s constructor (WP-167, vtable `0x479490`), its destructor |
 | `0x402BA3`, `0x430E40` | scene 18's case; flag 78 read |
 | `0x438320`, `0x438420`, `0x438490` | ops 17, 18 and 19: the room's idle sequences added to, taken from, emptied |
+| `0x403D30`, `0x402984` | the application's scene switch; scene 21's case, the Town (WP-168) |
+| `0x440740`, `0x437D20` | op 6; the room's animation object by ID (WP-168) |
+| `0x4064C0`, `0x423D70`, `0x423E00` | an animation to a label: its vtable `+0x20`, then its timer started, or set for now (WP-168) |
+| `0x43E6B0`, `0x43CFE0` | a clickable's click; the stage's chance for the level (WP-168) |
+| `0x402480`, `0x43C650` | the stage's constructors: the application's `0xC0` passed in; its chances read from it (WP-168) |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
-- What sequence ops 6 and 21–28 do in a room: none of the Game Center's
-  or the Servants Chamber's sequences uses them.
+- What sequence ops 21–28 do in a room: none of the Game Center's, the
+  Servants Chamber's or the Town's sequences uses them.
+- What the game does with an op 6 whose ID the room hasn't: `0x437D20`
+  returns 0 and the game calls through it. No sequence on hand does; the
+  engine warns and does nothing.
+- What the game does when tag 7 names a sequence the room's sets haven't:
+  none on hand does. The engine warns and the click plays the clickable's
+  label.
+- Why `theTownCenterTimeoutStatements` (534) exists: no record points to
+  it.
 - Op 18 with an ID the list hasn't: `0x438420` copies from index −1,
   undefined. No sequence on hand has op 18; the engine warns and does
   nothing.
 - A `LipsPicture`'s second byte and a `Dialog`'s first u32.
-- `theCommonApplicationData`'s fields 4, 8 and 12 (5, 10 and 20), and
-  `RawPictureList`'s u16 and last u32: the toolbar reads none of them.
+- `RawPictureList`'s u16 and last u32: the toolbar reads neither.
 - The order in which the toolbar's pieces are drawn over the room: the
   engine draws its viewport above the room (Inferred), each piece by its
   own layer, clipped to the viewport.

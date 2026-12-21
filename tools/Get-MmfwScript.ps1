@@ -67,6 +67,13 @@
          and 18's ID (0x438320, 0x438420: a sequence added to, or taken
          from, the room's idle list) is a sequence in the sets of every
          room whose sets hold the sequence.
+     17. the Town's (WP-168), Gen 2 only: in check 11, each op 6's ID
+         (0x440740, 0x437D20: an animation object sent to a label) is an
+         AnimationObject of every room whose sets hold the sequence, and
+         each room's tag 7 (0x43E6B0: the clickables' sequence by chance),
+         if it isn't -1, is a sequence of its sets; each
+         CommonApplicationData's three chances (offsets 4, 8 and 12, read
+         by 0x43C650 and picked by level by 0x43CFE0) are 0 to 100.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -125,6 +132,10 @@
     And <archive>.generic.csv (WP-167): Index, Name, Type and Fields, one row
     for each GenericScene that passes. The engine's level-3 "generic scene"
     lines give the same text.
+
+    And <archive>.chance.csv (WP-168): the same for each CommonApplicationData
+    that passes, its Fields the three chances by level. Each is also printed
+    as the engine's level-3 "chance" line gives it.
 
     -Mystery replays the mystery Jinx's 0x4013E0 draws for a level, from the
     seeds the engine logged, and prints the engine's "mystery:" line:
@@ -1057,6 +1068,37 @@ public class ScriptArchive {
         return rows;
     }
 
+    // One line for each CommonApplicationData (WP-168), as the engine logs it
+    // at resource level 3: the clickables' chances of tag 7's sequence by
+    // level. The stage's constructor (0x43C650) reads offsets 4, 8 and 12
+    // into +0x4F0 to +0x4F8; 0x43CFE0 picks one by the game state's slot 3;
+    // 0x43E6B0 plays tag 7's sequence when a draw of 0 to 100 is under it.
+    // Gen 2 only, as RoomRows(). Faulted objects get no line.
+    public List<string[]> ChanceRows() {
+        List<string[]> rows = new List<string[]>();
+        if (!IsGen2())
+            return rows;
+        string[] levels = { "Spooky", "Spookier", "Spooktacular" };
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || o.Type != "CommonApplicationData")
+                continue;
+            if (TypeSizes[o.TypeIndex] < 20 || o.Records < 1) {
+                o.Fault = o.Records + " records of " + TypeSizes[o.TypeIndex] + " bytes, not one of 20";
+                continue;
+            }
+            List<string> parts = new List<string>();
+            for (int k = 0; k < 3 && o.Fault == ""; k++) {
+                int c = Field(o, 0, 4 + 4 * k);
+                if (c < 0 || c > 100)
+                    o.Fault = "the chance at level " + k + " is " + c + ", not 0 to 100";
+                parts.Add(levels[k] + " " + c);
+            }
+            if (o.Fault == "")
+                rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, string.Join(", ", parts) });
+        }
+        return rows;
+    }
+
     // Replay Jinx's mystery (0x4013E0) at a level from the seeds the engine
     // logged, in the order it used them, and give the line it logs (WP-156).
     // culprit is the culprit setting's name, or "" for a draw.
@@ -1432,6 +1474,11 @@ public class ScriptArchive {
                 for (int r = 0; r < p.Records; r++)
                     shown.Add(Field(p, r, 0));
             }
+        // The IDs op 6 may name (0x437D20; WP-168): its animations alone.
+        HashSet<int> anims = new HashSet<int>();
+        foreach (ScriptObject p in TagObjects(room, 11))
+            for (int r = 0; r < p.Records; r++)
+                anims.Add(Field(p, r, 0));
         // Its lines' avatars (tags 12, 14, 16; WP-158).
         foreach (int tag in new[] { 12, 14, 16 })
             foreach (ScriptObject s in TagObjects(room, tag)) {
@@ -1447,6 +1494,10 @@ public class ScriptArchive {
         for (int r = 0; r < room.Records && f == ""; r++)
             if (Tag(room, r) == 6)
                 f = want(Field(room, r, 2), "tag 6");
+            // Tag 7 (+0xC8; WP-168): the sequence a clickable's click plays by
+            // the stage's chance (0x43E6B0), unless -1.
+            else if (Tag(room, r) == 7 && Field(room, r, 2) != -1)
+                f = want(Field(room, r, 2), "tag 7");
         foreach (int tag in new[] { 4, 5, 15, 17 })
             foreach (ScriptObject s in TagObjects(room, tag)) {
                 if (s.Fault != "")
@@ -1510,6 +1561,12 @@ public class ScriptArchive {
                     !SeqFaults.ContainsKey(si))
                     SeqFaults[si] = "step " + r + ": op " + Tag(s, r) + " names sequence " + Field(s, r, 2) + ", which room " + room.Index +
                         " " + room.Name + "'s sets don't have";
+                // Op 6 (0x440740; WP-168): an animation object (0x437D20) of
+                // every room whose sets hold the sequence. For one the room
+                // hasn't, 0x437D20 returns 0 and the game calls through it.
+                if (Tag(s, r) == 6 && !anims.Contains(Field(s, r, 2)) && SeqFaults != null && !SeqFaults.ContainsKey(si))
+                    SeqFaults[si] = "step " + r + ": op 6 names animation object " + Field(s, r, 2) + ", which room " + room.Index + " " +
+                        room.Name + " doesn't place";
             }
         }
         return "";
@@ -2306,6 +2363,7 @@ if ($Name) {
         $null = $a.RoomRows($near)
         $null = $a.ToolbarRows($near)
         $null = $a.GenericRows($near)
+        $null = $a.ChanceRows()
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -2348,6 +2406,7 @@ $rows = foreach ($f in $files) {
     $clicks = $a.ClickRows
     $toolbar = $a.ToolbarRows($near)
     $generic = $a.GenericRows($near)
+    $chances = $a.ChanceRows()
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -2355,6 +2414,7 @@ $rows = foreach ($f in $files) {
     foreach ($x in $a.EndJumps) { Write-Host "note $($f.Name) $x, which no frame has, so the animation ends there" }
     foreach ($x in $a.RoomNotes) { Write-Host "note $($f.Name) $x" }
     if ($a.ToolbarNote) { Write-Host "note $($f.Name) $($a.ToolbarNote)" }
+    foreach ($x in $chances) { Write-Host "chance $($f.Name) $($x[0]) $($x[1]) $($x[2]) $($x[3])" }
     $bad += $failed.Count + $a.AnimFaults.Count
     if (-not $NoCsv) {
         $dir = if ($OutDir) { $OutDir } else { $f.DirectoryName }
@@ -2395,6 +2455,9 @@ $rows = foreach ($f in $files) {
         $generic | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.generic.csv')) -NoTypeInformation -Encoding utf8
+        $chances | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.chance.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -2418,6 +2481,7 @@ $rows = foreach ($f in $files) {
         Suspects = "$($suspects.Count)/$(@($a.Objects | Where-Object Type -EQ 'SuspectsAndCluesScene').Count)"
         Diary    = "$($diary.Count)/$(@($a.Objects | Where-Object Type -EQ 'DiaryScene').Count)"
         Generic  = if ($a.IsGen2()) { "$($generic.Count)/$(@($a.Objects | Where-Object Type -EQ 'GenericScene').Count)" } else { 'Gen 3' }
+        Chances  = if ($a.IsGen2()) { "$($chances.Count)/$(@($a.Objects | Where-Object Type -EQ 'CommonApplicationData').Count)" } else { 'Gen 3' }
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }
