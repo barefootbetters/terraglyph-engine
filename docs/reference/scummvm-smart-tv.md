@@ -791,6 +791,16 @@ let go, and within 300 ms press and hold it again, and the pointer moves 4× as
 fast until you let go. The [Hotspot Magnet](hotspot-magnet-plan.md), still in
 development, is meant to jump the pointer between hotspots.
 
+**The test build and the Hotspot Magnet.** The test build opens its tools on
+up, down, up, down, left, right, left, right, pressed within 10 seconds. With
+Hotspot Assist on, the arrows jump between hotspots, so those eight presses can
+come up in play: the tools open and the last right isn't passed to the game.
+BACK returns to the game. The app checks the keys before the game sees them,
+and doesn't know which mode the game is in; standing the gesture down in Magnet
+mode would need a new call from the engine to the app, so it's left as is
+([WP-162](../work-packets/WP-162-hotspot-magnet-input.md), H15). Release builds
+have no gesture.
+
 A pointer device still works, and is quicker over a long session:
 
 ![The TCL's "Searching for accessories…" screen under Settings → Remotes & Accessories, which pairs a Bluetooth controller, mouse or keyboard.](images/pair-controller.png)
