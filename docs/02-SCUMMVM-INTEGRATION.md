@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, the toolbar's Suspects and Clues scene since WP-160, and the films since WP-161; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, the toolbar's Suspects and Clues scene since WP-160, the films since WP-161, the toolbar's Diary since WP-163, and the Servants Chamber by the console's `scene_go 18` since WP-167; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -230,6 +230,12 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
   - the room check is identical (69 and 53 rooms);
   - the other script checks are identical but for the clue the profile check imports, which comes from the clock-seeded random source.
   - Fork commit [`c20eefa4ad`](https://github.com/barefootbetters/scummvm/commit/c20eefa4ad).
+
+**WP-166 (2026-12-19): the self-test's audio clock.**
+
+- **Why.** The Gen 1 self-test runs its ticks as fast as the machine goes, but its clips played on the audio device's mixer, which ends them in wall-clock time. So the four-stream refusals, when a character stopped talking, the lip-sync position and the music group's next track depended on the runner's speed, and a slow run failed the gate twice.
+- **In the engine.** `Sound::setTickClock()` plays the self-test's clips through an `Audio::MixerImpl` of `Sound`'s own; `tickClock()` pulls one tick of samples from it (1,225 frames at 44,100 Hz). Elapsed time is counted in ticks, since `Channel::getElapsedTime()` adds the wall clock. Every path that ticks the self-test ticks the clock; the game plays on the device's mixer as before ([self-test](reference/self-test.md#the-audio-clock)).
+- **Self-test.** The baseline moved once, on Jeff's accept: *Showdown* 22,775 lines changed and 2,633 added, *Phantom* 1,816 and 1,001, nearly all lip-sync lines and the music group's turns. *Jinx* is unchanged.
 
 Which sounds play when, beyond the exit scenes (room music, ambience), is room code.
 
@@ -344,6 +350,34 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **Escape** (D1) runs the rest of the sequence silently, as `0x4401A0` does: items, clues, flags, music and scene changes still happen. ScummVM's Skip action sends it, from the key or a gamepad's Y.
 - **Self-test.** At `resource` level 3, a `film` line for each of the 76, then `film check`; each equals the probe's `films.csv` row. At `graphics` level 3, the passes of WP-157 and WP-160 play their films, and the films pass (`films pass`) comes after WP-160's lines. Ten *Jinx* lines go: nine "isn't played" warnings and the first visit's summary.
 - **Console.** `film_info <archive> <film>` gives a film's facts; `film_play <film>` plays one in the open room. `seq_play` goes through the room's sequence state, so the idle timer can't take its place.
+
+**Gen 2 (WP-163, 2026-12-18): the Diary, scene 11.**
+
+- **The scene** (`MmfwDiaryScene` in `mmfw/input.{h,cpp}`, [format](formats/mmfw-scripts.md#the-diary)) is a button scene, built from `theDiaryScene`. Button 0's three pictures are a copy of the room's last frame, toolbar and all; button 1 is the book's right edge. The page player runs `TDdiary` from the five pages' labels and holds at key 0; each page's voice plays as speech.
+- **The clicks.** Button 1 plays the next page and wraps after the fifth (D1). Button 0 and Escape go back to the scene the Diary was opened from, which plays no entrance. The toolbar's Diary button leaves the room for scene 11, in place of WP-159's warning.
+- **The mouse.** `TDdiary`'s sprites take the mouse and answer with nothing, as `0x412A40` does, so a click on the book does nothing. The button scene's hit threshold is now per scene: the Diary hits on alpha 1 and up, the game's `0xFE` (`0x43C650` → `0x4251C0`); the other button scenes keep 255.
+- **Self-test.** At `resource` level 3, a `diary` line for `theDiaryScene`, then `diary check`; it equals the probe's `diary.csv` row. At `graphics` level 3, the Diary's pass (`diary pass`), after WP-161's lines. 12 *Jinx* lines change: WP-159's three "scene 11 isn't built" lines go, and the toolbar pass's clicks after the Diary renumber.
+- **Console.** `mms_info` prints `DiaryScene` and `PageSetList` records. `seq_play theServantsChamberSequenceYesDaphneDiarySelected` in the Game Center gives the Diary, once the room is at rest.
+
+**Gen 2 (WP-164, 2026-12-19): one hit test, the game's.**
+
+- **The test** (`mmfwPixelHits()` in `mmfw/picture.{h,cpp}`, [format](formats/mmfw-scripts.md)) is the game's `0x425040` with the stage's threshold, `0xFE`: a point hits when it is inside the picture and the picture has no alpha mask or the pixel isn't wholly clear.
+- **Who calls it.** The room's `hitsAt()` (was `opaqueAt()`, which already tested this way) and so the toolbar; every button scene's `hitTest()` and `findPoint()`; the Diary's blocking layers; and the Sound scene's knob, which is a picture's sprite in the game (`0x433150` → `0x425270`). The per-scene `_hitAlpha` is gone: the main menu, Quit, Sound, Sign In, Level and Suspects and Clues no longer hit on alpha 255 only.
+- **Self-test.** 16 *Jinx* lines change, each a click point that moves left onto a soft edge: the Sound scene's vase, and Suspects and Clues' vase and six clues. No screen MD5 changes.
+
+**Gen 2 (WP-165, 2026-12-19): a sprite with no mouse region blocks.**
+
+- **The rule** ([format](formats/mmfw-scripts.md#the-mouse)): the game asks sprites from the top layer down, and one that hits with no region answers with nothing (`0x412A40`), so no button under it hears the click.
+- **In the engine.** A button scene's extra picture carries `Layered::blocks`, set by the game's sprite class, and `MmfwButtonScene::hitTest()` honours it in every scene; the Diary's `_layersBlock` is gone. Quit's animation, the Diary's pages and Sign In's letters and bar block; the Sound scene's knobs and a clue's text don't. `MmfwRoom::hitTest()` asks only regions, since every sprite it draws while it takes clicks has one or never hits.
+- **Self-test.** No line changes in any title.
+
+**Gen 2 (WP-167, 2026-12-20): the Servants Chamber, scene 18, and `GenericScene`.**
+
+- **The room scene** ([format](formats/mmfw-scripts.md#the-servants-chamber)). `runGameCenterScene` is now `runRoomScene`, which runs the Game Center and any built `GenericScene`; `findGenericRoom` reads scene 18's flag 78 and the application's `0x2C` (with Daphne, 821) or `0x30` (without, 838), as case `0x402BA3` does. Scene 18 is the one `GenericScene` built; the 27 others stay unbuilt.
+- **Ops 17, 18 and 19** change the room's idle sequences, the list tag 17 fills: 17 adds an ID (and warns when the room's sets haven't it, adding it anyway, as the game does), 18 takes the first equal one out (and warns and does nothing when there is none, the game's index −1 case), 19 empties it.
+- **The snack** sets flag 5 in the Game Center only (`0x44DEC0`); a `GenericScene`'s is `0x438260` alone. **The exit** to the Pyramid Interior, scene 16, plays its sequence, then the main menu comes back with the player signed in (D2), as the Game Center's unbuilt exits do.
+- **Console** (D1). `scene_go <scene> [<from>]` opens a built room scene from an open room, as if arriving from `<from>` (16 by default); `item_give <item>` gives an item as op 7 does, so 2 with 5 held makes the rubbing, 6.
+- **Self-test.** At `resource` level 3, a `generic scene` line for each of the 28 `GenericScene`s; each equals the probe's `generic.csv` row. At `graphics` level 3, the Servants Chamber's pass (`servants chamber pass`), after WP-163's lines. No earlier line changes; *Jinx* gains 1,984.
 ---
 
 ## 7. Video playback (Bink)

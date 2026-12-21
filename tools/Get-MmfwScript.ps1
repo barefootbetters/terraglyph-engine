@@ -57,7 +57,16 @@
      14. each SuspectsAndCluesScene (WP-160): its pictures, sounds, buttons
          and two lists of idle lines land, neither list is empty, its idle
          time is above 0, it has buttons 0 (done) and 6 to 11 (the clues),
-         and each suspect's button is one of its buttons.
+         and each suspect's button is one of its buttons;
+     15. each DiaryScene (WP-163): its three object fields land on a
+         ThreeStateButton list, an AnimationInstance and a PageSetList, its
+         buttons are IDs 0 and 1, and each page's label is one its
+         animation's frames carry;
+     16. each GenericScene (WP-167), Gen 2 only: one record, its field
+         landing on a CommonInteractionScene. And in check 11, each op 17's
+         and 18's ID (0x438320, 0x438420: a sequence added to, or taken
+         from, the room's idle list) is a sequence in the sets of every
+         room whose sets hold the sequence.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -108,6 +117,14 @@
     And <archive>.suspects.csv (WP-160): Index, Name, Type and Fields, one
     row for each SuspectsAndCluesScene that passes. The engine's level-3
     "suspects" line gives the same text.
+
+    And <archive>.diary.csv (WP-163): Index, Name, Type and Fields, one row
+    for each DiaryScene that passes. The engine's level-3 "diary" line gives
+    the same text.
+
+    And <archive>.generic.csv (WP-167): Index, Name, Type and Fields, one row
+    for each GenericScene that passes. The engine's level-3 "generic scene"
+    lines give the same text.
 
     -Mystery replays the mystery Jinx's 0x4013E0 draws for a level, from the
     seeds the engine logged, and prints the engine's "mystery:" line:
@@ -450,6 +467,9 @@ public class ScriptArchive {
         { "SuspectInformation", new[] { "8:snd" } },
         // The Suspects and Clues scene (WP-160).
         { "SuspectsAndCluesScene", new[] { "0:pict", "4:snd", "8:snd", "12:snd", "16:obj:ThreeStateButton", "20:obj:Sound", "24:obj:Sound" } },
+        // The Diary (WP-163): 0x449E70 reads 4, 8 and 0xC as objects, not 0.
+        { "DiaryScene", new[] { "4:obj:ThreeStateButton", "8:obj:AnimationInstance", "12:obj:PageSetList" } },
+        { "PageSetList", new string[0] },
     };
 
     public static string[] RefsOf(string type) {
@@ -636,6 +656,10 @@ public class ScriptArchive {
         { "LevelScene", 24 }, { "ClueList", 10 }, { "ClueInformation", 32 }, { "SuspectList", 10 }, { "SuspectInformation", 12 },
         // And the Suspects and Clues scene's (WP-160).
         { "SuspectsAndCluesScene", 32 },
+        // And the Diary's (WP-163).
+        { "DiaryScene", 16 }, { "PageSetList", 10 },
+        // And the rooms' other scene type (WP-167).
+        { "GenericScene", 4 },
         // And the rooms' (WP-157).
         { "GameCenterScene", 4 }, { "CommonInteractionScene", 10 }, { "Sequence", 10 }, { "SequenceSet", 8 }, { "ExitSequenceSet", 8 },
         { "SceneAndGameState", 8 }, { "Avatar", 10 }, { "AvatarInstance", 14 }, { "LipsPicture", 6 }, { "Dialog", 8 },
@@ -934,6 +958,103 @@ public class ScriptArchive {
             Named(Field(o, 0, 8), "snd", near) + ", " + Named(Field(o, 0, 12), "snd", near) + " buttons " +
             Named(Field(o, 0, 16), "obj:ThreeStateButton", near) + " idle " + Named(Field(o, 0, 20), "obj:Sound", near) + ", " +
             Named(Field(o, 0, 24), "obj:Sound", near) + " time " + Field(o, 0, 28);
+    }
+
+    // One line for each DiaryScene (WP-163), after SuspectsRows(), as the
+    // engine logs it at resource level 3. 0x449E70 needs buttons 0 (the room's
+    // picture) and 1 (the next page), and an AnimationInstance whose
+    // Animation passes; 0x449C50 plays each PageSetList record's u16 at 2 as a
+    // label of it, so each must be one its frames carry. Faulted objects get
+    // no line.
+    public List<string[]> DiaryRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || o.Type != "DiaryScene")
+                continue;
+            if (o.Records != 1) {
+                o.Fault = o.Records + " records, not 1";
+                continue;
+            }
+            string fault = "";
+            int bi = ObjectOf(Field(o, 0, 4)), ai = ObjectOf(Field(o, 0, 8)), pi = ObjectOf(Field(o, 0, 12));
+            if (bi < 0 || ai < 0 || pi < 0)
+                fault = "its " + (bi < 0 ? "buttons are" : ai < 0 ? "animation is" : "pages are") + " none";
+            List<int> ids = new List<int>();
+            for (int r = 0; fault == "" && r < Objects[bi].Records; r++)
+                ids.Add(Field(Objects[bi], r, 0));
+            ids.Sort();
+            if (fault == "" && string.Join(" ", ids) != "0 1")
+                fault = "its buttons are IDs " + (ids.Count == 0 ? "none" : string.Join(" ", ids)) + ", not 0 and 1";
+            ScriptObject inst = fault == "" ? Objects[ai] : null;
+            int ani = -1;
+            if (fault == "" && (inst.Fault != "" || inst.Records != 1))
+                fault = "its animation, object " + ai + ", " + (inst.Fault != "" ? "fails its own check" : "has " + inst.Records + " records, not 1");
+            if (fault == "") {
+                ani = ObjectOf(Field(inst, 0, 0));
+                if (ani < 0 || ani >= Objects.Length || Objects[ani].Type != "Animation" || Objects[ani].Fault != "")
+                    fault = "its animation instance, object " + ai + ", names no Animation that passes";
+            }
+            List<int> labels = null;
+            if (fault == "") {
+                int sprites, channels;
+                if (CheckAnimation(Objects[ani], near, out sprites, out channels, out labels) != "")
+                    fault = "its animation, object " + ani + " " + Objects[ani].Name + ", fails its own check";
+            }
+            List<int> pages = new List<int>();
+            if (fault == "" && Objects[pi].Records == 0)
+                fault = "its pages, object " + pi + ", are empty";
+            for (int r = 0; fault == "" && r < Objects[pi].Records; r++) {
+                int label = Field16(Objects[pi], r, 2);
+                if (!labels.Contains(label))
+                    fault = "page " + (r + 1) + " names label " + label + ", which " + Objects[ani].Name + " hasn't";
+                pages.Add(label);
+            }
+            if (fault != "") {
+                o.Fault = fault;
+                continue;
+            }
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, "buttons " + Named(Field(o, 0, 4), "obj:ThreeStateButton", near) +
+                " animation " + Named(Field(o, 0, 8), "obj:AnimationInstance", near) + ", " + Named(Field(inst, 0, 0), "obj:Animation", near) +
+                " at (" + Field16(inst, 0, 4) + ", " + Field16(inst, 0, 6) + ") layer " + U16At(inst, 0, 8) + " pages " +
+                Named(Field(o, 0, 12), "obj:PageSetList", near) + ", labels " + string.Join(" ", pages) });
+        }
+        return rows;
+    }
+
+    // One line for each GenericScene (WP-167), as the engine logs it at
+    // resource level 3: "room <object>". Its constructor (0x44DF40) opens its
+    // one field as the room's record and hands it to the room base
+    // (0x401CB0, 0x4353C0), so it must land on a CommonInteractionScene.
+    // Gen 2 only, as RoomRows(). Faulted objects get no line.
+    public List<string[]> GenericRows(List<Neighbour> near) {
+        List<string[]> rows = new List<string[]>();
+        if (!IsGen2())
+            return rows;
+        foreach (ScriptObject o in Objects) {
+            if (o.Fault != "" || o.Type != "GenericScene")
+                continue;
+            if (TypeSizes[o.TypeIndex] != 4) {
+                o.Fault = "a GenericScene of " + TypeSizes[o.TypeIndex] + " bytes, not 4";
+                continue;
+            }
+            if (o.Records != 1) {
+                o.Fault = o.Records + " records, not 1";
+                continue;
+            }
+            string room;
+            try {
+                room = Named(Field(o, 0, 0), "obj:CommonInteractionScene", near);
+            } catch (ScriptFault e) {
+                o.Fault = "its room: " + e.Message;
+                continue;
+            }
+            if (room == "none") {
+                o.Fault = "its room is none";
+                continue;
+            }
+            rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, "room " + room });
+        }
+        return rows;
     }
 
     // Replay Jinx's mystery (0x4013E0) at a level from the seeds the engine
@@ -1381,6 +1502,14 @@ public class ScriptArchive {
                         HideRooms[key] = new List<string[]>();
                     HideRooms[key].Add(new[] { shown.Contains(Field(s, r, 2)) ? "1" : "0", room.Index + " " + room.Name });
                 }
+                // Ops 17 and 18 (0x438320, 0x438420; WP-167): the ID added to
+                // or taken from the room's idle list (+0x124), which the idle
+                // tick (0x42FF30) plays through 0x434DC0, so a sequence of
+                // every room whose sets hold this one.
+                if ((Tag(s, r) == 17 || Tag(s, r) == 18) && !sets.ContainsKey(Field(s, r, 2)) && SeqFaults != null &&
+                    !SeqFaults.ContainsKey(si))
+                    SeqFaults[si] = "step " + r + ": op " + Tag(s, r) + " names sequence " + Field(s, r, 2) + ", which room " + room.Index +
+                        " " + room.Name + "'s sets don't have";
             }
         }
         return "";
@@ -1986,6 +2115,21 @@ function Show-Fields($a, $o, $near) {
                 $s = $a.Field($o, $r, 0)
                 Write-Host "  suspect $s ($(if ($s -ge 0 -and $s -le 4) { [TerraGlyph151.ScriptArchive]::SuspectNames[$s] } else { '?' }))  button $($a.Field($o, $r, 4))  voice $(& $name ($a.Field($o, $r, 8)) 'snd')"
             }
+            'DiaryScene' {
+                # 0x449E70 (WP-163); the constructor doesn't read 0.
+                Write-Host "  0x00        0x$(([uint32]($a.Field($o, $r, 0) -band 0xFFFFFFFFL)).ToString('X8')) (not read)"
+                Write-Host "  buttons     $(& $name ($a.Field($o, $r, 4)) 'obj:ThreeStateButton')"
+                Write-Host "  animation   $(& $name ($a.Field($o, $r, 8)) 'obj:AnimationInstance')"
+                Write-Host "  pages       $(& $name ($a.Field($o, $r, 12)) 'obj:PageSetList')"
+            }
+            'GenericScene' {
+                # 0x44DF40 (WP-167): the room's record, for the room base.
+                Write-Host "  room        $(& $name ($a.Field($o, $r, 0)) 'obj:CommonInteractionScene')"
+            }
+            'PageSetList' {
+                # 0x449C50 reads only the u16 at 2, a label of the scene's animation (WP-163).
+                Write-Host "  page $($r + 1)  label $($a.Field16($o, $r, 2))  (0x00 $($a.Field16($o, $r, 0)), 4-9 not read)"
+            }
             'SuspectsAndCluesScene' {
                 # 0x45D520 (WP-160); the constructor doesn't read the music.
                 Write-Host "  background  $(& $name ($a.Field($o, $r, 0)) 'pict')"
@@ -2158,8 +2302,10 @@ if ($Name) {
         $null = $a.SignInRows($near)
         $null = $a.LevelRows($near)
         $null = $a.SuspectsRows($near)
+        $null = $a.DiaryRows($near)
         $null = $a.RoomRows($near)
         $null = $a.ToolbarRows($near)
+        $null = $a.GenericRows($near)
         $o = $a.Objects[$i]
         Write-Host "$($f.Name):"
         Format-Object $o | Format-Table -AutoSize | Out-String -Width 200 | Write-Host
@@ -2197,9 +2343,11 @@ $rows = foreach ($f in $files) {
     $signIn = $a.SignInRows($near)
     $level = $a.LevelRows($near)
     $suspects = $a.SuspectsRows($near)
+    $diary = $a.DiaryRows($near)
     $room = $a.RoomRows($near)
     $clicks = $a.ClickRows
     $toolbar = $a.ToolbarRows($near)
+    $generic = $a.GenericRows($near)
     $sw.Stop()
     $failed = @($a.Objects | Where-Object Fault)
     foreach ($o in $failed) { Write-Host "FAIL $($f.Name) $($o.Index) $($o.Name): $($o.Fault)" }
@@ -2241,6 +2389,12 @@ $rows = foreach ($f in $files) {
         $suspects | ForEach-Object {
             [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
         } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.suspects.csv')) -NoTypeInformation -Encoding utf8
+        $diary | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.diary.csv')) -NoTypeInformation -Encoding utf8
+        $generic | ForEach-Object {
+            [pscustomobject]@{ Index = [int]$_[0]; Name = $_[1]; Type = $_[2]; Fields = $_[3] }
+        } | Export-Csv -LiteralPath (Join-Path $dir ($f.Name + '.generic.csv')) -NoTypeInformation -Encoding utf8
     }
     $used = @($a.Objects | Select-Object -ExpandProperty TypeIndex -Unique).Count
     [pscustomobject]@{
@@ -2262,6 +2416,8 @@ $rows = foreach ($f in $files) {
         Clicks   = if ($a.IsGen2()) { "$($clicks.Count)/$(@($a.Objects | Where-Object Type -EQ 'CharacterWithSound').Count)" } else { 'Gen 3' }
         Toolbar  = if ($a.IsGen2()) { "$($toolbar.Count)/$(@($a.Objects | Where-Object { $_.Type -in [TerraGlyph151.ScriptArchive]::ToolbarTypes }).Count)" } else { 'Gen 3' }
         Suspects = "$($suspects.Count)/$(@($a.Objects | Where-Object Type -EQ 'SuspectsAndCluesScene').Count)"
+        Diary    = "$($diary.Count)/$(@($a.Objects | Where-Object Type -EQ 'DiaryScene').Count)"
+        Generic  = if ($a.IsGen2()) { "$($generic.Count)/$(@($a.Objects | Where-Object Type -EQ 'GenericScene').Count)" } else { 'Gen 3' }
         Seconds  = [Math]::Round($sw.Elapsed.TotalSeconds, 1)
     }
 }

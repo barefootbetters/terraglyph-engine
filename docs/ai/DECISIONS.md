@@ -11,6 +11,110 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-20 — WP-168 decisions (*Jinx*'s Town)
+
+**Context.** After the Servants Chamber, the next room to build. The Game
+Center has three exits, to the Town (21), the Pyramid Center (14) and the
+Sphinx Front (34); the snack gate holds back 14 and 34 for a new player,
+so the Town is the room a player walks to first. The Pyramid Interior (16)
+would join the Servants Chamber but is itself reached only through 15 and
+14. The Town's other three exits lead to scenes not built
+([WP-168](../work-packets/WP-168-jinx-town.md) §Decisions).
+
+**Decisions (Jeff, 2026-12-20: the recommended option each time).**
+
+- **D1, which room:** the Town, the Game Center's ungated exit, so the
+  first walk out of the Game Center and back needs no console command.
+  Not taken: the Pyramid Interior, reached only by `scene_go`; the Pyramid
+  Center, behind the snack gate.
+- **D2, the exits to scenes not built** (the Food Fight 19, the Rug Booth
+  22, the Pizzeria 24): the exit's sequence, then the main menu with the
+  player signed in, as the Game Center's and the Servants Chamber's. Not
+  taken: the Town again, with a warning naming the scene.
+
+---
+
+## 2026-12-19 — WP-167 decisions (*Jinx*'s Servants Chamber)
+
+**Context.** WP-167 builds scene 18, the Servants Chamber, in its two rooms.
+In the game it is reached only from the Pyramid Interior (scene 16), which
+isn't built, nor is the Pyramid Entrance before it, and its one exit leads
+back there. Scene 18 builds one of two rooms by flag 78, Daphne lost
+([WP-167](../work-packets/WP-167-jinx-servants-chamber.md) §Decisions).
+
+**Decisions (Jeff, 2026-12-19: the recommended option each time).**
+
+- **D1, the way in:** a console command opens a built scene as if arriving
+  from a given scene, a debug tool like `seq_play`. Not taken: holding the
+  packet until the way there is built. A second command, which gives an
+  item by number, rides with it: nothing built gives the charcoal rubbing
+  the map needs.
+- **D2, the exit to scene 16:** its sequence, then the main menu with the
+  player signed in, as the Game Center's unbuilt exits (WP-158 D1). Not
+  taken: back to the Game Center, which the game never does.
+- **D3, which rooms:** both, chosen by flag 78 as the game does. Not taken:
+  the room with Daphne only.
+
+---
+
+## 2026-12-19 — WP-166 decision (the self-test's audio clock)
+
+**Context.** The Gen 1 self-test's checks run in game ticks, but its clips
+played on the audio device's mixer, which ends them in wall-clock time, so
+what a check logged depended on how fast the machine ran it. A slow runner
+could fail the gate on a check the gate's rule 8 doesn't cover
+([WP-166](../work-packets/WP-166-selftest-audio-clock.md) §Decisions).
+
+**Decision (Jeff, 2026-12-19: the recommended option).**
+
+- **D1, the self-test's audio clock: a game clock (A).** A clip lasts its
+  length in ticks, at the game's 36 ticks a second, so a check sees a line
+  end when the game would, on any machine. It cost one accept run that
+  moved lines in both Gen 1 titles, nearly all lip-sync and music-group
+  lines.
+- Not taken: a frozen clock (F), which leaves code that runs when a line
+  ends unchecked; and leaving it (B), which keeps the re-runs a slow runner
+  causes.
+
+---
+
+## 2026-12-19 — WP-165 decision (*Jinx*'s sprites with no mouse region)
+
+**Context.** In the game, a sprite under the mouse that has no mouse region
+answers a click with nothing (`0x412A40`), so no sprite under it hears the
+click. The engine took that rule only in the Diary, by a per-scene flag
+([WP-165](../work-packets/WP-165-jinx-sprite-blocking.md) §Decisions).
+
+**Decision (Jeff, 2026-12-19: the recommended option).**
+
+- **D1: by the sprite's class, in every button scene (A).** The engine
+  follows the game's rule, and a new scene gets it by saying what its
+  sprites are, not by opting in. The Diary's flag goes.
+- Not taken: recording the rule and waiting for the first scene that needs
+  it (B), which would leave the next such sprite to be found by its own
+  failure, as the Diary's was.
+
+---
+
+## 2026-12-18 — WP-163 decision (*Jinx*'s Diary)
+
+**Context.** WP-163 builds the scene the toolbar's Diary button opens: five
+pages, each read aloud. The game turns forward only, with a click on the
+book's right edge, and wraps after page 5. Its animation also has labels for
+a page turning left, which the game's code never plays. The open question
+was whether the engine adds a way back
+([WP-163](../work-packets/WP-163-jinx-diary.md) §Decisions).
+
+**Decision (Jeff, 2026-12-18: the recommended option).**
+
+- **D1, turning back a page:** as the game. Forward only, wrapping after
+  page 5. The unused labels are mapped on the format page, not played. The
+  option not taken was a click on the left edge that plays a left-turn label
+  and goes back a page, which would need an invented hotspot and a guess at
+  which label goes with which page.
+
+---
+
 ## 2026-12-17 — WP-162 decision (Hotspot Magnet input integration)
 
 **Context.** WP-162 connects Hotspot Magnet to the TV remote. Its hold of

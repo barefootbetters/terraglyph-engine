@@ -111,6 +111,43 @@ must wait for its sound and play on
 ([WP-161](../work-packets/WP-161-jinx-films.md): `films pass:` lines, ending
 with `films pass: closed, … escapes, … failed`). It deletes its player. The
 two passes above that meet films play them too, on their own clocks.
+Then a `diary` line for `theDiaryScene`, equal to the probe's `diary.csv`
+row, and a `diary check` line. Then the Diary's pass: the toolbar with no
+Diary; one of the game's two sequences that give it, whose film plays
+before flag 4 and the Diary; the Diary over the room's picture, with page
+1 read; five turns, pages 2 to 5 and page 1 again, each with its own
+voice; a turn during a voice; a click on the book, which does nothing; a
+click off it, back with no entrance; the Diary again at page 1; Escape;
+and the save read back
+([WP-163](../work-packets/WP-163-jinx-diary.md): `diary pass:` lines,
+ending with `diary pass: closed, … clicks, … failed`). It deletes its
+player.
+Then a `generic scene` line for each of the 28 `GenericScene`s, equal to
+the probe's `generic.csv` row. Then the Servants Chamber's pass: scene 18
+opened as `scene_go` opens it, after scene 16, with flag 78 clear: the room
+with Daphne, its music and entrance 222; the idle timer before op 17, with
+lines and no sequences; the face, the sky and the vase; Daphne before the
+Diary; the map with nothing in hand, 224 and film 16, then 227; the
+charcoal given and held on the map, 230; the rubbing given and held on the
+map, 234 and film 15, which leaves the idle sequences 235 and 236, the map
+hidden and given, and the rubbing gone; an idle tick that draws 235 or 236;
+the Diary, 237 and film 13; Daphne, 238, then 239; the exit, 243 or 244,
+and the main menu it would bring back; the room again, entrance 223; the
+save read back; then a new player with flag 78 set: the room without
+Daphne, entrance 216 or 217, its idle timer with no lines, Fred, who
+fidgets, the Diary, 220 and film 14, and that save read back
+([WP-167](../work-packets/WP-167-jinx-servants-chamber.md): `servants
+chamber pass:` lines, ending with `servants chamber pass: closed, … clicks,
+… failed`). It deletes its players.
+Every *Jinx* pass finds the points it clicks with the game's hit test
+([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
+a pixel that isn't wholly clear, or anywhere in a picture with no alpha
+mask. Each button's point is the first in its middle row that hits in all
+three states, so on a soft edge it lies where a faint pixel is. WP-164 moved
+16 lines' points that way and changed no MD5: the Sound scene's vase,
+(589, 30) to (587, 30); the Suspects and Clues scene's vase, (589, 448) to
+(587, 448), in clicks 3 to 5; and its six clues, in their hover lines and
+clicks 6 and 12 to 17, each 1 to 27 pixels further left.
 Then it logs `self-test done` and stops. A normal *Jinx* launch shows the
 main menu, built from the scripts, with the game's cursors and working
 buttons. Its Quit opens the Quit scene, its Sound the Sound scene and its
@@ -118,8 +155,9 @@ New Mystery the Sign In scene, whose Play takes a new player to the Level
 scene and its level to the Game Center, where the gang, the clickables,
 the ushabti, the exits and the toolbar answer clicks and the idle timer
 runs. A new player's first visit plays the opening's films, which Escape
-skips. The toolbar's Suspects and Clues opens that scene. It stays open
-instead.
+skips. The toolbar's Suspects and Clues opens that scene, and its Diary
+the Diary. The console's `scene_go 18` opens the Servants Chamber, and
+`item_give` gives an item. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
@@ -196,6 +234,42 @@ nothing reports it. It happened once, on 2026-12-16 (fork PR #12's check, run
 same commit matched the baseline exactly. The cause of the lost writes isn't
 known. The disk was nearly full that day, with about 8 GB free.
 
+## The audio clock
+
+Since [WP-166](../work-packets/WP-166-selftest-audio-clock.md), the Gen 1
+self-test's sound runs on a clock of its own. The checks run their ticks as
+fast as the machine goes, so on the audio device's mixer a clip ended after
+some wall-clock time that varied by machine: whether a voice line found four
+streams busy, when a character stopped talking, the lip-sync position and
+the music group's next track all depended on the runner's speed. A slow run
+failed the gate on 2026-12-08 and 2026-12-19.
+
+- `Sound::setTickClock(true)`, before the first Gen 1 check, plays the
+  clips through an `Audio::MixerImpl` of `Sound`'s own. `setTickClock(false)`,
+  after `self-test done`, goes back to the device's mixer for the game.
+- `Sound::tickClock()` pulls one tick of samples from it: 1,225 frames at
+  44,100 Hz, 1/36 s. A clip ends after its length in ticks.
+- A clip's elapsed time is counted in ticks, because the mixer's
+  (`Channel::getElapsedTime()`) adds the wall-clock time since its last mix.
+- `tickOnce()`, both `Ticker::tick()`s, the exits and clickables loops, and
+  `idle_check.cpp` tick the clock once a tick. A new check that ticks the
+  game itself must call `tickClock()` once a tick too.
+
+The change moves lines once, for WP-166's accept run: *Showdown* 22,775
+changed or missing and 2,633 added, *Phantom* 1,816 and 1,002, *Jinx* none.
+
+| Lines | *Showdown* | *Phantom* | Why |
+|---|---|---|---|
+| Lip-sync lines, one a tick while a character talks | 21,961 → 1,668 | 3,805 → 2,944 | A line lasts its length in ticks, so a character stops talking when the game's would |
+| The music group's next track (`music group N:`, its `play` and file open) | about 2,100 a side | about 670 a side | A track ends after its length, so the next starts at another tick |
+| Four-stream refusals | 15 → 6 | 20 → 4 | Earlier lines end in game time. No `Global.WRONG*` line is refused |
+| Lines that follow a clip's end | Boot Hill's digging scenes and the fades | the drawbridge, Brad's armor pile, the fades; 15 more Wizard's Rule Room beats | A check that waits for a line to end now sees it end |
+
+Rule 3 below, and rule 8 (the wrong-item lines, #467), now rewrite text
+that doesn't vary in Gen 1. They stay,
+because the saved baselines are stored normalized: dropping a rule makes
+every saved baseline differ, and needs a baseline reset of its own.
+
 ## Normalizing
 
 The script keeps each log up to `self-test done` and rewrites the text that
@@ -212,6 +286,7 @@ add a new one the same way, with its why here and in the script's
 | 5 | Drop lines starting `RateConverter_Impl::` | ScummVM's audio thread logs these, and they land in a different place from run to run |
 | 6 | `ScummVM <version> (<build date>)` → `ScummVM <version> (<build>)` | The first line carries the build's compile time. CI compares a base build with a head build |
 | 7 | In `magnet room check:`, the room after `the slowest list <t>` → `<room>` | Which room's list was slowest depends on machine load. The room, state and failure counts stay compared |
+| 8 | `play Global.WRONG… from Voice.dat: …` and `Failed to create stream for Global.WRONG…: 4 streams playing` → `wrong-item line <clip>: played, or refused with all streams playing` | The inventory check plays the wrong-item lines back to back, faster than real time. The four-stream limit counts an earlier line as playing until the mixer finishes it in real time, so a slow run plays a line a quick one refuses. The clip's format and MD5 stay compared in its census line (`clip Voice.dat …`), and the scene lines around it stay compared |
 
 The comparison normalizes the stored baseline again with the current rules, so
 a rule added after a baseline was saved applies to both sides. The rules leave
@@ -226,6 +301,18 @@ slowest press was 1 ms, the limit); the pre-flight saw it on the same code
 under load, and the runner shares Jeff's PC. Rule 7 came from fork PR #108's
 check (run 48161873510): *Phantom*'s slowest room was `ROOM_P10_Throne_Room`
 against the baseline's `ROOM_P12_Dining_Room`, the only line that differed.
+
+Rule 8 came from the push check of `scooby-engine` at `2c48b4f63f` (run
+50529059312): attempts 1 and 2 failed on one *Phantom* line, a
+`Global.WRONGN_1_NARRATOR` the baseline refuses, played; attempt 3 passed with
+no change. *Phantom* took 106 and 113 s in the failing attempts and 95 s in
+the passing one. The rule rewrites 13 *Showdown* lines and 19 *Phantom* lines,
+and none of *Jinx*'s. On the same build, three idle *Phantom* runs and two run
+beside 32 busy processes (287 and 301 s) gave the same normalized log, which
+matched the baseline; without the rule the two loaded runs differed in 8 and
+10 lines, all wrong-item lines. A third loaded run took 653 s and also failed
+with the rule: the music group's next track, Brad's armor pile and Ewan's
+notebook lines wait on the mixer too, and drift only when a run is that slow.
 
 ## The CI check
 

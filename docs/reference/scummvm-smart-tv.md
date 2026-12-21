@@ -22,17 +22,29 @@ or other Android TV you **compile it yourself as an Android app (APK)** for the
 TV's processor, then install it on the TV. That's the main path on this page:
 [Build our APK](#build-our-apk-with-the-terraglyph-engine).
 
+Our TV test build, the Barefoot Betters Classics app, comes from the fork's
+[`classics`](https://github.com/barefootbetters/scummvm/tree/classics) branch:
+the TerraGlyph engine plus TV extras, such as a
+[faster pointer](#controls-on-a-tv) when you press a direction twice and hold
+it, and **Send games from a phone or computer**, which takes a game's folder or
+`.zip` over the local network. It isn't on Google Play and has no download. This
+page builds `scooby-engine`, which has neither extra.
+
 > **You supply the games.** This project distributes no game data. You point
 > ScummVM at files you're entitled to: your own disc, or a legally obtained copy.
 
-> **Checked 2026-11-22; first run on a TV 2026-11-24.** The build steps come from
+> **Checked 2026-11-22; first run on a TV 2026-11-24; status updated 2026-12-17.** The build steps come from
 > our fork's own Android build files ([Sources](#sources)), which track ScummVM
 > 2026.4, and were followed end to end to build arm64-v8a and armeabi-v7a APKs
 > ([build record](#build-record)). ScummVM has no official TV support. On Android
 > TV it was never a Play Store TV app, so every route here is a sideload. **The
 > armeabi-v7a build has now been built, installed and played on a real TV** — a
 > TCL 65Q77K (Google TV, Android 14), with a USB mouse ([smoke test](#tv-smoke-test)).
-> Many Google TV sets are 32-bit only, so
+> Since 2026-11-29 the TV's own remote works in the game too: the arrows move
+> the pointer and OK clicks ([Controls on a TV](#controls-on-a-tv)). *Phantom of
+> the Knight* has also been installed on that TV, with every file verified, and
+> reached its title screen (2026-12-02, in the test build). No start-to-finish
+> run of either game on a TV is recorded yet. Many Google TV sets are 32-bit only, so
 > **[check the TV's ABI](#pick-the-processor-type-abi) before you build.**
 
 ---
@@ -554,9 +566,10 @@ is this exact route on the TCL — copying into **Download** and granting access
 through ScummVM's **Add Game…** picker (the Storage Access Framework step). If
 **Add Game…** can't see the Download folder, play from the stick.
 
-*Showdown in Ghost Town* shows in the launcher normally. *Phantom of the Knight*
-is still in development. Turn on **Show games marked as unstable** (Global
-Options → Misc) to see it.
+*Showdown in Ghost Town* and *Phantom of the Knight* show in the launcher
+normally (a build from before 2026-12-02 still marks *Phantom* unstable).
+*Jinx at the Sphinx* is still in development: turn on **Show games marked as
+unstable** (Global Options → Misc) to see it, though it can't be finished yet.
 
 If the on-screen touch controls cover the game, turn them off under **Global
 Options → Backend**.
@@ -693,16 +706,21 @@ support is done only when all of them pass.
 | 3 | Start ScummVM from **See all apps** | The launcher opens, full screen |
 | 4 | **Add Game…** on the USB stick's `\scooby\` folder | Detects *Showdown in Ghost Town* |
 | 5 | Start it and play past the intro | Bink video and audio play in sync, without stutter |
-| 6 | Move the cursor with a Bluetooth controller or mouse (not the D-pad remote) | The cursor moves, clicks work, and the ScummVM menu opens |
+| 6 | Move the cursor with the remote's arrows and click with OK; then with a Bluetooth controller or mouse, if you have one | The cursor moves, clicks work, and the ScummVM menu opens |
 | 7 | Save, quit ScummVM, start it again, load | The game resumes where it was saved |
 
 **Run on the TCL 65Q77K (Google TV, Android 14, armeabi-v7a), 2026-11-24:**
 checks 1–5 passed — the ABI matched, the APK installed, the launcher opened,
 *Showdown in Ghost Town* was detected from a USB stick, and it played past the
-intro with Bink video and audio in sync. Check 6 passed with a **USB mouse**. The
-D-pad remote on its own moves the cursor, but not finely enough to click a
-button or object ([Controls on a TV](#controls-on-a-tv)). Check 7 (save and reload on the TV) isn't
-separately logged yet. Record other TVs' results here.
+intro with Bink video and audio in sync. Check 6 passed with a **USB mouse**; on
+that build the remote moved the cursor but couldn't click in the game. Check 7
+(save and reload on the TV) isn't separately logged yet.
+
+**The remote, 2026-11-29** ([WP-113](../work-packets/WP-113-tv-dpad-game-keymap.md)):
+on the same TV, with the game's remote keymap, the stock remote worked at Sign
+In, and remote key events sent from a PC went on through the difficulty choice
+and the opening into Town Center. Record other TVs'
+results here.
 
 ### Troubleshooting
 
@@ -717,7 +735,8 @@ separately logged yet. Record other TVs' results here.
 | The app closes back to the TV's home screen when the launcher opens, or when you switch to the grid view; `adb logcat -b crash` shows `Abort message: 'ERROR: No PNG support compiled!'` | Built without libpng: the grid launcher needs it for thumbnails | Build [libpng](#libpng-for-the-launchers-grid-view) and reconfigure with `--with-png-prefix`. For an app already stuck in the grid view, switch it back to the list: set `gui_launcher_chooser=list` in its `scummvm.ini` (`adb shell run-as <app id> …` for a debug build) |
 | `ERROR: JNI::initSurface failed!` | App launched while backgrounded, or the screensaver took the surface | Launch with the screen awake and ScummVM in the foreground |
 | `Error running game: Game data not found` | External path not granted through the Storage Access Framework | Add the game with the in-app **Add Game…** picker and allow access |
-| The remote moves the cursor but can't land it on a button or object | The D-pad has no fine pointer movement yet | Use a Bluetooth controller or a mouse ([Controls on a TV](#controls-on-a-tv)) |
+| In a Scooby game the remote's arrows don't move the pointer, or OK doesn't click | A build from before 2026-11-29, without the game's remote keymap | Rebuild from the current `scooby-engine` branch ([step 3](#3-get-the-source)) |
+| The remote's pointer is too slow to cross the screen, or too fast to stop on a hotspot | One speed for both jobs | Change **Pointer Speed** (Global Options → Control), or pair a mouse or controller. The `classics` test build adds a faster pointer ([Controls on a TV](#controls-on-a-tv)) |
 
 ---
 
@@ -758,11 +777,21 @@ TerraGlyph engine.
 
 ## Controls on a TV
 
-These are point-and-click games, so you need something that moves a cursor
-precisely, and on a TV that isn't the remote yet. On the TCL 65Q77K the D-pad
-**can move the pointer**, but it lacks the small, fine movement needed to click
-a button or object (Jeff, 2026-11-26). Fine D-pad control is the open
-remote-first item. Until it exists, pair a real pointer device:
+These are point-and-click games, and the TV's own remote can play them: in the
+launcher and in a Scooby game, the **arrows move the pointer and OK clicks**.
+BACK skips the title and the intro, and MENU opens ScummVM's menu. This came
+with [WP-113](../work-packets/WP-113-tv-dpad-game-keymap.md) on 2026-11-29, so
+a build from before then needs rebuilding. No start-to-finish run with only the
+remote is recorded yet.
+
+The pointer's speed is ScummVM's **Pointer Speed** setting (Global Options →
+Control): slower lands on a small hotspot more easily, faster crosses the
+screen sooner. The `classics` test build gives you both: press a direction,
+let go, and within 300 ms press and hold it again, and the pointer moves 4× as
+fast until you let go. The [Hotspot Magnet](hotspot-magnet-plan.md), still in
+development, is meant to jump the pointer between hotspots.
+
+A pointer device still works, and is quicker over a long session:
 
 ![The TCL's "Searching for accessories…" screen under Settings → Remotes & Accessories, which pairs a Bluetooth controller, mouse or keyboard.](images/pair-controller.png)
 
@@ -773,8 +802,7 @@ remote-first item. Until it exists, pair a real pointer device:
 | **Bluetooth keyboard + mouse** | 0 | The keyboard helps with naming saves |
 | **Wired USB mouse** | 1 | Works, but uses a port — see [freeing the USB ports](#keep-the-stick-in-or-copy-the-game-to-the-tv) |
 
-The **remote** is still fine for the launcher and ScummVM's menus (arrows and
-OK), just not for playing. **Global Options → Keymaps** maps controller or remote
+**Global Options → Keymaps** maps controller or remote
 buttons to left click, right click, skip and the menu; **Game Options → Keymaps**
 does the same for one game.
 
