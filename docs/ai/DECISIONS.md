@@ -11,6 +11,29 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-20 — WP-169 decisions (*Jinx*'s Pizzeria)
+
+**Context.** After the Town, the next room to build. The Town's unbuilt
+exits lead to the Food Fight (19), the Rug Booth (22) and the Pizzeria
+(24); the Game Center's gated ones to the Pyramid Center (14) and the
+Sphinx Front (34). The pyramid's entrance wants 2 to 4 snacks eaten there,
+and a new player has one, so the way on runs through a scene that gives
+snacks ([WP-169](../work-packets/WP-169-jinx-pizzeria.md) §Decisions).
+
+**Decision (Jeff, 2026-12-20: the recommended option).**
+
+- **D1, which room:** the Pizzeria, the way to the Redemption Game (snacks,
+  and the whole scarab). It also holds the napkin, and picks its room by
+  whether the player has the scarab. Not taken: the Pizzeria and the Rug
+  Booth together; the Rug Booth alone; the Pyramid Center.
+- Its exits to scenes not built (the bottle game 25, the Redemption Game
+  26) play their sequence, then the main menu, as in WP-158, WP-167 and
+  WP-168.
+- The question called the Redemption Game the only source of snacks. The
+  Food Fight gives them too, one at a time.
+
+---
+
 ## 2026-12-20 — WP-168 decisions (*Jinx*'s Town)
 
 **Context.** After the Servants Chamber, the next room to build. The Game
