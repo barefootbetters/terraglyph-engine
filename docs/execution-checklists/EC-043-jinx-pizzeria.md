@@ -137,11 +137,11 @@ finding is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
 
 ## Step 4 — The PRs (time-box: 0:15, and about 10 minutes for each gate run)
 
-- [ ] `tools/Invoke-SelfTest.ps1` run locally on the build, with
+- [x] `tools/Invoke-SelfTest.ps1` run locally on the build, with
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named.
-- [ ] First docs PR: the format page and the probe.
-- [ ] Fork PR opened.
+- [x] First docs PR: the format page and the probe.
+- [x] Fork PR opened.
 - [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the pre-flight's line, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
@@ -149,7 +149,15 @@ finding is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
 - [ ] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:**
+**Outcome:** In progress. Fork PR barefootbetters/scummvm#173
+(`ca648e09b8`), docs PR barefootbetters/terraglyph-engine#478.
+
+The local gate read FAIL for all three titles on the build banner: the local
+MSYS2 build has libcurl and the runner's hasn't. Past it, Showdown changed
+nothing, and Phantom added `Backward seeking in GZipReadStream detected`,
+from ScummVM's common code. *Jinx* changed line 63,830, the F9 line, and
+added 3,730. Two of those won't be in CI's: the new banner, and a warning
+that the save folder has no `timestamps` file.
 
 ## Definition of done
 
