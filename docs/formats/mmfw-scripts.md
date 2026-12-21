@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. WP-165 (2026-12-19, drafted) maps which sprites answer the mouse with nothing, by class, in every built scene. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. WP-165 (2026-12-19, drafted) maps which sprites answer the mouse with nothing, by class, in every built scene. WP-169 (2026-12-20) adds the player's items, the rest of the rooms' cases, the four rooms with a class of their own, where snacks come from, and the Pizzeria. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In, Level, Suspects and Clues and Diary scenes' objects, and replays a mystery from its seeds.
@@ -1127,7 +1127,8 @@ maps the two rooms.
 
 **The scenes** (WP-168). The switch at `0x403D30` takes scenes 0 to 51
 (`cmp eax, 0x33`). Each room's case pushes one of the application's fields
-to `0x419DB0`, then to `0x44DF40`. Observed (code):
+to `0x419DB0`, then to a constructor: `0x44DF40`, but for four rooms with a
+class of their own, below. Observed (code):
 
 | Scene | Case | Field | Room |
 |---|---|---|---|
@@ -1137,16 +1138,40 @@ to `0x419DB0`, then to `0x44DF40`. Observed (code):
 | 16 | `0x4029EC` | flag 78 set: `0x1C` (`0x402A1D`); clear: `0x18` (`0x402A84`) | the Pyramid Interior, without or with Daphne |
 | 17 | `0x402B3A` | `0x20` | the chase |
 | 18 | `0x402BA3` | flag 78 set: `0x30`; clear: `0x2C` | the Servants Chamber |
+| 20 | `0x402C88` | flag 78 set: `0x28`; clear: `0x24` | the King's Chamber |
 | 21 | `0x402984` | `0x04`, no flag | the Town |
+| 22 | `0x403494` | item 0 or 1 held: `0x34`; neither: `0x38` | the Rug Booth |
+| 24 | `0x402D69` | item 0 or 1 held: `0x44`; neither: `0x48` | [the Pizzeria](#the-pizzeria) |
+| 28 | `0x402ECC` | item 0 or 1 held, and flag 2 clear: `0x58`, or `0x54` with slot 23 at 0; otherwise `0x5C` | the Boat Dock |
 | 31 | `0x403194` | `0x68` | the Dig Site |
+| 33 | `0x403264` | slot 22 is 2: `0x74`; not: `0x70` | the Sphinx Rear |
 | 34 | `0x403350` | `0x6C` | the Sphinx Front |
 | 35, 36 | `0x403BCA`, `0x4033BC` | `0x7C`, `0x80` | the Sphinx's interior and hidden chamber |
 
 Case 27 (`0x40305B`) builds the boat trip from `0x60`, and 19 (`0x403984`)
 the Food Fight from `0x40`, a type of its own. Cases 23, 25, 26, 29, 32 and
 37 build a `0x7C`-byte scene from `0x3C`, `0x4C`, `0x50`, `0x64`, `0x78`
-and `0x84`: the mini-games, not rooms. The other room cases (20, 22, 24,
-28, 33) test a flag or the game state first and aren't traced.
+and `0x84`: the mini-games, not rooms.
+
+**The player's items** (WP-169). Cases 22, 24 and 28 call the application's
+vtable `+0x74`, the game state, and `0x430EF0` on it with 0, then with 1:
+the scarab's left half and the whole scarab. `0x430EF0` walks the list at
+the game state's `+0x14` for the value: the player's items, which op 7 adds
+to (`0x430E60`) and op 8 takes from (`0x430EC0`), and the save's `set`. A
+case asks as the scene opens, before its room's startup pool runs.
+
+**Four rooms have a class of their own** (WP-169), `MummyInteractionScene`'s
+children like `GenericScene` by their RTTI. This page said each room's case
+goes to `0x44DF40`; these don't:
+
+| Scene | Constructor | Vtable | A snack eaten (slot 18) |
+|---|---|---|---|
+| 15, the Pyramid Entrance | `0x4557A0` | `0x479C20`, `ScenePyramidEntrance` | `0x4558C0`: slot 18, the snacks the pyramid still wants, less one if not 0; and slot 0 less one |
+| 20, the King's Chamber | `0x44E020` | not read | not read |
+| 31, the Dig Site | `0x44AC20` | not read | not read |
+| 33, the Sphinx Rear | `0x45D1A0` | `0x47A414`, `SceneSphinxRear` | `0x45D260`: the same with slot 20 |
+
+Their other differences aren't read, and none of the four is built.
 
 **Scene 21, the Town.** Case `0x402984` reads no flag: the application's
 `0x04`, `theTownScene` (539), whose room is `theTownCommonInfo` (538).
@@ -1375,7 +1400,7 @@ hold. Observed (code).
 | 3 | context 1 is 1 and the value is context 4 |
 | 4 | context 1 is 0 and the value is context 5 |
 | 5 | the value is context 5 (the scene before, on arrival) |
-| 6, 7 | the value is, or isn't, in the game state's list (`0x430EF0`) |
+| 6, 7 | the value is, or isn't, among [the player's items](#genericscene-4-bytes) (`0x430EF0`) |
 | 8 | the next two records compare, by the value: 0 `==`, 1 `!=`, 2 `<`, 3 `<=`, 4 `>`, 5 `>=` (table `0x437A08`) |
 | 9–13 | an operand of 8's: 9 a slot (`0x430E50`), 10 a flag (`0x430E40`), 11 and 12 the value itself (`0x419CE0`), 13 the room's mark |
 | 14 | the sequence ID, the last record |
@@ -1612,7 +1637,12 @@ archive whose application is `MummyApplication` or `BonusApplication`):
   Activity Challenge one, each with 0 faults;
 - since WP-168: op 6's ID is an `AnimationObject` of each room whose sets
   hold the sequence; a room's tag 7, unless −1, is a sequence of its sets;
-  and a `CommonApplicationData`'s three chances are each 0 to 100.
+  and a `CommonApplicationData`'s three chances are each 0 to 100;
+- since WP-169: op 7's and op 8's item, and a statement's tag 1, 6 and 7
+  value, is an `InventoryData`'s item; and op 2's label is one a frame of
+  its avatar's animation has, in each room whose sets hold the sequence.
+  *Jinx*'s 12 `InventoryData` are items 0 to 11. Activity Challenge has
+  none, and no op or statement that names an item.
 
 It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 …", the MD5 of the records as `-Name` prints them, joined by newlines.
@@ -1815,8 +1845,18 @@ click (`0x43FA70`) on Scooby (1) or Shaggy (4):
 
 Any other avatar, or any other click, is slot 17. **Flag 5 is the Sphinx
 and pyramid gate** of WP-158: while it is 0 those exits play a Scooby
-Snack line. Snacks are earned in the Redemption Game. A new player has one:
-the game state's constructor sets slot 0 to 1 (`0x401130`).
+Snack line. A new player has one snack: the game state's constructor sets
+slot 0 to 1 (`0x401130`).
+
+**Where snacks come from** (WP-169). Two mini-games add to slot 0, each up
+to 99. Neither is built. Observed (code), the classes by their RTTI names:
+
+- the Redemption Game (26): `0x457CC0`, its state `GetPrize` entered
+  (vtable `0x479D7C`), adds 6 for a prize of type 0;
+- the Food Fight (19): `0x44D450`, called by `0x44D240`, adds 1.
+  `0x44BA90`, `PhysicsThread`'s vtable `+0x14` (`0x4792B4`), calls `0x44D240` on its `+0x1C`. `0x44D450` writes the
+  count to the object at `+0xE4`, as `SceneFoodFight`'s constructor
+  (`0x44BC40`, vtable `0x4792EC`) does.
 
 ### The help state
 
@@ -2086,10 +2126,135 @@ sequence too (600 and 1278), with op 6 on their own animation 34, label
 ### The way in and out
 
 The Game Center's exit to 21 (453) opens the Town; it has no Scooby Snack
-gate. The Town's exit to 12 goes back, as does the ghost's op 9. The exits
-to 19, 22 and 24 lead to scenes the engine doesn't build: each plays its
-sequence, then the main menu comes back with the player signed in and saved
-(WP-168 D2).
+gate. The Town's exit to 12 goes back, as does the ghost's op 9. Its exit to
+24 opens [the Pizzeria](#the-pizzeria) (WP-169). The exits to 19 and 22 lead
+to scenes the engine doesn't build: each plays its sequence, then the main
+menu comes back with the player signed in and saved (WP-168 D2).
+
+## The Pizzeria
+
+Scene 24 of *Jinx*, mapped for WP-169: the Town's exit, and the way to the
+bottle game and the Redemption Game. Observed (code, files) unless it says
+otherwise.
+
+### Which room
+
+Case `0x402D69` asks [the player's items](#genericscene-4-bytes) for 0,
+then for 1. Either held, it jumps to `0x402E00` and builds the application's
+`0x44`, `thePizzeriaSceneWithTurnbuckles` (1011, room 1010). Neither, it
+builds `0x48`, `thePizzeriaSceneWithoutTurnbuckles` (1022, room 1021). Both
+go to `0x44DF40` as scene `0x18`.
+
+```
+Mummy.mms  0x011833  0D FC FF FF 02 FC FF FF
+                     application 0x44: -1011 thePizzeriaSceneWithTurnbuckles
+                     application 0x48: -1022 thePizzeriaSceneWithoutTurnbuckles
+           0x0761CA  0E FC FF FF   1011: -1010 thePizzeriaWithTurnbucklesCommonInfo
+           0x0763F8  03 FC FF FF   1022: -1021 thePizzeriaWithoutTurnbucklesCommonInfo
+```
+
+### The two rooms
+
+| What | With the Turnbuckles (1010) | Without (1021) |
+|---|---|---|
+| Background, music | `Mummy.MMP` 23 `BKGD_Pizzeria.pict`; `Mummy.MMA` 1151 `PizzaParlor.aif` | the same |
+| Gang | Scooby (ID 1) at (215, 296), layer 501; Shaggy (4) (402, 242), 601; Velma (5) (327, 272), 401 | the same |
+| Others | Edna (11) at (376, 191), layer 301; Bob (10) (400, 195), 201 | none |
+| Clickable (1006) | ID 0, `PZclickSaltPepper` (975), layer 901, two click labels: 2, 3, 2… | the same |
+| Pictures (1007) | 6, the napkin, `HD.MMP` 1515, (520, 380), layer 1101; 11, `PZtableMask`, `Mummy.MMP` 937, (449, 350), 801; 12, the "Out of Order" sign, 935, (498, 199), 201 | the same |
+| Exits | 977: 21, 25, 26 | 1012: 21, 26 |
+| Entrances | 996: from 21, 98 the first time (1008: flag 19), then 100 or 101 | 1017: from 21, 99 the first time (1020: flag 18), then 100 or 101 |
+| Sets (tag 23) | 998 (17) and 445 (2 timeouts) | 1019 (12) and 445 |
+| Idle timer | lines 404; sequences 440 (380, 381) | the same |
+| Wrong item | 397: Velma, Shaggy, Scooby | the same |
+| Logic, startup | 1001, 1005 | the same |
+
+IDs 100 and 101 are different sequences in the two rooms (980 and 981;
+1015 and 1016). Neither has tag 6, a first arrival, nor tag 7 or 17, nor an
+animation (tag 11). An arrival from 25 or 26 has no entrance.
+
+`Bob_A` and `Edna_A` have labels 1, 2, 6, 7, 8 and 32767, and none of 3, 4
+and 5, so a click on either is always a line ([an avatar's
+answer](#an-avatars-answer)).
+
+```
+           0x0760C4  06 00 00 00 EB 05 10 27 4D 04 08 02 7C 01 FF FF FF FF 9F 00 00 00
+                     1007: ID 6, HD.MMP 1515, layer 1101, (520, 380), no hint, cursor 159
+           0x076106  15 00 00 00 13 00 00 00   1008: scene 21, flag 19
+           0x076346  15 00 00 00 12 00 00 00   1020: scene 21, flag 18
+```
+
+### The Pizzeria's exits and entrances
+
+| To | Region | Hint | First time (flag), then | What plays |
+|---|---|---|---|---|
+| 21, the Town | (574, 172)–(629, 356) | `HD.MMA` 423 | any of 108, 109 | the three go |
+| 25, the bottle game | (324, 227)–(381, 282) | 398 | 103 (1009: flag 20), then 104, 105 or 106 | 103: flag 77 ← 1, Velma, film `Mummy.MMF` 6 `PZmeetTurnbuckles`, then Edna and Bob talk |
+| 26, the Redemption Game | (495, 203)–(561, 308) | 399 | any of 110 to 112 | a line or two, then the three go |
+
+All are at layer 100. Of the first entrances, 98 plays film `Mummy.MMF` 5
+`PPfirstEntryWithTrnbuckles` and 99 film 4 `PPfirstEntryNoTrnbuckles`.
+Scene 25's class is `ScenePizzeriaFountain`, by its RTTI name.
+
+```
+           0x07587C  15 00 00 00 3E 02 AC 00 75 02 64 01 64 00 A7 01 10 27 9B 00 00 00
+                     977: scene 21, (574, 172)-(629, 356), layer 100, hint HD.MMA 423, cursor 155
+           0x075892  19 00 00 00 44 01 E3 00 7D 01 1A 01 64 00 8E 01 10 27 9E 00 00 00
+                     977: scene 25, (324, 227)-(381, 282), layer 100, hint HD.MMA 398, cursor 158
+           0x0758A8  1A 00 00 00 EF 01 CB 00 31 02 34 01 64 00 8F 01 10 27 9F 00 00 00
+                     977: scene 26, (495, 203)-(561, 308), layer 100, hint HD.MMA 399, cursor 159
+           0x07610E  19 00 00 00 14 00 00 00   1009: scene 25, flag 20
+```
+
+### The Pizzeria's logic
+
+- **The napkin** (1000): nothing in hand and picture 6 clicked plays 113
+  (992). Scooby, Shaggy and Velma each say a line; op 7 gives item 5, op 14
+  hides 6, and flag 88 ← 1.
+- **The clue** (999): on arrival with slot 21 at 1, 107 (982): slot 21 ← 2,
+  flag 77 ← 1, the next clue (op 11), Edna's line, and op 9 10, Suspects and
+  Clues. `0x454ED0` sets slot 21 to 1 if it is 0: it is the bottle game's
+  state `SequenceDone` entered (vtable `0x479A30`). Only 998 holds 107; the
+  room without the Turnbuckles hasn't it.
+- **The startup pool** (1005), silently, each that holds:
+  - 1002, flag 84 == 1: 116 (995) gives item 1, the whole scarab, and flag
+    84 ← 0;
+  - 1003, flag 88 == 1: 114 (993), the napkin hidden;
+  - 1004, flag 85 == 0: 115 (994), the sign hidden.
+
+The Redemption Game sets flags 84 and 85. `0x457CC0`, its state `GetPrize`
+entered, sets the prize's own flag, and flag 84 for a prize of type 3, the
+scarab. With flags 80 to 83 all set the next state is 8, `BreakDown`
+(vtable `0x479D64`), whose entry, `0x457E70`, sets flag 85 (at `0x457E9D`).
+So the "Out of Order" sign goes up once every prize is won.
+
+The room is picked before the startup pool runs. So a player who comes back
+from 26 with the scarab is given it in the room without the Turnbuckles,
+and meets them on the next visit.
+
+The sign, 66 × 109 at (498, 199), layer 201, covers the exit to 26 but for
+the three columns at its left, x 495 to 497, and the row at its foot, y 308.
+A click on it is a click on picture 12: the logic pool, where nothing holds,
+so nothing happens. On the bare strip the engine still finds the exit
+(Inferred from the regions and layers).
+
+```
+           0x07600E  00 00 00 00 00 00 00 00 00 00 03 00 06 00 00 00 00 00 00 00
+                     0E 00 71 00 00 00 00 00 00 00
+                     1000: context 0 is 0; context 4 is 6; sequence 113
+           0x075FDC  00 00 03 00 00 00 00 00 00 00 08 00 00 00 00 00 00 00 00 00
+                     09 00 15 00 00 00 00 00 00 00 0B 00 01 00 00 00 00 00 00 00
+                     0E 00 6B 00 00 00 00 00 00 00
+                     999: context 0 is 3; slot 21 == 1; sequence 107
+```
+
+### The Pizzeria's ways in and out
+
+The Town's exit to 24 (504) opens it, and its exit to 21 goes back, to the
+Town's entrance 342. Suspects and Clues, after 107, goes back to it with no
+entrance. The exits to 25 and 26 lead to scenes the engine doesn't build:
+each plays its sequence, then the main menu comes back with the player
+signed in and saved.
 
 ## The mystery
 
@@ -2702,8 +2867,9 @@ Mummy.mms  0x0BDBD5  FF FF FF FF EF F9 FF FF EE F9 FF FF ED F9 FF FF
 ```
 
 The Servants Chamber's (WP-167) are in [its section](#the-servants-chamber),
-and the Town's (WP-168) in [its](#the-town) and in [the clickables'
-chance](#the-clickables-chance).
+the Town's (WP-168) in [its](#the-town) and in [the clickables'
+chance](#the-clickables-chance), and the Pizzeria's (WP-169) in
+[its](#the-pizzeria).
 
 ## The routines
 
@@ -2842,13 +3008,25 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x4064C0`, `0x423D70`, `0x423E00` | an animation to a label: its vtable `+0x20`, then its timer started, or set for now (WP-168) |
 | `0x43E6B0`, `0x43CFE0` | a clickable's click; the stage's chance for the level (WP-168) |
 | `0x402480`, `0x43C650` | the stage's constructors: the application's `0xC0` passed in; its chances read from it (WP-168) |
+| `0x402D69`, `0x430EF0` | scene 24's case, the Pizzeria; whether the player holds an item (WP-169) |
+| `0x4557A0`, `0x44E020`, `0x44AC20`, `0x45D1A0` | the constructors of scenes 15, 20, 31 and 33, each a class of its own (WP-169) |
+| `0x4558C0`, `0x45D260` | a snack eaten in scene 15, and in 33 (WP-169) |
+| `0x453E90`, `0x454ED0` | the bottle game's constructor; its state `SequenceDone` entered: slot 21 ← 1 (WP-169) |
+| `0x455F20`, `0x457CC0`, `0x457E70` | the Redemption Game's constructor; its states `GetPrize` entered, and `BreakDown`: flag 85 ← 1 (WP-169) |
+| `0x44BC40`, `0x44D240`, `0x44D450` | the Food Fight's constructor; a snack added (WP-169) |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
 - What sequence ops 21–28 do in a room: none of the Game Center's, the
-  Servants Chamber's or the Town's sequences uses them.
+  Servants Chamber's, the Town's or the Pizzeria's sequences uses them.
+- What the game shows for an item the toolbar's data hasn't: op 7
+  (`0x401EC0`) adds any number, and a slot (`0x443E50`) then reads its
+  picture past the list at `+0x4C`, with no check. No sequence on hand has
+  one; the engine warns, and gives or takes nothing (WP-169).
+- What scenes 15, 20, 31 and 33 do that a `GenericScene` doesn't, but for a
+  snack eaten in 15 and 33.
 - What the game does with an op 6 whose ID the room hasn't: `0x437D20`
   returns 0 and the game calls through it. No sequence on hand does; the
   engine warns and does nothing.

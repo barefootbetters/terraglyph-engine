@@ -74,6 +74,12 @@
          if it isn't -1, is a sequence of its sets; each
          CommonApplicationData's three chances (offsets 4, 8 and 12, read
          by 0x43C650 and picked by level by 0x43CFE0) are 0 to 100.
+     18. the Pizzeria's (WP-169), Gen 2 only: each op 7's and op 8's item
+         (0x401EC0, 0x4020C0: given, taken), and each LogicStatement's tag
+         1, 6 and 7 value (0x437550: in hand, held, not held), is an
+         InventoryData's; and in check 11, each op 2's label (0x441A10,
+         the next step's op 3) is one a frame of its avatar's animation
+         has, in every room whose sets hold the sequence.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -1455,6 +1461,7 @@ public class ScriptArchive {
                 sets[Field(s, r, 0)] = ObjectOf(Field(s, r, 4));
         }
         HashSet<int> placed = new HashSet<int>();
+        Dictionary<int, ScriptObject> avatarAnims = new Dictionary<int, ScriptObject>(); // each one's animation (WP-169)
         foreach (ScriptObject list in TagObjects(room, 3)) {
             if (list.Fault != "")
                 return "its avatars " + list.Index + " fail their own check";
@@ -1463,6 +1470,9 @@ public class ScriptArchive {
                 if (a.Fault != "")
                     return "its avatar " + a.Index + " fails its own check";
                 placed.Add(AvatarValue(a, 0));
+                int an = ObjectOf(AvatarValue(a, 1));
+                if (an >= 0)
+                    avatarAnims[AvatarValue(a, 0)] = Objects[an];
             }
         }
         // The IDs ops 13 and 14 may name: its still pictures and animations.
@@ -1545,6 +1555,14 @@ public class ScriptArchive {
                 if ((Tag(s, r) == 0 || Tag(s, r) == 2) && !placed.Contains(Field(s, r, 2)) && SeqFaults != null)
                     SeqFaults[si] = "step " + r + ": op " + Tag(s, r) + " names avatar " + Field(s, r, 2) + ", which room " +
                         room.Index + " " + room.Name + " doesn't place";
+                // Op 2's label (WP-169), the next step's op 3: a frame of the
+                // avatar's animation has it, or the search (0x406C00) runs
+                // past the last step and the animation ends.
+                ScriptObject avatarAnim;
+                if (Tag(s, r) == 2 && r + 1 < s.Records && Tag(s, r + 1) == 3 && avatarAnims.TryGetValue(Field(s, r, 2), out avatarAnim) &&
+                    !FrameLabels(avatarAnim).Contains(Field(s, r + 1, 2)) && SeqFaults != null && !SeqFaults.ContainsKey(si))
+                    SeqFaults[si] = "step " + r + ": op 2 sends avatar " + Field(s, r, 2) + " to label " + Field(s, r + 1, 2) + ", which its " +
+                        avatarAnim.Name + " doesn't have, in room " + room.Index + " " + room.Name;
                 // Ops 13 and 14 (0x437F30; WP-158): each ID, by the rooms
                 // whose sets hold the sequence.
                 if (Tag(s, r) == 13 || Tag(s, r) == 14) {
@@ -1571,6 +1589,34 @@ public class ScriptArchive {
         }
         return "";
     }
+    // The labels an Animation's frames (op 5) carry (WP-169).
+    HashSet<int> FrameLabels(ScriptObject anim) {
+        HashSet<int> labels;
+        if (!LabelsOf.TryGetValue(anim.Index, out labels)) {
+            labels = new HashSet<int>();
+            for (int k = 0; k < anim.Records; k++)
+                if ((Field16(anim, k, 0) & 0xFFFF) == 5 && Field16(anim, k, 2) != 0)
+                    labels.Add(Field16(anim, k, 2));
+            LabelsOf[anim.Index] = labels;
+        }
+        return labels;
+    }
+    Dictionary<int, HashSet<int>> LabelsOf = new Dictionary<int, HashSet<int>>();
+
+    // An item a sequence gives or takes, or a statement asks for, that no
+    // InventoryData has (WP-169): the game adds it with no check, then reads
+    // its picture past the toolbar's list (0x443E50). "" if there is none.
+    string ItemFault(ScriptObject o, HashSet<int> items) {
+        for (int r = 0; r < o.Records; r++) {
+            int tag = Tag(o, r), v = Field(o, r, 2);
+            bool item = o.Type == "Sequence" ? tag == 7 || tag == 8 : tag == 1 || tag == 6 || tag == 7;
+            if (item && !items.Contains(v))
+                return (o.Type == "Sequence" ? "step " + r + ": op " : "record " + r + ": tag ") + tag + " names item " + v +
+                    ", which no InventoryData has";
+        }
+        return "";
+    }
+
     Dictionary<int, string> SeqFaults;
     // For each op 13 or 14 ("<sequence> <step>"), each room that may play it
     // and whether it has the ID ("1" or "0").
@@ -1668,6 +1714,15 @@ public class ScriptArchive {
         foreach (KeyValuePair<int, string> p in SeqFaults)
             if (Objects[p.Key].Fault == "")
                 Objects[p.Key].Fault = p.Value;
+        // The items (WP-169).
+        HashSet<int> items = new HashSet<int>();
+        foreach (ScriptObject o in Objects)
+            if (o.Type == "InventoryData" && TypeSizes[o.TypeIndex] == 8)
+                for (int r = 0; r < o.Records; r++)
+                    items.Add(Field(o, r, 0));
+        foreach (ScriptObject o in Objects)
+            if (o.Fault == "" && md5.ContainsKey(o.Index) && (o.Type == "Sequence" || o.Type == "LogicStatement"))
+                o.Fault = ItemFault(o, items);
         foreach (ScriptObject o in Objects)
             if (o.Fault == "" && md5.ContainsKey(o.Index))
                 rows.Add(new string[] { o.Index.ToString(), o.Name, o.Type, o.Records + " records, md5 " + md5[o.Index] });
