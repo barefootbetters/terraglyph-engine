@@ -5,7 +5,7 @@ title: "WP-168: Jinx's Town (Gen 2)"
 
 # WP-168: *Jinx*'s Town (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-20. D1 and D2 [decided](#decisions) 2026-12-20. Pre-flight [READY](../reference/pre-flight-WP-168-2026-12-20.md).
+**Status:** ✅ Done 2026-12-20 ([§Result](#result)). Fork PR [barefootbetters/scummvm#172](https://github.com/barefootbetters/scummvm/pull/172) merged as `3844cccfd7`; docs #475 as `c93c5b5`. Drafted 2026-12-20. D1 and D2 [decided](#decisions) 2026-12-20. Pre-flight [READY](../reference/pre-flight-WP-168-2026-12-20.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-167 ✅ (the room scene for `GenericScene`, ops 17 to 19, `scene_go`), WP-157 to WP-159 ✅ (the Game Center, its clicks, exits, idle timer and toolbar), WP-161 ✅ (films and op 5's animations), WP-164 ✅ and WP-165 ✅ (the hit test and sprite blocking)
 **Unblocks:** the Pyramid Entrance and the Sphinx Front, whose ghost scares use the same op 6 and chance rule; the Pizzeria, the Rug Booth and the Food Fight, the Town's other exits
@@ -259,3 +259,68 @@ logged in [DECISIONS.md](../ai/DECISIONS.md).
   the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-042.
+
+## Result
+
+Executed 2026-12-20 per
+[EC-042](../execution-checklists/EC-042-jinx-town.md), whose step outcomes
+carry the full evidence. All eight criteria are met. Fork PR
+[barefootbetters/scummvm#172](https://github.com/barefootbetters/scummvm/pull/172)
+(`37d6efcdcd`, off `5dfcf524b4`) merged as `3844cccfd7`; docs PR
+[barefootbetters/terraglyph-engine#475](https://github.com/barefootbetters/terraglyph-engine/pull/475)
+merged as `c93c5b5`. The merge's own gate run, 50729047161, passed against
+the accepted run and saved `3844cccfd7`'s baseline.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-town): the scene table under `GenericScene`, scene 21's case (`0x402984`, `0x04`, no flag), op 6 and tag 7 in their tables, [the clickables' chance](../formats/mmfw-scripts.md#the-clickables-chance), and the Town's room, exits, entrances and ghost, each with its address, and hex from `Mummy.mms` |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, exit 0, 0 faults; every earlier CSV byte for byte as `main`'s probe writes it, `chance.csv` new. The damaged copies exit 1: `bad-op6` fails 527 (op 6 names 35, which 538 doesn't place), `bad-tag7` fails 538 (tag 7 names 99, which its sets haven't) |
+| 3 | The chance line equals the probe's | Met | `chance Mummy.mms 1665 theCommonApplicationData CommonApplicationData Spooky 5, Spookier 10, Spooktacular 20`, from both |
+| 4 | The scripted pass | Met | `town pass: closed, 16 clicks, 0 failed`, in §Scope 7's order but for one swap, below. Built with op 6 doing nothing: `the ghost isn't shown at label 20`, 1 failed |
+| 5 | Damaged copies | Met | `bad-op6`: op 6 warns naming `theTownCenterSequenceGhostScared` and 35, and nothing is played. `bad-tag7`: the room warns that `theTownCommonInfo`'s sets have no sequence 99, and the click plays its label. Both runs reach `self-test done`, exit 0 |
+| 6 | Jeff's launch | Met | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings. 6 files, all in `engines/terraglyph/` |
+| 8 | Self-test | Met | Accept run 50719337993 passed on all three titles. Showdown (182,367 lines) and Phantom (199,368): 0 changed, 0 added. *Jinx*: of its 60,173 baseline lines only 50,468, the pre-flight's F8 line, changes; 3,955 added, the new F8 line among them (64,127), `self-test done` still last. The merge's saved baseline, `3844cccfd7`, differs from `5dfcf524b4`'s by exactly those lines |
+
+**Jeff's launch.** In Jeff's words, 2026-12-20: "yes, I verified steps
+1-6", read as criterion 6's six; the list he was given had seven, the
+Pizzeria last, and the log shows that one too. The launch's log keeps one session: a
+new player at Spooktacular; the Game Center's exit to 21, 65; the Town's
+first arrival, 332, its music 1139 and film 9, ended in its length (229
+frames, 19,007 ms) with 0 ms waiting for its sound; five clicks on the
+Pharaoh, drawing 77, 92, 30 and 35 for labels 2, 3, 4 and 2, then 9, under
+the chance of 20, for tag 7's sequence, op 6 and the ghost at label 20; the
+Game Center's entrance from 21, 51; the Town again, 336; the exit to 12,
+345 with flag 56, and the Game Center's entrance 52; the Town again, 334;
+and the exit to the Pizzeria, 349 with flag 58, then the warning that scene
+24 isn't built and the main menu with the player signed in. No click on the
+gang is in that log, so their lines rest on Jeff's words. Before the launch,
+the same loop, with the gang, was driven in the real window by a temporary
+build, not committed, that clicked for itself (EC-042 Step 3).
+
+**Changed at execution.**
+
+- **The pass's idle tick comes after the Town's second entrance**, not
+  before it. The ghost's sequence ends with op 9 to the Game Center, so the
+  room is gone before a tick could draw; the second visit gives the idle
+  tick its room. The fifth tick drew sequence 165, after four fidgets.
+- **The draw is forced by a test hook**, `MmfwRoom::forceNextDraw()`, one
+  draw at a time, logged with the value it forces (the choice §Scope left to
+  the session).
+
+**Found at execution.**
+
+- `0x43C650`'s fourth argument is `theCommonApplicationData`: its one
+  caller, `0x402480`, pushes the application's `0xC0` (at `0x4024C5`).
+- The ghost is shown from the arrival at label 1, whose frame hides all five
+  sprites, so it draws nothing until op 6.
+- `0x4064C0` sends the animation to the label and starts its timer
+  (`0x423D70`) or sets it for now (`0x423E00` with 0); neither holds, so the
+  label's first frame runs at once.
+- `TCscoobyCart_Mask` draws with its alpha over the ghost's legs.
+- The gang's outdoor `_A` animations all have label 244; `Daphne_A` also
+  has 27.
+
+**Not checked:** the gang's lines at the launch (the pass and the driven
+loop click them; Jeff's log doesn't); the exits to 19 and 22 at a launch
+(the pass takes them); the Town side by side with the original game.
