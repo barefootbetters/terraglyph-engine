@@ -139,6 +139,21 @@ fidgets, the Diary, 220 and film 14, and that save read back
 ([WP-167](../work-packets/WP-167-jinx-servants-chamber.md): `servants
 chamber pass:` lines, ending with `servants chamber pass: closed, … clicks,
 … failed`). It deletes its players.
+Then a `chance` line for each `CommonApplicationData`, equal to the probe's
+(*Jinx*'s three are 5, 10 and 20), and its `chance check` line. Then the
+Town's pass: a new player at Spooktacular, in the Game Center, takes the
+exit to 21: the Town, its first arrival 332, film 9 and its music; each of
+the five gang and their answer; the Pharaoh with the draw at the chance or
+above, labels 2, 3, 4, then 2; the chance for each level; the Pharaoh with
+the draw under the chance, by a one-draw test hook: tag 7's sequence 527,
+the ghost shown at label 20, the gang at 244, `GStownCenter`, then the Game
+Center from 21; the exit to 21 again, one of 334 to 338; an idle tick that
+draws a sequence; the exit to 12, 345 and flag 56, then the Game Center's
+entrance from 21; the exits to 22, 24 and 19, 347, 349, and 352 with film
+1, each with its flag and the main menu it would bring back; and the save
+read back ([WP-168](../work-packets/WP-168-jinx-town.md): `town pass:`
+lines, ending with `town pass: closed, … clicks, … failed`). It deletes its
+players. The Game Center pass's D1 line says scene 21 is built.
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
@@ -156,8 +171,9 @@ scene and its level to the Game Center, where the gang, the clickables,
 the ushabti, the exits and the toolbar answer clicks and the idle timer
 runs. A new player's first visit plays the opening's films, which Escape
 skips. The toolbar's Suspects and Clues opens that scene, and its Diary
-the Diary. The console's `scene_go 18` opens the Servants Chamber, and
-`item_give` gives an item. It stays open instead.
+the Diary. The Game Center's left exit opens the Town, whose Pharaoh may
+scare up the ghost. The console's `scene_go 18` opens the Servants Chamber,
+and `item_give` gives an item. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

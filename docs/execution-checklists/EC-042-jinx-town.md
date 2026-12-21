@@ -8,7 +8,7 @@ title: "EC-042: WP-168 Jinx Town run sheet"
 **Paired WP:** [WP-168](../work-packets/WP-168-jinx-town.md)
 **Purpose:** Run WP-168 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** In progress: Steps 1 to 3 done but for Jeff's launch; Step 4's PRs open.
+**Status:** ✅ done 2026-12-20.
 
 Decisions D1 and D2 are the WP's, not this sheet's. The time-boxes are the
 executing session's own time, set from WP-167's.
@@ -102,10 +102,10 @@ commit.
       looked at, kept local.
 - [x] The real loop driven once, from the Game Center's exit through the
       gang, the Pharaoh, the ghost and the exits, before Jeff's launch.
-- [ ] Jeff at a normal launch (WP criterion 6), told the exact steps.
+- [x] Jeff at a normal launch (WP criterion 6), told the exact steps.
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** Done but for Jeff's launch.
+**Outcome:** Done.
 
 - **The chances.** The engine logs `chance Mummy.mms 1665
   theCommonApplicationData CommonApplicationData Spooky 5, Spookier 10,
@@ -113,7 +113,8 @@ commit.
 - **The pass** ends `town pass: closed, 16 clicks, 0 failed`. It follows
   §Scope 7 but for one swap: the idle tick comes after the Town's second
   entrance (one of 334 to 338), not before it. The ghost's op 9 leaves the
-  room, so the idle tick needs the second visit. Its tick drew sequence 165.
+  room, so the idle tick needs the second visit. Its fifth tick drew
+  sequence 165, after four fidgets.
 - **With op 6 doing nothing**, the pass logs `the ghost isn't shown at
   label 20` and `1 failed`.
 - **The damaged copies.** On `bad-op6`, op 6 warns naming
@@ -136,21 +137,55 @@ commit.
     and the Town again (335).
   - The exit to 24 (349), then the main menu.
 
+Jeff's launch, 2026-12-20, in his words: "yes, I verified steps 1-6", read
+as criterion 6's six; the list he was given had seven, the Pizzeria last,
+and the log shows that one too. Its log holds a new player at Spooktacular; the exit to
+21, 65; 332 with music 1139 and film 9, 229 frames in 19,007 ms; the
+Pharaoh's draws 77, 92, 30 and 35 (labels 2, 3, 4, 2), then 9, under 20,
+for the ghost; the Game Center's entrance 51; the Town again, 336; the exit
+to 12, 345, and the Game Center's 52; the Town again, 334; and the exit to
+the Pizzeria, 349, then the main menu, signed in. No click on the gang is in
+that log, so their lines rest on his words.
+
 ## Step 4 — The PRs (time-box: 0:15, and about 10 minutes for each gate run)
 
-- [ ] `tools/Invoke-SelfTest.ps1` run locally on the build, with
+- [x] `tools/Invoke-SelfTest.ps1` run locally on the build, with
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named.
-- [ ] First docs PR: the format page and the probe.
-- [ ] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
+- [x] First docs PR: the format page and the probe
+      ([#475](https://github.com/barefootbetters/terraglyph-engine/pull/475)).
+- [x] Fork PR opened
+      ([barefootbetters/scummvm#172](https://github.com/barefootbetters/scummvm/pull/172)).
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the pre-flight's line, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
-- [ ] Jeff merged it.
+- [x] Jeff merged it.
 - [ ] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:**
+**Outcome:** The local gate read FAIL for all three titles, each on the
+build banner: the local MSYS2 build has libcurl and the runner's hasn't. So
+"Gen 1 unchanged" rests on CI's runs, below, not on this one. Past the
+banner, Showdown changed nothing; Phantom added `Backward seeking in
+GZipReadStream detected`, from ScummVM's common code; and *Jinx* changed
+line 50,468, the F8 line, and added 3,957, ending with `town pass: closed,
+16 clicks, 0 failed` and `self-test done`. Two of those lines aren't in
+CI's: the new banner, and a warning that the save folder has no
+`timestamps` file.
+
+The push check on `37d6efcdcd` (run 50678668874) failed only on F8's line, as it should before an accept.
+Jeff's accept run, 50719337993, passed on all three titles: Showdown and
+Phantom 0 changed and 0 added; *Jinx* 1 changed and 3,955 added, the new F8
+line among them. The push check then ran again on the same commit. Its
+second attempt passed Showdown and *Jinx*, but Phantom ended with exit 127
+at 113,914 of its 199,368 lines: Windows logged an Application Hang (event
+1002) for `scummvm.exe` at 19:23:15 local, 2026-12-20, "stopped interacting
+with Windows and was closed". What set it off isn't known. The third attempt
+passed all three. Jeff merged the fork PR as `3844cccfd7` and #475 as
+`c93c5b5`. The merge's gate run, 50729047161, passed against the accepted
+run and saved `3844cccfd7`'s baseline. Against `5dfcf524b4`'s, Showdown and
+Phantom are identical, and *Jinx* changes line 50,468 and adds 3,955. The
+closing docs PR is this sheet's last box.
 
 ## Definition of done
 
