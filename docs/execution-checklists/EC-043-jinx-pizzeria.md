@@ -102,11 +102,11 @@ finding is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
       and the sign looked at, kept local.
 - [x] The real loop driven once, from the Game Center through the Town, the
       napkin and back, then the Turnbuckles, before Jeff's launch.
-- [ ] Jeff at a normal launch (WP criterion 6), told the exact steps, the
+- [x] Jeff at a normal launch (WP criterion 6), told the exact steps, the
       console command included.
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** Done but for Jeff's launch.
+**Outcome:** Done.
 
 - **The pass** ends `pizzeria pass: closed, 17 clicks, 0 failed`. It
   follows §Scope 6. Run twice, it logs the same lines.
@@ -133,6 +133,22 @@ finding is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
     Order", where the WP calls it "closed".
   - Bob and Edna stand behind the gang by the machine, not "behind the
     counter" as the WP's criterion 6 has it.
+- **Jeff's launch** (criterion 6), 2026-12-21, 19:04 to 19:10, a new
+  player at Spooky, on `ca648e09b8`'s build. Asked "Did the Pizzeria look
+  and sound right at your launch?", Jeff answered "Yes, all good". His log:
+  - the Town, then 24 with neither item: film 4, 241 frames, 0 ms waiting
+    for its sound. Scooby, Velma and Shaggy each answered. The napkin's
+    sequence gave item 5 and hid picture 6. The salt and pepper played
+    labels 2, 3 and 2.
+  - The exit to 26, then the main menu with him signed in. Signed in again
+    and back to 24: 114 hid the napkin. Then the exit to 21, and the Town's
+    entrance from 24 (342).
+  - `item_give 1`, typed in the Game Center rather than the Pizzeria. Then
+    the Town and 24, item 1 held: the room with the Turnbuckles, and film 5,
+    which he skipped after 32 frames. The napkin still gone. Edna answered
+    twice and Bob once.
+  - The exit to 25: 103 and film 6, 505 frames, 0 ms waiting, then the main
+    menu with him signed in.
 - **The grep** finds nothing.
 
 ## Step 4 — The PRs (time-box: 0:15, and about 10 minutes for each gate run)
