@@ -190,10 +190,10 @@ session's own time; the TV sittings are Jeff's and aren't boxed.
 ## Step 7 — The PRs and the records (time-box: 1:00)
 
 - [x] Fork PR opened against `scooby-engine`.
-- [ ] Its `terraglyph-selftest` check is green. Any changed line is accepted
+- [x] Its `terraglyph-selftest` check is green. Any changed line is accepted
       by Jeff with an accept run. The self-hosted runner must be online.
-- [ ] Jeff merged it, and the merge commit is recorded.
-- [ ] The `classics` PR(s) merged, or their state recorded.
+- [x] Jeff merged it, and the merge commit is recorded.
+- [x] The `classics` PR(s) merged, or their state recorded.
 - [ ] Closing docs PR:
   - the plan sections of WP-162 item 18;
   - the smart-TV guide, if needed;
@@ -203,8 +203,10 @@ session's own time; the TV sittings are Jeff's and aren't boxed.
 
 **Outcome:** in progress. Fork PR
 [barefootbetters/scummvm#174](https://github.com/barefootbetters/scummvm/pull/174)
-opened 2026-12-21 against `scooby-engine`. Its check, the merge and the
-closing records wait. This docs PR carries the pre-flight, this sheet, the
+opened 2026-12-21 against `scooby-engine`. Its check passed with only added
+lines, and Jeff merged it as `48e068ebc2`. #157, the one `classics` PR,
+is merged as `37568accca`; H15 needed none. The closing records wait for
+the TV. This docs PR carries the pre-flight, this sheet, the
 WP's Status and Result so far, the WORK_INDEX row, the smart-TV guide's H15
 note and the plan sections that don't wait on the TV.
 

@@ -5,9 +5,9 @@ title: "WP-162: Hotspot Magnet TerraGlyph input integration"
 
 # WP-162: Hotspot Magnet TerraGlyph input integration — the keymaps, the cursor and OK (Gen 1)
 
-**Status:** 🚧 In progress (2026-12-21). The engine is in fork PR
+**Status:** 🚧 In progress (2026-12-23). The engine is merged: fork PR
 [barefootbetters/scummvm#174](https://github.com/barefootbetters/scummvm/pull/174),
-and its self-test passes locally. The Windows run, the TV checks and the
+merge commit `48e068ebc2`, with its `terraglyph-selftest` check green. The Windows run, the TV checks and the
 playthroughs (items 13–16) wait for Jeff ([§Result](#result)).
 [D1](#decisions) was decided on 2026-12-17 (the recommended option). Its
 backend change, fork PR
@@ -614,8 +614,7 @@ off"), and logged in [DECISIONS.md](../ai/DECISIONS.md).
 
 ## Result
 
-**In progress, 2026-12-21.** The engine is done and its self-test passes
-locally. Items 13–16 wait for Jeff. Run sheet:
+**In progress, 2026-12-23.** The engine is merged, and its self-test gate passed. Items 13–16 wait for Jeff. Run sheet:
 [EC-036](../execution-checklists/EC-036-hotspot-magnet-input.md).
 Pre-flight:
 [pre-flight-WP-162-2026-12-21.md](../reference/pre-flight-WP-162-2026-12-21.md).
@@ -624,7 +623,9 @@ Pre-flight:
 
 - **Fork PR:**
   [barefootbetters/scummvm#174](https://github.com/barefootbetters/scummvm/pull/174),
-  on `scooby-engine` at the pin `3844cccfd7`.
+  on `scooby-engine` at the pin `3844cccfd7`. Its `terraglyph-selftest`
+  check passed on the runner (9 min 32 s), and Jeff merged it as
+  `48e068ebc2`.
 - **Files added:**
   - `hotspot_magnet/input.{h,cpp}`, the adapter;
   - `hotspot_magnet/input_check.cpp`, its check;
@@ -691,8 +692,6 @@ Pre-flight:
   the TCL.
 - **Items 15–16, the playthroughs and the surprise list** (exit criteria 10
   and 11): Jeff's sittings.
-- **Item 17, the merges** (exit criterion 12): #174's check, and Jeff's
-  merge.
 - **Item 18's TV records:** the plan's §6.3 (the measured doubles, the ring
   and the 80 ms) and §6.8 (the drag with the key off, KST), and §11's
   packet 6 marked done.
