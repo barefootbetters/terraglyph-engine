@@ -11,6 +11,27 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-22 — WP-170 decisions (*Jinx*'s Pyramid Center and Souvenir shop)
+
+**Context.** After the Pizzeria, the next room to build. The Game Center's
+exits to the Pyramid Center (14) and the Sphinx Front (34) open once a
+Scooby Snack is eaten; the Town's Rug Booth (22) and the Pizzeria's
+Redemption Game (26) are the other scenes a player can now reach and find
+unbuilt ([WP-170](../work-packets/WP-170-jinx-pyramid-center-shop.md)
+§Decisions).
+
+**Decision (Jeff, 2026-12-22: the recommended option).**
+
+- **D1, which room:** the Pyramid Center and the Souvenir shop (13), in one
+  packet. The shop's one exit is the Pyramid Center, so the pair closes a
+  loop, with the flashlight and Joseph in it. Not taken: the Sphinx Front;
+  the Rug Booth; the Redemption Game.
+- The Pyramid Center's exit to the Pyramid Entrance (15), not built, plays
+  its sequence, then the main menu, as in WP-158, WP-167, WP-168 and
+  WP-169.
+
+---
+
 ## 2026-12-20 — WP-169 decisions (*Jinx*'s Pizzeria)
 
 **Context.** After the Town, the next room to build. The Town's unbuilt
