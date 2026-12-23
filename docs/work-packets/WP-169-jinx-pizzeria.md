@@ -5,7 +5,7 @@ title: "WP-169: Jinx's Pizzeria (Gen 2)"
 
 # WP-169: *Jinx*'s Pizzeria (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-20. D1 [decided](#decisions) 2026-12-20. Pre-flight [READY](../reference/pre-flight-WP-169-2026-12-20.md).
+**Status:** ✅ Done 2026-12-22 ([§Result](#result)). Fork PR [barefootbetters/scummvm#173](https://github.com/barefootbetters/scummvm/pull/173) merged as `a537bac67d`; docs #478 as `81514b0`. Drafted 2026-12-20. D1 [decided](#decisions) 2026-12-20. Pre-flight [READY](../reference/pre-flight-WP-169-2026-12-20.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-168 ✅ (the Town, whose exit leads here), WP-167 ✅ (the room scene for `GenericScene`, `scene_go`, `item_give`), WP-157 to WP-160 ✅ (rooms, clicks, items, the idle timer, how a clue is given), WP-161 ✅ (films), WP-164 ✅ and WP-165 ✅ (the hit test and sprite blocking)
 **Unblocks:** the Redemption Game (26) and the bottle game (25), the Pizzeria's two mini-games; the Rug Booth (22), which picks its room by the same rule
@@ -65,7 +65,7 @@ scene 22, the Rug Booth, has the same one with `0x34` and `0x38`.
 | Gang | Scooby (1) at (215, 296) layer 501, Shaggy (4) (402, 242) 601, Velma (5) (327, 272) 401 | the same |
 | Others | Edna (11) at (376, 191) layer 301, Bob (10) (400, 195) 201 | none |
 | Clickable | ID 0, `PZclickSaltPepper` (975), layer 901, two click labels | the same |
-| Pictures | 6, the napkin, (520, 380) layer 1101; 11, the table's mask, (449, 350) 801; 12, the "closed" sign, (498, 199) 201 | the same |
+| Pictures | 6, the napkin, (520, 380) layer 1101; 11, the table's mask, (449, 350) 801; 12, the "Out of Order" sign, (498, 199) 201 | the same |
 | Exits | 21, the Town; 25, the bottle game; 26, the Redemption Game | 21 and 26 |
 | Entrances from 21 | 98 the first time (flag 19), then 100 or 101 | 99 the first time (flag 18), then 100 or 101 |
 | Sets | 998 (17 sequences) and 445 (2 timeouts) | 1019 (12) and 445 |
@@ -103,7 +103,7 @@ The first-time films of the entrances: 98 plays `Mummy.MMF` 5
   - flag 84 at 1: item 1, the scarab, is given and flag 84 ← 0 (116). The
     Redemption Game sets flag 84 with its scarab prize (`0x457CC0`);
   - flag 88 at 1: the napkin hidden (114);
-  - flag 85 at 0: the "closed" sign hidden (115). The Redemption Game's
+  - flag 85 at 0: the "Out of Order" sign hidden (115). The Redemption Game's
     code sets flag 85 (`0x457E9D`). The sign covers that game's exit.
 
 The room is picked before the startup pool runs. So a player who comes back
@@ -231,8 +231,8 @@ Decided by Jeff on 2026-12-20, and logged in
    - the exit at the right edge goes back to the Town; in the Pizzeria
      again, the napkin is still gone;
    - with the scarab given from the console (`item_give 1`), out to the
-     Town and back: a different film, and Bob and Edna are behind the
-     counter; each says a line when clicked;
+     Town and back: a different film, and Bob and Edna stand behind the
+     gang; each says a line when clicked;
    - the bottle game's exit: a film and some talk, then the main menu,
      signed in.
 7. `grep -E '(fopen|std::ifstream|CreateFile[AW]?)' engines/terraglyph/`
@@ -249,3 +249,63 @@ Decided by Jeff on 2026-12-20, and logged in
   the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-043.
+
+## Result
+
+Executed 2026-12-20 to 2026-12-22 per
+[EC-043](../execution-checklists/EC-043-jinx-pizzeria.md), whose step
+outcomes carry the full evidence. All eight criteria are met. Fork PR
+[barefootbetters/scummvm#173](https://github.com/barefootbetters/scummvm/pull/173)
+(`ca648e09b8`, off `3844cccfd7`) merged as `a537bac67d`; docs PR
+[barefootbetters/terraglyph-engine#478](https://github.com/barefootbetters/terraglyph-engine/pull/478)
+merged as `81514b0`. The merge's gate run on `scooby-engine`, 51218226437 (`a537bac67d`), was still running when this was written.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-pizzeria): scene 24's case (`0x402D69`) and the player's items (`0x430EF0`); the scene table's cases 20, 22, 24, 28 and 33; the four rooms with a class of their own; where snacks come from; the Pizzeria's rooms, exits, entrances, napkin, clue, startup pool and sign, each with its address, and hex from `Mummy.mms` |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, exit 0, 0 faults; every CSV byte for byte as `main`'s probe writes it. The damaged copies exit 1: `bad-item` fails 992 (op 7 names item 50), `bad-label` fails 987 (op 2 sends avatar 4 to label 222, which `Shaggy_A` hasn't) |
+| 3 | The room by the items | Met | The pass: neither held, `0x48`; item 1, `0x44`; item 0 alone, `0x44`. The log names which, as `findGenericRoom` chose |
+| 4 | The scripted pass | Met | `pizzeria pass: closed, 17 clicks, 0 failed`, in §Scope 6's order; two runs identical. Built with the room always from `0x48`: 18 failed |
+| 5 | Damaged copies | Met | `bad-item`: op 7 warns naming `thePizzeriaSequencePickUpNapkin`, step 9, item 50, and nothing is given. `bad-label`: op 2 warns naming `thePizzeriaSequenceLeaveToTown01`, step 0, avatar 4, label 222. Both reach `self-test done`, exit 0 |
+| 6 | Jeff's launch | Met | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings. 6 files, all in `engines/terraglyph/` |
+| 8 | Self-test | Met | Accept run 50960834754 passed on all three titles (attempt 2; attempt 1 ended when the PC crashed during the build). Showdown (182,367 lines) and Phantom (199,368): identical to `3844cccfd7`'s baseline. *Jinx*: of its 64,127 baseline lines only 63,830, the pre-flight's F9 line, changes; 3,727 added (67,854), `self-test done` still last. #173's push check, run 50735390830, failed on that line before the accept, then passed on attempt 2, which the workflow's rerun-push-check job started |
+
+**Jeff's launch.** Asked "Did the Pizzeria look and sound right at your
+launch?", Jeff answered, 2026-12-21: "Yes, all good". His log keeps one
+session, 19:04 to 19:10, a new player at Spooky: the Town, then the
+Pizzeria with neither item, film 4 in its length (241 frames) with 0 ms
+waiting for its sound; Scooby, Velma and Shaggy each answered; the napkin
+went into the toolbar; the salt and pepper played labels 2, 3 and 2; the
+exit to 26 and the main menu, signed in; the Pizzeria again with the napkin
+still gone, and the exit to 21. He typed `item_give 1` in the Game Center
+rather than the Pizzeria, then walked to the Pizzeria: the room with the
+Turnbuckles and film 5, which he skipped; Edna answered twice and Bob once;
+the exit to 25, film 6 in its length (505 frames, 0 ms waiting), then the
+main menu, signed in. Before the launch, the same loop was driven in the
+real window by a temporary build, not committed, that clicked for itself,
+with `item_give 1` typed in the debug console (EC-043 Step 3).
+
+**Changed at execution.**
+
+- **Criterion 6's wording.** Bob and Edna stand behind the gang, by the
+  arcade machine, not behind the counter. The sign reads "Out of Order";
+  this packet had called it "closed". Both corrected above.
+
+**Found at execution.**
+
+- Scene 25's class is `ScenePizzeriaFountain`, by its RTTI name; `0x454ED0`
+  is its state `SequenceDone`'s entry, which sets slot 21.
+- Flag 85 is set by `0x457E70`, the Redemption Game's state `BreakDown`,
+  which `GetPrize` (`0x457CC0`) reaches once flags 80 to 83 are all set:
+  the sign goes up when every prize is won.
+- The Food Fight's snack, `0x44D450`, is reached from `0x44BA90` through
+  `0x44D240`.
+- An item the toolbar's data hasn't: op 7 adds it with no check, and a slot
+  reads its picture past the list, undefined.
+- The sign's colours differ slightly from the floor around it; the
+  picture's own pixels do, as the probe decodes them.
+
+**Not checked:** the sign and the item-0 room at a launch (the pass covers
+them, and the driven loop set flag 85 by hand); the Pizzeria side by side
+with the original game.

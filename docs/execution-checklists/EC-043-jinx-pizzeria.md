@@ -8,8 +8,7 @@ title: "EC-043: WP-169 Jinx Pizzeria run sheet"
 **Paired WP:** [WP-169](../work-packets/WP-169-jinx-pizzeria.md)
 **Purpose:** Run WP-169 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** In progress. Steps 1 and 2 are done, and Step 3 but for
-Jeff's launch; Step 4 is open.
+**Status:** ✅ done 2026-12-22.
 
 Decision D1 is the WP's, not this sheet's. The time-boxes are the executing
 session's own time, set from WP-168's.
@@ -156,17 +155,19 @@ finding is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
 - [x] `tools/Invoke-SelfTest.ps1` run locally on the build, with
       `-GameRoot C:\terraglyph-ci\games`: Gen 1 passes unchanged, and every
       *Jinx* line that changed is named.
-- [x] First docs PR: the format page and the probe.
-- [x] Fork PR opened.
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* changing only
+- [x] First docs PR: the format page and the probe
+      ([#478](https://github.com/barefootbetters/terraglyph-engine/pull/478)).
+- [x] Fork PR opened
+      ([barefootbetters/scummvm#173](https://github.com/barefootbetters/scummvm/pull/173)).
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* changing only
       the pre-flight's line, accepted by Jeff with an accept run. The
       self-hosted runner must be online.
-- [ ] Jeff merged it.
+- [x] Jeff merged it.
 - [ ] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
-**Outcome:** In progress. Fork PR barefootbetters/scummvm#173
-(`ca648e09b8`), docs PR barefootbetters/terraglyph-engine#478.
+**Outcome:** Fork PR barefootbetters/scummvm#173 (`ca648e09b8`), docs PR
+barefootbetters/terraglyph-engine#478.
 
 The local gate read FAIL for all three titles on the build banner: the local
 MSYS2 build has libcurl and the runner's hasn't. Past it, Showdown changed
@@ -174,6 +175,19 @@ nothing, and Phantom added `Backward seeking in GZipReadStream detected`,
 from ScummVM's common code. *Jinx* changed line 63,830, the F9 line, and
 added 3,730. Two of those won't be in CI's: the new banner, and a warning
 that the save folder has no `timestamps` file.
+
+The push check on `ca648e09b8` (run 50735390830) failed only on F9's line,
+as it should before an accept: Showdown and Phantom 0 changed and 0 added;
+*Jinx* 1 changed and 3,728 added, the new F9 line among them. Jeff's accept
+run, 50960834754, failed on its first attempt when the PC crashed about a
+minute into the build, not on the code; its second attempt, on the same
+commit, passed all three titles and recorded the acceptance (2026-12-23
+01:14 UTC). The workflow's rerun-push-check job then ran the push check
+again, and its second attempt passed. Against `3844cccfd7`'s baseline the
+accepted logs keep Showdown and Phantom identical, and *Jinx* changes line
+63,830 and adds 3,727, ending at 67,854 lines. Jeff merged the fork PR as
+`a537bac67d` and #478 as `81514b0`. The merge's gate run on `scooby-engine`, 51218226437 (`a537bac67d`), was still running when this was written. The closing docs PR is this
+sheet's last box.
 
 ## Definition of done
 
