@@ -154,6 +154,21 @@ entrance from 21; the exits to 22, 24 and 19, 347, 349, and 352 with film
 read back ([WP-168](../work-packets/WP-168-jinx-town.md): `town pass:`
 lines, ending with `town pass: closed, … clicks, … failed`). It deletes its
 players. The Game Center pass's D1 line says scene 21 is built.
+Then the Pizzeria's pass: a new player at Spooktacular takes the Town's
+exit to 24 with neither item 0 nor 1: the room without the Turnbuckles, 99
+and film 4, the napkin shown and the sign hidden; each of the three and
+their answer; the salt and pepper, labels 2, 3, 2; an idle tick that draws
+a line and one that draws a sequence; the napkin, 113, item 5 and flag 88;
+the exit to 21 and the Town's entrance 342; 24 again, the napkin gone; the
+exit to 26, then the main menu it would bring back; flag 84 set: still the
+room without them, and the scarab given; the room with the Turnbuckles, 98
+and film 5, Bob and Edna; the exit to 25, 103 and film 6; slot 21 at 1:
+107, the clue, Suspects and Clues and back, no second clue; flag 85: the
+sign, and the exit beside it; item 0 alone; and the save read back
+([WP-169](../work-packets/WP-169-jinx-pizzeria.md): `pizzeria pass:`
+lines, ending with `pizzeria pass: closed, … clicks, … failed`). It deletes
+its players. The Town pass's D2 line for its exit to 24 says scene 24 is
+built.
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
@@ -172,8 +187,9 @@ the ushabti, the exits and the toolbar answer clicks and the idle timer
 runs. A new player's first visit plays the opening's films, which Escape
 skips. The toolbar's Suspects and Clues opens that scene, and its Diary
 the Diary. The Game Center's left exit opens the Town, whose Pharaoh may
-scare up the ghost. The console's `scene_go 18` opens the Servants Chamber,
-and `item_give` gives an item. It stays open instead.
+scare up the ghost, and the Town's exit to the Pizzeria opens it, in the
+room with the Turnbuckles once item 0 or 1 is held. The console's
+`scene_go 18` opens the Servants Chamber, and `item_give` gives an item. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
