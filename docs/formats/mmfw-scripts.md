@@ -5,7 +5,7 @@ title: "Format Spec: MMFW Scripts"
 
 # Format Spec: `MMFW` Scripts (`.mms`)
 
-**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. WP-165 (2026-12-19, drafted) maps which sprites answer the mouse with nothing, by class, in every built scene. WP-169 (2026-12-20) adds the player's items, the rest of the rooms' cases, the four rooms with a class of their own, where snacks come from, and the Pizzeria. Open: one header value, and the fields of every other type.
+**Status:** Mapped (WP-151, 2026-12-11): the block, the members, the references, and five types' fields. Every one of the 3,241 objects on hand is read and checked. WP-152 (2026-12-11) adds the cursors (`CursorSet`, `Cursor`, `RawPicture`), the button's states and hit test, and what the main menu does with them. WP-153 (2026-12-12) adds `QuitScene` and `Animation`: every op of the step format, the Quit scene's callbacks, and the scene switch by number. WP-154 (2026-12-12) adds `SoundScene` and `Slider`: the drag, the value and its rounding, the Sound scene's callbacks and the game state's volumes. WP-155 (2026-12-12) adds `SignInScene`, `Letter`, `TextDisplay`, `SelectableTextDisplay` and `CharacterToLetterMap`: the Sign In scene, its text, its player list, and a player's save. WP-156 (2026-12-13) adds `LevelScene`, `ClueList`, `ClueInformation`, `SuspectList` and `SuspectInformation`: the Level scene, its click, and the new mystery with its generator and decks. WP-158 (2026-12-14) adds the room's states and clicks, its exits, the avatars' answers, the idle timer, ops 7, 10, 13 and 14, and `CharacterWithSound`. WP-160 (2026-12-15) adds `SuspectsAndCluesScene`, corrects `ClueInformation` and `SuspectInformation`, and adds ops 9 and 11. WP-161 (2026-12-16) adds how ops 4 and 5 take the room's place, and what Escape does. WP-163 (2026-12-18) adds `DiaryScene` and `PageSetList`: the Diary's still picture of the room, its page player and `TDdiary`'s pages, its click and Escape, and how the stage finds what is under the mouse. WP-164 (2026-12-18) settles the knob's hit test and finds the one sprite type with a threshold of its own. WP-165 (2026-12-19, drafted) maps which sprites answer the mouse with nothing, by class, in every built scene. WP-169 (2026-12-20) adds the player's items, the rest of the rooms' cases, the four rooms with a class of their own, where snacks come from, and the Pizzeria. WP-170 (2026-12-22) adds the Pyramid Center and the Souvenir shop, the first timeout's line in a built room, and the order of sprites on one layer. Open: one header value, and the fields of every other type.
 **Engine generation:** **Gen 2** (Jinx 2001, Activity Challenge) traced in Jinx's `Scooby.exe`; **Gen 3** (*Case File #1* 2002) from its files only.
 **Sample files:** `Mummy.mms`, `Bonus.mms` and `Museum.MMS` in the local, gitignored `tools/exes/{jinx,activity,casefile1}/`.
 **Probe:** [`tools/Get-MmfwScript.ps1`](../../tools/Get-MmfwScript.ps1) reads every object, checks it and writes an MD5 for each, checks every animation's steps, checks the Sound, Sign In, Level, Suspects and Clues and Diary scenes' objects, and replays a mystery from its seeds.
@@ -848,6 +848,10 @@ do both:
 
 None is in the Game Center's sets.
 
+A suspect can be met with no clue. Two more sequences set flag 76, Joseph's,
+and do no op 11: the Souvenir shop's first arrival, 308 (547), and 844,
+`theRugBoothSequenceWithJosephFromTownCenterSequence` (WP-170).
+
 ## The Diary
 
 Traced for WP-163 in *Jinx*'s `Scooby.exe`. Observed (code) unless it says
@@ -1132,8 +1136,8 @@ class of their own, below. Observed (code):
 
 | Scene | Case | Field | Room |
 |---|---|---|---|
-| 13 | `0x403A67` | flag 86 set: `0x0C` (`0x403A99`); clear: `0x08` (`0x403B06`) | the Souvenir shop, without or with Joseph |
-| 14 | `0x402AD1` | `0x10` | the Pyramid Center |
+| 13 | `0x403A67` | flag 86 set: `0x0C` (`0x403A99`); clear: `0x08` (`0x403B06`) | [the Souvenir shop](#the-pyramid-center-and-the-souvenir-shop), without or with Joseph |
+| 14 | `0x402AD1` | `0x10` | [the Pyramid Center](#the-pyramid-center-and-the-souvenir-shop) |
 | 15 | `0x403B5A` | `0x14` | the Pyramid Entrance |
 | 16 | `0x4029EC` | flag 78 set: `0x1C` (`0x402A1D`); clear: `0x18` (`0x402A84`) | the Pyramid Interior, without or with Daphne |
 | 17 | `0x402B3A` | `0x20` | the chase |
@@ -1608,6 +1612,12 @@ In the Game Center (five avatars: Daphne, Fred, Scooby, Shaggy, Velma, by
 sequences, tag 17 494's 155 to 157, and there is no tag 16. Every draw is
 `0x42B950` on the room's generator ([the mystery's](#the-mystery));
 what seeds the room's isn't traced.
+
+**Tag 16 in a built room** (WP-170): the Souvenir shop's two rooms have one
+line each (559, 571), Scooby (1) with `Mummy.MMA` 453. So on each visit the
+first timeout, the fifth tick, is that line, and only later ones draw. Of
+*Jinx*'s other rooms only the Boat Dock's with the pulley mended has tag 16.
+
 ### The probe's room checks
 
 `Get-MmfwScript.ps1` checks these 17 types in the two Gen 2 titles (an
@@ -1642,7 +1652,11 @@ archive whose application is `MummyApplication` or `BonusApplication`):
   value, is an `InventoryData`'s item; and op 2's label is one a frame of
   its avatar's animation has, in each room whose sets hold the sequence.
   *Jinx*'s 12 `InventoryData` are items 0 to 11. Activity Challenge has
-  none, and no op or statement that names an item.
+  none, and no op or statement that names an item;
+- since WP-170: each `Clickable`'s click labels, 2 to its count + 1, are
+  ones a frame of its animation has; and a statement's tag 3 value is the ID
+  of a still picture or an animation of each room whose pools hold it. *Jinx*
+  has 44 placed clickables and 44 tag 3s.
 
 It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 …", the MD5 of the records as `-Name` prints them, joined by newlines.
@@ -2256,6 +2270,145 @@ entrance. The exits to 25 and 26 lead to scenes the engine doesn't build:
 each plays its sequence, then the main menu comes back with the player
 signed in and saved.
 
+## The Pyramid Center and the Souvenir shop
+
+Scenes 14 and 13 of *Jinx*, mapped for WP-170: the Game Center's exit for a
+player who has eaten a snack there, and the market stall before the pyramid,
+where Joseph sells the flashlight. Observed (code, files) unless it says
+otherwise.
+
+### Which of the three rooms
+
+- **Scene 14**, case `0x402AD1`, tests nothing: the application's `0x10`,
+  `thePyramidCenterScene` (649, room 648).
+- **Scene 13**, case `0x403A67`, reads flag 86 (`0x430E40`), the flashlight
+  taken. Clear, it builds `0x08`, `theSouvenirWithJosephScene` (564, room
+  563); set, `0x0C`, `theSouvenirWithoutJosephScene` (575, room 574).
+
+Each goes to `0x44DF40`.
+
+```
+Mummy.mms  0x0117F7  CC FD FF FF   application 0x08: -564 theSouvenirWithJosephScene
+           0x0117FB  C1 FD FF FF   application 0x0C: -575 theSouvenirWithoutJosephScene
+           0x0117FF  77 FD FF FF   application 0x10: -649 thePyramidCenterScene
+           0x055149  CD FD FF FF   564: -563 theSouvenirWithJosephCommonInfo
+           0x055357  C2 FD FF FF   575: -574 theSouvenirWithoutJosephCommonInfo
+           0x058492  78 FD FF FF   649: -648 thePyramidCenterCommonInfo
+```
+
+### The three rooms
+
+| What | Pyramid Center (648) | Shop with Joseph (563) | Shop without (574) |
+|---|---|---|---|
+| Background | `Mummy.MMP` 25 `BKGD_PyramidCenter.PICT` | 44 `BKGD_Souvenir.pict` | the same |
+| Music | `Mummy.MMA` 1144 `GameCenter.aif`, the Game Center's | 1139 `Bizarre.aif` | the same |
+| Gang | 620: Daphne (3) at (218, 269), layer 401; Fred (2) (152, 243), 301; Scooby (1) (370, 279), 701; Shaggy (4) (410, 230), 501; Velma (5) (327, 269), 601 | 544: Daphne (445, 115), 801; Fred (20, 90), 701; Scooby (400, 160), 1001; Shaggy (525, 75), 601; Velma (348, 140), 901 | 565: the same |
+| Others | none | Joseph (9) at (238, 112), layer 301 | none |
+| Clickables | 646: ID 0 `PCclickSand`, layer 201 | 560: ID 0 `SSclickPyramid`, 201; 2 `SSclickBottle`, 201; 1 `SSclickPlant`, 1001 | the same |
+| Pictures | none | 561: 21, the sale sign, `Mummy.MMP` 1837, (103, 347), layer 901; 10, the counter and what stands before Joseph, 1838, (234, 161), 401; 4, the flashlight, `HD.MMP` 1510, (159, 218), 301 | 570: 21 and 10 |
+| Exits | 619: 12, 13, 15 | 543: 14 | the same |
+| First arrival (tag 6) | 117 | 308 | none |
+| Entrances | 640: from 12, 117 or 118; from 13, 119 to 121; from 15, 122 | 555: from 14, 310 or 311 | 568: from 14, 312 |
+| Sets (tag 23) | 645 (19) and 442 (10 timeouts) | 557 (8) and 442 | 569 (6) and 442 |
+| Idle timer | lines 405; sequences 644 (136 to 138) and 437 | lines 405, and tag 16's 559; sequences 558 (315, 316) and 437 | the same, but tag 16's 571 |
+| Wrong item | 399: Fred, Velma, Shaggy, Scooby | the same | the same |
+| Logic, startup | none | logic 554 (553) | startup 573 (572) |
+
+Each clickable has three click labels, 2 to 4. None of the rooms has tag 7
+(the clickables' chance), tag 11 (an animation) or tag 21 (a first-time
+entrance set), so every entrance is a draw of its scene's. An arrival from a
+scene its entrances don't list, such as 10, has none.
+
+`Joseph_B` has labels 0, 1, 2, 6, 7, 8, 34 and 32767, and none of 3, 4 and
+5, so a click on him is always a line, one of seven ([an avatar's
+answer](#an-avatars-answer)).
+
+**Two records no room names:** 642 `thePyramidCenterFirstTimeEntrances`
+(scene 12, flag 21) and 647 `thePyramidCenterPictureObjects` (ID 4, `HD.MMP`
+1509). So flag 21 is never set by an entrance.
+
+### Their exits
+
+| From, to | Region | Hint | First time (flag), then | What plays |
+|---|---|---|---|---|
+| 14 to 12, the Game Center | (30, 380)–(478, 480) | `HD.MMA` 425 | 123, always | Daphne and Shaggy go |
+| 14 to 13, the shop | (173, 130)–(384, 335) | 411 | 124 (643: flag 23), then 125 or 126 | Daphne's line, then the gang go |
+| 14 to 15, the pyramid's door | (480, 270)–(600, 351) | 435 | 128 (643: flag 22), then 129 to 133 | a line, but in 133, then the gang go |
+| 13 to 14 | (100, 380)–(640, 480) | 444 | 313 (562: flag 39), then 314 | two lines, then Shaggy goes |
+
+```
+           0x057B4A  0C 00 00 00 1E 00 7C 01 DE 01 E0 01 64 00 A9 01 10 27 99 00 00 00
+                     619: scene 12, (30, 380)-(478, 480), layer 100, hint HD.MMA 425, cursor 153
+           0x057B60  0D 00 00 00 AD 00 82 00 80 01 4F 01 64 00 9B 01 10 27 99 00 00 00
+                     619: scene 13, (173, 130)-(384, 335), layer 100, hint HD.MMA 411, cursor 153
+           0x057B76  0F 00 00 00 E0 01 0E 01 58 02 5F 01 64 00 B3 01 10 27 9A 00 00 00
+                     619: scene 15, (480, 270)-(600, 351), layer 100, hint HD.MMA 435, cursor 154
+           0x054CAB  0E 00 00 00 64 00 7C 01 80 02 E0 01 64 00 BC 01 10 27 99 00 00 00
+                     543: scene 14, (100, 380)-(640, 480), layer 100, hint HD.MMA 444, cursor 153
+           0x05831C  0F 00 00 00 16 00 00 00 0D 00 00 00 17 00 00 00
+                     643: scene 15, flag 22; scene 13, flag 23
+           0x055083  0E 00 00 00 27 00 00 00   562: scene 14, flag 39
+```
+
+### Joseph and the flashlight
+
+- **The first visit** (308, 547): flag 76 ← 1, Joseph's on [Suspects and
+  Clues](#suspects-and-clues); music off, film `Mummy_01.MMF` 17
+  `SSfirstEntry.flm` (341 frames, 28,303 ms), music on.
+- **The flashlight** (553): nothing in hand and picture 4 clicked plays 317
+  (552): music off, film 18 `SSgetFlashlight.flm` (374 frames, 31,042 ms),
+  music on, flag 86 ← 1, flag 40 ← 1, op 14 hides 4, and op 9 to scene 13.
+  With an item in hand no statement holds, so it is the wrong item's line.
+- **The startup pool** (573): 572, flag 40 == 1, plays 307 (567) silently:
+  flag 40 ← 0, and op 7 gives item 4, the flashlight. Op 7 also opens the
+  toolbar, so the shop comes back with it open.
+
+317 is *Jinx*'s only op 9 to 13, and it runs in 13. **`0x43CA30` doesn't
+compare**: `+0x188`, the scene before, ← `+0x184`, the scene; `+0x184` ← the
+new one; `+0x164`, changed, ← 1. So the shop closes and is built again, now
+from `0x0C`, with 13 as the scene before. 568 lists 14 only, so no entrance
+plays. Joseph and the flashlight stay gone: 317 is the only sequence that
+names flag 86, and it sets it.
+
+No statement reads flags 9 to 11, 22, 23, 39, 76 or 86. Flag 86 is read by
+scene 13's case and flag 76 by Suspects and Clues (`0x45D520`).
+
+```
+           0x05506D  04 00 00 00 E6 05 10 27 2D 01 9F 00 DA 00 FF FF FF FF 9F 00 00 00
+                     561: ID 4, HD.MMP 1510, layer 301, (159, 218), no hint, cursor 159
+           0x054F8B  00 00 00 00 00 00 00 00 00 00 03 00 04 00 00 00 00 00 00 00
+                     0E 00 3D 01 00 00 00 00 00 00
+                     553: context 0 is 0; context 4 is 4; sequence 317
+           0x055277  08 00 00 00 00 00 00 00 00 00 0A 00 28 00 00 00 00 00 00 00
+                     0C 00 01 00 00 00 00 00 00 00 0E 00 33 01 00 00 00 00 00 00
+                     572: flag 40 == 1; sequence 307
+           0x055015  01 00 00 00 C5 01 00 00
+                     559: Scooby (1) says Mummy.MMA 453; 571 is the same
+```
+
+### Sprites on one layer
+
+Before it draws, `0x4103E0` sorts the sprites by layer if any has changed
+(its byte at `+0x18`): `0x42B3D0`, a merge sort of a linked list (`0x42B400`)
+with the comparison `0x4103C0`, one layer less than the other. A sprite moves
+ahead only of a higher layer, so two on one layer keep the order they had.
+
+In the shop, Joseph and the flashlight share 301, the pyramids and the
+bottles 201, and the plant and Scooby 1001; each part of an animation adds
+its own number to its layer. Over every frame, no two that end up on one
+layer have a pixel in common, so that order never shows. A butterfly from the
+bottles does cross the pyramids, on layer 207, over their 202 and 203.
+
+### The ways in and out of the shop and the Pyramid Center
+
+The Game Center's exit to 14 wants flag 5, a Scooby Snack eaten there
+([the exits](#the-exits)): 72 the first time (flag 6), then 73. Its
+entrances from 14 are 57 the first time (flag 10), then 58 or 59. The
+Pyramid Center is the shop's only way in and out. The exit to 15, a class of
+its own ([the scenes](#genericscene-4-bytes)), isn't built in the engine: it
+plays its sequence, then the main menu comes back with the player signed in
+and saved.
+
 ## The mystery
 
 `0x4013E0`, called by the Level scene's click with the level L (0 Spooky,
@@ -2868,8 +3021,9 @@ Mummy.mms  0x0BDBD5  FF FF FF FF EF F9 FF FF EE F9 FF FF ED F9 FF FF
 
 The Servants Chamber's (WP-167) are in [its section](#the-servants-chamber),
 the Town's (WP-168) in [its](#the-town) and in [the clickables'
-chance](#the-clickables-chance), and the Pizzeria's (WP-169) in
-[its](#the-pizzeria).
+chance](#the-clickables-chance), the Pizzeria's (WP-169) in
+[its](#the-pizzeria), and the Pyramid Center's and the Souvenir shop's
+(WP-170) in [theirs](#the-pyramid-center-and-the-souvenir-shop).
 
 ## The routines
 
@@ -3014,13 +3168,16 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x453E90`, `0x454ED0` | the bottle game's constructor; its state `SequenceDone` entered: slot 21 ← 1 (WP-169) |
 | `0x455F20`, `0x457CC0`, `0x457E70` | the Redemption Game's constructor; its states `GetPrize` entered, and `BreakDown`: flag 85 ← 1 (WP-169) |
 | `0x44BC40`, `0x44D240`, `0x44D450` | the Food Fight's constructor; a snack added (WP-169) |
+| `0x402AD1`, `0x403A67` | scene 14's case, the Pyramid Center; scene 13's, the Souvenir shop, by flag 86 (WP-170) |
+| `0x4103E0`, `0x4103C0`, `0x42B3D0`, `0x42B400` | the sprites sorted before a draw: one layer less than another; the list's merge sort (WP-170) |
 
 ## Unknowns
 
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
 - What sequence ops 21–28 do in a room: none of the Game Center's, the
-  Servants Chamber's, the Town's or the Pizzeria's sequences uses them.
+  Servants Chamber's, the Town's, the Pizzeria's, the Pyramid Center's or the
+  Souvenir shop's sequences uses them.
 - What the game shows for an item the toolbar's data hasn't: op 7
   (`0x401EC0`) adds any number, and a slot (`0x443E50`) then reads its
   picture past the list at `+0x4C`, with no check. No sequence on hand has

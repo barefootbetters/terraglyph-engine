@@ -80,6 +80,12 @@
          InventoryData's; and in check 11, each op 2's label (0x441A10,
          the next step's op 3) is one a frame of its avatar's animation
          has, in every room whose sets hold the sequence.
+     19. the Souvenir shop's (WP-170), Gen 2 only, in check 11: each
+         Clickable's click labels, 2 to its count + 1 (0x43E6B0,
+         0x431CF0), are ones a frame of its animation has; and each
+         LogicStatement's tag 3 value (0x437550: the picture or animation
+         clicked) is the ID of a still picture or animation of every room
+         whose pools hold it.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -1489,6 +1495,22 @@ public class ScriptArchive {
         foreach (ScriptObject p in TagObjects(room, 11))
             for (int r = 0; r < p.Records; r++)
                 anims.Add(Field(p, r, 0));
+        // Its clickables' click labels (tag 8; WP-170): a click plays label
+        // n + 2, n under the count (0x43E6B0, 0x431CF0), which a frame of the
+        // animation has, or the animation ends.
+        foreach (ScriptObject c in TagObjects(room, 8)) {
+            if (c.Fault != "")
+                return "tag 8's " + c.Index + " fails its own check";
+            for (int r = 0; r < c.Records; r++) {
+                ScriptObject anim = Objects[ObjectOf(Field(c, r, 8))];
+                HashSet<int> labels = FrameLabels(anim);
+                int count = Field16(c, r, 6) & 0xFFFF;
+                for (int n = 2; n < count + 2; n++)
+                    if (!labels.Contains(n) && !SeqFaults.ContainsKey(c.Index))
+                        SeqFaults[c.Index] = "record " + r + ": clickable " + Field(c, r, 0) + " has " + count + " click labels, 2 to " + (count + 1) +
+                            ", and its " + anim.Name + " has no label " + n + ", in room " + room.Index + " " + room.Name;
+            }
+        }
         // Its lines' avatars (tags 12, 14, 16; WP-158).
         foreach (int tag in new[] { 12, 14, 16 })
             foreach (ScriptObject s in TagObjects(room, tag)) {
@@ -1537,6 +1559,12 @@ public class ScriptArchive {
                     ScriptObject st = Objects[ObjectOf(Field(pool, r, 0))];
                     if (st.Fault != "")
                         return "statement " + st.Index + " fails its own check";
+                    // Tag 3 (WP-170): the picture or animation clicked, which
+                    // the room places, or the statement never holds.
+                    for (int k = 0; k < st.Records; k++)
+                        if (Tag(st, k) == 3 && !shown.Contains(Field(st, k, 2)) && !SeqFaults.ContainsKey(st.Index))
+                            SeqFaults[st.Index] = "record " + k + ": tag 3 waits for a click on ID " + Field(st, k, 2) + ", which room " + room.Index + " " +
+                                room.Name + " has as neither a still picture nor an animation";
                     // A statement whose sequence the room's sets lack is noted:
                     // Jinx's pizzeria without Turnbuckles names one (107).
                     int id = Field(st, (int)st.Records - 1, 2);
