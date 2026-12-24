@@ -5,9 +5,14 @@ title: "WP-162: Hotspot Magnet TerraGlyph input integration"
 
 # WP-162: Hotspot Magnet TerraGlyph input integration — the keymaps, the cursor and OK (Gen 1)
 
-**Status:** 📝 Drafted 2026-12-17. [D1](#decisions) decided 2026-12-17 (the
-recommended option); its backend change is fork PR
-[barefootbetters/scummvm#157](https://github.com/barefootbetters/scummvm/pull/157), open.
+**Status:** 🚧 In progress (2026-12-23). The engine is merged: fork PR
+[barefootbetters/scummvm#174](https://github.com/barefootbetters/scummvm/pull/174),
+merge commit `48e068ebc2`, with its `terraglyph-selftest` check green. The Windows run, the TV checks and the
+playthroughs (items 13–16) wait for Jeff ([§Result](#result)).
+[D1](#decisions) was decided on 2026-12-17 (the recommended option). Its
+backend change, fork PR
+[barefootbetters/scummvm#157](https://github.com/barefootbetters/scummvm/pull/157),
+is merged into `classics` as `37568accca`.
 **Phase:** 5 (polish and accessibility).
 **Depends on:**
 - [WP-106](WP-106-hotspot-magnet-core.md) ✅: `navigate()`;
@@ -609,4 +614,84 @@ off"), and logged in [DECISIONS.md](../ai/DECISIONS.md).
 
 ## Result
 
-*Not started.*
+**In progress, 2026-12-23.** The engine is merged, and its self-test gate passed. Items 13–16 wait for Jeff. Run sheet:
+[EC-036](../execution-checklists/EC-036-hotspot-magnet-input.md).
+Pre-flight:
+[pre-flight-WP-162-2026-12-21.md](../reference/pre-flight-WP-162-2026-12-21.md).
+
+### The engine
+
+- **Fork PR:**
+  [barefootbetters/scummvm#174](https://github.com/barefootbetters/scummvm/pull/174),
+  on `scooby-engine` at the pin `3844cccfd7`. Its `terraglyph-selftest`
+  check passed on the runner (9 min 32 s), and Jeff merged it as
+  `48e068ebc2`.
+- **Files added:**
+  - `hotspot_magnet/input.{h,cpp}`, the adapter;
+  - `hotspot_magnet/input_check.cpp`, its check;
+  - `rooms/common/magnet_input.cpp`, the glue, the cursor adapter, the
+    click and the verbs;
+  - `rooms/common/magnet_input_check.cpp`, the scripted passes.
+- **Files changed:**
+  - `metaengine.{h,cpp}`: the keymaps and `isHotspotAssistOn()`;
+  - `terraglyph.{h,cpp}` and `movies/movie.cpp`: the hooks and the resets;
+  - `rooms/class.h` and the room headers of pre-flight F4.
+- **Exit criteria 2–5, the scripted ones.** `Invoke-SelfTest.ps1` (seed 147,
+  all three titles) against the pin's baseline passes. No title has a line
+  removed or changed. *Showdown* adds 13,045 lines and *Phantom* 858, all
+  from the two new checks; *Jinx* adds none, and none of the added lines is
+  a warning.
+  - The adapter: 17 cases, 101 steps, 0 failed. It fails with the debounce
+    taken out (1 case) or the hold's "used" mark taken out (3 cases).
+  - The scripted passes: 27 in *Showdown* and 29 in *Phantom*, 0 failed.
+    - *Showdown*: the exit was Street 3's to the Saloon, the clickable a
+      Town Center hotspot, and the corral's click with no target at 72,8.
+    - *Phantom*: the exit was the Knights of the Snack Table's to the Dining
+      Room, and the clickable one in the Room of Doors.
+  - The keymaps: with the key unset, false, `maybe`, or true for *Jinx*, the
+    tab lists WP-113's keymap alone. With it true for a Gen 1 game it lists
+    three, and `JOY_A` and `JOY_CENTER` each appear in one.
+- **The show-all display** (item 9). The slowest of 36 frames with the
+  display on took 1 ms in each title. The provider's slowest list took 4 ms
+  in *Showdown* and 2 ms in *Phantom*. Both are under a frame's budget, so
+  `hotspotDirty()` is unchanged.
+- **H15** (item 10, exit criterion 8). The gesture is a test-build
+  limitation, and the [smart-TV guide](../reference/scummvm-smart-tv.md#controls-on-a-tv)
+  says so. The test build reads the keys in Java before the engine sees them
+  (`ScummVMActivity.dispatchKeyEvent()` → `TestFeatures.onKeyEvent()` →
+  `AdvancedMode`), and the only engine-to-app call that names the game is
+  `setCurrentGame(target)`. Standing the gesture down in Magnet mode would
+  need a new JNI call, not one flag set through an existing path. Release
+  builds have no gesture.
+
+### Departures from the plan's text
+
+- **Gen 1 is known by game id** (`showdown`, `phantomknight`). The detection
+  table belongs to the detection plugin, which `initKeymaps()` can't reach.
+  The key is read with `Common::parseBool`, since `ConfMan.getBool()` errors
+  on a value that isn't a bool. A bad value reads as off.
+- **`reset()` marks a held OK used** rather than clearing it. Its later end
+  then clicks nothing, and a press held over a room change can't click in
+  the next room.
+- **A hold of 600 ms or more ends in a flip** even if no tick ran past the
+  threshold first. A long OK never clicks.
+- **The movie's own loop passes Magnet ENDs** to the adapter, since it takes
+  the events while a movie plays. A resume from a pause calls
+  `releaseAll()`, because the pause may have eaten the keys' ENDs.
+- **No movie file in the self-test's data** (local or the runner's). So the
+  check resets directly and logs `no movie file here, playMovie() not run`.
+  The reset's call in `playMovie()` is the first line of the function.
+
+### Not done yet
+
+- **Item 13, the Windows run** (exit criterion 6): the arrows and keypad
+  Enter in a scaled window, the 2 px against SDL's echo, and the Keymaps tab
+  on and off. Jeff runs it, and the session reads the log.
+- **Item 14, the TV checks** (exit criteria 7 and 9's TV part). They need a
+  test build of `classics` with #174 merged in, built in WSL, and Jeff at
+  the TCL.
+- **Items 15–16, the playthroughs and the surprise list** (exit criteria 10
+  and 11): Jeff's sittings.
+- **Item 18's TV records:** the plan's §6.3 (the measured doubles, the ring
+  and the 80 ms) and §6.8 (the drag with the key off, KST), and §11's
+  packet 6 marked done.

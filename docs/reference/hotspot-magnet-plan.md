@@ -536,8 +536,9 @@ there, so the engine owns both the point and the click.
 | **E** | The selected target, or the pointer in cursor mode | A left-button press at the point, released after one game tick has seen it | TerraGlyph | On OK's short press (H6) | `handleMouse(true, p)` and `_mouseDown`, owned by the engine (E34) (H9) |
 
 **Activation** (E) (H9). After the re-check (4.4) the engine
-sets `_mouseDown`, calls `handleMouse(true, p)` itself, and clears
-`_mouseDown` once at least one game tick has run with it set. That is what a
+sets `_mouseDown`, calls `handleMouse(true, p)` itself, and once at least one
+game tick has run with it set, clears `_mouseDown` and calls
+`handleRelease(p)`, as the main loop does on a button up (WP-162). That is what a
 real press does to TerraGlyph's state (the main loop sets `_mouseDown` on a
 button down and clears it on the up, E34), so the rooms that read the held
 button (the corral, Pie Noon, `ButtonRoom`'s pressed frame) see it. It
@@ -1765,9 +1766,13 @@ Requirements adopted on 2026-11-26 from the review:
 10. ~~Run WP-091~~ ✅ 2026-11-28: §5 designed; evidence E45–E50, proposals
     H17–H24, the navigation examples (Appendix C) and the prior art
     (Appendix E).
-11. Investigate disabling the test-build D-pad gesture while Magnet mode is
-    active (H15), with the input integration (packet 6). Release builds must
-    stay unaffected.
+11. ~~Investigate disabling the test-build D-pad gesture while Magnet mode is
+    active (H15)~~ ✅ 2026-12-21 in
+    [WP-162](../work-packets/WP-162-hotspot-magnet-input.md#result): left as a
+    test-build limitation. The app matches the gesture in Java before the
+    engine sees the key, and nothing tells the app the game's mode without a
+    new JNI call. The [smart-TV guide](scummvm-smart-tv.md#controls-on-a-tv)
+    says so. Release builds have no gesture.
 12. ~~Jeff decides H17–H24~~ ✅ 2026-11-28 in [§10.4](#104-open-design-decisions):
     all approved, H17, H20 and H22 with clarifications, and H21's 80 ms
     provisional until the TV tests.
@@ -1924,15 +1929,23 @@ public:
 	// repeatDelay 0 means no repeats, Phase 1's setting (H21).
 	// debounceMillis: a direction's start within it of that direction's last
 	// end is ignored, 80 (H21).
+	// ringOkMillis: an OK within it of a direction's start is ignored, 0 (off)
+	// unless the TV shows the ring sending OK (6.3). Added in WP-162.
 	InputAdapter(uint32 holdMillis, uint32 repeatDelay, uint32 repeatInterval,
-	             uint32 debounceMillis);
+	             uint32 debounceMillis, uint32 ringOkMillis);
 	Result actionStart(Action action, uint32 now);  // device repeats ignored
 	Result actionEnd(Action action, uint32 now);    // an end with no start ignored
 	Result tick(uint32 now);   // the hold threshold, and the adapter's repeats
-	void reset();              // room change, movie, pause: no click
+	// Room change, movie, pause: no click. A held OK is marked used, so its
+	// end gives nothing (WP-162).
+	void reset();
+	void releaseAll();         // a resume: every held key let go (WP-162)
 	void setMode(Mode mode);   // the room class's starting mode (H10)
 	Mode getMode() const;
 };
+// WP-162: kHoldMillis 600, kDebounceMillis 80 and kRingOkMillis 0 are the
+// adapter's named constants. An OK held 600 ms or more flips at its end even
+// if no tick ran past the threshold, so a long OK never clicks.
 
 } // namespace HotspotMagnet
 
@@ -1975,6 +1988,16 @@ class TerraglyphEngine {
 	int _magnetReleaseTicks;         // ticks until the pending release, or -1
 	HotspotMagnet::InputAdapter _magnetInput;
 };
+// As built in WP-162, which stores no selection (packet 7): activate() is
+// magnetOk(), which clicks the target under the cursor with no re-check,
+// through magnetClick(p); the release is releaseMagnetClick(), which calls
+// handleRelease(p). The rest: magnetAction() from handleEvent()'s custom
+// actions, magnetNavigate(), setMagnetMode(), which enables the direction
+// keymap in Magnet mode only, tickMagnet() in the tick loop,
+// resetMagnetInput() from showRoom() and playMovie(), and a
+// pauseEngineIntern() override that resets on a pause and calls
+// releaseAll() on a resume. _magnetOn is set at the start from
+// isHotspotAssistOn(target), and _magnetWarp is the point last moved to.
 
 class Room {
 public:
@@ -2009,6 +2032,11 @@ class TerraglyphMetaEngine {
 	Common::KeymapArray initKeymaps(const char *target) const override;
 	const ADExtraGuiOptionsMap *getAdvancedExtraGuiOptions() const override;
 };
+// WP-162: the keymaps are terraglyph-default, terraglyph-magnet-ok and
+// terraglyph-magnet-dir. Gen 1 is known by game id (showdown, phantomknight),
+// since the detection table is the detection plugin's:
+//   bool isHotspotAssistOn(const char *target);  // namespace Terraglyph
+// The key is read with Common::parseBool; a value that isn't a bool is off.
 ```
 
 #### Appendix C: navigation examples
@@ -2294,3 +2322,4 @@ it stays unresolved.
 | 2026-12-02 | Jeff decides H25 (10.4): the 15 room classes that answer a click on a character add those characters as targets. 4.6's filter and the moving-objects note say so. WP-107's second fork PR (`37b75bf77e`) adds the hooks, and its check, with item-held states and a story pass, passes in 162 listed states (§14.3). |
 | 2026-12-04 | Jeff accepts WP-107's covered targets and empty rooms as listed (§14.3). WP-107 is done, and packet 5 with it (§11). |
 | 2026-12-17 | Packet 6 drafted as [WP-162](../work-packets/WP-162-hotspot-magnet-input.md) (§11, §14.3), with one decision (D1), which Jeff decided the same day: the TV backend's hold-to-drag, added after H6, stands down while Hotspot Assist is on (fork #157). |
+| 2026-12-21 | WP-162's engine is in fork PR #174, with its self-test passing on both titles. §4.2 E's release is `handleRelease()`. §14.3 step 11: H15 is left as a test-build limitation. Appendix B records the adapter's ring window, `releaseAll()`, `reset()`'s used mark and the engine's names. §6.3 and §6.8 wait for the TV checks. |
