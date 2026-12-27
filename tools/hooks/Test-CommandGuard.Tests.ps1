@@ -25,6 +25,7 @@ $ErrorActionPreference = 'Stop'
 
 $guard = Join-Path $PSScriptRoot 'Test-CommandGuard.ps1'
 . $guard
+$realPrLookup = $script:PrLookup
 
 # --- Stubs -----------------------------------------------------------------
 
@@ -116,7 +117,42 @@ $cases = @(
     @{ N = 'an open PR, deleted after a cd'; C = 'cd C:\claude-worktrees\scooby-engine\x && git push origin --delete wp-open-docs'; D = $home_; E = 'H3' }
     @{ N = 'one open among several branches'; C = 'git push origin --delete wp-merged wp-open-docs'; D = $docsWt; E = 'H3' }
     @{ N = 'a remote the guard can''t resolve'; C = 'git push mystery --delete wp-x'; D = $home_; E = 'H3' }
+    # H3: names the guard can't read
+    @{ N = 'incident 2026-12-27: 16 deletes in a splatted list'; C = '$spec = @(); foreach ($b in $remote) { $spec += ":refs/heads/$b" }; git -C $m push @lease origin @spec 2>&1'; D = $docsWt; E = 'H3' }
+    @{ N = 'a splat that carries --delete'; C = '$a = @("--delete", "wp-open-docs"); git push origin @a'; D = $docsWt; E = 'H3' }
+    @{ N = 'a splat that carries -d'; C = '$a = "-d", "wp-open-docs"; git push origin @a'; D = $docsWt; E = 'H3' }
+    @{ N = 'a refspec joined to a variable'; C = '$r = ":" + $b; git push origin $r'; D = $docsWt; E = 'H3' }
+    @{ N = 'only a splat after --delete'; C = 'git push --delete @names'; D = $docsWt; E = 'H3' }
+    @{ N = 'a variable branch name'; C = '$b = "wp-open-docs"; git push origin --delete $b'; D = $docsWt; E = 'H3' }
+    @{ N = 'a variable in a :refspec'; C = 'git push origin ":refs/heads/$b"'; D = $docsWt; E = 'H3' }
+    @{ N = 'a foreach loop'; C = 'foreach ($b in "wp-open-docs") { git push origin --delete $b }'; D = $docsWt; E = 'H3' }
+    @{ N = 'a foreach loop with no spaces'; C = 'foreach($b in $x){git push origin --delete $b}'; D = $docsWt; E = 'H3' }
+    @{ N = 'ForEach-Object over a pipeline'; C = '"wp-open-docs" | ForEach-Object { git push origin --delete $_ }'; D = $docsWt; E = 'H3' }
+    @{ N = 'a Bash for loop'; C = 'for b in wp-open-docs; do git push origin --delete "$b"; done'; D = $docsWt; E = 'H3' }
+    @{ N = 'a Bash array of refspecs'; C = 'refs=(:wp-open-docs :wp-merged); git push origin "${refs[@]}"'; D = $docsWt; E = 'H3' }
+    @{ N = 'xargs'; C = 'echo wp-open-docs | xargs git push origin --delete'; D = $docsWt; E = 'H3' }
+    @{ N = 'xargs -I{}'; C = 'cat list.txt | xargs -I{} git push origin :{}'; D = $docsWt; E = 'H3' }
+    @{ N = 'a Bash brace expansion'; C = 'git push origin --delete wp-{open-docs,merged}'; D = $docsWt; E = 'H3' }
+    @{ N = 'a subexpression'; C = 'git push origin --delete $(git branch -r --merged)'; D = $docsWt; E = 'H3' }
+    @{ N = 'gh api -X DELETE in a loop'; C = 'foreach ($b in $x) { gh api -X DELETE "repos/barefootbetters/scummvm/git/refs/heads/$b" }'; D = $home_; E = 'H3' }
+    # H3: an open PR's head, found inside something else
+    @{ N = 'a comma list'; C = 'git push origin --delete wp-merged,wp-open-docs'; D = $docsWt; E = 'H3' }
+    @{ N = 'a literal delete inside an if'; C = 'if ($ok) { git push origin --delete wp-open-docs }'; D = $docsWt; E = 'H3' }
+    @{ N = 'a literal delete whose output is kept'; C = '$out = git push origin --delete wp-open-docs 2>&1'; D = $docsWt; E = 'H3' }
+    @{ N = 'a list continued with a backtick'; C = "git push origin --delete wp-merged ```n  wp-open-docs"; D = $docsWt; E = 'H3' }
+    @{ N = 'a list continued with a backslash'; C = "git push origin --delete wp-merged \`r`n  wp-open-docs"; D = $docsWt; E = 'H3' }
     # H3: allowed
+    @{ N = 'a literal list, all merged'; C = 'git push origin --delete wp-merged wp-other wp-third'; D = $docsWt; E = 'allow' }
+    @{ N = 'a literal merged delete inside an if'; C = 'if ($ok) { git push origin --delete wp-merged }'; D = $docsWt; E = 'allow' }
+    @{ N = 'a delete with its errors sent to $null'; C = 'git push origin --delete wp-merged 2>$null'; D = $docsWt; E = 'allow' }
+    @{ N = 'an ordinary push of a variable branch'; C = 'git push -u origin $branch'; D = $docsWt; E = 'allow' }
+    @{ N = 'an ordinary push in a loop'; C = 'foreach ($b in $x) { git push origin $b }'; D = $docsWt; E = 'allow' }
+    @{ N = 'a variable push after a local branch delete'; C = 'git branch --delete old; git push origin "$b"'; D = $docsWt; E = 'allow' }
+    @{ N = 'a variable push after a message with :word:'; C = 'git commit -m "fix :bug: --delete" x.md; git push origin $b'; D = $docsWt; E = 'allow' }
+    @{ N = 'a variable push beside JSON'; C = '$j = ''{"on":true}''; git push origin $b'; D = $docsWt; E = 'allow' }
+    @{ N = 'a local branch delete in a loop'; C = 'foreach ($b in $x) { git branch -d $b }'; D = $docsWt; E = 'allow' }
+    @{ N = 'a delete only printed'; C = 'echo git push origin --delete wp-open-docs'; D = $docsWt; E = 'allow' }
+    @{ N = 'H1 stays with plain commands'; C = 'if ($ok) { git add -A }'; D = $docsShared; E = 'allow' }
     @{ N = 'deleting a merged PR''s head'; C = 'git push origin --delete wp-merged'; D = $docsWt; E = 'allow' }
     @{ N = 'deleting a PR''s head once it is closed'; C = 'git push origin --delete wp-closed'; D = $forkWt; E = 'allow' }
     @{ N = 'gh pr merge --delete-branch'; C = 'gh pr merge 5 --squash --delete-branch -R barefootbetters/scummvm'; D = $forkWt; E = 'allow' }
@@ -136,6 +172,25 @@ foreach ($c in $cases) {
     if ($got -eq $c.E) { $pass++; Write-Host "  ok    $($c.E.PadRight(5)) $($c.N)" }
     else { $fail++; Write-Host "  FAIL  expected $($c.E), got $got : $($c.N)  [$($c.C)] in $($c.D)" -ForegroundColor Red }
 }
+
+# The real PR lookup, with gh stubbed: one call per repository, and no answer
+# when gh fails or the list may be cut short.
+$script:ghCalls = 0; $script:ghExit = 0
+function gh { $script:ghCalls++; $global:LASTEXITCODE = $script:ghExit; if ($script:ghExit -eq 0) { $script:ghOut } }
+function Test-Lookup([string]$Name, [bool]$Ok) {
+    if ($Ok) { $script:pass++; Write-Host "  ok    look  $Name" }
+    else { $script:fail++; Write-Host "  FAIL  $Name" -ForegroundColor Red }
+}
+$script:ghOut = '[{"headRefName":"wp-a"},{"headRefName":"wp-b"}]'
+$got = @('wp-a', 'wp-b', 'wp-c' | ForEach-Object { & $realPrLookup 'o/r' $_ }) -join ' '
+Test-Lookup 'open heads are found' ($got -eq 'OPEN OPEN NONE')
+Test-Lookup 'three branches cost one gh call' ($script:ghCalls -eq 1)
+$script:ghOut = '[]'
+Test-Lookup 'no open PRs' ((& $realPrLookup 'o/none' 'wp-a') -eq 'NONE')
+$script:ghOut = '[{"headRefName":"wp-a"},{"headRefName":"wp-b"}]'; $script:PrLimit = 2
+Test-Lookup 'a full page is not trusted' ($null -eq (& $realPrLookup 'o/full' 'wp-z'))
+$script:ghExit = 1
+Test-Lookup 'gh failing gives no answer' ($null -eq (& $realPrLookup 'o/down' 'wp-a'))
 
 # End to end: the guard as Claude Code runs it, JSON on stdin.
 $pwsh = (Get-Process -Id $PID).Path
