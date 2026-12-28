@@ -22,7 +22,10 @@
           gh api -X DELETE .../git/refs/heads/<branch>. Deleting an open
           PR's head closes the PR. If the PR state can't be read, the delete
           is blocked too. gh pr merge --delete-branch is allowed (it merges
-          first).
+          first). The delete is found inside a loop, a script block or an
+          xargs call as well. When the names come from a variable, a splat
+          or a pipeline, the guard can't look them up, so it blocks and asks
+          for the names written out.
 
     H1 and H2 fail open: a command the guard can't parse is allowed, and an
     error in the guard is noted on stderr and allowed (exit 0).
@@ -153,12 +156,20 @@ $script:RemoteLookup = {
 
 # Returns 'OPEN' when a PR with this head is open, 'NONE' when none is, or
 # $null when the state can't be read.
+# One gh call per repository, however many branches: a call per branch could
+# run past the hook's 10 s timeout, and a hook that times out doesn't block.
+$script:OpenHeads = @{}
+$script:PrLimit = 1000
 $script:PrLookup = {
     param([string]$Repo, [string]$Branch)
-    $json = & gh pr list -R $Repo --head $Branch --state all --json state,number 2>$null
-    if ($LASTEXITCODE -ne 0 -or -not $json) { return $null }
-    $prs = @($json | ConvertFrom-Json)
-    if ($prs | Where-Object { $_.state -eq 'OPEN' }) { return 'OPEN' }
+    if (-not $script:OpenHeads.ContainsKey($Repo)) {
+        $json = & gh pr list -R $Repo --state open --limit $script:PrLimit --json headRefName 2>$null
+        if ($LASTEXITCODE -ne 0 -or -not $json) { return $null }
+        $heads = @($json | ConvertFrom-Json | ForEach-Object { $_.headRefName })
+        if ($heads.Count -ge $script:PrLimit) { return $null }
+        $script:OpenHeads[$Repo] = $heads
+    }
+    if ($script:OpenHeads[$Repo] -contains $Branch) { return 'OPEN' }
     return 'NONE'
 }
 
@@ -168,11 +179,49 @@ function New-Block([string]$Rule, [string]$Message) {
     return [pscustomobject]@{ Rule = $Rule; Message = "Blocked by the command guard ($Rule): $Message" }
 }
 
+# True when a word's value is only known at run time: a variable, a splat, a
+# subexpression or a brace expansion.
+function Test-Opaque([string]$Word) {
+    return $Word -match '[$`(){}]' -or $Word -match '^@[A-Za-z_(]'
+}
+
+# The git and gh calls inside a segment that starts with something else: a
+# loop, a script block, an assignment, xargs. Each has Exe and Words.
+function Find-NestedCall([string[]]$W) {
+    if ($W[0] -in 'echo', 'printf', 'write-host', 'write-output', 'write-warning', 'write-error', 'grep', 'rg', 'select-string' -or $W[0].StartsWith('#')) { return }
+    for ($j = 0; $j -lt $W.Count; $j++) {
+        if ($W[$j] -notmatch '^(?:.*[{(])?(?:.*[\\/])?(git|gh)(?:\.exe)?$') { continue }
+        $exe = $Matches[1].ToLowerInvariant()
+        $words = [System.Collections.Generic.List[string]]::new()
+        for ($k = $j + 1; $k -lt $W.Count; $k++) {
+            if ($W[$k] -match '^[})]+$') { break }
+            # A bracket that closes the block, not one the word opened.
+            $words.Add($(if ($W[$k] -match '[{(]') { $W[$k] } else { $W[$k].TrimEnd('}', ')') }))
+        }
+        # xargs adds words the guard can't see.
+        if ($j -gt 0 -and @($W[0..($j - 1)] | Where-Object { $_ -match '(^|[\\/])xargs$' }).Count) { $words.Add('$xargs') }
+        [pscustomobject]@{ Exe = $exe; Words = $words.ToArray() }
+    }
+}
+
+# True when a segment that isn't itself a git or gh call builds a branch
+# delete for a later push: a :<branch> refspec, --delete or a quoted -d.
+function Test-DeleteHint([string]$Segment) {
+    if ((Split-Words $Segment) -match '^(?:.*[{(])?(?:.*[\\/])?(git|gh)(?:\.exe)?$') { return $false }
+    return $Segment -match '--delete(?![\w-])' -or
+        $Segment -match '[''"]-d[''"]' -or
+        $Segment -match '(?:^|[\s(,=@{+])[''"]?\+?:(?:refs/|[$\w{(%])' -or
+        $Segment -match '[''"]\+?:[''"]\s*\+'
+}
+
 # Check one command line. Returns $null to allow, or a block with Rule and
 # Message.
 function Test-GuardedCommand([string]$Command, [string]$Cwd) {
     $dir = Resolve-GuardPath $Cwd ''
-    foreach ($seg in (Split-CommandLine $Command)) {
+    # Join lines continued with a backtick or a backslash.
+    $segments = Split-CommandLine ($Command -replace '(?<=\s)[`\\]\r?\n', ' ')
+    $hint = @($segments | Where-Object { Test-DeleteHint $_ }).Count -gt 0
+    foreach ($seg in $segments) {
         $w = Split-Words $seg
         if ($w.Count -eq 0) { continue }
         # Leading env assignments (GH_REPO=x gh ...) and PowerShell's &.
@@ -193,19 +242,26 @@ function Test-GuardedCommand([string]$Command, [string]$Cwd) {
                 continue
             }
             'git' {
-                $r = Test-GitCommand $args_ $dir
+                $r = Test-GitCommand $args_ $dir $hint
                 if ($r) { return $r }
             }
             'gh' {
                 $r = Test-GhCommand $args_ $dir $envVars
                 if ($r) { return $r }
             }
+            default {
+                # Only H3 looks inside: H1 and H2 keep to plain commands.
+                foreach ($call in @(Find-NestedCall $w[$i..($w.Count - 1)])) {
+                    $r = if ($call.Exe -eq 'git') { Test-GitCommand $call.Words $dir $hint -OnlyH3 } else { Test-GhApiDelete $call.Words }
+                    if ($r) { return $r }
+                }
+            }
         }
     }
     return $null
 }
 
-function Test-GitCommand([string[]]$A, [string]$Dir) {
+function Test-GitCommand([string[]]$A, [string]$Dir, [bool]$DeleteHint, [switch]$OnlyH3) {
     $d = $Dir
     $k = 0
     # git's own options before the subcommand.
@@ -219,7 +275,7 @@ function Test-GitCommand([string[]]$A, [string]$Dir) {
     $rest = @(if ($k + 1 -lt $A.Count) { $A[($k + 1)..($A.Count - 1)] })
 
     # H1
-    if ($sub -eq 'add') {
+    if ($sub -eq 'add' -and -not $OnlyH3) {
         $all = $false
         foreach ($x in $rest) {
             if ($x -in '-A', '--all', '.', '--no-ignore-removal', ':/', '*') { $all = $true }
@@ -229,7 +285,7 @@ function Test-GitCommand([string[]]$A, [string]$Dir) {
             return New-Block 'H1' "``git add $($rest -join ' ')`` in the shared checkout $d. Peer sessions switch its branch and leave unstaged edits there, so this can commit onto their branch and sweep in their files. Work in a worktree under C:\claude-worktrees\, or stage explicit paths (git add <path> ...)."
         }
     }
-    if ($sub -eq 'commit') {
+    if ($sub -eq 'commit' -and -not $OnlyH3) {
         $all = $false
         $skip = $false
         foreach ($x in $rest) {
@@ -256,15 +312,23 @@ function Test-GitCommand([string[]]$A, [string]$Dir) {
         $skip = $false
         foreach ($x in $rest) {
             if ($skip) { $skip = $false; continue }
+            # A redirection, with its target in the same word or the next.
+            if ($x -match '^[\d*&]?>{1,2}(.*)$') { $skip = -not $Matches[1]; continue }
             if ($x -in '--delete', '-d') { $delete = $true; continue }
             if ($x -in '--repo', '-o', '--push-option', '--receive-pack', '--exec') { $skip = $true; continue }
             if ($x.StartsWith('-')) { continue }
             $pos.Add($x)
         }
+        # Names the guard can't read: any in a delete, a :<name> refspec, or
+        # any at all when the line builds a delete elsewhere.
+        foreach ($x in $pos) {
+            if ((Test-Opaque $x) -and ($delete -or $DeleteHint -or $x -match '^\+?:.')) { return New-UnreadableDelete "git push $($rest -join ' ')" }
+        }
         if ($pos.Count -lt 2) { return $null }
         $remote = $pos[0]
         $branches = [System.Collections.Generic.List[string]]::new()
-        foreach ($ref in $pos | Select-Object -Skip 1) {
+        # PowerShell passes a,b as two arguments.
+        foreach ($ref in $pos | Select-Object -Skip 1 | ForEach-Object { $_ -split ',' } | Where-Object { $_ }) {
             if ($delete) { $branches.Add(($ref -replace '^refs/heads/', '')) }
             elseif ($ref -match '^\+?:(.+)$') { $branches.Add(($Matches[1] -replace '^refs/heads/', '')) }
         }
@@ -296,8 +360,12 @@ function Test-GhCommand([string[]]$A, [string]$Dir, [hashtable]$EnvVars) {
         }
     }
 
-    # H3: gh api -X DELETE .../git/refs/heads/<branch>
-    if ($sub -eq 'api') {
+    return Test-GhApiDelete $A
+}
+
+# H3: gh api -X DELETE .../git/refs/heads/<branch>
+function Test-GhApiDelete([string[]]$A) {
+    if ($A.Count -gt 0 -and $A[0] -eq 'api') {
         $method = ''
         $path = ''
         for ($k = 1; $k -lt $A.Count; $k++) {
@@ -305,6 +373,9 @@ function Test-GhCommand([string[]]$A, [string]$Dir, [hashtable]$EnvVars) {
             if ($x -in '-X', '--method') { if ($k + 1 -lt $A.Count) { $method = $A[$k + 1]; $k++ }; continue }
             if ($x -cmatch '^-X(.+)$' -or $x -match '^--method=(.+)$') { $method = $Matches[1]; continue }
             if ($x -match 'git/refs/heads/') { $path = $x }
+        }
+        if ($method -ieq 'DELETE' -and $path -match 'git/refs/heads/(.*)$' -and (Test-Opaque $Matches[1])) {
+            return New-UnreadableDelete "gh api -X DELETE $path"
         }
         if ($method -ieq 'DELETE' -and $path -match '(?:^|/)repos/([^/]+)/([^/]+)/git/refs/heads/(.+)$') {
             return Test-BranchDelete "$($Matches[1])/$($Matches[2])" $Matches[3]
@@ -314,6 +385,10 @@ function Test-GhCommand([string[]]$A, [string]$Dir, [hashtable]$EnvVars) {
         }
     }
     return $null
+}
+
+function New-UnreadableDelete([string]$What) {
+    return New-Block 'H3' "``$What`` deletes remote branches, but the names come from a variable, a list or a pipeline, so the guard can't check each one for an open PR. Write the names out, in a command of their own: git push origin --delete <branch> <branch> ..."
 }
 
 function Test-BranchDelete([string]$Repo, [string]$Branch) {
