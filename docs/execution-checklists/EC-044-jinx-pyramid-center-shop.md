@@ -8,7 +8,7 @@ title: "EC-044: WP-170 Jinx Pyramid Center and Souvenir shop run sheet"
 **Paired WP:** [WP-170](../work-packets/WP-170-jinx-pyramid-center-shop.md)
 **Purpose:** Run WP-170 in a fixed order, recording each step's outcome as
 it's done. Each step ends on a check that reads the result back.
-**Status:** In progress, from 2026-12-22.
+**Status:** ✅ done 2026-12-28.
 
 Decision D1 is the WP's, not this sheet's. The time-boxes are the executing
 session's own time, set from WP-169's.
@@ -104,11 +104,18 @@ is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
       after, looked at and kept local.
 - [x] The real loop driven once, from the Game Center's snack through the
       shop and the flashlight to the pyramid's door, before Jeff's launch.
-- [ ] Jeff at a normal launch (WP criterion 6), told the exact steps, the
+- [x] Jeff at a normal launch (WP criterion 6), told the exact steps, the
       snack first.
 - [x] The direct-file-API grep finds nothing.
 
-**Outcome:** Done but for Jeff's launch.
+**Outcome:** Done. Six steps of Jeff's launch weren't taken; the WP's Result
+names them.
+
+- **Jeff's launch**, 2026-12-28: "looks good, I quit the game, check the
+  log". The log, 08:20 to 08:26, has the snack, both scenes, the flashlight
+  and its whole film, scene 13 from 13, and the pyramid's door
+  ([WP-170 §Result](../work-packets/WP-170-jinx-pyramid-center-shop.md#result)).
+  A launch on 2026-12-27 went to the Town and the Pizzeria only.
 
 - **The pass** ends `pyramid center pass: closed, 53 clicks, 0 failed`. It
   follows §Scope 6. Run twice, the whole log is the same, 73,082 lines.
@@ -141,10 +148,10 @@ is the `Co-Authored-By` trailer, as on every TerraGlyph commit.
       ([#482](https://github.com/barefootbetters/terraglyph-engine/pull/482)).
 - [x] Fork PR opened
       ([barefootbetters/scummvm#186](https://github.com/barefootbetters/scummvm/pull/186)).
-- [ ] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
+- [x] Its `terraglyph-selftest` check is green, with *Jinx* only gaining
       lines, accepted by Jeff with an accept run. The self-hosted runner
       must be online.
-- [ ] Jeff merged it.
+- [x] Jeff merged it.
 - [ ] Closing docs PR: the Integration and self-test pages, the WP's
       Result, WORK_INDEX and this sheet. Jeff merged it.
 
@@ -160,6 +167,17 @@ those won't be in CI's: the banner, and a warning that the save folder has
 no `timestamps` file. A first gate run used the older `Invoke-SelfTest.ps1`
 in a checkout behind `main`, which lacks the rule for the wrong-item lines
 and named 13 Showdown and 19 Phantom lines; `main`'s script names none.
+
+CI: accept run 52212382828 and the push check, 51264039271, passed on
+`7142505692`: 0 lines changed in any title, and 5,227 added in *Jinx*
+(73,081). WP-162's fork #174 merged on 2026-12-23; merged with it locally
+and self-tested, no accepted line changed but the build banner.
+
+Fork #186 merged as `cebb1bb221`, docs #482 as `5f285ae`. The merge's gate
+run, 52344423264, passed and saved the baseline: Showdown 195,412 lines and
+Phantom 200,226, both with WP-162's added lines, and *Jinx* 73,081, the
+same as the accept run's. The last box is this sheet's own PR, open for
+Jeff to merge.
 
 ## Definition of done
 

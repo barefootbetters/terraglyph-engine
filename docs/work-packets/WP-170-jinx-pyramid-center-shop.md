@@ -5,7 +5,7 @@ title: "WP-170: Jinx's Pyramid Center and Souvenir shop (Gen 2)"
 
 # WP-170: *Jinx*'s Pyramid Center and Souvenir shop (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-22. D1 [decided](#decisions) 2026-12-22. Pre-flight [READY](../reference/pre-flight-WP-170-2026-12-22.md).
+**Status:** ✅ Done 2026-12-28 ([§Result](#result)). Fork PR [barefootbetters/scummvm#186](https://github.com/barefootbetters/scummvm/pull/186) merged as `cebb1bb221`; docs #482 as `5f285ae`. Drafted 2026-12-22. D1 [decided](#decisions) 2026-12-22. Pre-flight [READY](../reference/pre-flight-WP-170-2026-12-22.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-169 ✅ (the scene table's rows), WP-167 ✅ (the room scene for `GenericScene`, `scene_go`, `item_give`), WP-157 to WP-160 ✅ (rooms, clicks, items, the idle timer, Suspects and Clues), WP-161 ✅ (films), WP-164 ✅ and WP-165 ✅ (the hit test and sprite blocking)
 **Unblocks:** the Pyramid Entrance (15), the way into the pyramid; the dark room of the Sphinx (35), where the flashlight is used
@@ -232,3 +232,66 @@ Decided by Jeff on 2026-12-22, and logged in
   pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-044.
+
+## Result
+
+Executed 2026-12-22 to 2026-12-28 per
+[EC-044](../execution-checklists/EC-044-jinx-pyramid-center-shop.md), whose
+step outcomes carry the full evidence. Seven of the eight criteria are met.
+Criterion 6 is met but for six steps that Jeff's launch didn't take, named
+below. Fork PR [barefootbetters/scummvm#186](https://github.com/barefootbetters/scummvm/pull/186)
+(`7142505692`, off `a537bac67d`) merged as `cebb1bb221`; docs PR
+[barefootbetters/terraglyph-engine#482](https://github.com/barefootbetters/terraglyph-engine/pull/482)
+merged as `5f285ae`. The merge's gate run on
+`scooby-engine`, 52344423264, passed and saved the new baseline: *Jinx* as
+accepted, 73,081 lines, and Gen 1 with WP-162's added lines.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-pyramid-center-and-the-souvenir-shop): `0x402AD1` and `0x403A67`, the three rooms, exits, entrances, the flashlight, the shop opening itself, tag 16 in a built room, what sets flag 76, the two records no room names, and hex from `Mummy.mms` |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, exit 0, 0 faults; every CSV byte for byte as `main`'s probe writes it. The damaged copies exit 1: `bad-count` fails 560 (nine click labels, and `SSclickPlant` has no label 5), `bad-click` fails 553 (tag 3 waits for ID 44, which room 563 hasn't) |
+| 3 | The rooms, and the shop by flag 86 | Met | The pass, the driven loop and Jeff's log: `flag 86 is 0: object 564`, then, scene 13 from scene 13, `flag 86 is 1: object 575` |
+| 4 | The scripted pass | Met | `pyramid center pass: closed, 53 clicks, 0 failed`, in §Scope 6's order; every run identical. With the shop always from `0x08`: 6 failed |
+| 5 | Damaged copies | Met | `bad-count`: the load warns naming 560 and `SSclickPlant`. `bad-click`: it warns naming 553 and ID 44. Both reach `self-test done`, exit 0 |
+| 6 | Jeff's launch | Met in part | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings. 4 files, all in `engines/terraglyph/` |
+| 8 | Self-test | Met | Accept run 52212382828 passed on all three titles, and the push check, run 51264039271, passed on the same commit when the workflow's rerun-push-check job started it again. Showdown (182,367 lines) and Phantom (199,368): identical to `a537bac67d`'s baseline. *Jinx*: none of its 67,854 baseline lines changes, and 5,227 are added (73,081) |
+
+**Jeff's launch.** Jeff, 2026-12-28, with screenshots of the Pyramid Center
+and of the shop with Joseph: "looks good, I quit the game, check the log".
+The log keeps one session, 08:20 to 08:26, a new player. The exit to the
+Pyramid Center was tried before the snack, and it answered with a Scooby
+Snack line and stayed shut. Then the snack to Scooby, and the exit again:
+the Pyramid Center, with the Game Center's music playing on. The stall: film
+17, skipped with Escape after 13.9 of its 28.3 seconds, then the shop with
+Joseph and its own music. The small pyramids. The flashlight: film 18 in its
+length (374 frames, 31,042 ms, 0 ms waiting for its sound), then the shop
+without Joseph, the toolbar open with the flashlight. The bottles twice,
+labels 2 and 3. The bottom of the picture, back to the Pyramid Center. The
+pyramid's door: Velma's line, then the main menu, signed in.
+
+Not tried at that launch: a click on any of the gang, on the sand, on Joseph
+or on the plant; Suspects and Clues; and the shop a second time. The pass
+covers all six, and so, but for the gang's answers, does the loop driven
+before the launch in the real window by a temporary build, not committed,
+that clicked for itself (EC-044 Step 3).
+
+An earlier launch, 2026-12-27, went to the Town and the Pizzeria and never
+reached these scenes, so it isn't counted.
+
+**WP-162 merged meanwhile.** Fork
+[barefootbetters/scummvm#174](https://github.com/barefootbetters/scummvm/pull/174),
+Gen 1 only, merged on 2026-12-23 and edits `terraglyph.cpp` and `.h` too. It
+merged with this change without a conflict. That merge, built and
+self-tested locally before #186 merged, changed no accepted line but the
+build banner.
+
+**Found at execution.**
+
+- Sequence 844 also sets flag 76 with no clue, beside 308; and 317 is the
+  only sequence that names flag 86.
+- The game sorts its sprites before a draw (`0x4103E0`) with a stable merge
+  sort (`0x42B400`), so two on one layer keep their order. In these rooms no
+  two on one layer ever share a pixel.
+
+**Not checked:** the scenes side by side with the original game.
