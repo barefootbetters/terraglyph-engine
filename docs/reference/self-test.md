@@ -169,6 +169,21 @@ sign, and the exit beside it; item 0 alone; and the save read back
 lines, ending with `pizzeria pass: closed, … clicks, … failed`). It deletes
 its players. The Town pass's D2 line for its exit to 24 says scene 24 is
 built.
+Then the Pyramid Center's pass: a new player eats the snack in the Game
+Center and takes the exit to 14, 72 and flag 6: 117, the music playing on;
+each of the gang and their answer; the sand, labels 2, 3, 4, 2; an idle
+tick that draws a line and one that draws a sequence; the exit to 13, 124
+and flag 23: the shop with Joseph, 308 and film 17, flag 76; Suspects and
+Clues with Joseph on it, and back with no second film; Joseph, the gang and
+the three clickables; the first timeout, Scooby's 453; out by 313 and in
+again; the flashlight with an item in hand, which leaves it; the flashlight,
+317 and film 18, then scene 13 from scene 13: the shop without Joseph, item
+4 in the toolbar; out by 314 and in by 312, with no second flashlight; 14 to
+the Game Center, 123; the exit to 15, 128 and flag 22, and the main menu it
+would bring back; and the save read back
+([WP-170](../work-packets/WP-170-jinx-pyramid-center-shop.md): `pyramid
+center pass:` lines, ending with `pyramid center pass: closed, … clicks, …
+failed`). It deletes its players.
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
@@ -188,7 +203,9 @@ runs. A new player's first visit plays the opening's films, which Escape
 skips. The toolbar's Suspects and Clues opens that scene, and its Diary
 the Diary. The Game Center's left exit opens the Town, whose Pharaoh may
 scare up the ghost, and the Town's exit to the Pizzeria opens it, in the
-room with the Turnbuckles once item 0 or 1 is held. The console's
+room with the Turnbuckles once item 0 or 1 is held. Once Scooby or Shaggy
+has eaten a snack there, the Game Center's exit at the pyramid opens the
+Pyramid Center, and its stall the Souvenir shop. The console's
 `scene_go 18` opens the Servants Chamber, and `item_give` gives an item. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
