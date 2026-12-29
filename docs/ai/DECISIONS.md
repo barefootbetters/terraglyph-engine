@@ -11,6 +11,28 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-28 — WP-171 decisions (*Jinx*'s Pyramid Entrance)
+
+**Context.** After the Pyramid Center, the next room to build. Its door
+leads to the Pyramid Entrance (15), whose doorway wants 2, 3 or 4 Scooby
+Snacks by level. A new player has one, and eats it in the Game Center to get
+that far; more come only from the Food Fight (19) and the Redemption Game
+(26), neither built
+([WP-171](../work-packets/WP-171-jinx-pyramid-entrance.md) §Decisions).
+
+**Decision (Jeff, 2026-12-28: the recommended options).**
+
+- **D1, which room:** the Pyramid Entrance. Not taken: the Pyramid Entrance
+  and the Sphinx Front (34) together; the Rug Booth (22); the Food Fight.
+- **D2, how to open the doorway at a launch:** a debug console command that
+  gives snacks, as `item_give` gives items. Not taken: the scripted pass
+  only.
+- The doorway's way in, the Pyramid Interior (16), not built, plays its
+  sequence, then the main menu, as in WP-158, WP-167, WP-168, WP-169 and
+  WP-170.
+
+---
+
 ## 2026-12-22 — WP-170 decisions (*Jinx*'s Pyramid Center and Souvenir shop)
 
 **Context.** After the Pizzeria, the next room to build. The Game Center's
