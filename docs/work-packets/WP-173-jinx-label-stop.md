@@ -5,7 +5,7 @@ title: "WP-173: Jinx's labels played with the stop first (Gen 2)"
 
 # WP-173: *Jinx*'s labels played with the stop first (Gen 2)
 
-**Status:** 🔍 Built and checked (2026-12-31); its fork and docs PRs wait for Jeff
+**Status:** 🔍 Built and checked (2026-12-31); fork PR [barefootbetters/scummvm#215](https://github.com/barefootbetters/scummvm/pull/215) and the docs PR wait for Jeff
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-163 ✅ and its follow-up ([barefootbetters/scummvm#214](https://github.com/barefootbetters/scummvm/pull/214), `MmfwAnimPlayer::playLabel()`), WP-157 ✅ to WP-159 ✅ (the room's avatars and toolbar)
 **Unblocks:** the Food Fight and the Redemption Game, whose eight calls are traced here.
@@ -108,7 +108,7 @@ Run locally on 2026-12-31 against the accepted baseline of `76dad17df8`.
 | 1. Callers | All 22 named, by class and address; none unknown |
 | 2. Checks | A `label stop pass` in the *Jinx* self-test: 0 failed. Shown to fail, below |
 | 3. Self-test | No line of *Jinx*, *Showdown* or *Phantom* changed but the build's list of features, which differs on this PC's compiler setup |
-| 4. PRs | To be opened |
+| 4. PRs | Fork [barefootbetters/scummvm#215](https://github.com/barefootbetters/scummvm/pull/215), and the docs PR this page came in; both open |
 
 **The checks fail without the change.** Two builds with the room altered, *Jinx*
 only:
