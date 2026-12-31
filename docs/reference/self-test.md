@@ -116,7 +116,7 @@ row, and a `diary check` line. Then the Diary's pass: the toolbar with no
 Diary; one of the game's two sequences that give it, whose film plays
 before flag 4 and the Diary; the Diary over the room's picture, with page
 1 read; five turns, pages 2 to 5 and page 1 again, each with its own
-voice; a turn during a voice; a click on the book, which does nothing; a
+voice; a turn during a voice, which stops it at the click; a click on the book, which does nothing; a
 click off it, back with no entrance; the Diary again at page 1; Escape;
 and the save read back
 ([WP-163](../work-packets/WP-163-jinx-diary.md): `diary pass:` lines,

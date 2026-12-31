@@ -316,4 +316,31 @@ with its summary. The 1,215 added are those nine lines renumbered, the
 
 **Not checked:** whether the game cuts a page's voice at the click, or only
 at the next page's op 8, 1,245 ms later, as the engine does (`0x423DB0` not
-traced; nothing logs it). The Diary side by side with the original game.
+traced; nothing logs it). It cuts it at the click: see the follow-up below. The Diary side by side with the original game.
+
+## Follow-up 2026-12-31: the voice at the click
+
+The question left open above is settled, and the engine follows the game.
+
+- **The game.** A page turn (`0x449BC0`) plays its label with `0x4064F0`.
+  That stops the runner first: `0x423DB0`, then `0x424170` → `0x406A30` in
+  state 3, which hides every sprite and stops every channel (`0x41C410`). So
+  the voice ends at the click. WP-172 found it; it was traced again here.
+- **The engine.** `MmfwAnimPlayer::playLabel` stops the player, then starts
+  the label, and the Diary's pages use it. Before, the voice ran on to the
+  next page's op 8, 1,245 ms later.
+- **The check.** The Diary's pass clicks 3,000 ms into page 2 and expects its
+  voice on the channel before the click and none after. With the
+  page turn as it was, the pass logs `1 failed`.
+- **The start-up warning** that lists the scenes shown now names the Pyramid
+  Entrance and the Pyramid Interior too.
+- **Self-test.** No *Jinx* baseline line changes, and one is added, the new check's.
+  Gen 1 is unchanged. Run locally against `76dad17df8`'s baseline.
+- **Fork PR**
+  [barefootbetters/scummvm#214](https://github.com/barefootbetters/scummvm/pull/214)
+  (`f8375b60ef`).
+
+**Not checked:** the other 20 callers of `0x4064F0`. Among them are the room's
+avatars (`0x441A10`), the toolbar's snack box (`0x4428E0`, `0x442910`) and its
+Mystery Machine (`0x442D10`, `0x444BF0`). The engine still starts their labels
+without the stop.
