@@ -11,6 +11,24 @@ the ones specific to this engine.
 
 ---
 
+## 2026-12-30 — WP-172 decisions (*Jinx*'s Pyramid Interior)
+
+**Context.** After the Pyramid Entrance, the next room to build. Its doorway
+leads to the Pyramid Interior (16), which is also the only way in to the
+Servants Chamber (18), built in WP-167 but out of reach in normal play
+([WP-172](../work-packets/WP-172-jinx-pyramid-interior.md) §Decisions).
+
+**Decision (Jeff, 2026-12-30: by merging the draft that proposed it,
+[#489](https://github.com/barefootbetters/terraglyph-engine/pull/489)).**
+
+- **D1, which room:** the Pyramid Interior. Not taken: the Pyramid Interior
+  and the King's Chamber (20) together; the Sphinx Front (34); the Rug Booth
+  (22).
+- Its exit to the King's Chamber, not built, plays its sequence, then the
+  main menu, as in WP-158, WP-167, WP-168, WP-169, WP-170 and WP-171.
+
+---
+
 ## 2026-12-28 — WP-171 decisions (*Jinx*'s Pyramid Entrance)
 
 **Context.** After the Pyramid Center, the next room to build. Its door
