@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, the toolbar's Suspects and Clues scene since WP-160, the films since WP-161, the toolbar's Diary since WP-163, the Servants Chamber by the console's `scene_go 18` since WP-167, the Town from the Game Center's left exit since WP-168, the Pizzeria from the Town since WP-169, the Pyramid Center and the Souvenir shop from the Game Center since WP-170, and the Pyramid Entrance from the Pyramid Center since WP-171; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, the toolbar's Suspects and Clues scene since WP-160, the films since WP-161, the toolbar's Diary since WP-163, the Servants Chamber by the console's `scene_go 18` since WP-167, the Town from the Game Center's left exit since WP-168, the Pizzeria from the Town since WP-169, the Pyramid Center and the Souvenir shop from the Game Center since WP-170, the Pyramid Entrance from the Pyramid Center since WP-171, and the Pyramid Interior from the Pyramid Entrance since WP-172; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -411,6 +411,16 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **Two warnings**, as a room loads: a logic statement that waits for an exit the room doesn't have, and a scene in its exit sequences or first-time exits that no exit leads to.
 - **Self-test.** At `graphics` level 3, a pass over the scene (`pyramid entrance pass`), after the Pyramid Center's. One earlier *Jinx* line changes: the Pyramid Center's pass now says scene 15 is built.
 ---
+
+**Gen 2 (WP-172, 2026-12-31): the Pyramid Interior, scene 16.**
+
+- **The room** ([format](formats/mmfw-scripts.md#the-pyramid-interior)). `findGenericRoom` gains a row: scene 16 is the application's `0x18`, or `0x1C` once flag 78 is set and Daphne is lost. The exits of the Pyramid Entrance and the Servants Chamber open it. Its torch sets the flag and opens the scene again.
+- **Its exit to 20**, the King's Chamber, which isn't built, plays its sequence, then the main menu comes back with the player signed in.
+- **A room's background is drawn at layer 0**, in every room, as the game does (`0x435650`). It was at 100, which is its cursor. The lit hall is a still picture at layer 1.
+- **A hidden animation doesn't run**, and starts at label 1 when shown again (`0x406170`).
+- **Of two exits on one layer**, the later record is asked first (`0x4103E0`). The strip that the exits to 15 and 18 share is 18's.
+- **Two warnings**, as a room loads: a first-time entrance whose scene no entrance is from, and an exit or an op 9 whose scene the game's switch has no case for.
+- **Self-test.** At `graphics` level 3, a pass over the scene (`pyramid interior pass`), after the Pyramid Entrance's. Of the earlier *Jinx* lines, 27 change: three now say scene 16 is built, and 24 are pictures the jade ushabti's sparkle no longer loads once it is hidden.
 
 ## 7. Video playback (Bink)
 
