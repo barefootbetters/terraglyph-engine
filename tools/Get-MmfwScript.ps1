@@ -86,6 +86,11 @@
          LogicStatement's tag 3 value (0x437550: the picture or animation
          clicked) is the ID of a still picture or animation of every room
          whose pools hold it.
+     20. the Pyramid Entrance's (WP-171), Gen 2 only, in check 11: each
+         LogicStatement's tag 4 value (0x437550: the scene of the exit
+         clicked) is a scene that an exit of every room whose pools hold it
+         leads to; and so is each scene in a room's exit sequences (tag 5)
+         and first-time exits (tag 22).
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -1551,6 +1556,21 @@ public class ScriptArchive {
                     RoomNotes.Add(room.Index + " " + room.Name + ": its exit to scene " + Field(e, r, 0) +
                         " has no sequences in its exit set (tag 5), so it leaves at once");
         }
+        // The scenes its exits lead to (tag 2; WP-171). An exit sequence or a
+        // first-time flag for any other is never read (0x437AC0, 0x437AF0).
+        HashSet<int> exits = new HashSet<int>();
+        foreach (ScriptObject e in TagObjects(room, 2))
+            for (int r = 0; r < e.Records; r++)
+                exits.Add(Field(e, r, 0));
+        foreach (int tag in new[] { 5, 22 })
+            foreach (ScriptObject s in TagObjects(room, tag)) {
+                if (s.Fault != "")
+                    return "tag " + tag + "'s " + s.Index + " fails its own check";
+                for (int r = 0; r < s.Records; r++)
+                    if (!exits.Contains(Field(s, r, 0)) && !SeqFaults.ContainsKey(s.Index))
+                        SeqFaults[s.Index] = "record " + r + ": scene " + Field(s, r, 0) + ", which no exit of room " + room.Index + " " + room.Name +
+                            " leads to";
+            }
         foreach (int tag in new[] { 19, 20 })
             foreach (ScriptObject pool in TagObjects(room, tag)) {
                 if (pool.Fault != "")
@@ -1565,6 +1585,11 @@ public class ScriptArchive {
                         if (Tag(st, k) == 3 && !shown.Contains(Field(st, k, 2)) && !SeqFaults.ContainsKey(st.Index))
                             SeqFaults[st.Index] = "record " + k + ": tag 3 waits for a click on ID " + Field(st, k, 2) + ", which room " + room.Index + " " +
                                 room.Name + " has as neither a still picture nor an animation";
+                    // Tag 4 (WP-171): the scene of the exit clicked.
+                    for (int k = 0; k < st.Records; k++)
+                        if (Tag(st, k) == 4 && !exits.Contains(Field(st, k, 2)) && !SeqFaults.ContainsKey(st.Index))
+                            SeqFaults[st.Index] = "record " + k + ": tag 4 waits for a click on the exit to scene " + Field(st, k, 2) + ", which room " +
+                                room.Index + " " + room.Name + " doesn't have";
                     // A statement whose sequence the room's sets lack is noted:
                     // Jinx's pizzeria without Turnbuckles names one (107).
                     int id = Field(st, (int)st.Records - 1, 2);

@@ -1175,7 +1175,9 @@ goes to `0x44DF40`; these don't:
 | 31, the Dig Site | `0x44AC20` | not read | not read |
 | 33, the Sphinx Rear | `0x45D1A0` | `0x47A414`, `SceneSphinxRear` | `0x45D260`: the same with slot 20 |
 
-Their other differences aren't read, and none of the four is built.
+Scene 15's snack is its only difference (WP-171): [the Pyramid
+Entrance](#its-scene-and-its-one-rule), the one of the four the engine
+builds. The others' aren't read.
 
 **Scene 21, the Town.** Case `0x402984` reads no flag: the application's
 `0x04`, `theTownScene` (539), whose room is `theTownCommonInfo` (538).
@@ -1656,7 +1658,11 @@ archive whose application is `MummyApplication` or `BonusApplication`):
 - since WP-170: each `Clickable`'s click labels, 2 to its count + 1, are
   ones a frame of its animation has; and a statement's tag 3 value is the ID
   of a still picture or an animation of each room whose pools hold it. *Jinx*
-  has 44 placed clickables and 44 tag 3s.
+  has 44 placed clickables and 44 tag 3s;
+- since WP-171: a statement's tag 4 value is a scene one of the exits of each
+  room whose pools hold it leads to, and so is each scene in a room's exit
+  sets (tags 5 and 22). *Jinx* has 17 tag 4s and 141 records in its exit
+  sets.
 
 It writes `<archive>.rooms.csv`: index, name, type and "*n* records, md5
 …", the MD5 of the records as `-Name` prints them, joined by newlines.
@@ -1854,7 +1860,9 @@ click (`0x43FA70`) on Scooby (1) or Shaggy (4):
    toolbar shuts; then the logic pool with (4, 3, –, –, –, –): a statement
    that holds runs silently. The Game Center has none. A
    [`GenericScene`](#genericscene-4-bytes)'s `+0x48` is `0x438260` alone:
-   only the Game Center sets flag 5 (WP-167).
+   only the Game Center sets flag 5 (WP-167). [The Pyramid
+   Entrance's](#its-scene-and-its-one-rule), `0x4558C0`, also counts slot 18
+   down, and leaves the toolbar open until it is 0 (WP-171).
 2. Busy or not, the normal state and the refresh.
 
 Any other avatar, or any other click, is slot 17. **Flag 5 is the Sphinx
@@ -2129,7 +2137,7 @@ now. Neither holds: the label's first frame runs at once.
 
 The Pyramid Entrance and the Sphinx Front each have a ghost-scared
 sequence too (600 and 1278), with op 6 on their own animation 34, label
-20. Those rooms aren't built.
+20. [The first](#the-pyramid-entrances-ghost) is built (WP-171).
 
 ```
            0x052C4F  0D 00 22 00 00 00 00 00 00 00 06 00 22 00 00 00 00 00 00 00
@@ -2404,10 +2412,162 @@ bottles does cross the pyramids, on layer 207, over their 202 and 203.
 The Game Center's exit to 14 wants flag 5, a Scooby Snack eaten there
 ([the exits](#the-exits)): 72 the first time (flag 6), then 73. Its
 entrances from 14 are 57 the first time (flag 10), then 58 or 59. The
-Pyramid Center is the shop's only way in and out. The exit to 15, a class of
-its own ([the scenes](#genericscene-4-bytes)), isn't built in the engine: it
-plays its sequence, then the main menu comes back with the player signed in
-and saved.
+Pyramid Center is the shop's only way in and out. The exit to 15 opens [the
+Pyramid Entrance](#the-pyramid-entrance) (WP-171).
+
+## The Pyramid Entrance
+
+Scene 15 of *Jinx*, mapped for WP-171: the foot of the pyramid, behind the
+Pyramid Center's door. Its doorway wants Scooby Snacks before it lets the
+gang in. Observed (code, files) unless it says otherwise.
+
+### Its scene and its one rule
+
+Case `0x403B5A` tests nothing: the application's `0x14`,
+`thePyramidEntranceScene` (617, a `GenericScene`, room 616), to `0x4557A0`.
+That is `0x44DF40`, a `GenericScene`'s constructor, step for step: the same
+base (`0x401CB0`), the same `0x14`-byte normal state (`0x403FB0`), the same
+arrival (`0x437230`). Its vtables are its own, `0x479C20` for the room and
+`0x479BD8` for the normal state. Read entry by entry:
+
+- the normal state's 17 slots are `GenericScene`'s (`0x4744EC`);
+- of the room's 20, 19 are `GenericScene`'s (`0x479490`). Slot 18 (`+0x48`),
+  a snack eaten, is `0x4558C0` in place of `0x438260`.
+
+`0x4558C0`, in order:
+
+1. slot 18, the snacks the doorway still wants, is read. If it isn't 0, it
+   goes down by one.
+2. Slot 0, the player's snacks, goes down by one.
+3. If slot 18 is 0 by now, the toolbar shuts (`0x4452F0`), whether this snack
+   made it 0 or it was 0 before. Otherwise the toolbar stays open.
+
+`0x438260` is the last two steps, and always shuts it. The rest of the snack
+state is every room's: label 199, the pool with (4, 3), the normal state and
+the refresh, which shows slot 0's count again. An avatar still eating is
+busy, so a second snack in that time is not taken.
+
+```
+Mummy.mms  0x011803  97 FD FF FF   application 0x14: -617 thePyramidEntranceScene
+           0x057324  98 FD FF FF   617: -616 thePyramidEntranceCommonInfo
+```
+
+### Its room
+
+| What | Pyramid Entrance (616) |
+|---|---|
+| Background | `Mummy.MMP` 26 `BKGD_PyramidEntrance.PICT` |
+| Music | `Mummy.MMA` 1144 `GameCenter.aif`, the Pyramid Center's |
+| Gang | 579: Daphne (3) at (94, 274), layer 401; Fred (2) (39, 242), 301; Scooby (1) (261, 300), 601; Shaggy (4) (301, 251), 201; Velma (5) (210, 281), 501 |
+| Clickables | 613: ID 1 `PEclickSky`, layer 701, labels 2 and 3; 2 `PEclickBush`, 701, labels 2 to 4 |
+| Animations | 614: ID 34 `GSmummy_PE`, the ghost, layer 201 |
+| Exits | 578: 16, 14 |
+| First arrival (tag 6) | 134: Velma's line, then Daphne's |
+| Entrances | 609: from 14, 135; from 16, 180 |
+| Exit sequences | 610: to 16, 174 to 179; to 14, 181 and 182 |
+| First-time exits (tag 22) | 611: 16, flag 25 |
+| Sets (tag 23) | 612 (21) and 442 (10 timeouts) |
+| Tag 7 | sequence 0, [the ghost](#the-pyramid-entrances-ghost) |
+| Idle timer | lines 405; sequences 615 (139, 140) and 437 |
+| Wrong item | 399: Fred, Velma, Shaggy, Scooby |
+| Logic, startup | 608 (601 to 607); none |
+
+It has no pictures (tag 10), first timeout's line (tag 16) or first-time
+entrance set (tag 21).
+
+| From, to | Region | Hint | First time (flag), then | What plays |
+|---|---|---|---|---|
+| 15 to 16, the doorway | (155, 216)–(263, 360) | `HD.MMA` 408 | 174 (flag 25), then one of 175 to 179 | one or two lines, then the gang go in |
+| 15 to 14 | (0, 360)–(240, 480) | 444 | 181 or 182, always | a line, then Fred or Daphne goes |
+
+The sky and the bush share layer 701, and four of the numbers their parts add
+to it. Over every frame no pixel is in both, on any layer, so their order
+never shows.
+
+```
+           0x0565EC  10 00 00 00 9B 00 D8 00 07 01 68 01 64 00 98 01 10 27 9B 00 00 00
+                     578: scene 16, (155, 216)-(263, 360), layer 100, hint HD.MMA 408, cursor 155
+           0x056602  0E 00 00 00 00 00 68 01 F0 00 E0 01 64 00 BC 01 10 27 97 00 00 00
+                     578: scene 14, (0, 360)-(240, 480), layer 100, hint HD.MMA 444, cursor 151
+           0x057138  0E 00 00 00 87 00 00 00 10 00 00 00 B4 00 00 00
+                     609: from 14, 135; from 16, 180
+           0x057188  10 00 00 00 19 00 00 00   611: scene 16, flag 25
+           0x057238  01 00 00 00 BD 02 02 00 C0 FD FF FF
+                     613: ID 1, layer 701, 2 click labels, -576 PEclickSky
+           0x057244  02 00 00 00 BD 02 03 00 BF FD FF FF
+                     613: ID 2, layer 701, 3 click labels, -577 PEclickBush
+           0x057250  22 00 00 00 C9 00 7A FE FF FF 64 00 00 00
+                     614: ID 34, layer 201, -390 GSmummy_PE, cursor 100
+```
+
+### The doorway
+
+Each of the seven statements wants nothing in hand and a click on the exit
+to 16. One that holds plays its sequence and the room stays; if none does,
+it is an exit like any other.
+
+| Slot 18, the snacks still wanted | Flag 24 is 0 | Flag 24 is 1 |
+|---|---|---|
+| 4 | 169 (603) | 170 (604) |
+| 3 | 168 (602) | 171 (605) |
+| 2 | 167 (601) | 172 (606) |
+| 1 | 173 (607) | 173 |
+| 0 | none: the gang go in | none |
+
+- **167, 168 and 169** (585 to 587) play film `Mummy_01.MMF` 7
+  `PEpyramidExitFirst` (61 frames, 5,063 ms), then 10 `…Spooky` (112, 9,296),
+  8 `…Spookier` (111, 9,213) or 9 `…Spookiest` (113, 9,379); then flag 24 ← 1
+  and op 10, the toolbar with the snack box shaking. None has op 16, so the
+  music isn't stopped.
+- **170 to 173** (588 to 591): Scooby's line, Shaggy's, then op 10.
+- **Slot 18** starts at the level plus 2, set by the mystery (`0x4013E0`) as
+  the player picks the level: 2 at Spooky, 3 at Spookier, 4 at Spooktacular.
+  `0x4558C0` is the only other code that writes it, no sequence does, and
+  only these statements read it.
+- They read the snacks still wanted, not the level. A snack eaten before the
+  first click plays a lower level's film; at Spooky it leaves 1, so 173
+  plays, with no film, and flag 24 stays 0.
+- A new player's one snack goes in the Game Center, whose exit here wants it
+  eaten there ([the snack state](#the-snack-state)). More come only from the
+  Food Fight and the Redemption Game.
+
+```
+           0x0570E0  00 00 00 00 00 00 00 00 00 00 04 00 10 00 00 00 00 00 00 00
+                     08 00 00 00 00 00 00 00 00 00 09 00 12 00 00 00 00 00 00 00
+                     0B 00 01 00 00 00 00 00 00 00 0E 00 AD 00 00 00 00 00 00 00
+                     607: context 0 is 0; an exit to 16; slot 18 == 1; sequence 173
+           0x0567BC  04 00 07 00 E8 03 00 00 00 00 04 00 0A 00 E8 03 00 00 00 00
+                     1F 00 18 00 00 00 00 00 00 00 20 00 01 00 00 00 00 00 00 00
+                     0A 00 00 00 00 00 00 00 00 00
+                     585: films Mummy_01.MMF 7 and 10; flag 24 = 1; op 10
+```
+
+### The Pyramid Entrance's ghost
+
+A click on the sky or the bush plays sequence 0,
+`thePyramidEntranceGhostScareSequence` (600, 19 steps), under [the
+chance](#the-clickables-chance). It is [the Town's](#the-ghost) step for
+step, with its own ghost and animation: `GSmummy_PE` to label 20, and op 5
+`GSpyramidEntrance` (392, 2,049 steps). It ends with op 9 to scene 12. The
+Game Center's entrances list 14, 21 and 34 only, so none plays from 15.
+
+The ghost shares layer 201 with Shaggy. Its parts add 2, 3 and 6, and
+Shaggy's at label 244, which he holds while it shows, add 1. So it is drawn
+over him.
+
+```
+           0x056E06  0D 00 22 00 00 00 00 00 00 00 06 00 22 00 00 00 00 00 00 00
+                     03 00 14 00 00 00 00 00 00 00 22 00 B0 04 00 00 00 00 00 00
+                     600: op 13 34; op 6 34; op 3 20; op 34, 1,200 ms
+           0x057310  07 00 00 00 00 00 00 00 00 00   616: tag 7, sequence 0
+```
+
+### The ways in and out of the Pyramid Entrance
+
+The Pyramid Center's exit to 15 opens it, and its exit to 14 goes back; the
+two Pyramid Interiors (677 and 705) lead here too. The way on, the Pyramid
+Interior (16), isn't built in the engine: the doorway plays its sequence,
+then the main menu comes back with the player signed in and saved.
 
 ## The mystery
 
@@ -2740,6 +2900,17 @@ hotspot (12, 11). Both are flags `0x19`, 32-bit with alpha.
   object named. Before WP-167 it passed both. The engine fails the same
   object in its `room` or `generic scene` lines, warns naming the sequence
   or leaves the room unbuilt, and runs on to `self-test done`.
+- **The Pyramid Entrance** (WP-171). The probe checks each statement's tag 4
+  and each scene in the exit sets: *Jinx*, Activity Challenge and *Case File
+  #1* pass, 0 faults, and the earlier CSVs are byte for byte as before.
+- **The Pyramid Entrance's scripted pass** opens the doorway: the films at
+  each level, a snack at a time to Scooby and Shaggy with the toolbar open
+  until the last, and the ghost. With a snack there as in every other room
+  it logs `20 failed`.
+- **Two damaged copies** of `Mummy.mms`, each 1 byte changed (607's exit set
+  to 17 at offset `0x0570EC`; 611's scene to 17 at `0x057188`), are each
+  failed by the probe with the object named. Before WP-171 it passed both.
+  The engine warns naming the object, and runs on to `self-test done`.
 
 The checks run in this order, so that each fault is caught by its own check:
 
@@ -3022,8 +3193,9 @@ Mummy.mms  0x0BDBD5  FF FF FF FF EF F9 FF FF EE F9 FF FF ED F9 FF FF
 The Servants Chamber's (WP-167) are in [its section](#the-servants-chamber),
 the Town's (WP-168) in [its](#the-town) and in [the clickables'
 chance](#the-clickables-chance), the Pizzeria's (WP-169) in
-[its](#the-pizzeria), and the Pyramid Center's and the Souvenir shop's
-(WP-170) in [theirs](#the-pyramid-center-and-the-souvenir-shop).
+[its](#the-pizzeria), the Pyramid Center's and the Souvenir shop's
+(WP-170) in [theirs](#the-pyramid-center-and-the-souvenir-shop), and the
+Pyramid Entrance's (WP-171) in [its](#the-pyramid-entrance).
 
 ## The routines
 
@@ -3169,6 +3341,7 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x455F20`, `0x457CC0`, `0x457E70` | the Redemption Game's constructor; its states `GetPrize` entered, and `BreakDown`: flag 85 ← 1 (WP-169) |
 | `0x44BC40`, `0x44D240`, `0x44D450` | the Food Fight's constructor; a snack added (WP-169) |
 | `0x402AD1`, `0x403A67` | scene 14's case, the Pyramid Center; scene 13's, the Souvenir shop, by flag 86 (WP-170) |
+| `0x403B5A` | scene 15's case, the Pyramid Entrance (WP-171) |
 | `0x4103E0`, `0x4103C0`, `0x42B3D0`, `0x42B400` | the sprites sorted before a draw: one layer less than another; the list's merge sort (WP-170) |
 
 ## Unknowns
@@ -3176,14 +3349,14 @@ All Gen 2, Jinx `Scooby.exe`.
 - The block header's second u16, −1 in all three.
 - The fields of every type but the ones above.
 - What sequence ops 21–28 do in a room: none of the Game Center's, the
-  Servants Chamber's, the Town's, the Pizzeria's, the Pyramid Center's or the
-  Souvenir shop's sequences uses them.
+  Servants Chamber's, the Town's, the Pizzeria's, the Pyramid Center's, the
+  Souvenir shop's or the Pyramid Entrance's sequences uses them.
 - What the game shows for an item the toolbar's data hasn't: op 7
   (`0x401EC0`) adds any number, and a slot (`0x443E50`) then reads its
   picture past the list at `+0x4C`, with no check. No sequence on hand has
   one; the engine warns, and gives or takes nothing (WP-169).
-- What scenes 15, 20, 31 and 33 do that a `GenericScene` doesn't, but for a
-  snack eaten in 15 and 33.
+- What scenes 20, 31 and 33 do that a `GenericScene` doesn't, but for a
+  snack eaten in 33.
 - What the game does with an op 6 whose ID the room hasn't: `0x437D20`
   returns 0 and the game calls through it. No sequence on hand does; the
   engine warns and does nothing.
