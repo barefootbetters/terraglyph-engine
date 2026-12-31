@@ -927,8 +927,16 @@ player (`0x405F10`):
 `0x4064F0` stops the runner's timer if it runs (`0x423DB0`), goes to the
 label (the runner's `+0x20`) and starts it again (`0x423D70`). The stop
 [hides the sprites and stops the channel](#an-animation-hidden-or-shown), so
-turning a page cuts the voice at the click (WP-172). The engine cuts it at
-the next page's op 8, 1,245 ms after.
+turning a page cuts the voice at the click (WP-172, traced again for
+[WP-163's follow-up](../work-packets/WP-163-jinx-diary.md#follow-up-2026-12-31-the-voice-at-the-click)).
+Observed (code): the first page is played so at `0x449DB2`, each turn at
+`0x449BED`. The stop reaches the sprites and channels only if the runner has
+run a frame (its `+0x10` at 2), so the first page has nothing to stop.
+
+`0x4064C0` is the other way to a label: it doesn't stop the runner first.
+`0x4064F0` has 22 callers in `Scooby.exe`. The two above are the Diary's; the
+others are not traced, and the engine plays every label but the Diary's the
+`0x4064C0` way.
 
 ### `TDdiary`'s pages
 
@@ -3514,7 +3522,7 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x449E70`, `0x44A0A0` | `DiaryScene`'s constructor (WP-163), its destructor |
 | `0x40DF00`, `0x40E280`, `0x40E2B0`, `0x412CF0` | the Diary's picture cache, its free entry, the stage's surface copied in, a picture of it |
 | `0x449C50`, `0x449E60` → `0x406530` | the page player built; its key 0, which holds the animation |
-| `0x4064F0`, `0x423DB0`, `0x423D70` | a label played from its start: the runner stopped, sent to it, started |
+| `0x4064F0`, `0x423DB0`, `0x423D70` | a label played from its start: the runner stopped, its sprites hidden and its channels stopped, sent to the label, started |
 | `0x449BC0`, `0x44A690` | the Diary's click; the list's place back to its start |
 | `0x44A190`, `0x437130` | the Diary's key (Escape, code 5); the base's |
 | `0x40D450` | the stage's dispatcher: what is under the mouse |
