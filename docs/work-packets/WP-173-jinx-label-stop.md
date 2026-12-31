@@ -5,7 +5,7 @@ title: "WP-173: Jinx's labels played with the stop first (Gen 2)"
 
 # WP-173: *Jinx*'s labels played with the stop first (Gen 2)
 
-**Status:** @@STATUS@@
+**Status:** 🔍 Built and checked (2026-12-31); its fork and docs PRs wait for Jeff
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-163 ✅ and its follow-up ([barefootbetters/scummvm#214](https://github.com/barefootbetters/scummvm/pull/214), `MmfwAnimPlayer::playLabel()`), WP-157 ✅ to WP-159 ✅ (the room's avatars and toolbar)
 **Unblocks:** the Food Fight and the Redemption Game, whose eight calls are traced here.
@@ -99,4 +99,32 @@ Fork, `engines/terraglyph/` only.
    *Showdown* and *Phantom* unchanged.
 4. The fork PR and the docs PR open for Jeff.
 
-@@RESULT@@
+## Result
+
+Run locally on 2026-12-31 against the accepted baseline of `76dad17df8`.
+
+| Criterion | Result |
+|---|---|
+| 1. Callers | All 22 named, by class and address; none unknown |
+| 2. Checks | A `label stop pass` in the *Jinx* self-test: 0 failed. Shown to fail, below |
+| 3. Self-test | No line of *Jinx*, *Showdown* or *Phantom* changed but the build's list of features, which differs on this PC's compiler setup |
+| 4. PRs | To be opened |
+
+**The checks fail without the change.** Two builds with the room altered, *Jinx*
+only:
+
+- **As it was**, no label stopping first and no line cut: 16 failed. They are
+  each of the four's label, line and cut line; Scooby's label 74; the Mystery
+  Machine; the snack box's refresh; and its shake's key 0.
+- **Every avatar's label stopping first**, key 0's and Scooby's queued ones too:
+  6 failed. They are key 0 for each of the four, and Scooby's labels 71 and 74.
+  The Pyramid Interior's pass changes too: Scooby's label 71 cuts his line
+  before the exit to 20 (sequence 193), which the game plays out.
+
+**Not covered.** The snack box's 232 is played with the stop, but no check hears
+a difference: nothing of the box's sounds as it is played. The same is true of
+an avatar's first label and the end of its line. The pass is silent and reads
+the engine's channels; nobody has listened to the change in a launch.
+
+**Follow-up.** Scooby's queue (`0x42F620`, `0x42F690`, `0x42F810`): his lines
+and labels wait for his rest label's key 1, and Escape doesn't cut his line.
