@@ -184,6 +184,22 @@ would bring back; and the save read back
 ([WP-170](../work-packets/WP-170-jinx-pyramid-center-shop.md): `pyramid
 center pass:` lines, ending with `pyramid center pass: closed, … clicks, …
 failed`). It deletes its players.
+Then the Pyramid Entrance's pass: a new player at Spooktacular takes the
+Pyramid Center's exit to 15, 128: 134, the music playing on; each of the
+gang and their answer; the sky, labels 2, 3, 2, and the bush, 2, 3, 4, 2; an
+idle tick that draws a line and one that draws a sequence; out to 14 and
+back in by 135; the doorway, 169 with films 7 and 9 and flag 24, then 170;
+the snack box with no snack; `snack_give`'s 4; a snack to Fred, which counts
+nowhere; four snacks to Scooby and Shaggy, slot 18 from 4 to 0 and the
+toolbar open until the last, with the doorway's 171, 172 and 173 between
+them; the doorway open, 174 and flag 25, and the main menu it would bring
+back; in from 16 by 180, and the doorway again; a snack with slot 18 at 0;
+the ghost, sequence 0, and the Game Center; a second player at Spooky, 167
+with films 7 and 10; one at Spookier who eats a snack first, 167 again; and
+the save read back
+([WP-171](../work-packets/WP-171-jinx-pyramid-entrance.md): `pyramid
+entrance pass:` lines, ending with `pyramid entrance pass: closed, …
+clicks, … failed`). It deletes its players.
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
@@ -205,8 +221,10 @@ the Diary. The Game Center's left exit opens the Town, whose Pharaoh may
 scare up the ghost, and the Town's exit to the Pizzeria opens it, in the
 room with the Turnbuckles once item 0 or 1 is held. Once Scooby or Shaggy
 has eaten a snack there, the Game Center's exit at the pyramid opens the
-Pyramid Center, and its stall the Souvenir shop. The console's
-`scene_go 18` opens the Servants Chamber, and `item_give` gives an item. It stays open instead.
+Pyramid Center, its stall the Souvenir shop, and its door the Pyramid
+Entrance. The console's `scene_go 18` opens the Servants Chamber,
+`item_give` gives an item, and `snack_give` Scooby Snacks, which open the
+Pyramid Entrance's doorway. It stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.

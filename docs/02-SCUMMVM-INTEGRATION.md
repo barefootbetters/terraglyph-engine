@@ -180,7 +180,7 @@ The grep in the acceptance criterion finds nothing in `engines/scooby/` at fork 
 - **Gen 2 (WP-149, 2026-12-10).** *Jinx*'s art is 32-bit, so `run()` asks for an RGBA32 screen when the game is Gen 2. Gen 1 keeps RGB565, and its self-test is unchanged.
   - `Terraglyph::MmfwPictures` (`engines/terraglyph/mmfw_picture.{h,cpp}`) reads a `.MMP` archive's type block and decodes a picture by index into an RGBA32 `Graphics::ManagedSurface`, the alpha turned to 255 for opaque ([mmfw-pictures](formats/mmfw-pictures.md)). The row table gets the original's own checks (`0x4107C0`) before anything is drawn. The LZO1X decoder (`lzo1x.{h,cpp}`) checks every read and write against its buffer.
   - All 3,704 of *Jinx*'s pictures match `tools/Get-MmfwPicture.ps1` (MD5 per picture), checked by the self-test.
-  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, the toolbar's Suspects and Clues scene since WP-160, the films since WP-161, the toolbar's Diary since WP-163, the Servants Chamber by the console's `scene_go 18` since WP-167, the Town from the Game Center's left exit since WP-168, the Pizzeria from the Town since WP-169, and the Pyramid Center and the Souvenir shop from the Game Center since WP-170; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
+  - A normal launch draws the main menu (since WP-151, built from the scripts; with its cursors and buttons since WP-152; its Quit button opens the Quit scene since WP-153, its Sound button the Sound scene since WP-154, its New Mystery the Sign In scene since WP-155, a new player's Play the Level scene since WP-156, its level the Game Center since WP-157, the Game Center's clicks, exits and idle timer since WP-158, its toolbar since WP-159, the toolbar's Suspects and Clues scene since WP-160, the films since WP-161, the toolbar's Diary since WP-163, the Servants Chamber by the console's `scene_go 18` since WP-167, the Town from the Game Center's left exit since WP-168, the Pizzeria from the Town since WP-169, the Pyramid Center and the Souvenir shop from the Game Center since WP-170, and the Pyramid Entrance from the Pyramid Center since WP-171; below) and stays open, with the console available: `mmfw_list`, `mmfw_info`, `pict_info` and `pict_show`. Gen 1's other commands aren't registered, because they need its rooms and inventory. A picture is shown from its top left corner over black. The self-test run returns before the window's loop.
 
 ---
 
@@ -401,6 +401,15 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **The exit to 15**, the Pyramid Entrance, plays its sequence, then the main menu comes back with the player signed in.
 - **Two warnings**, as a room loads: a clickable whose animation hasn't one of its click labels, and a logic statement that waits for a click on a picture or animation the room doesn't place. The first still takes its turn and the second never holds, as in the game.
 - **Self-test.** At `graphics` level 3, a pass over both scenes (`pyramid center pass`), after the Pizzeria's. No earlier line changes, and *Jinx* gains 5,227.
+
+**Gen 2 (WP-171, 2026-12-30): the Pyramid Entrance, scene 15.**
+
+- **The room** ([format](formats/mmfw-scripts.md#the-pyramid-entrance)). `findGenericRoom` gains a row: scene 15 is always the application's `0x14`. The Pyramid Center's exit to 15 opens it.
+- **Its snack rule** (`0x4558C0`), for scene 15 only. Slot 18 holds the snacks the doorway still wants: 2, 3 or 4 by level. A snack eaten there takes one from it as well as from slot 0, and the toolbar shuts only once slot 18 is 0.
+- **The exit to 16**, the Pyramid Interior, opens once slot 18 is 0. It plays its sequence, then the main menu comes back with the player signed in.
+- **The console's `snack_give [<count>]`** gives Scooby Snacks in the open room, up to 99. In normal play they come from the Food Fight and the Redemption Game, and neither is built.
+- **Two warnings**, as a room loads: a logic statement that waits for an exit the room doesn't have, and a scene in its exit sequences or first-time exits that no exit leads to.
+- **Self-test.** At `graphics` level 3, a pass over the scene (`pyramid entrance pass`), after the Pyramid Center's. One earlier *Jinx* line changes: the Pyramid Center's pass now says scene 15 is built.
 ---
 
 ## 7. Video playback (Bink)

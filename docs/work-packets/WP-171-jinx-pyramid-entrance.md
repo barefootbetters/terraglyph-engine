@@ -5,7 +5,7 @@ title: "WP-171: Jinx's Pyramid Entrance (Gen 2)"
 
 # WP-171: *Jinx*'s Pyramid Entrance (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-28. D1 and D2 [decided](#decisions) 2026-12-28. Pre-flight [READY](../reference/pre-flight-WP-171-2026-12-28.md).
+**Status:** ✅ Done 2026-12-30 ([§Result](#result)). Fork PR [barefootbetters/scummvm#204](https://github.com/barefootbetters/scummvm/pull/204) merged as `1d078e9d13`; docs #487 as `11bd4c5`. Drafted 2026-12-28. D1 and D2 [decided](#decisions) 2026-12-28. Pre-flight [READY](../reference/pre-flight-WP-171-2026-12-28.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-170 ✅ (the Pyramid Center, whose door leads here), WP-168 ✅ (op 6, the clickables' chance), WP-167 ✅ (the room scene for `GenericScene`, `scene_go`, `item_give`), WP-159 ✅ (the toolbar and the snack state), WP-157 ✅, WP-158 ✅ and WP-160 ✅ (rooms, clicks, the idle timer), WP-161 ✅ (films)
 **Unblocks:** the Pyramid Interior (16), behind this door
@@ -248,3 +248,60 @@ Decided by Jeff on 2026-12-28, and logged in
   `snack_give` and the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-045.
+
+## Result
+
+Executed 2026-12-28 to 2026-12-30 per
+[EC-045](../execution-checklists/EC-045-jinx-pyramid-entrance.md), whose
+step outcomes carry the full evidence. Seven of the eight criteria are met.
+Criterion 6 is met in part: Jeff's launch walked the main route, and what it
+didn't try is named below. Fork PR [barefootbetters/scummvm#204](https://github.com/barefootbetters/scummvm/pull/204)
+(`a995f8c6d3`, off `58206fb52b`) merged as `1d078e9d13`; docs PR
+[barefootbetters/terraglyph-engine#487](https://github.com/barefootbetters/terraglyph-engine/pull/487)
+merged as `11bd4c5`. The merge's gate run on
+`scooby-engine`, 52881934167, passed and saved the new baseline: *Jinx* as
+accepted, 79,360 lines, and Gen 1 byte for byte as before.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-pyramid-entrance): `0x403B5A`, `0x4557A0` and `0x4558C0`, the room, the doorway, the ghost, the ways in and out, slot 18 and flags 24 and 25, and hex from `Mummy.mms` |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, exit 0, 0 faults; every CSV byte for byte as the probe before it writes it. The damaged copies exit 1: `bad-exit` fails 607 (it waits for the exit to 17), `bad-first` fails 611 (scene 17, which no exit leads to) |
+| 3 | The scene and its snack | Met | The pass, the driven loop and Jeff's log: slot 18 at 3, 2, 1, 0, and `the toolbar stays open` until the fourth, then `shuts`. Jeff's snack in the Game Center shut the toolbar at once, as before |
+| 4 | The scripted pass | Met | `pyramid entrance pass: closed, 48 clicks, 0 failed`; three runs identical. With scene 15's snack as every other room's: 20 failed |
+| 5 | Damaged copies | Met | `bad-exit`: the load warns naming 607, and the pass fails 8. `bad-first`: it warns naming 611, and the pass fails 3. Both reach `self-test done`, exit 0 |
+| 6 | Jeff's launch | Met in part | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. 6 files, all in it |
+| 8 | Self-test | Met | Accept run 52671037627 passed on all three titles, and the push check, 52433774423, passed on the same commit when that run started it again. Showdown (195,412 lines) and Phantom (200,226): identical to `58206fb52b`'s baseline in the accept run. *Jinx*: one of its 73,081 baseline lines changes, F9's, and 6,280 are added (79,360). In the push check one Phantom line, the window's size at start-up, also changed; the accept run on the same commit hasn't it |
+
+**Jeff's launch**, 2026-12-29, read from its log, 19:01 to 19:06: a new
+player at Spooktacular.
+
+- The opening's film. The Game Center's pyramid before the snack: a Scooby
+  Snack line, and the room stays. The snack to Scooby, and the pyramid again.
+- The Pyramid Center, its door, and the Pyramid Entrance with 134.
+- The doorway: 169, films 7 (5,066 ms) and 9 (9,383 ms), each whole and with
+  0 ms waiting for its sound, then the toolbar open.
+- `snack_give 4`. One click on Scooby while busy took no snack. Then four
+  snacks, to Scooby and Shaggy in turn: slot 18 at 3, 2, 1, 0, and the
+  toolbar open until the fourth.
+- The doorway: 174, then the main menu, signed in. Play: the room again, with
+  no entrance. Out to the Pyramid Center by the lower left, and back in by
+  135. The doorway a second time, 177, and the main menu.
+- The Pyramid Center and the Souvenir shop, then the main menu and Quit.
+
+Not tried there: a click on any of the gang; the doorway a second time
+before the snacks; the sky, the bush and the ghost. Jeff looked for the ghost
+in the Pyramid Center, one room short, then said "Record it as is". The pass
+covers all of them. The loop driven before the launch, in the real window by
+a temporary build, not committed, that clicked for itself, covers the
+doorway asking, the sky and the ghost.
+
+The log has the room's music playing on from the Game Center, never stopped,
+under both films too. Jeff's words on this launch don't cover the picture or
+the sound.
+
+**Found at execution.** The sky and the bush share layer 701. Over every
+frame of both, decoded, they have no pixel in common, so their order never
+shows.
+
+**Not checked:** the scene side by side with the original game.
