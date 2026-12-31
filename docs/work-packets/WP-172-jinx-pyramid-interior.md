@@ -5,7 +5,7 @@ title: "WP-172: Jinx's Pyramid Interior (Gen 2)"
 
 # WP-172: *Jinx*'s Pyramid Interior (Gen 2)
 
-**Status:** 📝 Drafted 2026-12-30. D1 [proposed](#decisions), for Jeff to confirm by merging this draft. Pre-flight [READY](../reference/pre-flight-WP-172-2026-12-30.md).
+**Status:** 🚧 In progress. Drafted 2026-12-30; D1 [decided](#decisions) the same day. Pre-flight [READY](../reference/pre-flight-WP-172-2026-12-30.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-171 ✅ (the Pyramid Entrance, whose doorway leads here; `snack_give`), WP-170 ✅ (a scene that opens itself again), WP-167 ✅ (the room scene for `GenericScene`, a room picked by flag 78, the Servants Chamber), WP-161 ✅ (films), WP-157 ✅, WP-158 ✅ and WP-159 ✅ (rooms, clicks, the idle timer, the toolbar)
 **Unblocks:** the King's Chamber (20) and the chase (17); the Servants Chamber (18) in normal play
@@ -158,11 +158,9 @@ game's own, and plays on once those scenes are built.
 
 ## Decisions
 
-- **D1. Which room.** *Proposed, not yet decided.* The question was put to Jeff
-  on 2026-12-30 and went unanswered when the app closed. Merging this draft
-  confirms it. The executing session then logs it in
-  [DECISIONS.md](../ai/DECISIONS.md).
-  - **(a), proposed: the Pyramid Interior**, scene 16, behind the doorway
+- **D1. Which room.** Decided 2026-12-30, by Jeff merging this draft (#489);
+  logged in [DECISIONS.md](../ai/DECISIONS.md).
+  - **(a), taken: the Pyramid Interior**, scene 16, behind the doorway
     WP-171 opened. It also puts the Servants Chamber in normal play.
   - *(b)* the Pyramid Interior and the King's Chamber (20) together. The King's
     Chamber has a class of its own that nobody has read yet.

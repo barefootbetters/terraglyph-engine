@@ -91,6 +91,11 @@
          clicked) is a scene that an exit of every room whose pools hold it
          leads to; and so is each scene in a room's exit sequences (tag 5)
          and first-time exits (tag 22).
+     21. the Pyramid Interior's (WP-172), Gen 2 only, in check 11: each
+         scene in a room's first-time entrances (tag 21) is one its
+         entrances (tag 4) list; and each exit's scene, and each op 9's in
+         the room's sets, is one the switch at 0x403D30 has a case for: 0
+         to 29, 31 to 38, 50 and 51.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -1461,6 +1466,12 @@ public class ScriptArchive {
         return list;
     }
 
+    // The scenes the application's switch (0x402861, table 0x403D30) has a
+    // case for (WP-172); any other goes to its default, 0x403CD0.
+    static bool HasSceneCase(int scene) {
+        return (scene >= 0 && scene <= 29) || (scene >= 31 && scene <= 38) || scene == 50 || scene == 51;
+    }
+
     // A room's checks across its objects: every sequence ID it names is in
     // its sequence sets, and every sequence there names only avatars it places.
     string RoomCheck(ScriptObject room) {
@@ -1571,6 +1582,26 @@ public class ScriptArchive {
                         SeqFaults[s.Index] = "record " + r + ": scene " + Field(s, r, 0) + ", which no exit of room " + room.Index + " " + room.Name +
                             " leads to";
             }
+        // The first-time entrances (tag 21; WP-172): scenes the entrances
+        // (tag 4) list. One for any other scene is never looked up (0x437AF0),
+        // and the arrival meant to come first plays at random with the rest.
+        HashSet<int> arrivals = new HashSet<int>();
+        foreach (ScriptObject s in TagObjects(room, 4))
+            for (int r = 0; r < s.Records; r++)
+                arrivals.Add(Field(s, r, 0));
+        foreach (ScriptObject s in TagObjects(room, 21)) {
+            if (s.Fault != "")
+                return "tag 21's " + s.Index + " fails its own check";
+            for (int r = 0; r < s.Records; r++)
+                if (!arrivals.Contains(Field(s, r, 0)) && !SeqFaults.ContainsKey(s.Index))
+                    SeqFaults[s.Index] = "record " + r + ": scene " + Field(s, r, 0) + ", which no entrance of room " + room.Index + " " + room.Name +
+                        " is from";
+        }
+        // Each exit's scene has a case (WP-172), or the game goes nowhere.
+        foreach (ScriptObject e in TagObjects(room, 2))
+            for (int r = 0; r < e.Records; r++)
+                if (!HasSceneCase(Field(e, r, 0)) && !SeqFaults.ContainsKey(e.Index))
+                    SeqFaults[e.Index] = "record " + r + ": scene " + Field(e, r, 0) + ", which the scene switch has no case for";
         foreach (int tag in new[] { 19, 20 })
             foreach (ScriptObject pool in TagObjects(room, tag)) {
                 if (pool.Fault != "")
@@ -1632,6 +1663,9 @@ public class ScriptArchive {
                     !SeqFaults.ContainsKey(si))
                     SeqFaults[si] = "step " + r + ": op " + Tag(s, r) + " names sequence " + Field(s, r, 2) + ", which room " + room.Index +
                         " " + room.Name + "'s sets don't have";
+                // Op 9 (WP-172): the next scene, one the switch has a case for.
+                if (Tag(s, r) == 9 && !HasSceneCase(Field(s, r, 2)) && SeqFaults != null && !SeqFaults.ContainsKey(si))
+                    SeqFaults[si] = "step " + r + ": op 9 goes to scene " + Field(s, r, 2) + ", which the scene switch has no case for";
                 // Op 6 (0x440740; WP-168): an animation object (0x437D20) of
                 // every room whose sets hold the sequence. For one the room
                 // hasn't, 0x437D20 returns 0 and the game calls through it.
