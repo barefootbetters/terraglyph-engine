@@ -200,6 +200,19 @@ the save read back
 ([WP-171](../work-packets/WP-171-jinx-pyramid-entrance.md): `pyramid
 entrance pass:` lines, ending with `pyramid entrance pass: closed, …
 clicks, … failed`). It deletes its players.
+
+Then the Pyramid Interior's pass: a new player without the jade ushabti
+comes in from 15 by 184 and film 12, the hall dark and nothing where the
+torch would be; each of the gang; the carving; an idle line and an idle
+sequence; the strip the exits to 15 and 18 share; out to 15 and back, to the
+Servants Chamber with Daphne and back, and by the exit to 20 to the main menu
+it would bring back; the ushabti given, and the hall lit, its picture over
+the background; the torch, 186 with film 11 and flag 78, and the scene again
+without Daphne; the carving, an idle sequence, the exit to 15 that keeps them
+there, the Servants Chamber without her, and 20 twice; and the save read back
+([WP-172](../work-packets/WP-172-jinx-pyramid-interior.md): `pyramid
+interior pass:` lines, ending with `pyramid interior pass: closed, …
+clicks, … failed`). It deletes its player.
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
@@ -224,7 +237,8 @@ has eaten a snack there, the Game Center's exit at the pyramid opens the
 Pyramid Center, its stall the Souvenir shop, and its door the Pyramid
 Entrance. The console's `scene_go 18` opens the Servants Chamber,
 `item_give` gives an item, and `snack_give` Scooby Snacks, which open the
-Pyramid Entrance's doorway. It stays open instead.
+Pyramid Entrance's doorway to the Pyramid Interior. The Interior's
+left door opens the Servants Chamber too. A normal launch stays open instead.
 `tools/Invoke-SelfTest.ps1` runs it headlessly for all three titles and compares
 the result with an earlier run. The fork runs the same script on every push
 to its branches, as a required check on PRs to `scooby-engine`.
