@@ -5,7 +5,7 @@ title: "WP-172: Jinx's Pyramid Interior (Gen 2)"
 
 # WP-172: *Jinx*'s Pyramid Interior (Gen 2)
 
-**Status:** 🚧 In progress. Drafted 2026-12-30; D1 [decided](#decisions) the same day. Pre-flight [READY](../reference/pre-flight-WP-172-2026-12-30.md).
+**Status:** ✅ Done 2026-12-31 ([§Result](#result)). Fork PR [barefootbetters/scummvm#212](https://github.com/barefootbetters/scummvm/pull/212) merged as `76dad17df8`; docs #490 as `6f4501a`. Drafted 2026-12-30; D1 [decided](#decisions) the same day. Pre-flight [READY](../reference/pre-flight-WP-172-2026-12-30.md).
 **Phase:** 3 (Gen 2)
 **Depends on:** WP-171 ✅ (the Pyramid Entrance, whose doorway leads here; `snack_give`), WP-170 ✅ (a scene that opens itself again), WP-167 ✅ (the room scene for `GenericScene`, a room picked by flag 78, the Servants Chamber), WP-161 ✅ (films), WP-157 ✅, WP-158 ✅ and WP-159 ✅ (rooms, clicks, the idle timer, the toolbar)
 **Unblocks:** the King's Chamber (20) and the chase (17); the Servants Chamber (18) in normal play
@@ -222,3 +222,49 @@ The background's layer isn't a choice: the engine follows the game.
   warnings and the pass.
 - Docs PR: `mmfw-scripts.md` and the probe, then this WP's Result,
   WORK_INDEX and EC-046.
+
+## Result
+
+Executed 2026-12-30 to 2026-12-31 per
+[EC-046](../execution-checklists/EC-046-jinx-pyramid-interior.md), whose step
+outcomes carry the full evidence. Six of the eight criteria are met.
+Criterion 6 is met in part: Jeff's launch went through both halls, and what it
+didn't try is named below. Criterion 8 is met but for its count: 27 *Jinx*
+lines change, not three.
+The merge's gate run on `scooby-engine`, 52997593733, passed and saved the new
+baseline: *Jinx* as accepted, 83,817 lines, and Gen 1 byte for byte as before.
+
+| # | Criterion | Status | Evidence |
+|---|---|---|---|
+| 1 | Format page | Met | [mmfw-scripts](../formats/mmfw-scripts.md#the-pyramid-interior): both rooms, the torch, Daphne and flag 78, the ways in and out, with addresses and hex from `Mummy.mms`. Nowhere is a background at layer 100 |
+| 2 | Probe | Met | `Get-MmfwScript.ps1`: 3 archives, exit 0, 0 faults; all 39 CSVs byte for byte as before. The damaged copies exit 1: `bad-arrival` fails 704 (scene 14, which no entrance is from), `bad-scene` fails 689 (step 6, scene 52, which has no case) |
+| 3 | The scene, and the layer | Met | The pass, both driven loops and Jeff's log: object 705 with flag 78 clear, 677 with it set. In the lit hall, above the gang and clear of the torch, every pixel is the lit picture's (69,824, and 36 the same in both) |
+| 4 | The scripted pass | Met | `pyramid interior pass: closed, 26 clicks, 0 failed`. With the background at layer 100: 1 failed |
+| 5 | Damaged copies | Met | `bad-arrival`: the load warns naming 704, and the pass fails 4. `bad-scene`: it warns naming 689, and the pass fails 1. Both reach `self-test done`, exit 0 |
+| 6 | Jeff's launch | Met in part | Below |
+| 7 | Grep, build, scope | Met | The grep finds nothing. TerraGlyph-only build: 0 errors, 0 warnings in `engines/terraglyph/`. 6 files, all in it |
+| 8 | Self-test | Met, but 27 lines | Accept run 52992809166 passed on all three titles, and the push check, 52988178482, passed on the same commit when that run started it again. Showdown (195,412 lines) and Phantom (200,226) are identical to `1d078e9d13`'s baseline. *Jinx*: 27 of its 79,360 baseline lines change and 4,484 are added (83,817). Three are F9's. The other 24 are pictures of the jade ushabti's sparkle, no longer loaded once it is hidden. Jeff was told of the 27 and said to start the accept run |
+
+**Jeff's launch**, 2026-12-31, read from its log, 07:06 to 07:32: a new
+player at Spooky.
+
+- The Game Center: the ushabti, a snack to Scooby, the pyramid. The Pyramid
+  Center, and its door.
+- The Pyramid Entrance: `snack_give 2`; the doorway, films 7 (5,063 ms) and 10
+  (9,296 ms); two snacks, both to Scooby; the doorway again.
+- The Pyramid Interior: film 12 (21,912 ms), then the torch two seconds later:
+  film 11 (12,118 ms), each film with 0 ms waiting for its sound. Then the
+  hall without Daphne.
+- The left door, the Servants Chamber without her, the Diary there, and back.
+  The right door, 192, and the main menu, signed in. Quit.
+
+During the torch's film Jeff reported: "Daphne disappeared and then video cut
+out, but sound still works." The self-test's *Showdown* window had opened over
+the game; the log has the film ending and the hall opening. Asked later about
+the steps left in the dark hall, Jeff said "All as listed".
+
+Not in the log: a click on the carving, in either hall; the ground at the
+lower left; the left door while the hall was lit. The two driven loops cover
+all three, and the pass covers all but the lit hall's carving and left door.
+
+**Not checked:** the scene side by side with the original game.
