@@ -11,6 +11,20 @@ the ones specific to this engine.
 
 ---
 
+## 2027-01-01 — WP-174 decisions (*Jinx*'s King's Chamber and chase)
+
+**Context.** After the Pyramid Interior, the next room to build. A player who
+loses Daphne there can leave only by the main menu until the King's Chamber
+(20) and the chase (17), which gives her back, are built
+([WP-174](../work-packets/WP-174-jinx-kings-chamber-chase.md) §Decisions).
+
+**Decision (Jeff, 2027-01-01: the recommended option).**
+
+- **D1, which room:** the King's Chamber and the chase together. Not taken:
+  the King's Chamber alone; the Sphinx Front (34); the Rug Booth (22).
+
+---
+
 ## 2026-12-30 — WP-172 decisions (*Jinx*'s Pyramid Interior)
 
 **Context.** After the Pyramid Entrance, the next room to build. Its doorway
