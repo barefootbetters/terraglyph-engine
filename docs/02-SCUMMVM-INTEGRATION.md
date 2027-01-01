@@ -422,6 +422,14 @@ Which sounds play when, beyond the exit scenes (room music, ambience), is room c
 - **Two warnings**, as a room loads: a first-time entrance whose scene no entrance is from, and an exit or an op 9 whose scene the game's switch has no case for.
 - **Self-test.** At `graphics` level 3, a pass over the scene (`pyramid interior pass`), after the Pyramid Entrance's. Of the earlier *Jinx* lines, 27 change: three now say scene 16 is built, and 24 are pictures the jade ushabti's sparkle no longer loads once it is hidden.
 
+**Gen 2 (WP-173, 2026-12-31): labels played with the stop first.**
+
+- **Two ways to a label** ([format](formats/mmfw-scripts.md#the-callers-of-0x4064f0)). `MmfwAnimPlayer::playLabel()` stops the animation's channels first, as `0x4064F0` does; `gotoLabel()` doesn't, as `0x4064C0`. In the room, an avatar's line, label and line's end use the first, and so do the snack box's 231 and 232 and the Mystery Machine's 226. Key 0 and the Mystery Machine's 227 and 229 use the second.
+- **A label ends the avatar's line** (`0x441A10`), and a sequence that waited for that line goes on.
+- **Its sprites stay until its first frame** when the room plays it, since the room may be drawn between the two.
+- **Scooby's queue isn't built.** His class holds a line or a label until his rest label's key 1. The engine starts it at once, and stops first only for the 17 labels the game doesn't hold.
+- **Self-test.** At `graphics` level 3, a pass in the Game Center (`label stop pass`), after the Pyramid Interior's. No earlier *Jinx* line changes.
+
 ## 7. Video playback (Bink)
 
 **Requirement:** Cutscenes play through ScummVM's built-in `Video::BinkDecoder`. The engine must not load `binkw32.dll` or otherwise depend on the original RAD runtime.

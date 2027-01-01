@@ -934,9 +934,8 @@ Observed (code): the first page is played so at `0x449DB2`, each turn at
 run a frame (its `+0x10` at 2), so the first page has nothing to stop.
 
 `0x4064C0` is the other way to a label: it doesn't stop the runner first.
-`0x4064F0` has 22 callers in `Scooby.exe`. The two above are the Diary's; the
-others are not traced, and the engine plays every label but the Diary's the
-`0x4064C0` way.
+`0x4064F0` has 22 callers in `Scooby.exe`: [the callers of
+`0x4064F0`](#the-callers-of-0x4064f0).
 
 ### `TDdiary`'s pages
 
@@ -1272,6 +1271,84 @@ vtable's `+0x14`, `0x406170` (WP-172). Observed (code).
 A startup statement runs in the room's constructor, before the first frame,
 so an animation it hides is never seen or heard.
 
+### The callers of `0x4064F0`
+
+An animation goes to a label in one of two ways (WP-173). Observed (code):
+
+- **`0x4064F0`, with the stop.** If the runner runs, `0x423DB0` stops it, and
+  if it has run a frame (its `+0x10` at 2) every sprite is hidden and every
+  channel stopped (`0x406A30`, state 3). Then the label, and the start.
+- **`0x4064C0`, without it.** The label, then the start, or the next frame set
+  for now (`0x423E00`). What was shown and heard goes on until the label's own
+  steps change it.
+
+`Scooby.exe` has 22 calls to `0x4064F0`, by a scan of `.text` for calls and
+jumps to it. The class names are from the RTTI. "Nothing" means that the
+runner hasn't run a frame, or that the data leaves nothing to cut.
+
+| Call | Where | Label | What the stop cuts |
+|---|---|---|---|
+| `0x44155F` | an avatar built (`0x4414C0`) | its rest label | nothing: its first |
+| `0x44172A` | an avatar says a line (`0x4416C0`) | 6 | the sound of the label before, and a line still going |
+| `0x441A2D`, `0x441AE5` | an avatar's label (`0x441A10`): op 2, a fidget, the snack's 199, Escape's 2 | its rest label, then the label | the same. The voice is stopped before both (`0x441A1F`), and its line's end called back |
+| `0x441B0C` | a line's end (`0x441B00`) | its rest label | nothing: label 6 has no sound |
+| `0x4428E8` | the snack box's key 0 (`0x4428E0`) | 231 | nothing: the shake's sound, 743 ms, is over by the key, at 900 |
+| `0x442934` | the snack box's count hidden (`0x442910`) | 232, the shake | a shake still going, whose channel label 232's own op 8 stops too |
+| `0x442A9E` | the snack box's count shown (`0x442940`), at each refresh | 231 | the shake's sound, in its first 743 ms |
+| `0x442C3C` | the Mystery Machine built (`0x442AD0`) | 226 | nothing: its first |
+| `0x442D15` | the Mystery Machine's key 0 (`0x442D10`) | 226 | never called: no step of `TOOLBAR_MM` has op 10 |
+| `0x444D5E`, `0x444DF3` | the toolbar's slide ends, shut and open (`OpenCloseThread`, `0x444BF0`) | 226 | nothing: label 227's sound, 743 ms, is over before the slide, 1,050 ms or more |
+| `0x449DB2`, `0x449BED` | [the Diary](#the-page-player): the first page, a turn | 3 to 7 | nothing; the page's voice |
+| `0x44B52D` | the Food Fight (19): a `FruitPhysicsAnimation` built (`0x44B370`) | 56 | nothing: its first |
+| `0x44B57C` | the same, `+0x20` (`0x44B560`), while its `+0x24` says no | 57 | not measured |
+| `0x44B5C2` | the same, `+0x28` (`0x44B5C0`) | 56 | not measured |
+| `0x44B88E` | the Food Fight: a `FlyingBirdAnimation`'s key 0 (`0x44B870`), once it has dropped a fruit (`0x44D580`) | the bird's second, `+0x84` | not measured |
+| `0x44B9D5` | the Food Fight: a `TimerBirdAnimation` built (`0x44B8B0`) | 2 | nothing: its first |
+| `0x44BB89` | the Food Fight: `TimerThread`'s tick (`0x44BAD0`) sends the next timer bird off | 62 | not measured |
+| `0x44D40E` | the Food Fight: `0x44D240`, from `PhysicsThread`'s tick, sends the next flying bird, after a `0x4064C0` to label 1 | the bird's first, `+0x80` | nothing: it asks only for a bird that isn't running |
+| `0x457A60` | the Redemption Game (26): its state `StartGame` entered (`0x457A50`), the animation at `+0xCC` | the scene's `+0xB8` | not measured |
+
+So every label of the room's avatars, of the snack box and the van's 226 are
+played with the stop, but for one: an avatar's key 0, the end of a label,
+sends it to its rest label by `0x4064C0` (`0x4418A0`). The van's 227 and 229,
+a clickable's labels, op 6's and Quit's go by `0x4064C0` too.
+
+**What the avatars' stop cuts** (read from the files). No label of *Jinx*'s 17
+avatars leaves a sprite another's first frame doesn't set, so it never shows.
+Channel 0 is the one their labels play sounds on, and no label's first frame
+stops it, so without the stop a sound runs on under the next label. The gang's
+labels with one, in the built rooms' animations:
+
+| | Labels | Sound |
+|---|---|---|
+| Daphne | 20, 244 | `HD.MMA` 482, 975 ms |
+| Fred | 20, 244 | 486, 928 ms |
+| Scooby | 3, 4, 5; 20, 244; 199, 244 | 491, 1,625 ms; 492, 1,207 ms; 490, 557 ms |
+| Shaggy | 5, 199, 244; 20, 244 | 496, 417 ms; 489, 1,021 ms |
+| Velma | 3, 4; 20, 244 | 501, 464 ms; 500, 975 ms |
+
+#### Scooby's labels wait
+
+Scooby is a `ScoobyCharacter` (vtable `0x477C7C`), the others `Character`s
+(`0x477C5C`). Its two calls don't play anything: a line (`0x42F620`) and a
+label (`0x42F690`) are kept at `+0x3C` and `+0x40`, one place that the next
+call overwrites, and `+0x50`, busy, is set. Observed (code).
+
+- His rest label's key 1 (`0x42F810`) plays what is kept, by `0x4416C0` or
+  `0x441A10`; with nothing kept, it clears `+0x50`. The rest label has the key
+  415 and 913 ms after its start, in a loop of 996.
+- 17 labels don't wait (`0x42F690`'s table, `0x42F72C`): 26 to 29, 32, 33, 65
+  to 67, 72 to 75, 234, 236, 238 and 240.
+
+So a fidget or a line of his plays to its end first, and the stop then has
+nothing to cut. Escape's label 2 waits too, so it doesn't cut his line.
+
+The engine doesn't keep them: his lines and labels start at once, up to half
+a second early or over what he is doing. The Pyramid Interior's sequence 193
+shows it: he says `Mummy.MMA` 588, 2,321 ms, and is sent to label 71 800 ms in.
+The game plays it after the line; the engine during it, and the line's end
+sends him to rest.
+
 ### The arrival
 
 `0x437230`, at the end of the constructor, picks how the room starts.
@@ -1363,7 +1440,8 @@ to its state's slot 3, and only the sequence state does anything with it
 
 1. If the sequence waits for the talking (`+0x39`), each of the room's
    avatars goes to its label 2 by its vtable `+8`, as op 2 does; `0x441A10`
-   stops its voice first. Scrappy isn't one of them. A line that runs on
+   stops its voice first. Scrappy isn't one of them, and [Scooby's label
+   waits](#scoobys-labels-wait), so his line isn't cut. A line that runs on
    while the sequence waits for something else isn't cut.
 2. The delay (`+0x38`) is dropped, a film (`+0x3A`) stopped (`0x40AB90`), an
    animation (`+0x3B`) stopped (`0x439F60`), and the room's view comes back.
@@ -1410,7 +1488,7 @@ Read by `0x42E980` (vtable `0x477C30`, jump table `0x42EE3C`). Observed
 |---|---|---|
 | 0 | number | its ID (`+0x20`), as sequences name it |
 | 1 | `Animation` | its animation |
-| 2 | number | its rest label: gone to when it is built and before op 2's label (`0x4414C0`, `0x441A10`) |
+| 2 | number | its rest label: gone to when it is built and before op 2's label (`0x4414C0`, `0x441A10`), [with the stop](#the-callers-of-0x4064f0) |
 | 3 | number | its mouth sprite, the animation's sprite the mouths are drawn on |
 | 4 | number | the lip-sync tick, in ms |
 | 5 | number | the channels added to its animation's (`0x441340` adds 5's + 1); the last is the voice channel, at the dialog volume (slot 5), the rest at the effects volume (slot 6) |
@@ -3475,7 +3553,8 @@ All Gen 2, Jinx `Scooby.exe`.
 | `0x42E980` | `Avatar`'s constructor (tags by `0x42EE3C`); `0x42F270`, `0x42F470` its two classes |
 | `0x441340`, `0x4414C0` | the avatar's animation with its channels added, and its talking part |
 | `0x42EEE0` → `0x4416C0` | talks: label 6, the sound on the voice channel, a `LipsThread` |
-| `0x441A10` | plays a label, after the rest label |
+| `0x441A10`, `0x441B00`, `0x4418A0` | plays a label, after the rest label; a line's end; key 0, to rest with no stop (WP-173) |
+| `0x42F620`, `0x42F690`, `0x42F810` | `ScoobyCharacter`'s line and label, kept; its key 1, which plays them (WP-173) |
 | `0x441B90`, `0x441C70` | `LipsThread`: made, its tick |
 | `0x4116D0` | a sound's lip-sync byte at a place |
 | `0x43CB90`, `0x43CC30`, `0x43CC50` | the room's music: started, started again, stopped |

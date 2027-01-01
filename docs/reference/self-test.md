@@ -213,6 +213,17 @@ there, the Servants Chamber without her, and 20 twice; and the save read back
 ([WP-172](../work-packets/WP-172-jinx-pyramid-interior.md): `pyramid
 interior pass:` lines, ending with `pyramid interior pass: closed, …
 clicks, … failed`). It deletes its player.
+
+Then the label stop pass, in the Game Center at rest, silent, with no player.
+For Fred, Daphne, Shaggy and Velma: a label during label 20's sound, a line
+during it, a label 300 ms into the line, and label 20 to its end, whose key 0
+stops nothing. For Scooby: label 71, which the game queues, so his sound goes
+on, and 74, which cuts it. For the toolbar: the Mystery Machine's sound as the
+bar slides and once it rests, a refresh during the snack box's shake, and a
+shake to its end. Each line names the channel's sound before and after
+([WP-173](../work-packets/WP-173-jinx-label-stop.md): `label stop pass:`
+lines, ending with `label stop pass: closed, … failed`).
+
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
 a pixel that isn't wholly clear, or anywhere in a picture with no alpha
