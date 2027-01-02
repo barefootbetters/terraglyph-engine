@@ -96,6 +96,12 @@
          entrances (tag 4) list; and each exit's scene, and each op 9's in
          the room's sets, is one the switch at 0x403D30 has a case for: 0
          to 29, 31 to 38, 50 and 51.
+     22. the King's Chamber's (WP-174), Gen 2 only, in check 11: each
+         LogicStatement's tag 2 value (0x437550: the avatar clicked) is an
+         avatar placed in every room whose pools hold it; and the room of
+         the application's 0x28 has what the King's Chamber's constructor
+         (0x44E020) asks it for by number: still pictures 8 and 9, avatar
+         6, and sequence 96 in its sets.
 
     References follow Jinx's Scooby.exe (0x419DB0 and 0x412CA0): an object
     field's 0 is none, a negative v is the object base + |v| - 1 and a
@@ -1610,6 +1616,12 @@ public class ScriptArchive {
                     ScriptObject st = Objects[ObjectOf(Field(pool, r, 0))];
                     if (st.Fault != "")
                         return "statement " + st.Index + " fails its own check";
+                    // Tag 2 (WP-174): the avatar clicked, which the room
+                    // places, or the statement never holds.
+                    for (int k = 0; k < st.Records; k++)
+                        if (Tag(st, k) == 2 && !placed.Contains(Field(st, k, 2)) && !SeqFaults.ContainsKey(st.Index))
+                            SeqFaults[st.Index] = "record " + k + ": tag 2 waits for a click on avatar " + Field(st, k, 2) + ", which room " + room.Index +
+                                " " + room.Name + " doesn't place";
                     // Tag 3 (WP-170): the picture or animation clicked, which
                     // the room places, or the statement never holds.
                     for (int k = 0; k < st.Records; k++)
@@ -1674,7 +1686,42 @@ public class ScriptArchive {
                         room.Name + " doesn't place";
             }
         }
-        return "";
+        // The King's Chamber without Daphne (WP-174): what its constructor
+        // (0x44E020) asks for by number. It hides picture 8 or 9 through
+        // whatever 0x437CD0 returns, 0 for one the room lacks.
+        if (room.Index == KingsChamberRoom()) {
+            HashSet<int> stills = new HashSet<int>();
+            foreach (ScriptObject p in TagObjects(room, 10))
+                for (int r = 0; r < p.Records; r++)
+                    stills.Add(Field(p, r, 0));
+            string asks = ", which the King's Chamber's constructor (0x44E020) asks room " + room.Index + " " + room.Name + " for";
+            foreach (int id in new[] { 8, 9 })
+                if (!stills.Contains(id))
+                    f = LackFault(room, 10, "no still picture " + id + asks, f);
+            if (!placed.Contains(6))
+                f = LackFault(room, 3, "no avatar 6" + asks, f);
+            if (!sets.ContainsKey(96))
+                f = LackFault(room, 23, "no sequence 96" + asks, f);
+        }
+        return f;
+    }
+    // A fault of the first object under the room's tag, which should have had
+    // what is missing; of the room itself, returned, if it has no such object.
+    string LackFault(ScriptObject room, int tag, string fault, string sofar) {
+        List<ScriptObject> lists = TagObjects(room, tag);
+        if (lists.Count == 0)
+            return sofar != "" ? sofar : fault;
+        if (!SeqFaults.ContainsKey(lists[0].Index))
+            SeqFaults[lists[0].Index] = fault;
+        return sofar;
+    }
+    // The room of the application's 0x28, scene 20 with flag 78 set
+    // (0x402C88), or -1.
+    int KingsChamberRoom() {
+        if (Objects.Length == 0 || Objects[0].Type != "MummyApplication")
+            return -1;
+        int scene = ObjectOf(Field(Objects[0], 0, 0x28));
+        return scene < 0 || Objects[scene].Type != "GenericScene" ? -1 : ObjectOf(Field(Objects[scene], 0, 0));
     }
     // The labels an Animation's frames (op 5) carry (WP-169).
     HashSet<int> FrameLabels(ScriptObject anim) {
