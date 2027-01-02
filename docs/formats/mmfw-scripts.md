@@ -2987,7 +2987,9 @@ constructor plays 96 (731): op 16, film 6, op 15.
 - **The ushabti on anyone else**, or any other item, is [the wrong
   item](#the-inventory-state): tag 12's next line, and it is kept.
 
-On a later arrival from 16 the pool comes before the entrance:
+On every later arrival the pool comes before the entrance. Its statements
+don't ask the scene before, so 85 or 86 plays on the way back from Suspects
+and Clues or the Diary as well as from 16:
 
 | Statement | Flags 16, 12, 14 | Sequence |
 |---|---|---|
@@ -3075,8 +3077,9 @@ hidden.
 
 The Pyramid Interior (16) leads to the chamber, and the chamber to 16 and to
 the chase (17), which goes on to 16. Suspects and Clues goes back to whichever
-chamber opened it. From scene 10 neither chamber has an entrance, so but for 96
-nothing plays.
+chamber opened it, and the Diary too. Neither chamber has an entrance from
+them: with Daphne nothing plays, and without her 96, 85 or 86, [as
+above](#helmut-and-the-ushabti).
 
 ## The mystery
 
