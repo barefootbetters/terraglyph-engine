@@ -494,7 +494,7 @@ mistake, each costly to undo:
 |---|---|---|
 | H1 | `git add -A`/`--all`/`.`, or `git commit -a`/`--all`, in `C:\dev\scooby-engine` or `C:\dev\scummvm` | Peer sessions switch those checkouts' branches and leave edits in them (2026-11-22, 2026-11-23). Worktrees are allowed |
 | H2 | `gh pr`/`issue`/`run`/`workflow`/`release` without `-R` in a checkout whose `origin` is `barefootbetters/scummvm` | Fork checkouts carry an `upstream` remote; a bare `gh pr view 46` showed upstream's PR #46 (2026-11-30) |
-| H3 | `git push <remote> --delete`/`-d <branch>`, `git push <remote> :<branch>`, `gh api -X DELETE …/git/refs/heads/<branch>`, while a PR with that head is open | Deleting an open PR's head closes the PR (2026-12-01). If the PR state or the branch names can't be read, the delete is blocked too |
+| H3 | `git push <remote> --delete`/`-d <branch>`, `git push <remote> :<branch>`, `gh api -X DELETE …/git/refs/heads/<branch>`, while a PR with that head is open | Deleting an open PR's head closes the PR (2026-12-01). If the PR state or the branch names can't be read, the delete is blocked too. `git push --mirror` and `--prune` are always blocked, except with `--dry-run` |
 
 The guard finds the directory each command acts on from the hook's `cwd`, a
 `cd`/`Set-Location` earlier in the same line, or `git -C`. A blocked command
@@ -510,6 +510,13 @@ them up, so it blocks. Write the names out instead: `git push origin --delete
 deleted 16 branches with `git push origin @spec` unchecked (all were merged).
 An ordinary push of a variable branch is allowed. The guard makes one `gh`
 call per repository, so a long list stays inside the hook's 10 s timeout.
+
+`git push --mirror` and `git push --prune` delete every remote branch they cover
+that has no local copy, without naming one, so H3 blocks both. Add `--dry-run`
+to list what would go, then delete the ones you mean by name. `git fetch --prune`
+and `git remote prune` only touch local refs and are allowed. The guard reads the
+command, not Git's config: in a repository made with `git clone --mirror`, a plain
+`git push` mirrors too, and the guard doesn't see it.
 
 **Install** (user level, because the shared checkout's branch changes under a
 project hook):
@@ -530,7 +537,7 @@ The filter matches a command that starts with `git` or `gh`. A git run
 another way (a full path, `$(which git)`) doesn't start the guard. The guard
 is a net for habits, not a sandbox.
 
-**Tests:** `pwsh tools\hooks\Test-CommandGuard.Tests.ps1`, 90 cases
+**Tests:** `pwsh tools\hooks\Test-CommandGuard.Tests.ps1`, 113 cases
 including the incidents as written, offline (stubs stand in for the remotes,
 the PR lookup and `gh`). `.github/workflows/hooks.yml` runs them on PRs
 that touch `tools/hooks/`.

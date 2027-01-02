@@ -141,6 +141,30 @@ $cases = @(
     @{ N = 'a literal delete whose output is kept'; C = '$out = git push origin --delete wp-open-docs 2>&1'; D = $docsWt; E = 'H3' }
     @{ N = 'a list continued with a backtick'; C = "git push origin --delete wp-merged ```n  wp-open-docs"; D = $docsWt; E = 'H3' }
     @{ N = 'a list continued with a backslash'; C = "git push origin --delete wp-merged \`r`n  wp-open-docs"; D = $docsWt; E = 'H3' }
+    # H3: --mirror and --prune delete branches they don't name
+    @{ N = 'git push --mirror'; C = 'git push --mirror'; D = $docsWt; E = 'H3' }
+    @{ N = 'git push --mirror to a URL'; C = 'git push --mirror https://github.com/barefootbetters/scummvm.git'; D = $home_; E = 'H3' }
+    @{ N = 'git push --prune after the remote'; C = 'git push origin --prune "refs/heads/*:refs/heads/*"'; D = $docsWt; E = 'H3' }
+    @{ N = 'git push --all --prune'; C = 'git push --all --prune origin'; D = $docsWt; E = 'H3' }
+    @{ N = 'git -C, then push --mirror'; C = 'git -C C:\dev\scummvm push --force --mirror origin'; D = $home_; E = 'H3' }
+    @{ N = '--mirror inside an if'; C = 'if ($ok) { git push --mirror origin }'; D = $docsWt; E = 'H3' }
+    @{ N = '--prune as a block''s last word'; C = 'foreach ($r in $x) {git push $r --prune}'; D = $docsWt; E = 'H3' }
+    @{ N = '--no-mirror, then --mirror'; C = 'git push --no-mirror --mirror origin'; D = $docsWt; E = 'H3' }
+    @{ N = 'a dry run turned off again'; C = 'git push --mirror --dry-run --no-dry-run origin'; D = $docsWt; E = 'H3' }
+    @{ N = 'a push option that looks like a dry run'; C = 'git push --mirror -o -n origin'; D = $docsWt; E = 'H3' }
+    @{ N = 'a splat that carries --mirror'; C = '$a = @("--force", "--mirror"); git push origin @a'; D = $docsWt; E = 'H3' }
+    @{ N = 'a Bash string that carries --prune'; C = 'opts="--all --prune"; git push $opts origin'; D = $docsWt; E = 'H3' }
+    @{ N = 'a Bash array that carries --mirror'; C = 'a=(--mirror origin); git push "${a[@]}"'; D = $docsWt; E = 'H3' }
+    @{ N = 'a --mirror dry run'; C = 'git push --mirror --dry-run origin'; D = $docsWt; E = 'allow' }
+    @{ N = 'a --prune dry run with -n'; C = 'git push -n --prune origin "refs/heads/*"'; D = $docsWt; E = 'allow' }
+    @{ N = 'a --prune dry run with -fn'; C = 'git push -fn --prune --all origin'; D = $docsWt; E = 'allow' }
+    @{ N = '--no-prune'; C = 'git push --no-prune origin main'; D = $docsWt; E = 'allow' }
+    @{ N = 'git push --all'; C = 'git push --all origin'; D = $docsWt; E = 'allow' }
+    @{ N = 'git fetch --prune, then a variable push'; C = 'git fetch --prune origin; git push origin $b'; D = $docsWt; E = 'allow' }
+    @{ N = 'git remote prune'; C = 'git remote prune origin'; D = $docsWt; E = 'allow' }
+    @{ N = 'git clone --mirror'; C = 'git clone --mirror https://github.com/barefootbetters/scummvm.git'; D = $home_; E = 'allow' }
+    @{ N = 'another tool''s --prune, then a variable push'; C = 'kubectl apply --prune -f x; git push origin $b'; D = $docsWt; E = 'allow' }
+    @{ N = 'a branch named prune'; C = 'git push origin prune'; D = $docsWt; E = 'allow' }
     # H3: allowed
     @{ N = 'a literal list, all merged'; C = 'git push origin --delete wp-merged wp-other wp-third'; D = $docsWt; E = 'allow' }
     @{ N = 'a literal merged delete inside an if'; C = 'if ($ok) { git push origin --delete wp-merged }'; D = $docsWt; E = 'allow' }

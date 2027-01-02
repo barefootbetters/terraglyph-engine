@@ -25,7 +25,9 @@
           first). The delete is found inside a loop, a script block or an
           xargs call as well. When the names come from a variable, a splat
           or a pipeline, the guard can't look them up, so it blocks and asks
-          for the names written out.
+          for the names written out. git push --mirror and --prune delete
+          branches they don't name, so they are blocked unless --dry-run is
+          there too.
 
     H1 and H2 fail open: a command the guard can't parse is allowed, and an
     error in the guard is noted on stderr and allowed (exit 0).
@@ -205,11 +207,13 @@ function Find-NestedCall([string[]]$W) {
 }
 
 # True when a segment that isn't itself a git or gh call builds a branch
-# delete for a later push: a :<branch> refspec, --delete or a quoted -d.
+# delete for a later push: a :<branch> refspec, --delete, a quoted -d, or a
+# --mirror or --prune in a string or a list (other tools have a --prune).
 function Test-DeleteHint([string]$Segment) {
     if ((Split-Words $Segment) -match '^(?:.*[{(])?(?:.*[\\/])?(git|gh)(?:\.exe)?$') { return $false }
     return $Segment -match '--delete(?![\w-])' -or
         $Segment -match '[''"]-d[''"]' -or
+        $Segment -match '(?:[''"(,=]|[''"(][^''"()]*\s)--(?:mirror|prune)(?![\w-])' -or
         $Segment -match '(?:^|[\s(,=@{+])[''"]?\+?:(?:refs/|[$\w{(%])' -or
         $Segment -match '[''"]\+?:[''"]\s*\+'
 }
@@ -309,15 +313,26 @@ function Test-GitCommand([string[]]$A, [string]$Dir, [bool]$DeleteHint, [switch]
     if ($sub -eq 'push') {
         $pos = [System.Collections.Generic.List[string]]::new()
         $delete = $false
+        $mirror = $false; $prune = $false; $dryRun = $false
         $skip = $false
         foreach ($x in $rest) {
             if ($skip) { $skip = $false; continue }
             # A redirection, with its target in the same word or the next.
             if ($x -match '^[\d*&]?>{1,2}(.*)$') { $skip = -not $Matches[1]; continue }
             if ($x -in '--delete', '-d') { $delete = $true; continue }
+            # The last of --x and --no-x wins, as in git.
+            if ($x -match '^--(no-)?(mirror|prune|dry-run)$') {
+                $on = -not $Matches[1]
+                switch ($Matches[2]) { 'mirror' { $mirror = $on } 'prune' { $prune = $on } 'dry-run' { $dryRun = $on } }
+                continue
+            }
+            if ($x -cmatch '^-[46fquv]*n[46fquv]*$') { $dryRun = $true; continue }
             if ($x -in '--repo', '-o', '--push-option', '--receive-pack', '--exec') { $skip = $true; continue }
             if ($x.StartsWith('-')) { continue }
             $pos.Add($x)
+        }
+        if (($mirror -or $prune) -and -not $dryRun) {
+            return New-Block 'H3' "``git push $($rest -join ' ')`` deletes every remote branch it covers that has no local copy, and closes any open PR on them. The guard can't tell which those are. Run it with --dry-run to list them, then delete the ones you mean by name: git push origin --delete <branch> <branch> ... To push branches without deleting any, name them or use --all."
         }
         # Names the guard can't read: any in a delete, a :<name> refspec, or
         # any at all when the line builds a delete elsewhere.
