@@ -205,8 +205,8 @@ Then the Pyramid Interior's pass: a new player without the jade ushabti
 comes in from 15 by 184 and film 12, the hall dark and nothing where the
 torch would be; each of the gang; the carving; an idle line and an idle
 sequence; the strip the exits to 15 and 18 share; out to 15 and back, to the
-Servants Chamber with Daphne and back, and by the exit to 20 to the main menu
-it would bring back; the ushabti given, and the hall lit, its picture over
+Servants Chamber with Daphne and back, and by the exit to 20, which would open
+the King's Chamber; the ushabti given, and the hall lit, its picture over
 the background; the torch, 186 with film 11 and flag 78, and the scene again
 without Daphne; the carving, an idle sequence, the exit to 15 that keeps them
 there, the Servants Chamber without her, and 20 twice; and the save read back
@@ -223,6 +223,22 @@ bar slides and once it rests, a refresh during the snack box's shake, and a
 shake to its end. Each line names the channel's sound before and after
 ([WP-173](../work-packets/WP-173-jinx-label-stop.md): `label stop pass:`
 lines, ending with `label stop pass: closed, … failed`).
+
+Then the King's Chamber's pass. A new player with Daphne comes in from 16 by
+78 and film 4; each of the three; the brick and the web, each round to its
+first label again; the sarcophagus, which does nothing; an idle line and an
+idle sequence; out to 16 and back in by 79. Then without her, with the jade
+ushabti: 84 and film 3; Helmut's seven answers and the first again; the
+sarcophagus where the hole is; out, and in by 85; the ushabti on Velma, who
+turns it down, and on Helmut, 95 with film 5; Suspects and Clues with the new
+clue, and back to 96 with film 6, Helmut gone; out, and in by 86; the hole, 97
+with film 2. The chase: 205 with film 0 and the scarab's half; an idle tick
+that does nothing; the half on the still, which does nothing; the still, 206
+with film 1. The Pyramid Interior with Daphne, 194, and its exit to 15; and
+the save read back
+([WP-174](../work-packets/WP-174-jinx-kings-chamber-chase.md): `kings
+chamber pass:` lines, ending with `kings chamber pass: closed, … clicks, …
+failed`). It deletes its player.
 
 Every *Jinx* pass finds the points it clicks with the game's hit test
 ([WP-164](../work-packets/WP-164-jinx-hit-test.md)): inside the picture, on
